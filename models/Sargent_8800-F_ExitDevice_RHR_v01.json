@@ -1,0 +1,224 @@
+{
+  "family": "exit_80",
+  "part_number": "8804F 32D",
+  "model": "8800",
+  "rail": "F",
+  "hand": "RHR",
+  "source": "exit-device-creator skill (approved Dec 2026): SARGENT 80 Series and PE80 catalog (cover sizes, rail size page 73, trim p74); templates MEDT44_4, MEDT19, MEDT42, MEDT12_5, 1238379, 1238378",
+  "estimates": [
+    "visual model: do not take clearances or hole locations from it",
+    "push pad stroke 1/2\" (not from a document)",
+    "LH hand is a mirror (skill builds RHR)",
+    "80 Series push pad 45 degree ends and 1/8\" raised black pad estimated from photos"
+  ],
+  "motions": {
+    "push": {
+      "type": "translate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "range_in": [
+        0,
+        0.5
+      ]
+    },
+    "latch": {
+      "type": "translate",
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "range_in": [
+        0,
+        0.75
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Chassis cover height",
+      "value": 8.375,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "8800 Chassis Cover",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Chassis cover width",
+      "value": 2.625,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "8800 Chassis Cover",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Chassis projection",
+      "value": 2.125,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "8800 Chassis Cover",
+        "axis": "y"
+      }
+    }
+  ],
+  "job": {
+    "family": "exit_80",
+    "kind": "device",
+    "model": "8800",
+    "rail": "F",
+    "hand": "RHR",
+    "part_number": "8804F 32D",
+    "finish": "US32D",
+    "name": "Sargent_8800-F_ExitDevice_RHR_v01"
+  },
+  "geometry": {
+    "8800 Chassis Cover": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.625,
+        2.1248,
+        8.375
+      ],
+      "component": "Chassis cover",
+      "item": "4"
+    },
+    "80 Rail": {
+      "non_manifold": 0,
+      "dims_in": [
+        30.7375,
+        1.83,
+        2.125
+      ],
+      "component": "Rail (channel)",
+      "item": "3"
+    },
+    "80 Push Pad": {
+      "non_manifold": 0,
+      "dims_in": [
+        20.6946,
+        1.075,
+        1.64
+      ],
+      "component": "Push pad",
+      "item": "1"
+    },
+    "80 Pad Link": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.34,
+        0.5,
+        1.1
+      ],
+      "component": "Pad link",
+      "item": "1d"
+    },
+    "80 Touchpad Insert": {
+      "non_manifold": 0,
+      "dims_in": [
+        12.6331,
+        0.155,
+        1.36
+      ],
+      "component": "Touchpad insert",
+      "item": "1a"
+    },
+    "80 End Cap": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.438,
+        1.9,
+        2.2
+      ],
+      "component": "End cap",
+      "item": "2"
+    },
+    "80 Dogging Hex": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3864,
+        0.02,
+        0.3864
+      ],
+      "component": "Dogging hex (detail)",
+      "item": "1e"
+    },
+    "80 End Cap Screw -1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.18,
+        0.18,
+        0.03
+      ],
+      "component": "End cap screw",
+      "item": "2a"
+    },
+    "80 End Cap Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.18,
+        0.18,
+        0.03
+      ],
+      "component": "End cap screw",
+      "item": "2a"
+    },
+    "8800 Latch Bolt": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.8,
+        0.9,
+        1.1
+      ],
+      "component": "Latch bolt",
+      "item": "6"
+    },
+    "8800 Cover Screw -3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.03,
+        0.18,
+        0.18
+      ],
+      "component": "Chassis cover screw",
+      "item": "4a"
+    },
+    "8800 Cover Screw Slot -3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.006,
+        0.0734,
+        0.0734
+      ],
+      "component": "Chassis cover screw (detail)",
+      "item": "4a"
+    },
+    "8800 Cover Screw +3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.03,
+        0.18,
+        0.18
+      ],
+      "component": "Chassis cover screw",
+      "item": "4a"
+    },
+    "8800 Cover Screw Slot +3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.006,
+        0.0734,
+        0.0734
+      ],
+      "component": "Chassis cover screw (detail)",
+      "item": "4a"
+    }
+  }
+}

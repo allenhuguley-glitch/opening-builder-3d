@@ -152,12 +152,17 @@ def report():
             continue
         bm = bmesh.new(); bm.from_mesh(o.data)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
-        for e in bm.edges:
-            e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(0) < math.radians(30)
-        for f in bm.faces:
-            f.smooth = True
+        keep = bool(o.get("obm_keep_shading"))   # scripts that set their own sharp edges (exit-device-creator)
+        if not keep:
+            for e in bm.edges:
+                e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(0) < math.radians(30)
+            for f in bm.faces:
+                f.smooth = True
         nm = sum(1 for e in bm.edges if not e.is_manifold)
-        bm.to_mesh(o.data); bm.free()
+        if keep:
+            bm.free()
+        else:
+            bm.to_mesh(o.data); bm.free()
         out[o.name] = {"non_manifold": nm, "dims_in": [round(d / IN, 4) for d in o.dimensions],
                        "component": o.get("obm_component", ""), "item": o.get("obm_item", "")}
     return out

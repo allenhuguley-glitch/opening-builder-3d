@@ -84,7 +84,7 @@ onRegistryChange(() => { if (tab === 'Library') renderSide(); });
 // ---------- Library (single part viewer) ----------
 const CAT_ORDER = ['door', 'frame', 'hinge', 'lock', 'trim', 'strike', 'closer', 'exit', 'protection', 'threshold', 'stop', 'custom'];
 function sideLibrary(s: HTMLElement) {
-  s.append(h('h2', {}, 'Blender models'), h('div', { class: 'muted' }, 'Built in Blender to manufacturer data (your hinge, lever and closer skills). Every piece is separate: use Explode and the motion sliders.'));
+  s.append(h('h2', {}, 'Blender models'), h('div', { class: 'muted' }, 'Built in Blender to manufacturer data (your hinge, lever and closer skills). Every piece is separate: use Explode and the motion sliders. Exit devices and the DC8000 closer come from your exit device and surface closer skills.'));
   const ml = h('div', { class: 'list' });
   const names = [...new Set([...Object.keys(PREBUILT), ...Object.keys(generated)])];
   for (const n of names) {
@@ -93,7 +93,7 @@ function sideLibrary(s: HTMLElement) {
   }
   s.append(ml);
   if (currentModel && mode === 'model') s.append(modelControls(currentModel));
-  s.append(h('h2', { style: 'margin-top:18px' }, 'Placeholder parts'), h('div', { class: 'muted' }, 'Simple stand-ins used where no Blender model exists yet (door, frame, lock case, exit device). Not built to manufacturer spec.'));
+  s.append(h('h2', { style: 'margin-top:18px' }, 'Placeholder parts'), h('div', { class: 'muted' }, 'Simple stand-ins used where no Blender model exists yet (door, frame, lock case). Not built to manufacturer spec.'));
   const byCat = new Map<string, PartDef[]>();
   for (const p of allParts()) { if (!byCat.has(p.category)) byCat.set(p.category, []); byCat.get(p.category)!.push(p); }
   for (const c of [...byCat.keys()].sort((a, b) => CAT_ORDER.indexOf(a) - CAT_ORDER.indexOf(b))) {
@@ -421,7 +421,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.3.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.4.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -450,7 +450,12 @@ function modelControls(m: LoadedModel) {
   const mot = m.manifest.motions ?? {};
   if (Object.keys(mot).length || m.manifest.linkage) d.append(h('h3', {}, 'Working parts'));
   for (const [k, v] of Object.entries(mot)) {
-    d.append(h('label', { class: 'row' }, k === 'swing' ? 'Door leaf swing (°)' : k === 'lever' ? 'Lever turn (°)' : k, h('input', { type: 'range', min: v.range_deg[0], max: v.range_deg[1], step: 1, value: modelState.motion[k] ?? 0, oninput: (e: Event) => { modelState.motion[k] = Number((e.target as HTMLInputElement).value); explode(m.scene, 0); applyMotion(m.scene, m.manifest, k, modelState.motion[k]); } })));
+    const tr = v.type === 'translate'; const rng = (tr ? v.range_in : v.range_deg) ?? [0, 90];
+    const label = k === 'door' ? 'Door angle (°)' : k === 'swing' ? 'Door leaf swing (°)' : k === 'lever' ? 'Lever turn (°)' : k === 'push' ? 'Push bar (in)' : k === 'latch' ? 'Latch retract (in)' : k + (tr ? ' (in)' : ' (°)');
+    d.append(h('label', { class: 'row' }, label, h('input', { type: 'range', min: rng[0], max: rng[1], step: tr ? 0.01 : 1, value: modelState.motion[k] ?? 0, oninput: (e: Event) => {
+      modelState.motion[k] = Number((e.target as HTMLInputElement).value); explode(m.scene, 0);
+      for (const [mk, mv] of Object.entries(modelState.motion)) applyMotion(m.scene, m.manifest, mk, mv);
+    } })));
   }
   if (m.manifest.linkage) {
     d.append(h('label', { class: 'row' }, 'Door angle (°)', h('input', { type: 'range', min: 0, max: m.manifest.linkage.hold_open_deg, step: 0.5, value: 0, oninput: (e: Event) => poseCloser(m.scene, m.manifest, Number((e.target as HTMLInputElement).value)) })));
@@ -639,7 +644,7 @@ function documentSettings(s: HTMLElement) {
 async function loadSeedModels() {
   const pick = (re: RegExp) => Object.keys(PREBUILT).find((n) => re.test(n));
   const get = async (re: RegExp) => { const n = pick(re); return n ? loadModel(n) : undefined; };
-  MODELS = { hinge: await get(/TA2714-4\.5x4\.5/), lever: await get(/LNL_Lever_RH/), closer: await get(/351-CPS/), kick: await get(/K1050/), threshold: await get(/171A-36/) };
+  MODELS = { hinge: await get(/TA2714-4\.5x4\.5/), lever: await get(/LNL_Lever_RH/), closer: await get(/351-CPS/), kick: await get(/K1050/), threshold: await get(/171A-36/), exit: await get(/^Sargent_8800-F_ExitDevice/), exitTrim: await get(/P700WEx-LNL_Trim/) };
 }
 
 renderTabs();

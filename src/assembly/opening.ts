@@ -7,10 +7,10 @@ import { frameProfile } from '../parts/frame_hm';
 import { boxMM } from '../core/geom';
 import { HINGE_SIZES } from '../parts/hinge_mckinney_ta2714';
 import type { LoadedModel } from '../models/types';
-import { b2t, poseCloser, nn } from '../models/motion';
+import { b2t, poseCloser, nn, applyMotion } from '../models/motion';
 
 /** Blender-built models to use in place of the placeholder geometry (loaded by the caller). */
-export type ModelSet = Partial<Record<'hinge' | 'lever' | 'closer' | 'kick' | 'threshold', LoadedModel>>;
+export type ModelSet = Partial<Record<'hinge' | 'lever' | 'closer' | 'kick' | 'threshold' | 'exit' | 'exitTrim', LoadedModel>>;
 const cl = (m: LoadedModel) => { const c = m.scene.clone(true); c.traverse((o) => { o.userData = { ...o.userData, basePos: o.position.clone(), baseQuat: o.quaternion.clone() }; }); return c; };
 function tagPart(o: THREE.Object3D, id: string, role: string) { o.userData.partId = id; o.userData.role = role; o.traverse((c) => { c.userData.partId ??= id; }); }
 
@@ -180,6 +180,29 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
     const er = add(spec.exit.id, { ...spec.exit.params, doorW: W }, 'exit');
     er.built.root.position.set(inch(W), inch(RULES.exitCL.v - undercut), inch(-T / 2));
     doorLocal.add(er.built.root);
+    if (models.exit) {
+      // Blender exit device (exit-device-creator). Built RHR; this door is hinged at x=0 with the push side at -z,
+      // which is the mirror hand, so the model is mirrored in z. x=0 = chassis centreline (backset from lock edge),
+      // z=0 = latch centreline, device projects from the inside face.
+      const man = models.exit.manifest as { model?: string } & typeof models.exit.manifest;
+      const model = String(man.model ?? '');
+      const backset = /89|83|87|86|84/.test(model) ? 2.75 : /85/.test(model) ? 1.0 : 2.25;
+      const latchAFF = model.startsWith('PE') || model.startsWith('NB-PE') ? 39.625 : 41.0;
+      const m = cl(models.exit); tagPart(m, spec.exit.id, 'exit');
+      m.userData.manifest = models.exit.manifest; m.userData.noClash = true;
+      m.scale.z = -1; m.position.set(inch(W - backset), inch(latchAFF - undercut), inch(-T / 2));
+      doorLocal.remove(er.built.root); doorLocal.add(m);
+      const em = models.exit.manifest;
+      parts[parts.length - 1].built = { root: m, anchors: {}, actuate: (a: string, t: number) => { if (a === 'push') { applyMotion(m, em, 'push', t * 0.5); applyMotion(m, em, 'latch', t * 0.75); } } } as BuiltPart;
+      notes.push(`Exit device shown from the Blender ${model} model (exit-device-creator), mirrored for this hand. Latch centreline ${latchAFF}" AFF (${model.startsWith('PE') ? 'skill' : 'ASSUMPTION for 80 Series rim'}).`);
+      if (models.exitTrim) {
+        const t = cl(models.exitTrim); tagPart(t, 'SAR_P700_WEx', 'exit trim'); t.userData.manifest = models.exitTrim.manifest; t.userData.noClash = true;
+        t.scale.z = -1; t.position.set(inch(W - backset), inch(latchAFF - undercut), inch(T / 2));
+        doorLocal.add(t);
+        const tm = models.exitTrim.manifest;
+        parts.push({ def: 'SAR_P700_WEx', built: { root: t, anchors: {}, actuate: (a: string, k: number) => { if (a === 'lever') applyMotion(t, tm, 'lever', k * 45); } } as BuiltPart, params: {}, role: 'exit trim' });
+      }
+    }
     const S = 0.625;
     const rs = add('SAR_80_RimStrike', {}, 'rim strike');
     rs.built.root.position.set(inch(Wo - S), inch(RULES.exitCL.v), 0);
@@ -303,6 +326,7 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
         if (action === 'lever' && p.role === 'lock') p.built.actuate?.('lever', t);
         if (action === 'deadbolt' && p.role === 'lock') p.built.actuate?.('deadbolt', t);
         if (action === 'push' && p.role === 'exit') p.built.actuate?.('push', t);
+        if (action === 'lever' && p.role === 'exit trim') p.built.actuate?.('lever', t);
       }
     },
   };

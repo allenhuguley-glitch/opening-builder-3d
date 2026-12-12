@@ -66,6 +66,73 @@ const S10X_FN = [
 ].map(([code, label]) => ({ code, label }));
 const LEVERS = ['A', 'B', 'E', 'F', 'J', 'L', 'P', 'W'].map((code) => ({ code, label: `${code} lever` }));
 
+
+// ---- SARGENT 80 / PE80 exit devices (exit-device-creator skill). One series per device family.
+// Function digits and the rail-size letter after them follow the skill's sample "PE8813F"; seed list, confirm.
+const EXIT_FAMILIES: [string, string, string, string[]][] = [
+  ['PE88', 'PE8800', 'PE80 rim, wide stile', ['04', '10', '13', '15', '16']],
+  ['PE85', 'PE8500', 'PE80 rim, narrow stile', ['04', '10', '13', '15', '16']],
+  ['88', '8800', '80 Series rim, wide stile', ['04', '10', '13', '15', '16']],
+  ['85', '8500', '80 Series rim, narrow stile', ['04', '10', '13', '15', '16']],
+  ['PE89', 'PE8900', 'PE80 mortise', ['04', '10', '13', '15', '16']],
+  ['PE83', 'PE8300', 'PE80 mortise, narrow stile', ['04', '10', '13', '15', '16']],
+  ['89', '8900', '80 Series mortise', ['04', '10', '13', '15', '16']],
+  ['83', '8300', '80 Series mortise, narrow stile', ['04', '10', '13', '15', '16']],
+  ['PE87', 'PE8700', 'PE80 surface vertical rod', ['04', '10', '13', '15', '16']],
+  ['NB-PE87', 'NB-PE8700', 'PE80 surface vertical rod, less bottom rod', ['04', '10', '13', '15', '16']],
+  ['87', '8700', '80 Series surface vertical rod', ['04', '10', '13', '15', '16']],
+  ['NB-87', 'NB-8700', '80 Series surface vertical rod, less bottom rod', ['04', '10', '13', '15', '16']],
+  ['PE86', 'PE8600', 'PE80 concealed vertical rod', ['04', '10', '13', '15', '16']],
+  ['NB-PE86', 'NB-PE8600', 'PE80 concealed vertical rod, less bottom rod', ['04', '10', '13', '15', '16']],
+  ['PE84', 'PE8400', 'PE80 concealed vertical rod, narrow stile', ['04', '10', '13', '15', '16']],
+  ['NB-PE84', 'NB-PE8400', 'PE80 concealed vertical rod, narrow stile, less bottom rod', ['04', '10', '13', '15', '16']],
+  ['86', '8600', '80 Series concealed vertical rod', ['04', '10', '13', '15', '16']],
+  ['NB-86', 'NB-8600', '80 Series concealed vertical rod, less bottom rod', ['04', '10', '13', '15', '16']],
+  ['84', '8400', '80 Series concealed vertical rod, narrow stile', ['04', '10', '13', '15', '16']],
+  ['NB-84', 'NB-8400', '80 Series concealed vertical rod, narrow stile, less bottom rod', ['04', '10', '13', '15', '16']],
+];
+const EXIT_FN: Record<string, string> = { '04': 'Night latch', '10': 'Exit only', '13': 'Key retracts / locks trim', '15': 'Passage', '16': 'Key outside unlocks' };
+const RAIL_SIZES = [{ code: 'E', label: 'E (32" door)' }, { code: 'F', label: 'F (36" door)' }, { code: 'J', label: 'J (42" door)' }, { code: 'G', label: 'G (48" door)' }];
+const EXIT_SERIES: Series[] = EXIT_FAMILIES.map(([prefix, model, desc, fns]) => ({
+  id: `Sargent_${model}`.replace(/\W+/g, '_'), manufacturer: 'Sargent', series: model, category: 'Exit devices', description: `${desc} exit device (device only; trim is its own part)`,
+  format: '{fire}' + prefix + '{function}{rail} {finish}',
+  options: [
+    { key: 'fire', label: 'Fire rated', values: [{ code: '', label: 'No' }, { code: '12-', label: 'Fire exit hardware (12-)' }], optional: true },
+    { key: 'function', label: 'Function', values: fns.map((code) => ({ code, label: EXIT_FN[code] })) },
+    { key: 'rail', label: 'Rail size', values: RAIL_SIZES },
+    { key: 'finish', label: 'Finish', values: F(['10B', '26D', '32D', 'BSP']) },
+  ],
+  source: 'Sargent PE80 / 80 Series catalog (rail sizes p.73); models from the exit-device-creator skill. Function list is a seed list, confirm.', verified: false,
+  model: (o) => ({ family: 'exit_80', kind: 'device', model, rail: o.rail, hand: 'RHR', finish: blenderFinish(o.finish),
+    name: `Sargent_${model}-${o.rail}_ExitDevice_RHR_v01`, part_number: '' }),
+}));
+const EXIT_TRIM: Series = {
+  id: 'Sargent_P700_WEx', manufacturer: 'Sargent', series: 'P700 WEx trim', category: 'Exit devices', description: 'Exit device lever trim, P700 escutcheon (outside trim, its own part)',
+  format: 'ET{lever} P700 WEx {finish}',
+  options: [{ key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: F(['10B', '26D', '32D', 'BSP']) }],
+  source: 'Sargent PE80 / 80 Series catalog p.74 (P700 trim); exit-device-creator skill', verified: false,
+  model: (o) => o.lever === 'L'
+    ? { family: 'exit_80', kind: 'trim', lever: 'LNL', hand: 'RHR', finish: blenderFinish(o.finish), name: 'Sargent_P700WEx-LNL_Trim_RHR_v01', part_number: '' }
+    : `Only the L lever is in the program's lever-creator data so far; lever ${o.lever} needs its cut sheet.`,
+};
+
+
+// ---- Corbin Russwin DC8000 surface closer (surface-closer-creator skill, catalog 45528 06/26). Seed list, confirm.
+const DC8000: Series = {
+  id: 'CR_DC8000', manufacturer: 'Corbin Russwin', series: 'DC8000', category: 'Closers', description: 'Surface closer, regular / parallel / top jamb mounting',
+  format: '{model} {arm} {finish}',
+  options: [
+    { key: 'model', label: 'Mounting', values: [{ code: 'DC8200', label: 'Regular arm' }, { code: 'DC8210', label: 'Parallel arm' }, { code: 'DC8220', label: 'Top jamb' }] },
+    { key: 'arm', label: 'Arm', values: [{ code: '688F95', label: 'Standard arm' }, { code: '688F77', label: 'Hold-open arm' }] },
+    { key: 'finish', label: 'Finish', values: F(['689', '690', '691', '693', '695', '696']) },
+  ],
+  source: 'Corbin Russwin DC8000 catalog 45528 06/26 (surface-closer-creator skill)', verified: false,
+  model: (o) => {
+    const mount = ({ DC8200: 'regular', DC8210: 'parallel', DC8220: 'topjamb' } as Record<string, string>)[o.model];
+    return { family: 'closer_dc8000', mount, arm: o.arm, finish: '689', name: `CorbinRusswin_${o.model}-${o.arm}_Closer_NA_v01`, part_number: '' };
+  },
+};
+
 export const SERIES: Series[] = [
   hingeSeries('McKinney', 'TA2714', 'A8112', 'Steel, 5 knuckle, 2 ball bearing, standard weight, full mortise', HINGE_STEEL_FIN),
   hingeSeries('McKinney', 'T2714', 'A8133', 'Steel, 5 knuckle, plain bearing, standard weight, full mortise', HINGE_STEEL_FIN),
@@ -95,17 +162,9 @@ export const SERIES: Series[] = [
     source: 'Sargent 10X Line catalog — seed list, confirm', verified: false,
     model: () => '10X chassis and L rose are not built in Blender yet. Load the 10X template / parts manual.',
   },
-  {
-    id: 'Sargent_80_8800', manufacturer: 'Sargent', series: '80 Series 8800 rim', category: 'Exit devices', description: 'Rim exit device, ET lever trim',
-    format: '{fire}{function} ET{lever} {finish}',
-    options: [
-      { key: 'fire', label: 'Fire rated', values: [{ code: '', label: 'No' }, { code: '12-', label: 'Fire exit hardware (12-)' }], optional: true },
-      { key: 'function', label: 'Function', values: [['8804', 'Night latch'], ['8810', 'Exit only'], ['8813', 'Key retracts / locks trim'], ['8815', 'Passage'], ['8816', 'Key outside unlocks']].map(([code, label]) => ({ code, label })) },
-      { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: F(['10B', '26D', '32D', 'BSP']) },
-    ],
-    source: 'Sargent PE80 / 80 Series catalog (P700 trim p.74, exit L lever p.78) — seed list, confirm', verified: false,
-    model: () => 'Exit device not built to spec yet: needs the 80 Series parts manual (exit device creator).',
-  },
+  ...EXIT_SERIES,
+  EXIT_TRIM,
+  DC8000,
   {
     id: 'Sargent_351', manufacturer: 'Sargent', series: '351', category: 'Closers', description: 'Surface closer',
     format: '351 {arm} {finish}',

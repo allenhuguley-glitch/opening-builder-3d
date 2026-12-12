@@ -31,7 +31,28 @@ export function components(scene: THREE.Object3D) {
 export function applyMotion(scene: THREE.Object3D, manifest: Manifest, motion: string, deg: number) {
   const m = manifest.motions?.[motion]; if (!m) return;
   const axis = b2t(m.axis).normalize();
-  const origin = b2t(m.origin);
+  if (m.type === 'pose' && manifest.poses) {   // interpolate the skill's solved placements
+    const P = manifest.poses; const d = P.deg;
+    let i = 0; while (i < d.length - 2 && d[i + 1] <= deg) i++;
+    const f = d.length > 1 ? Math.max(0, Math.min(1, (deg - d[i]) / (d[i + 1] - d[i]))) : 0;
+    const byName = new Map(Object.entries(P.parts).map(([k, v]) => [nn(k), v]));
+    scene.traverse((o) => {
+      const t = byName.get(o.name); if (!t || !o.userData.basePos) return;
+      const a = t[i], b = t[Math.min(i + 1, t.length - 1)];
+      const L = a.map((x, k) => x + (b[k] - x) * f);
+      o.position.copy(b2t([L[0], L[1], L[2]]));
+      o.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), L[3]);
+    });
+    return;
+  }
+  if (m.type === 'translate') {   // deg is inches of travel here (push pad stroke, latch retraction)
+    scene.traverse((o) => {
+      if (o.userData.obm_moving !== motion || !o.userData.basePos) return;
+      o.position.copy(o.userData.basePos as THREE.Vector3).addScaledVector(axis, deg * IN);
+    });
+    return;
+  }
+  const origin = b2t(m.origin ?? [0, 0, 0]);
   let sign = 1;
   if (motion === 'swing') sign = -1;
   const q = new THREE.Quaternion().setFromAxisAngle(axis, THREE.MathUtils.degToRad(deg) * sign);

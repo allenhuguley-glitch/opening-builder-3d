@@ -7,6 +7,10 @@ JOBS = [
     {"family": "lever_trim", "lever": "L", "rose": "LN", "hand": "RH", "part_number": "LNL 26D (trim)", "finish": "US26D", "name": "Sargent_LNL_Lever_RH_v01"},
     {"family": "closer_351", "part_number": "351 CPS EN", "finish": "EN", "hold_open": 105, "name": "Sargent_351-CPS_Closer_NA_v01"},
     {"family": "plate", "height": 10, "width": 34, "part_number": "K1050 10 x 34 US32D", "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v01"},
+    {"family": "exit_80", "kind": "device", "model": "8800", "rail": "F", "hand": "RHR", "part_number": "8804F 32D", "finish": "US32D", "name": "Sargent_8800-F_ExitDevice_RHR_v01"},
+    {"family": "exit_80", "kind": "device", "model": "PE8800", "rail": "F", "hand": "RHR", "part_number": "PE8804F 32D", "finish": "US32D", "name": "Sargent_PE8800-F_ExitDevice_RHR_v01"},
+    {"family": "exit_80", "kind": "trim", "lever": "LNL", "hand": "RHR", "part_number": "ETL P700 WEx 32D", "finish": "US32D", "name": "Sargent_P700WEx-LNL_Trim_RHR_v01"},
+    {"family": "closer_dc8000", "mount": "parallel", "arm": "688F95", "part_number": "DC8210 688F95 689", "finish": "689", "name": "CorbinRusswin_DC8210-688F95_Closer_NA_v01"},
     {"family": "threshold", "length": 36, "part_number": "171A x 36", "finish": "689", "name": "Pemko_171A-36_Threshold_NA_v01"},
 ]
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "models")

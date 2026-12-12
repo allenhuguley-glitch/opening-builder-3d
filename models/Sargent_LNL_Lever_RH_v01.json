@@ -5,7 +5,7 @@
   "source": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill; Sargent LN rose cut sheet (2\" x 5/16\")",
   "estimates": [
     "shank and bar thickness measured off the plan drawing",
-    "remesh smoothing replaced by bevel",
+    "0.14\" edge radius and return-bend control points (lever-creator)",
     "spindle size"
   ],
   "motions": {
@@ -92,9 +92,9 @@
     "Lever": {
       "non_manifold": 0,
       "dims_in": [
-        4.9998,
-        2.0632,
-        1.1308
+        4.9996,
+        2.0625,
+        1.1377
       ],
       "component": "Lever (L)",
       "item": "2"

@@ -92,12 +92,20 @@ export function codeCheck(asm: Assembly): Result[] {
     push({ check: 'Hardware operable without tight grasping (lever)', status: 'PASS', ref: 'ADA 404.2.7 / 309.4' });
   }
   for (const ex of roleNodes(asm, 'exit')) {
-    const pad = ex.getObjectByName('push_pad')!;
+    let pad = ex.getObjectByName('push_pad');
+    if (!pad) ex.traverse((o) => { if (!pad && /Push_?Pad/i.test(o.name)) pad = o; });  // Blender exit device
+    if (!pad) continue;
     const pb = worldBox(pad);
     const y = I(pb.getCenter(new THREE.Vector3()).y);
     push({ check: 'Exit device actuator height 34"–48" AFF', status: y >= 34 && y <= 48 ? 'PASS' : 'FAIL', measured: fmtIn(y), ref: 'IBC 1010.2.9 / ADA 404.2.7' });
     const len = I(pb.max.x - pb.min.x);
     push({ check: 'Actuating portion ≥ half the leaf width', status: len >= W / 2 ? 'PASS' : 'FAIL', expected: `≥ ${fmtIn(W / 2)}`, measured: fmtIn(len), ref: 'IBC 1010.2.9.1' });
+  }
+  for (const tr of roleNodes(asm, 'exit trim')) {
+    let lv: THREE.Object3D | undefined; tr.traverse((o) => { if (!lv && /Lever_Collar/i.test(o.name)) lv = o; });
+    if (!lv) continue;
+    const y = I(worldBox(lv).getCenter(new THREE.Vector3()).y);
+    push({ check: 'Exit trim lever height 34"–48" AFF', status: y >= 34 && y <= 48 ? 'PASS' : 'FAIL', measured: fmtIn(y), ref: 'ADA 404.2.7 / 308' });
   }
   if (asm.spec.occupancy.panicRequired && !roleNodes(asm, 'exit').length)
     push({ check: 'Panic hardware required for this occupancy', status: 'FAIL', ref: 'IBC 1010.2.9' });
