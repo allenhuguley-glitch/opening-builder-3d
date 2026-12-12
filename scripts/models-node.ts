@@ -7,9 +7,9 @@ import type { LoadedModel, Manifest } from '../src/models/types';
 import type { ModelSet } from '../src/assembly/opening';
 
 const DIR = path.join(import.meta.dirname, '..', 'models');
-export async function loadNode(name: string): Promise<LoadedModel> {
-  const buf = fs.readFileSync(path.join(DIR, name + '.glb'));
-  const manifest = JSON.parse(fs.readFileSync(path.join(DIR, name + '.json'), 'utf8')) as Manifest;
+export async function loadNode(name: string, dir = DIR): Promise<LoadedModel> {
+  const buf = fs.readFileSync(path.join(dir, name + '.glb'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8')) as Manifest;
   const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   const g = await new GLTFLoader().parseAsync(ab as ArrayBuffer, '');
   const scene = g.scene as THREE.Group;

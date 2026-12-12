@@ -58,10 +58,10 @@ export const blenderPath = () => localStorage.getItem('obm.blender') ?? '';
 export const setBlenderPath = (p: string) => localStorage.setItem('obm.blender', p);
 
 /** Desktop: run Blender in the background with the bundled build scripts. */
-export async function generate(job: ModelJob): Promise<{ glb: ArrayBuffer; manifest: Manifest }> {
+export async function generate(job: ModelJob, force = false): Promise<{ glb: ArrayBuffer; manifest: Manifest }> {
   if (!isDesktop()) throw new Error('Generating new models needs the desktop app (it runs Blender on this computer). The browser version shows prebuilt models only.');
   const { invoke } = await import('@tauri-apps/api/core');
-  const r = await invoke<{ glb_path: string; manifest: string }>('generate_model', { job: JSON.stringify(job), name: job.name, blender: blenderPath() || null });
+  const r = await invoke<{ glb_path: string; manifest: string }>('generate_model', { job: JSON.stringify(job), name: job.name, blender: blenderPath() || null, force });
   const { readFile } = await import('@tauri-apps/plugin-fs');
   const bytes = await readFile(r.glb_path);
   return { glb: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, manifest: JSON.parse(r.manifest) };
@@ -74,3 +74,12 @@ export async function findBlender(): Promise<string> {
 }
 
 export { b2t, explode, components, applyMotion, elbow, poseCloser } from './motion';
+
+/** Build again in Blender even if a cached copy exists (used after the document reader changes values). */
+export async function buildFresh(job: ModelJob): Promise<LoadedModel> {
+  const { glb, manifest } = await generate(job, true);
+  const g = await loader.parseAsync(glb, '');
+  const lm: LoadedModel = { name: job.name, scene: prepare(g.scene as THREE.Group), manifest, origin: 'generated' };
+  cache.set(job.name, lm);
+  return { ...lm, scene: cloneModel(lm.scene) };
+}

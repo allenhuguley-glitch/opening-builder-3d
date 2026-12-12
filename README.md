@@ -54,3 +54,12 @@ npm run models         # rebuild the prebuilt Blender models (needs Python 3.13 
 Pushing to `main` runs the validators and builds the Mac and Windows installers. Pushing a tag like `v0.2.0` also makes a draft Release.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) to add parts, rules and validators.
+
+## Generate 3D model (v0.3.0)
+For a part number with no model, the program finds the documents and builds it:
+1. Document index: built-in template links, the user's Master Document Index (any HTML file; links are read from the file text), the user's folder of saved PDFs (`scan_pdfs` / `read_doc` Rust commands, read only).
+2. Web search on the manufacturer's own sites (native HTTP: Bing RSS, then DuckDuckGo HTML) when the template is missing. "Search in browser" opens the same search in the system browser; "Add a document" reads a PDF the user has.
+3. PDF text with positions (pdf.js), grouped into lines; dimension numbers parsed (fractions, decimals, mm). No AI.
+4. Recipes (`src/research/recipes.ts`) say which document gives which value and how to find it; every value keeps its source (document + page, part number, typed, or estimate).
+5. Blender builds from the values (`job.params`), then the model validator runs. Verified = all required values from documents and every check passes; otherwise Modeled with the estimates listed.
+Recipes so far: 5-knuckle butt hinges, protection plates, thresholds. Other parts: documents are found and saved; their Blender scripts come next.

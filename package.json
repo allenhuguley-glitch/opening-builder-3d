@@ -1,6 +1,6 @@
 {
   "name": "opening-builder",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Opening Builder 3D: door, frame and hardware 3D builder, viewer and validator",
   "scripts": {
     "dev": "vite",
@@ -8,7 +8,7 @@
     "build:web": "vite build --mode single",
     "validate": "tsx scripts/validate-all.ts",
     "selftest": "tsx scripts/validator-selftest.ts",
-    "test": "tsx scripts/validate-all.ts && tsx scripts/validator-selftest.ts && tsx scripts/check-models.ts",
+    "test": "tsx scripts/research-test.ts && tsx scripts/validate-all.ts && tsx scripts/validator-selftest.ts && tsx scripts/check-models.ts",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",

@@ -21,6 +21,14 @@ import { validateModel } from './validate/model';
 import { SERIES, modelFor, type CatalogItem } from './catalog/series';
 import { search, addImported, importedItems, clearImported, seedItems } from './catalog/store';
 import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
+import type { ModelJob } from './models/types';
+import { buildFresh } from './models/library';
+import { research, refreshSources, settings, addHandedDoc, type Research, type Step } from './research/pipeline';
+import { recipeFor, statusOf } from './research/recipes';
+import { resultFor, saveResult } from './research/results';
+import { openSearchInBrowser } from './research/search';
+import { nums } from './research/read';
+const parseIn = (t: string) => nums(t)[0]?.v ?? NaN;
 
 registerBuiltins();
 loadSavedScripts();
@@ -410,9 +418,10 @@ function sideHelp(s: HTMLElement) {
   s.innerHTML = `<h2>How to use</h2>
   <h3>Mouse</h3><div>Left-drag orbit · right-drag pan · wheel zoom · click to select · double-click to operate (door swings, lever turns, bar pushes)</div>
   <h3>Keyboard</h3><div>W A S D move · Q / E down / up · arrows orbit · + / − zoom · Shift = faster<br>I isometric · X x-ray (see inside door and lock case) · M measure two points · F frame selection<br>O open/close door · L operate lever or exit bar · R rotate placed opening · 1–6 front, back, left, right, top, iso · Esc clear</div>
+  <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.1.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.3.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -467,6 +476,13 @@ function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
 }
 
 // ---------- Catalog (part numbers) ----------
+function badgeFor(it: CatalogItem, j: ModelJob | string) {
+  const r = resultFor(it.manufacturer, it.pn);
+  if (r) return h('span', { class: 'badge ' + (r.status === 'Verified' ? 'PASS' : 'WARN') }, '3D');
+  if (typeof j !== 'string') return h('span', { class: 'badge PASS' }, '3D');
+  if (recipeFor(it)) return h('span', { class: 'badge INFO' }, 'can build');
+  return null;
+}
 let catQuery = '', catMfr = '', catCat = '', catSel: CatalogItem | null = null, catPage = 0;
 function sideCatalog(s: HTMLElement) {
   const all = seedItems().length + importedItems().length;
@@ -482,11 +498,11 @@ function sideCatalog(s: HTMLElement) {
     const res = search(catQuery, catMfr, catCat);
     list.innerHTML = '';
     const per = 60, pages = Math.max(1, Math.ceil(res.length / per)); catPage = Math.min(catPage, pages - 1);
-    list.append(h('div', { class: 'muted' }, `${res.length.toLocaleString()} found. Click one with a green 3D tag to get the Generate 3D model button.`));
+    list.append(h('div', { class: 'muted' }, `${res.length.toLocaleString()} found. Green 3D = model ready or Verified. Orange 3D = built with estimates. "can build" = Generate finds the documents and builds it. No tag = documents only for now.`));
     for (const it of res.slice(catPage * per, catPage * per + per)) {
       const j = modelFor(it);
       list.append(h('div', { class: 'item' + (catSel?.pn === it.pn && catSel.manufacturer === it.manufacturer ? ' on' : ''), onclick: () => { catSel = it; renderSide(); } },
-        h('div', {}, h('strong', {}, it.pn), ' ', h('span', { class: 'badge' }, it.manufacturer), typeof j !== 'string' ? h('span', { class: 'badge PASS' }, '3D') : null, it.imported ? h('span', { class: 'badge' }, 'imported') : null),
+        h('div', {}, h('strong', {}, it.pn), ' ', h('span', { class: 'badge' }, it.manufacturer), badgeFor(it, j), it.imported ? h('span', { class: 'badge' }, 'imported') : null),
         h('div', { class: 'muted' }, it.description)));
     }
     if (pages > 1) list.append(h('div', { class: 'btns' }, h('button', { onclick: () => { catPage = Math.max(0, catPage - 1); draw(); } }, '◀'), `page ${catPage + 1} of ${pages}`, h('button', { onclick: () => { catPage = Math.min(pages - 1, catPage + 1); draw(); } }, '▶')));
@@ -508,6 +524,7 @@ function sideCatalog(s: HTMLElement) {
       } catch (e) { out.className = 'FAIL'; out.textContent = String(e); }
     } }, 'Import file'),
     importedItems().length > 0 && h('button', { onclick: () => { clearImported(); renderSide(); } }, 'Clear imported')), out);
+  documentSettings(s);
   s.append(h('h3', {}, 'Blender'));
   const bp = h('input', { value: blenderPath(), placeholder: 'Auto-detect', style: 'width:100%' }) as HTMLInputElement;
   const bs = h('div', { class: 'muted' }, isDesktop() ? '' : 'The browser version cannot run Blender; use the desktop app to generate new models.');
@@ -517,19 +534,106 @@ function sideCatalog(s: HTMLElement) {
 }
 function catalogDetail(it: CatalogItem) {
   const j = modelFor(it);
+  const done = resultFor(it.manufacturer, it.pn);
   const d = h('div', { style: 'border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;background:#fafbfc' });
   d.append(h('div', {}, h('strong', {}, it.pn), ' · ', it.manufacturer, ' ', it.series), h('div', { class: 'muted' }, it.description));
   d.append(h('div', { class: it.verified ? 'PASS' : 'WARN' }, it.verified ? 'Options verified against catalog' : `Source: ${it.source} (not yet verified)`));
-  if (typeof j === 'string') d.append(h('div', { class: 'INFO' }, j));
-  else {
+  const showJob = async (job: ModelJob, b: HTMLButtonElement) => {
+    b.disabled = true; b.textContent = 'Loading…';
+    try { const m = await loadModel(job.name, job); if (m.origin === 'generated') generated[job.name] = m; showModel(m); tab = 'Library'; renderTabs(); renderSide(); }
+    catch (er) { say(String(er), 8000); b.disabled = false; b.textContent = 'Show 3D model'; }
+  };
+  if (typeof j !== 'string' && !done) {
     const exists = PREBUILT[j.name] || generated[j.name];
     d.append(h('div', { class: 'btns' }, h('button', { class: 'primary', onclick: async (e: Event) => {
       const b = e.target as HTMLButtonElement; b.disabled = true; b.textContent = exists ? 'Loading…' : 'Blender is building…';
       try { const m = await loadModel(j.name, j); if (m.origin === 'generated') generated[j.name] = m; showModel(m); tab = 'Library'; renderTabs(); renderSide(); }
       catch (er) { say(String(er), 8000); b.disabled = false; b.textContent = 'Generate 3D model'; }
     } }, exists ? 'Show 3D model' : 'Generate 3D model'), h('span', { class: 'muted' }, j.name)));
+    return d;
   }
+  if (done) {
+    d.append(h('div', { class: done.status === 'Verified' ? 'PASS' : 'WARN' }, `${done.status}: built ${new Date(done.date).toLocaleString()} · checks ${done.checks.pass} pass, ${done.checks.fail} fail`),
+      h('div', { class: 'btns' }, h('button', { class: 'primary', onclick: (e: Event) => showJob(done.job, e.target as HTMLButtonElement) }, 'Show 3D model'),
+        h('button', { onclick: () => startResearch(it) }, 'Find documents again')));
+  } else {
+    if (!(rs && rs.pn === it.pn)) d.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs?.busy, onclick: () => startResearch(it) }, 'Generate 3D model'),
+      h('span', { class: 'muted' }, recipeFor(it) ? 'finds the documents, reads the dimensions, then builds in Blender' : `finds and saves the documents (no Blender script for ${it.category.toLowerCase()} yet)`)));
+  }
+  if (rs && rs.pn === it.pn) d.append(researchPanel(it));
   return d;
+}
+
+// ---------- Generate 3D model: find documents, read dimensions, review, build, validate ----------
+let rs: { pn: string; steps: Step[]; res?: Research; busy: boolean; built?: string; error?: string } | null = null;
+async function startResearch(it: CatalogItem) {
+  rs = { pn: it.pn, steps: [], busy: true }; renderSide();
+  try { rs.res = await research(it, (st) => { if (rs) { rs.steps = st; renderSide(); } }); }
+  catch (e) { rs.error = String(e); }
+  rs.busy = false; renderSide();
+}
+const FROM_CLASS: Record<string, string> = { document: 'PASS', you: 'PASS', 'part number': 'PASS', 'approved model': 'INFO', estimate: 'WARN' };
+function researchPanel(it: CatalogItem) {
+  const p = h('div', { style: 'margin-top:8px' });
+  const icon: Record<Step['state'], string> = { wait: '○', run: '…', ok: '✓', warn: '!', fail: '✗' };
+  for (const st of rs!.steps) p.append(h('div', { class: st.state === 'ok' ? 'PASS' : st.state === 'warn' ? 'WARN' : st.state === 'fail' ? 'FAIL' : 'muted' }, `${icon[st.state]} ${st.name}${st.note ? ' · ' + st.note : ''}`));
+  if (rs!.error) p.append(h('div', { class: 'FAIL' }, rs!.error));
+  const r = rs!.res; if (!r) return p;
+  p.append(h('h3', {}, 'Documents'));
+  if (!r.docs.length) p.append(h('div', { class: 'WARN' }, 'No documents found yet. Set your Master Document Index or saved-copies folder below, turn on web search, or add a PDF you have.'));
+  for (const x of r.read) p.append(h('div', {}, h('span', { class: x.pages ? 'PASS' : 'FAIL' }, x.pages ? '✓ ' : '✗ '), h('a', { href: x.doc.url.startsWith('http') ? x.doc.url : '#', target: '_blank', rel: 'noopener' }, x.doc.title.slice(0, 90)),
+    h('span', { class: 'muted' }, ` · ${x.doc.kind} · ${x.doc.from}${x.pages ? ` · ${x.pages} pages` : ''}${x.error ? ' · ' + x.error.slice(0, 120) : ''}`)));
+  r.log.forEach((l) => p.append(h('div', { class: 'muted' }, l)));
+  const q = r.recipe?.queries(it)[0] ?? `${it.manufacturer} ${it.pn.split(' ')[0]} parts manual pdf`;
+  p.append(h('div', { class: 'btns' },
+    h('button', { onclick: async () => { const f = await pickFile('.pdf,.html,.htm'); if (!f) return; addHandedDoc(it, f.name, await f.arrayBuffer()); startResearch(it); } }, 'Add a document'),
+    h('button', { onclick: () => openSearchInBrowser(q) }, 'Search in browser')));
+  if (!r.recipe) { p.append(h('div', { class: 'INFO' }, `The documents are saved in the program's library. The Blender script for ${it.category.toLowerCase()} is not written yet, so no model is built for this part.`)); return p; }
+  p.append(h('h3', {}, 'Dimensions'), h('div', { class: 'muted' }, 'Green came from a document or the part number. Orange is an estimate: type the value from the template to replace it. A model is Verified only when no required value is an estimate.'));
+  const t = h('div', {});
+  for (const v of r.vals) {
+    if (typeof v.value === 'boolean') { t.append(h('div', { style: 'margin:4px 0' }, h('strong', {}, v.label + ': '), v.value ? 'yes' : 'no', h('div', { class: 'muted', style: 'font-size:11px' }, v.where ?? v.from))); continue; }
+    const txt = Array.isArray(v.value) ? v.value.map((x) => x.map((n) => +n.toFixed(4)).join(', ')).join(';  ') : v.value === null ? '' : String(+(+v.value).toFixed(4));
+    const inp = h('input', { value: txt, style: `width:${Array.isArray(v.value) ? '100%' : '90px'};box-sizing:border-box` }) as HTMLInputElement;
+    inp.onchange = () => {
+      if (Array.isArray(v.value)) v.value = inp.value.split(';').map((pr) => pr.split(',').map((n) => parseIn(n.trim()))).filter((pr) => pr.length === 2 && pr.every(Number.isFinite));
+      else { const n = parseIn(inp.value); if (Number.isFinite(n)) v.value = n; }
+      v.from = 'you'; v.where = 'typed from the document'; renderSide();
+    };
+    const cands = v.candidates && v.candidates.length > 1 ? ` (also seen: ${[...new Set(v.candidates.slice(1, 4).map((c) => +c.v.toFixed(4)))].join(', ')})` : '';
+    t.append(h('div', { style: 'margin:6px 0' }, h('div', {}, h('strong', {}, v.label + (v.required ? ' *' : '')), Array.isArray(v.value) ? h('span', { class: 'muted' }, ' (top, edge; …)') : ' (in)'), inp,
+      h('div', { class: FROM_CLASS[v.from], style: 'font-size:11px;font-weight:400' }, `${v.from}${v.where ? ': ' + v.where : ''}${cands}`)));
+  }
+  p.append(t);
+  const out = h('div', {});
+  p.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs!.busy, onclick: async (e: Event) => {
+    const b = e.target as HTMLButtonElement; b.disabled = true; b.textContent = 'Blender is building…';
+    try {
+      const job = r.recipe!.job(r.vals, it);
+      job.doc_source = r.vals.filter((v) => v.from === 'document' || v.from === 'you').map((v) => `${v.label}: ${v.where}`).join('; ') || 'no manufacturer document read';
+      job.doc_estimates = r.vals.filter((v) => v.from === 'estimate').map((v) => `${v.label}: ${v.where ?? 'estimate'}`);
+      const m = await buildFresh(job); generated[job.name] = m;
+      const checks = validateModel(m);
+      const c = { pass: checks.filter((x) => x.status === 'PASS').length, fail: checks.filter((x) => x.status === 'FAIL').length, warn: checks.filter((x) => x.status === 'WARN').length };
+      const status = statusOf(r.vals, c.fail === 0);
+      saveResult({ pn: it.pn, manufacturer: it.manufacturer, name: job.name, status, date: new Date().toISOString(), job, docs: r.read.filter((x) => x.pages).map((x) => ({ title: x.doc.title, url: x.doc.url, from: x.doc.from })), vals: r.vals, checks: c });
+      lastResults = checks; rs = null; showModel(m); tab = 'Library'; renderTabs(); renderSide();
+      say(`${status}: ${c.pass} checks pass, ${c.fail} fail`, 6000);
+    } catch (er) { out.className = 'FAIL'; out.textContent = String(er); b.disabled = false; b.textContent = 'Build in Blender'; }
+  } }, 'Build in Blender'), out));
+  return p;
+}
+function documentSettings(s: HTMLElement) {
+  s.append(h('h3', {}, 'Where to find documents'), h('div', { class: 'muted' }, 'Generate 3D model looks here first, then on the manufacturer sites. Paths are on this computer, e.g. your Dropbox "Claude Master" folder.'));
+  const mi = h('input', { value: settings.indexFile, placeholder: 'Master Document Index.html (full path)', style: 'width:100%' }) as HTMLInputElement;
+  const lf = h('input', { value: settings.localFolder, placeholder: 'Folder of saved PDFs, e.g. _MDI Local Copies', style: 'width:100%' }) as HTMLInputElement;
+  const ws = h('input', { type: 'checkbox' }) as HTMLInputElement; ws.checked = settings.webSearch;
+  const st = h('div', { class: 'muted' });
+  s.append(h('div', {}, 'Your document index'), mi, h('div', {}, 'Your saved copies'), lf, h('label', { class: 'row' }, ws, ' Search manufacturer sites on the web when nothing is saved'),
+    h('div', { class: 'btns' }, h('button', { onclick: async () => {
+      settings.indexFile = mi.value.trim(); settings.localFolder = lf.value.trim(); settings.webSearch = ws.checked;
+      st.textContent = 'Reading…'; try { st.className = 'PASS'; st.textContent = await refreshSources(); } catch (e) { st.className = 'FAIL'; st.textContent = String(e); }
+    } }, 'Save and read')), st);
 }
 
 async function loadSeedModels() {

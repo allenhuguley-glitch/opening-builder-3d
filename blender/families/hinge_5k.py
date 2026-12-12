@@ -33,7 +33,11 @@ def stack(s):
 
 
 def build(job):
-    s = SPECS[job["spec"]]
+    # A spec found by the program's document reader arrives in job["params"]; otherwise use the approved table.
+    s = dict(SPECS.get(job.get("spec"), {}))
+    s.update({k: v for k, v in (job.get("params") or {}).items() if v is not None})
+    s.setdefault("source", "document reader"); s.setdefault("estimates", [])
+    s["holes"] = [tuple(h) for h in s["holes"]]
     pn = job.get("part_number", "")
     H, W, T, G = s["H"], s["W"], s["T"], s["gap"]
     R = s["D"] / 2; RP = s["pin_r"]; RI = RP + 0.003; NECK = W / 2 - s["S"]

@@ -54,12 +54,12 @@ struct Generated { glb_path: String, manifest: String }
 /// Run Blender in the background with the bundled build scripts. Output is cached per model name in
 /// <AppData>/models/<name>/ (.blend, .glb, .json); an existing model is returned without rebuilding.
 #[tauri::command]
-async fn generate_model(app: tauri::AppHandle, job: String, name: String, blender: Option<String>) -> Result<Generated, String> {
+async fn generate_model(app: tauri::AppHandle, job: String, name: String, blender: Option<String>, force: Option<bool>) -> Result<Generated, String> {
   let safe: String = name.chars().map(|c| if c.is_ascii_alphanumeric() || "-_.".contains(c) { c } else { '_' }).collect();
   let out_dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("models").join(&safe);
   let glb = out_dir.join(format!("{safe}.glb"));
   let man = out_dir.join(format!("{safe}.json"));
-  if glb.exists() && man.exists() {
+  if glb.exists() && man.exists() && !force.unwrap_or(false) {
     let manifest = std::fs::read_to_string(&man).map_err(|e| e.to_string())?;
     return Ok(Generated { glb_path: glb.display().to_string(), manifest });
   }
@@ -95,13 +95,48 @@ fn run_blender(exe: &Path, script: &Path, job: &Path, out: &Path) -> Result<Stri
   Ok(format!("{}\n{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)))
 }
 
+#[derive(serde::Serialize)]
+struct LocalDoc { path: String, name: String, bytes: u64 }
+
+/// List PDFs under a folder the user chose (their saved copies, e.g. Dropbox "_MDI Local Copies"). Read only.
+#[tauri::command]
+fn scan_pdfs(dir: String) -> Result<Vec<LocalDoc>, String> {
+  fn walk(d: &Path, depth: u32, out: &mut Vec<LocalDoc>) {
+    if depth > 5 || out.len() > 20000 { return; }
+    let Ok(rd) = std::fs::read_dir(d) else { return };
+    for e in rd.flatten() {
+      let p = e.path();
+      if p.is_dir() { walk(&p, depth + 1, out); continue; }
+      let ext = p.extension().and_then(|x| x.to_str()).unwrap_or("").to_ascii_lowercase();
+      if ext == "pdf" || ext == "html" || ext == "htm" {
+        let bytes = e.metadata().map(|m| m.len()).unwrap_or(0);
+        out.push(LocalDoc { path: p.display().to_string(), name: p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), bytes });
+      }
+    }
+  }
+  let root = PathBuf::from(&dir);
+  if !root.is_dir() { return Err(format!("Folder not found: {dir}")); }
+  let mut out = Vec::new();
+  walk(&root, 0, &mut out);
+  Ok(out)
+}
+
+/// Read one document the user pointed at (PDF or their Master Document Index). Read only.
+#[tauri::command]
+fn read_doc(path: String) -> Result<tauri::ipc::Response, String> {
+  let p = PathBuf::from(&path);
+  let ext = p.extension().and_then(|x| x.to_str()).unwrap_or("").to_ascii_lowercase();
+  if !["pdf", "html", "htm", "csv", "txt", "md"].contains(&ext.as_str()) { return Err("Only PDF, HTML, CSV, TXT and MD files are read.".into()); }
+  std::fs::read(&p).map(tauri::ipc::Response::new).map_err(|e| format!("{path}: {e}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_http::init())
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_opener::init())
-    .invoke_handler(tauri::generate_handler![generate_model, find_blender])
+    .invoke_handler(tauri::generate_handler![generate_model, find_blender, scan_pdfs, read_doc])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

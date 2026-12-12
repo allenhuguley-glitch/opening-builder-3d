@@ -11,6 +11,10 @@ outdir = argv[1]
 obm_core.reset()
 fam = importlib.import_module("families." + job["family"])
 manifest = fam.build(job)
+if job.get("doc_source"):
+    manifest["source"] = job["doc_source"]
+if job.get("doc_estimates") is not None:
+    manifest["estimates"] = list(dict.fromkeys(list(manifest.get("estimates", [])) + list(job["doc_estimates"])))
 manifest["job"] = job
 glb = obm_core.export(outdir, job["name"], manifest)
 print("OBM_OK " + glb)
