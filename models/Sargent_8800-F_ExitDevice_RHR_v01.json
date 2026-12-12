@@ -4,12 +4,12 @@
   "model": "8800",
   "rail": "F",
   "hand": "RHR",
-  "source": "exit-device-creator skill (approved Dec 2026): SARGENT 80 Series and PE80 catalog (cover sizes, rail size page 73, trim p74); templates MEDT44_4, MEDT19, MEDT42, MEDT12_5, 1238379, 1238378",
+  "source": "exit-device-creator skill (approved Dec 2026): SARGENT 80 Series and PE80 catalog (cover sizes, rail size page 73, trim p74); templates MEDT44_4, MEDT19, MEDT42, MEDT12_5, 1238379, 1238378; SARGENT 80 Series Parts Manual A8231:M 09/22: rail assembly 68-2695 (p.112-113), chassis 68-4261 (p.48)",
   "estimates": [
-    "pad link is a simplified block standing in for the internal linkage (needs the 80 Series parts manual)",
     "visual model: do not take clearances or hole locations from it",
     "push pad stroke 1/2\" (not from a document)",
     "LH hand is a mirror (skill builds RHR)",
+    "inner parts from the parts manual: part numbers and counts from the manual, sizes and positions proportioned from its drawings (it gives no dimensions)",
     "80 Series push pad 45 degree ends and 1/8\" raised black pad estimated from photos"
   ],
   "motions": {
@@ -88,8 +88,8 @@
         2.1248,
         8.375
       ],
-      "component": "Chassis cover",
-      "item": "4"
+      "component": "Cover 68-0406",
+      "item": "C19"
     },
     "80 Rail": {
       "non_manifold": 0,
@@ -98,8 +98,8 @@
         1.83,
         2.125
       ],
-      "component": "Rail (channel)",
-      "item": "3"
+      "component": "Mounting rail 68-0952",
+      "item": "R3"
     },
     "80 Push Pad": {
       "non_manifold": 0,
@@ -108,18 +108,8 @@
         1.075,
         1.64
       ],
-      "component": "Push pad",
-      "item": "1"
-    },
-    "80 Pad Link": {
-      "non_manifold": 0,
-      "dims_in": [
-        0.34,
-        0.5,
-        1.1
-      ],
-      "component": "Pad link (simplified block, not from a parts manual)",
-      "item": "1d"
+      "component": "Push rail 68-0618",
+      "item": "R15"
     },
     "80 Touchpad Insert": {
       "non_manifold": 0,
@@ -128,8 +118,8 @@
         0.155,
         1.36
       ],
-      "component": "Touchpad insert",
-      "item": "1a"
+      "component": "Touch pad assembly 809",
+      "item": "R14"
     },
     "80 End Cap": {
       "non_manifold": 0,
@@ -148,8 +138,8 @@
         0.02,
         0.3864
       ],
-      "component": "Dogging hex (detail)",
-      "item": "1e"
+      "component": "Lockdown button 68-0583",
+      "item": "R13"
     },
     "80 End Cap Screw -1": {
       "non_manifold": 0,
@@ -178,8 +168,8 @@
         0.9,
         1.1
       ],
-      "component": "Latch bolt",
-      "item": "6"
+      "component": "Standard latchbolt 68-4413",
+      "item": "C5"
     },
     "8800 Cover Screw -3": {
       "non_manifold": 0,
@@ -188,8 +178,8 @@
         0.18,
         0.18
       ],
-      "component": "Chassis cover screw",
-      "item": "4a"
+      "component": "Screw pack 68-3905",
+      "item": "C20"
     },
     "8800 Cover Screw Slot -3": {
       "non_manifold": 0,
@@ -198,8 +188,8 @@
         0.0734,
         0.0734
       ],
-      "component": "Chassis cover screw (detail)",
-      "item": "4a"
+      "component": "Screw pack 68-3905 (detail)",
+      "item": "C20"
     },
     "8800 Cover Screw +3": {
       "non_manifold": 0,
@@ -208,8 +198,8 @@
         0.18,
         0.18
       ],
-      "component": "Chassis cover screw",
-      "item": "4a"
+      "component": "Screw pack 68-3905",
+      "item": "C20"
     },
     "8800 Cover Screw Slot +3": {
       "non_manifold": 0,
@@ -218,8 +208,348 @@
         0.0734,
         0.0734
       ],
-      "component": "Chassis cover screw (detail)",
-      "item": "4a"
+      "component": "Screw pack 68-3905 (detail)",
+      "item": "C20"
+    },
+    "Mounting Rail Insert": {
+      "non_manifold": 0,
+      "dims_in": [
+        9.5523,
+        0.03,
+        1.9
+      ],
+      "component": "Mounting rail insert 68-0549",
+      "item": "R1"
+    },
+    "Insert Screw 0-": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.14,
+        0.375,
+        0.14
+      ],
+      "component": "#6-32 x 3/8 PH FL U'Cut screw 01-1236",
+      "item": "R2"
+    },
+    "Insert Screw 0+": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.14,
+        0.375,
+        0.14
+      ],
+      "component": "#6-32 x 3/8 PH FL U'Cut screw 01-1236",
+      "item": "R2"
+    },
+    "Insert Screw 1-": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.14,
+        0.375,
+        0.14
+      ],
+      "component": "#6-32 x 3/8 PH FL U'Cut screw 01-1236",
+      "item": "R2"
+    },
+    "Insert Screw 1+": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.14,
+        0.375,
+        0.14
+      ],
+      "component": "#6-32 x 3/8 PH FL U'Cut screw 01-1236",
+      "item": "R2"
+    },
+    "Rail Bracket 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.9,
+        1.35,
+        1.6
+      ],
+      "component": "Bracket 68-0943",
+      "item": "R4"
+    },
+    "Connecting Arm 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.11,
+        0.9,
+        0.84
+      ],
+      "component": "Connecting arm assembly 68-3609",
+      "item": "R5"
+    },
+    "Rail Arm Spring 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.32,
+        0.22
+      ],
+      "component": "Spring, rail arm 68-0236",
+      "item": "R9"
+    },
+    "Pivot Pin 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.16,
+        0.16,
+        1.5
+      ],
+      "component": "Pivot pin 68-0945",
+      "item": "R10"
+    },
+    "Retaining Ring 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.26,
+        0.26,
+        0.03
+      ],
+      "component": "Retaining ring 01-0098",
+      "item": "R11"
+    },
+    "Push Rail Pivot Pin 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.16,
+        0.16,
+        1.56
+      ],
+      "component": "Pivot pin, push rail 68-0229",
+      "item": "R12"
+    },
+    "Rail Bracket 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.9,
+        1.35,
+        1.6
+      ],
+      "component": "Bracket 68-0943",
+      "item": "R4"
+    },
+    "Connecting Arm 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.11,
+        0.9,
+        0.84
+      ],
+      "component": "Connecting arm assembly 68-3609",
+      "item": "R5"
+    },
+    "Rail Arm Spring 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.32,
+        0.22
+      ],
+      "component": "Spring, rail arm 68-0236",
+      "item": "R9"
+    },
+    "Pivot Pin 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.16,
+        0.16,
+        1.5
+      ],
+      "component": "Pivot pin 68-0945",
+      "item": "R10"
+    },
+    "Retaining Ring 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.26,
+        0.26,
+        0.03
+      ],
+      "component": "Retaining ring 01-0098",
+      "item": "R11"
+    },
+    "Push Rail Pivot Pin 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.16,
+        0.16,
+        1.56
+      ],
+      "component": "Pivot pin, push rail 68-0229",
+      "item": "R12"
+    },
+    "Lockdown Cam": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.56,
+        0.2,
+        0.6
+      ],
+      "component": "Lockdown cam 68-0582",
+      "item": "R7"
+    },
+    "Wave Spring Washer": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4,
+        0.03,
+        0.4
+      ],
+      "component": "Wave spring washer 01-0610",
+      "item": "R8"
+    },
+    "Lockdown SEMS Screw": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.14,
+        0.5,
+        0.14
+      ],
+      "component": "Machine screw SEMS 01-4466",
+      "item": "R6"
+    },
+    "Chassis Blank": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.3,
+        1.39,
+        7.8
+      ],
+      "component": "Chassis blank (Std) 68-1389",
+      "item": "C1"
+    },
+    "Outside Cylinder Hub 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.55,
+        0.6
+      ],
+      "component": "Outside cylinder hub 98-0018",
+      "item": "C2"
+    },
+    "Outside Cylinder Hub 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.55,
+        0.6
+      ],
+      "component": "Outside cylinder hub 98-0018",
+      "item": "C2"
+    },
+    "Lift Lever RH": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.7,
+        0.2,
+        0.44
+      ],
+      "component": "Lift lever (RH) 68-1367",
+      "item": "C3"
+    },
+    "Lift Lever LH": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.7,
+        0.2,
+        0.44
+      ],
+      "component": "Lift lever (LH) 68-1366",
+      "item": "C4"
+    },
+    "Latchbolt Spring": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.65,
+        0.24,
+        0.24
+      ],
+      "component": "Latchbolt spring 98-0028",
+      "item": "C6"
+    },
+    "Lift Arm": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.45,
+        0.15,
+        4.0
+      ],
+      "component": "Lift arm 68-1137",
+      "item": "C7"
+    },
+    "Latchbolt Lever Pivot Pin 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.8,
+        0.12,
+        0.12
+      ],
+      "component": "Latchbolt lever pivot pin 98-0011",
+      "item": "C8"
+    },
+    "Spirol Pin 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1,
+        0.9,
+        0.1
+      ],
+      "component": "Spirol pin 01-4512",
+      "item": "C9"
+    },
+    "Retaining Ring C1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.03,
+        0.22,
+        0.22
+      ],
+      "component": "Retaining ring, Truarc 5100-43 01-0005",
+      "item": "C10"
+    },
+    "Latchbolt Lever Pivot Pin 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.8,
+        0.12,
+        0.12
+      ],
+      "component": "Latchbolt lever pivot pin 98-0011",
+      "item": "C8"
+    },
+    "Spirol Pin 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1,
+        0.9,
+        0.1
+      ],
+      "component": "Spirol pin 01-4512",
+      "item": "C9"
+    },
+    "Retaining Ring C2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.03,
+        0.22,
+        0.22
+      ],
+      "component": "Retaining ring, Truarc 5100-43 01-0005",
+      "item": "C10"
+    },
+    "Groove Pin": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1,
+        0.9,
+        0.1
+      ],
+      "component": "Groove pin 01-0008",
+      "item": "C11"
     }
   }
 }

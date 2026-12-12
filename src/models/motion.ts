@@ -24,7 +24,7 @@ export function components(scene: THREE.Object3D) {
     if (!rows.has(k)) rows.set(k, { item: String(o.userData.obm_item ?? ''), component: c, names: [] });
     rows.get(k)!.names.push(o.name);
   });
-  return [...rows.values()].sort((a, b) => Number(a.item) - Number(b.item));
+  return [...rows.values()].sort((a, b) => a.item.localeCompare(b.item, undefined, { numeric: true }));
 }
 
 /** Rotate all nodes tagged with a motion (hinge swing, lever) about the manifest axis. */

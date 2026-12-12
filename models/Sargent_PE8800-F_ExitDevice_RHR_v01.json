@@ -6,7 +6,6 @@
   "hand": "RHR",
   "source": "exit-device-creator skill (approved Dec 2026): SARGENT 80 Series and PE80 catalog (cover sizes, rail size page 73, trim p74); templates MEDT44_4, MEDT19, MEDT42, MEDT12_5, 1238379, 1238378",
   "estimates": [
-    "pad link is a simplified block standing in for the internal linkage (needs the 80 Series parts manual)",
     "visual model: do not take clearances or hole locations from it",
     "push pad stroke 1/2\" (not from a document)",
     "LH hand is a mirror (skill builds RHR)"

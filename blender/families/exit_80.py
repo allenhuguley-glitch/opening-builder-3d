@@ -20,7 +20,7 @@ SKILL_ESTIMATES = {
     "8500": ["80 Series push pad 45 degree ends and 1/8\" raised black pad estimated from photos", "narrow stile backset 1.0 (template 1238391 / 1238406 not on hand)"],
     "PE8500": ["narrow stile backset 1.0 (template 1238391 / 1238406 not on hand)"],
     "cvr": ["top chassis length and face screws, adjuster lengths, bottom plate width"],
-    "all": ["pad link is a simplified block standing in for the internal linkage (needs the 80 Series parts manual)", "visual model: do not take clearances or hole locations from it", "push pad stroke 1/2\" (not from a document)", "LH hand is a mirror (skill builds RHR)"],
+    "all": ["visual model: do not take clearances or hole locations from it", "push pad stroke 1/2\" (not from a document)", "LH hand is a mirror (skill builds RHR)"],
 }
 
 
@@ -100,11 +100,25 @@ def build(job):
         parts = X.device(coll, model, size=size)
     for o in parts:
         _tag(o, pn)
+    manual_note = ""
+    if kind == "device" and X.DEVICES[model]["rail"] is X.rail_80:
+        # 80 Series Parts Manual: no exposed link block; add the rail (and 8800 chassis) parts it lists
+        from families import exit_80_manual as MAN
+        for o in [o for o in parts if o.name.endswith("Pad Link")]:
+            parts.remove(o); bpy.data.objects.remove(o, do_unlink=True)
+        MAN.relabel(parts, model, size, pn)
+        extra, info = MAN.rail_parts(coll, model, size, pn)
+        if model == "8800":
+            extra += MAN.chassis_8800(coll, pn)
+        manual_note = f"; {MAN.MANUAL}: rail assembly {info['assy']} (p.112-113)" + (", chassis 68-4261 (p.48)" if model == "8800" else "")
+        parts = parts + extra
     if job.get("hand", "RH").startswith("L"):
         for o in parts:
             o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
             o.data.flip_normals()
     est = list(SKILL_ESTIMATES["all"])
+    if manual_note:
+        est.append("inner parts from the parts manual: part numbers and counts from the manual, sizes and positions proportioned from its drawings (it gives no dimensions)")
     published = []
     if kind == "device":
         D = X.DEVICES[model]
@@ -126,7 +140,7 @@ def build(job):
     }
     return {
         "family": "exit_80", "part_number": pn, "model": model, "rail": job.get("rail", ""), "hand": job.get("hand", "RH"),
-        "source": "exit-device-creator skill (approved Dec 2026): " + CATALOG_PAGES,
+        "source": "exit-device-creator skill (approved Dec 2026): " + CATALOG_PAGES + manual_note,
         "estimates": est, "motions": {k: v for k, v in motions.items() if any(o.get("obm_moving") == k for o in parts)},
         "published": published,
     }
