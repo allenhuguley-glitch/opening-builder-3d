@@ -1,0 +1,219 @@
+{
+  "family": "closer_351",
+  "part_number": "351 CPS EN",
+  "hold_open": 105,
+  "source": "Sargent data sheet A7379 (351 CPS/CPSH), installation instructions; build-closer-model skill",
+  "estimates": [
+    "spindle position along the cover",
+    "arm widths",
+    "bumper placement",
+    "cover ledge and groove detail"
+  ],
+  "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
+  "linkage": {
+    "S": [
+      10.998750000000001,
+      1.2
+    ],
+    "F": [
+      9.0,
+      4.59
+    ],
+    "L1": 10.1,
+    "L2": 12.2,
+    "sign": 1,
+    "hold_open_deg": 105,
+    "A": 7.0625,
+    "B": 7.75,
+    "main": "Main Arm",
+    "fore": "Forearm",
+    "frame_parts": [
+      "Foot Bracket",
+      "Bracket Pivot",
+      "Cush Stop Holder"
+    ]
+  },
+  "published": [
+    {
+      "label": "Cover length",
+      "value": 13.0625,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Cover",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Cover projection",
+      "value": 2.1875,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Cover",
+        "axis": "y"
+      }
+    },
+    {
+      "label": "Mounting pattern width",
+      "value": 9.0,
+      "tol": 0.01,
+      "measure": {
+        "kind": "dist",
+        "a": "Mounting Screw 1",
+        "b": "Mounting Screw 2",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Mounting pattern height",
+      "value": 2.5,
+      "tol": 0.01,
+      "measure": {
+        "kind": "dist",
+        "a": "Mounting Screw 1",
+        "b": "Mounting Screw 3",
+        "axis": "z"
+      }
+    }
+  ],
+  "job": {
+    "family": "closer_351",
+    "part_number": "351 CPS EN",
+    "finish": "EN",
+    "hold_open": 105,
+    "name": "Sargent_351-CPS_Closer_NA_v01"
+  },
+  "geometry": {
+    "Cover": {
+      "non_manifold": 0,
+      "dims_in": [
+        13.0625,
+        2.1875,
+        3.325
+      ],
+      "component": "Cover (two-piece, parting line)",
+      "item": "1"
+    },
+    "Cover Ledge": {
+      "non_manifold": 0,
+      "dims_in": [
+        12.8625,
+        2.0675,
+        0.55
+      ],
+      "component": "Cover bottom ledge",
+      "item": "2"
+    },
+    "Closer Body": {
+      "non_manifold": 0,
+      "dims_in": [
+        11.8625,
+        1.7875,
+        3.275
+      ],
+      "component": "Closer body (cast iron, internal)",
+      "item": "3"
+    },
+    "Mounting Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.35,
+        0.32
+      ],
+      "component": "Mounting screw",
+      "item": "4"
+    },
+    "Mounting Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.35,
+        0.32
+      ],
+      "component": "Mounting screw",
+      "item": "4"
+    },
+    "Mounting Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.35,
+        0.32
+      ],
+      "component": "Mounting screw",
+      "item": "4"
+    },
+    "Mounting Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.35,
+        0.32
+      ],
+      "component": "Mounting screw",
+      "item": "4"
+    },
+    "Spindle": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.6,
+        1.0875
+      ],
+      "component": "Spindle (pinion shaft)",
+      "item": "5"
+    },
+    "Main Arm": {
+      "non_manifold": 0,
+      "dims_in": [
+        11.25,
+        1.26,
+        0.2
+      ],
+      "component": "Main arm",
+      "item": "6"
+    },
+    "Forearm": {
+      "non_manifold": 0,
+      "dims_in": [
+        13.53,
+        1.4,
+        0.4
+      ],
+      "component": "Forearm",
+      "item": "7"
+    },
+    "Foot Bracket": {
+      "non_manifold": 0,
+      "dims_in": [
+        4.5625,
+        5.4875,
+        0.25
+      ],
+      "component": "CPS foot bracket (frame mounted)",
+      "item": "8"
+    },
+    "Bracket Pivot": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.5,
+        0.5,
+        0.45
+      ],
+      "component": "Bracket pivot stud",
+      "item": "9"
+    },
+    "Cush Stop Holder": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.0,
+        1.0,
+        0.4
+      ],
+      "component": "Cush stop holder + bumper (placement estimated)",
+      "item": "10"
+    }
+  }
+}

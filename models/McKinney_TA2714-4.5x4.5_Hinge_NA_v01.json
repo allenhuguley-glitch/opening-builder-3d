@@ -1,0 +1,138 @@
+{
+  "family": "hinge_5k",
+  "spec": "TA2714 4-1/2 x 4-1/2",
+  "part_number": "TA2714 4-1/2 x 4-1/2 US26D",
+  "source": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43",
+  "estimates": [
+    "knuckle and bearing heights scaled from catalog photo",
+    "pin diameter .33",
+    "tip shape and height",
+    "countersink .44 / drill .255",
+    "swage curve"
+  ],
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "pin_axis": "origin"
+  },
+  "motions": {
+    "swing": {
+      "type": "rotate",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        180
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Leaf height",
+      "value": 4.5,
+      "tol": 0.005,
+      "measure": {
+        "kind": "size",
+        "node": "Door Leaf",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Open width (leaf edge to leaf edge)",
+      "value": 4.5,
+      "tol": 0.005,
+      "measure": {
+        "kind": "span",
+        "a": "Door Leaf",
+        "b": "Frame Leaf",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Barrel diameter D",
+      "value": 0.603,
+      "tol": 0.005,
+      "measure": {
+        "kind": "size",
+        "node": "Frame Leaf",
+        "axis": "y"
+      }
+    }
+  ],
+  "job": {
+    "family": "hinge_5k",
+    "spec": "TA2714 4-1/2 x 4-1/2",
+    "part_number": "TA2714 4-1/2 x 4-1/2 US26D",
+    "finish": "US26D",
+    "name": "McKinney_TA2714-4.5x4.5_Hinge_NA_v01"
+  },
+  "geometry": {
+    "Frame Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.5515,
+        0.603,
+        4.5
+      ],
+      "component": "Frame leaf (3 knuckles)",
+      "item": "1"
+    },
+    "Door Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.5515,
+        0.603,
+        4.5
+      ],
+      "component": "Door leaf (2 knuckles)",
+      "item": "2"
+    },
+    "Ball Bearing Upper": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.595,
+        0.595,
+        0.298
+      ],
+      "component": "Ball bearing",
+      "item": "3"
+    },
+    "Ball Bearing Lower": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.595,
+        0.595,
+        0.298
+      ],
+      "component": "Ball bearing",
+      "item": "3"
+    },
+    "Pin": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.587,
+        0.587,
+        4.62
+      ],
+      "component": "Pin with top tip",
+      "item": "4"
+    },
+    "Bottom Plug": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.587,
+        0.587,
+        0.149
+      ],
+      "component": "Bottom plug (tip)",
+      "item": "5"
+    }
+  }
+}

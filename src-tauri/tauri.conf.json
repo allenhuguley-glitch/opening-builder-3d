@@ -42,6 +42,9 @@
       "icons/icon.ico"
     ],
     "shortDescription": "3D door, frame and hardware builder and viewer",
-    "category": "Productivity"
+    "category": "Productivity",
+    "resources": {
+      "../blender/": "blender/"
+    }
   }
 }

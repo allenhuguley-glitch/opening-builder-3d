@@ -1,0 +1,99 @@
+"""5-knuckle full mortise butt hinge — ported from the hinge-creator skill (scripts/hinge_lib.py,
+approved 2026-12-11 on McKinney TA2714 4-1/2 x 4-1/2 US26D).
+
+Pin axis = Z and origin of every part. Modeled open 180 deg: frame leaf (3 knuckles) +X, door leaf
+(2 knuckles) -X, screw face toward -Y at y = +gap. Pin, bottom plug and each ball bearing are separate.
+Geometry comes from the McKinney TEMPLATE (D, S, holes); the catalog gives size, gauge and options.
+"""
+import math, bmesh
+from obm_core import mat, finish_mat, prism, revolve, boolean, obj_from_bm, tag
+
+# One spec per size, from that size's McKinney template. Add data, not geometry.
+SPECS = {
+    "TA2714 4-1/2 x 4-1/2": dict(
+        H=4.5, W=4.5, T=0.134, D=0.603, S=1.90625, gap=1/32, pin_r=0.165, bearings=True,
+        holes=[(0.508, 1.0), (1.633, 0.375), (2.867, 0.375), (3.992, 1.0)], csink=0.44, drill=0.255,
+        source="McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43",
+        estimates=["knuckle and bearing heights scaled from catalog photo", "pin diameter .33", "tip shape and height",
+                   "countersink .44 / drill .255", "swage curve"]),
+}
+
+
+def stack(s):
+    """Knuckle segments top to bottom. F = frame leaf, D = door leaf, B = bearing."""
+    H = s["H"]; k = H / 4.5
+    if s["bearings"]:
+        L = [v * k for v in [0.85, 0.645, 0.31, 0.89, 0.31, 0.645, 0.85]]; kinds = "FDBFBDF"
+    else:
+        L = [H / 5] * 5; kinds = "FDFDF"
+    z = H / 2; seg = []
+    for length, kind in zip(L, kinds):
+        seg.append((kind, z - length, z)); z -= length
+    return seg
+
+
+def build(job):
+    s = SPECS[job["spec"]]
+    pn = job.get("part_number", "")
+    H, W, T, G = s["H"], s["W"], s["T"], s["gap"]
+    R = s["D"] / 2; RP = s["pin_r"]; RI = RP + 0.003; NECK = W / 2 - s["S"]
+    steel = finish_mat(job.get("finish", "US26D"))
+    brg = mat("Bearing", (0.80, 0.81, 0.82), 0.22, 1.0)
+    seg = stack(s); gap = 0.006
+
+    def tube(a, b, c=0.012):
+        return revolve([(RI, a), (R - c, a), (R, a + c), (R, b - c), (R - c, b), (RI, b)], "k", steel)
+
+    def leaf(kind, sx, name):
+        plate = prism([(sx * NECK, G), (sx * W / 2, G), (sx * W / 2, G + T), (sx * NECK, G + T)], -H / 2, H / 2, steel, name)
+        for k, z0, z1 in seg:
+            if k != kind:
+                continue
+            a, b = z0 + gap, z1 - gap
+            xm = 0.713 * R
+            neck = prism([(sx * (NECK + 0.01), G), (sx * (NECK + 0.01), G + T), (sx * NECK, G + T),
+                          (sx * xm, math.sqrt(R * R - xm * xm) - 0.004), (sx * 0.53 * R, 0.33 * R),
+                          (sx * 0.70 * R, G)], a, b, steel)
+            boolean(plate, neck, 'UNION')
+            boolean(plate, tube(a, b), 'UNION')
+        r0, r1 = s["csink"] / 2, s["drill"] / 2
+        t41 = math.tan(math.radians(41)); dep = (r0 - r1) / t41
+        for top, off in s["holes"]:
+            x, zz, n = sx * (W / 2 - off), H / 2 - top, 64
+            prof = [(G - 0.05, r0 + 0.05 * t41), (G, r0), (G + dep, r1), (G + T + 0.05, r1)]
+            bm = bmesh.new()
+            rings = [[bm.verts.new((x + r * math.cos(2 * math.pi * i / n), y, zz + r * math.sin(2 * math.pi * i / n)))
+                      for i in range(n)] for y, r in prof]
+            for j in range(len(prof) - 1):
+                for i in range(n):
+                    bm.faces.new((rings[j][i], rings[j][(i + 1) % n], rings[j + 1][(i + 1) % n], rings[j + 1][i]))
+            bm.faces.new(rings[0]); bm.faces.new(rings[-1])
+            boolean(plate, obj_from_bm("h", bm, steel), 'DIFFERENCE')
+        return plate
+
+    fl = leaf("F", 1, "Frame Leaf"); tag(fl, "Frame leaf (3 knuckles)", "1", (1.5, 0, 0), "", pn)
+    dl = leaf("D", -1, "Door Leaf"); tag(dl, "Door leaf (2 knuckles)", "2", (-1.5, 0, 0), "swing", pn)
+    for n, (k, z0, z1) in enumerate([q for q in seg if q[0] == "B"]):
+        a, b, ro = z0 + gap, z1 - gap, R - 0.004
+        o = revolve([(RI, a), (ro - 0.012, a), (ro, a + 0.012), (ro, a + 0.05), (ro - 0.012, a + 0.058),
+                     (ro, a + 0.066), (ro, b - 0.066), (ro - 0.012, b - 0.058), (ro, b - 0.05),
+                     (ro, b - 0.012), (ro - 0.012, b), (RI, b)], "Ball Bearing " + ("Upper" if n == 0 else "Lower"), brg)
+        tag(o, "Ball bearing", "3", (0, -1.0, 0.6 if n == 0 else -0.6), "", pn)
+    h = H / 2; rh = R - 0.008; rs = R - 0.034
+    pin = revolve([(0.0005, -h + 0.02), (RP, -h + 0.02), (RP, h), (rs, h), (rs, h + 0.022), (rh, h + 0.028),
+                   (rh, h + 0.12), (R - 0.04, h + 0.14), (0.0005, h + 0.14)], "Pin", steel)
+    tag(pin, "Pin with top tip", "4", (0, 0, 3.0), "", pn)
+    plug = revolve([(0.0005, -h - 0.13), (R - 0.04, -h - 0.13), (rh, -h - 0.11), (rh, -h - 0.026), (rs, -h - 0.022),
+                    (rs, -h), (RP + 0.004, -h), (RP + 0.004, -h + 0.019), (0.0005, -h + 0.019)], "Bottom Plug", steel)
+    tag(plug, "Bottom plug (tip)", "5", (0, 0, -2.0), "", pn)
+
+    return {
+        "family": "hinge_5k", "spec": job["spec"], "part_number": pn, "source": s["source"],
+        "estimates": s["estimates"], "axes": {"up": "Z (Blender) = Y (program)", "pin_axis": "origin"},
+        "motions": {"swing": {"type": "rotate", "axis": [0, 0, 1], "origin": [0, 0, 0], "range_deg": [0, 180]}},
+        "published": [
+            {"label": "Leaf height", "value": H, "tol": 0.005, "measure": {"kind": "size", "node": "Door Leaf", "axis": "z"}},
+            {"label": "Open width (leaf edge to leaf edge)", "value": W, "tol": 0.005, "measure": {"kind": "span", "a": "Door Leaf", "b": "Frame Leaf", "axis": "x"}},
+            {"label": "Barrel diameter D", "value": s["D"], "tol": 0.005, "measure": {"kind": "size", "node": "Frame Leaf", "axis": "y"}},
+                    ],
+    }

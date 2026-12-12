@@ -6,6 +6,13 @@ import { C351 } from '../parts/closer_sargent_351';
 import { frameProfile } from '../parts/frame_hm';
 import { boxMM } from '../core/geom';
 import { HINGE_SIZES } from '../parts/hinge_mckinney_ta2714';
+import type { LoadedModel } from '../models/types';
+import { b2t, poseCloser, nn } from '../models/motion';
+
+/** Blender-built models to use in place of the placeholder geometry (loaded by the caller). */
+export type ModelSet = Partial<Record<'hinge' | 'lever' | 'closer' | 'kick' | 'threshold', LoadedModel>>;
+const cl = (m: LoadedModel) => { const c = m.scene.clone(true); c.traverse((o) => { o.userData = { ...o.userData, basePos: o.position.clone(), baseQuat: o.quaternion.clone() }; }); return c; };
+function tagPart(o: THREE.Object3D, id: string, role: string) { o.userData.partId = id; o.userData.role = role; o.traverse((c) => { c.userData.partId ??= id; }); }
 
 export type OpeningType = 'Exterior' | 'Interior office' | 'Stairwell' | 'Restroom' | 'Passage' | 'Storefront';
 
@@ -95,7 +102,7 @@ function build(id: string, over: Params) {
   return { def, params, built };
 }
 
-export function buildOpening(spec: OpeningSpec): Assembly {
+export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly {
   const notes: string[] = [];
   if (spec.type === 'Storefront') notes.push('Storefront (aluminum) framing is not in the library yet; showing a hollow metal frame.');
   const Wo = spec.nominalWidth, Ho = spec.nominalHeight, T = spec.doorThickness;
@@ -134,11 +141,25 @@ export function buildOpening(spec: OpeningSpec): Assembly {
   for (let i = 0; i < n; i++) {
     const yc = n === 1 ? top : top - ((top - bot) * i) / (n - 1);
     const hr = add(spec.hingeId, spec.hingeParams, `hinge${i + 1}`);
-    const hRoot = hr.built.root;
+    let hRoot = hr.built.root;
+    let leafName = 'leaf_door';
+    if (models.hinge && hs.w === 4.5 && hs.h === 4.5) {
+      // Blender hinge (hinge-creator): modeled open 180°, pin = local Y. Fold the door leaf onto the frame leaf.
+      const m = cl(models.hinge); m.name = `hinge${i + 1}_blender`;
+      tagPart(m, models.hinge.manifest.job?.part_number ? 'MCK_TA2714_Hinge' : spec.hingeId, `hinge${i + 1}`);
+      m.userData.manifest = models.hinge.manifest;
+      m.userData.noClash = true; // mortised into door and frame by design; leaves checked by the model validator
+      m.rotation.y = Math.PI / 2;
+      const dl = m.getObjectByName(nn('Door Leaf'))!;
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+      dl.quaternion.premultiply(q); dl.position.applyQuaternion(q); dl.userData.noClash = true;
+      hr.built.root = m; parts[parts.length - 1].built = { root: m, anchors: {} };
+      hRoot = m; leafName = nn('Door Leaf');
+    }
     hRoot.position.set(inch(pinX), inch(yc), inch(pinZ));
     root.add(hRoot);
     hRoot.updateMatrixWorld(true);
-    const leaf = hRoot.getObjectByName('leaf_door');
+    const leaf = hRoot.getObjectByName(leafName);
     if (leaf) { doorPivot.updateMatrixWorld(true); doorPivot.attach(leaf); leaf.userData.partId = spec.hingeId; leaf.userData.role = `hinge${i + 1}`; }
   }
 
@@ -148,6 +169,7 @@ export function buildOpening(spec: OpeningSpec): Assembly {
     const lr = add(spec.lock.id, { ...spec.lock.params, doorT: T }, 'lock');
     lr.built.root.position.set(inch(W), inch(strikeCL - undercut), 0);
     doorLocal.add(lr.built.root);
+    if (models.lever && String(spec.lock.params.lever ?? 'L') === 'L') swapLeverTrim(lr.built.root, models.lever);
     const sr = add('GEN_ASA_Strike_4-7-8', {}, 'strike');
     sr.built.root.position.set(inch(Wo), inch(strikeCL), 0);
     sr.built.root.scale.x = -1;
@@ -168,16 +190,52 @@ export function buildOpening(spec: OpeningSpec): Assembly {
     const kr = add('ROC_K1050_KickPlate', { width: W - RULES.kickWidthLess.v }, 'kick plate');
     kr.built.root.position.set(inch(W / 2), 0, inch(-T / 2));
     doorLocal.add(kr.built.root);
+    if (models.kick) {
+      // Blender plate is built at its ordered size; scale only the width to this door (plate is uniform)
+      const m = cl(models.kick); tagPart(m, 'ROC_K1050_KickPlate', 'kick plate');
+      const w0 = Number(models.kick.manifest.job?.width ?? W - 2);
+      m.scale.x = (W - RULES.kickWidthLess.v) / w0;
+      m.rotation.y = Math.PI; m.position.copy(kr.built.root.position);
+      doorLocal.remove(kr.built.root); doorLocal.add(m); parts[parts.length - 1].built = { root: m, anchors: {} };
+      notes.push(`Kick plate shown from the Blender ${models.kick.manifest.part_number} model, sized to this door.`);
+    }
   }
   // threshold
   if (spec.threshold) {
     const tr = add('PEM_171A_Threshold', { length: Wo }, 'threshold');
     tr.built.root.position.set(inch(Wo / 2), 0, inch(T / 2));
     root.add(tr.built.root);
+    if (models.threshold && Number(models.threshold.manifest.job?.length) === Wo) {
+      const m = cl(models.threshold); tagPart(m, 'PEM_171A_Threshold', 'threshold');
+      m.userData.bevelSlope = models.threshold.manifest.bevel_slope ?? 0.5;
+      m.position.copy(tr.built.root.position); root.remove(tr.built.root); root.add(m); parts[parts.length - 1].built = { root: m, anchors: {} };
+    }
   }
   // closer (parallel arm on push side, top rail)
   let solveCloser: ((a: number) => void) | null = null;
-  if (spec.closer) {
+  if (spec.closer && models.closer) {
+    // Blender 351 CPS (build-closer-model skill). Origin = hinge centerline, top of door, push face.
+    const man = models.closer.manifest;
+    const door = cl(models.closer); door.name = 'closer_door'; tagPart(door, 'SAR_351_Closer_PA', 'closer');
+    door.position.set(inch(pinX - g), inch(H), inch(-T / 2));
+    doorLocal.add(door);
+    const frameSide = cl(models.closer); frameSide.name = 'closer_linkage'; tagPart(frameSide, 'SAR_351_Closer_PA', 'closer');
+    const L = man.linkage!;
+    const keep = new Set([L.main, L.fore, ...L.frame_parts].map(nn));
+    for (const o of [...door.children]) if (keep.has(o.name)) door.remove(o);
+    for (const o of [...frameSide.children]) if (!keep.has(o.name)) frameSide.remove(o);
+    root.add(frameSide);
+    parts.push({ def: 'SAR_351_Closer_PA', built: { root: door, anchors: {} }, params: {}, role: 'closer' });
+    door.userData.manifest = man;
+    const pose0 = new THREE.Matrix4();
+    solveCloser = () => {
+      root.updateMatrixWorld(true);
+      if (!frameSide.userData.placed) { door.updateMatrixWorld(true); pose0.copy(root.matrixWorld).invert().multiply(door.matrixWorld); frameSide.matrix.copy(pose0); frameSide.matrix.decompose(frameSide.position, frameSide.quaternion, frameSide.scale); frameSide.userData.placed = true; root.updateMatrixWorld(true); }
+      const sW = door.localToWorld(b2t([L.S[0], L.S[1], 0]));
+      const sL = frameSide.worldToLocal(sW);
+      poseCloser(frameSide, man, 0, [0, 0], [sL.x / 0.0254, -sL.z / 0.0254]);
+    };
+  } else if (spec.closer) {
     const cr = add('SAR_351_Closer_PA', {}, 'closer');
     const S = 0.625;
     const soffitY = Ho - S;
@@ -253,3 +311,19 @@ export function buildOpening(spec: OpeningSpec): Assembly {
 }
 
 export const inchesOf = toInch;
+
+/** Replace the placeholder rose + lever of a lock with the Blender L lever / LN rose (lever-creator). */
+function swapLeverTrim(lockRoot: THREE.Object3D, lever: LoadedModel) {
+  for (const side of ['trim_pull', 'trim_push'] as const) {
+    const g = lockRoot.getObjectByName(side); if (!g) continue;
+    const lv = g.getObjectByName(`${side}_lever`)!;
+    const rose = g.getObjectByName(`${side}_rose`)!;
+    const mir = side === 'trim_push' ? -1 : 1;
+    const m = cl(lever);
+    const R = m.getObjectByName('Rose')!, Lv = m.getObjectByName('Lever')!, Sp = m.getObjectByName('Spindle')!;
+    const roseHolder = new THREE.Group(); roseHolder.scale.z = mir; R.name = `${side}_rose`; roseHolder.add(R);
+    const levHolder = new THREE.Group(); levHolder.scale.z = mir; Lv.name = `${side}_lever_blender`; levHolder.add(Lv); if (mir > 0) levHolder.add(Sp);
+    g.remove(rose); lv.clear(); lv.add(levHolder); g.add(roseHolder);
+    g.userData.manifest = lever.manifest;
+  }
+}

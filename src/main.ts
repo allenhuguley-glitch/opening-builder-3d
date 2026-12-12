@@ -15,6 +15,12 @@ import { runScript, EXAMPLE, saveScript, savedScripts, loadSavedScripts, deleteS
 import { fmtIn, inch, toInch } from './core/units';
 import { FINISH_NAMES } from './core/geom';
 import { FUNCTIONS_8200 } from './parts/lock_sargent_8200';
+import { PREBUILT, loadModel, explode, components, applyMotion, poseCloser, findBlender, blenderPath, setBlenderPath, type LoadedModel } from './models/library';
+import type { ModelSet } from './assembly/opening';
+import { validateModel } from './validate/model';
+import { SERIES, modelFor, type CatalogItem } from './catalog/series';
+import { search, addImported, importedItems, clearImported, seedItems } from './catalog/store';
+import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
 
 registerBuiltins();
 loadSavedScripts();
@@ -38,7 +44,11 @@ function say(t: string, ms = 2500) { toast.textContent = t; toast.style.display 
 viewer.onMeasure = (t) => say(t, 0);
 
 // ---------- state ----------
-let mode: 'part' | 'assembly' = 'part';
+let mode: 'part' | 'assembly' | 'model' = 'part';
+let currentModel: LoadedModel | null = null;
+const modelState = { explode: 0, motion: {} as Record<string, number> };
+let MODELS: ModelSet = {};
+const generated: Record<string, LoadedModel> = {};
 let currentPart: { def: PartDef; params: Params; built: BuiltPart } | null = null;
 let asm: Assembly | null = null;
 let spec: OpeningSpec = loadSpec() ?? defaultSpec('Interior office');
@@ -50,7 +60,7 @@ function loadSpec(): OpeningSpec | null { try { return JSON.parse(localStorage.g
 const saveSpec = () => localStorage.setItem('obm.spec', JSON.stringify(spec));
 
 // ---------- tabs ----------
-const TABS = ['Library', 'Assembly', 'Validate', 'Manufacturers', 'Script', 'Help'] as const;
+const TABS = ['Catalog', 'Library', 'Assembly', 'Validate', 'Manufacturers', 'Script', 'Help'] as const;
 type Tab = typeof TABS[number];
 let tab: Tab = 'Library';
 function renderTabs() {
@@ -59,14 +69,23 @@ function renderTabs() {
 }
 function renderSide() {
   const s = $('#side'); s.innerHTML = '';
-  ({ Library: sideLibrary, Assembly: sideAssembly, Validate: sideValidate, Manufacturers: sideMfr, Script: sideScript, Help: sideHelp } as Record<Tab, (e: HTMLElement) => void>)[tab](s);
+  ({ Catalog: sideCatalog, Library: sideLibrary, Assembly: sideAssembly, Validate: sideValidate, Manufacturers: sideMfr, Script: sideScript, Help: sideHelp } as Record<Tab, (e: HTMLElement) => void>)[tab](s);
 }
 onRegistryChange(() => { if (tab === 'Library') renderSide(); });
 
 // ---------- Library (single part viewer) ----------
 const CAT_ORDER = ['door', 'frame', 'hinge', 'lock', 'trim', 'strike', 'closer', 'exit', 'protection', 'threshold', 'stop', 'custom'];
 function sideLibrary(s: HTMLElement) {
-  s.append(h('h2', {}, 'Part library'), h('div', { class: 'muted' }, 'Pick a part to view it alone, change its options and check its scale.'));
+  s.append(h('h2', {}, 'Blender models'), h('div', { class: 'muted' }, 'Built in Blender to manufacturer data (your hinge, lever and closer skills). Every piece is separate: use Explode and the motion sliders.'));
+  const ml = h('div', { class: 'list' });
+  const names = [...new Set([...Object.keys(PREBUILT), ...Object.keys(generated)])];
+  for (const n of names) {
+    const man = PREBUILT[n]?.manifest ?? generated[n]?.manifest;
+    ml.append(h('div', { class: 'item' + (currentModel?.name === n && mode === 'model' ? ' on' : ''), onclick: async () => { showModel(generated[n] ?? await loadModel(n)); renderSide(); } }, h('div', {}, man?.part_number || n), h('div', { class: 'muted' }, n)));
+  }
+  s.append(ml);
+  if (currentModel && mode === 'model') s.append(modelControls(currentModel));
+  s.append(h('h2', { style: 'margin-top:18px' }, 'Placeholder parts'), h('div', { class: 'muted' }, 'Simple stand-ins used where no Blender model exists yet (door, frame, lock case, exit device). Not built to manufacturer spec.'));
   const byCat = new Map<string, PartDef[]>();
   for (const p of allParts()) { if (!byCat.has(p.category)) byCat.set(p.category, []); byCat.get(p.category)!.push(p); }
   for (const c of [...byCat.keys()].sort((a, b) => CAT_ORDER.indexOf(a) - CAT_ORDER.indexOf(b))) {
@@ -207,7 +226,7 @@ function sideAssembly(s: HTMLElement) {
 function rebuild() {
   saveSpec();
   mode = 'assembly'; currentPart = null;
-  asm = buildOpening(spec);
+  asm = buildOpening(spec, MODELS);
   anim.door = anim.doorTarget = 0; asm.setAngle(0);
   const holder = new THREE.Group(); holder.name = 'scene_root';
   if (building) holder.add(building);
@@ -268,6 +287,7 @@ setInterval(() => {
 viewer.onSelect = (o, hit) => showInfo(o, hit);
 function showInfo(o: THREE.Object3D | null, hit?: THREE.Intersection) {
   const p = $('#info'); p.innerHTML = '';
+  if (mode === 'model' && currentModel) { modelInfo(p, currentModel, o); return; }
   if (!o) { p.append(h('div', { class: 'muted' }, 'Click a part to see its details. Double-click to operate it.')); return; }
   let id = ''; let role = ''; let x: THREE.Object3D | null = o;
   while (x) { if (!role && x.userData.role) role = String(x.userData.role); if (!id && x.userData.partId) id = String(x.userData.partId); x = x.parent; }
@@ -306,8 +326,9 @@ function sideValidate(s: HTMLElement) {
   s.append(h('h2', {}, 'Validators'), h('div', { class: 'muted' }, 'Independent checks. Scale and mesh checks rebuild each part and measure its actual geometry. Code and install checks measure the built opening.'));
   s.append(h('div', { class: 'btns' },
     h('button', { class: 'primary', onclick: () => { lastResults = allParts().flatMap((d) => [...validatePartScale(d), ...validatePartMesh(d)]); renderSide(); } }, 'Check all parts'),
+    h('button', { onclick: async () => { const all: Result[] = []; for (const n of Object.keys(PREBUILT)) all.push(...validateModel(await loadModel(n))); for (const m of Object.values(generated)) all.push(...validateModel(m)); lastResults = all; renderSide(); } }, 'Check Blender models'),
     h('button', { onclick: () => { if (!asm) rebuild(); lastResults = codeCheck(asm!); renderSide(); } }, 'Check current opening'),
-    h('button', { onclick: () => { const all: Result[] = []; for (const t of Object.keys(PRESETS)) { if (t !== 'Storefront') all.push(...codeCheck(buildOpening(defaultSpec(t as OpeningType)))); } lastResults = all; renderSide(); } }, 'Check all opening types'),
+    h('button', { onclick: () => { const all: Result[] = []; for (const t of Object.keys(PRESETS)) { if (t !== 'Storefront') all.push(...codeCheck(buildOpening(defaultSpec(t as OpeningType), MODELS))); } lastResults = all; renderSide(); } }, 'Check all opening types'),
     lastResults.length > 0 && h('button', { onclick: exportReport }, 'Save report (CSV)')));
   if (!lastResults.length) return;
   const c = lastResults.reduce((a, r) => ((a[r.status] = (a[r.status] ?? 0) + 1), a), {} as Record<string, number>);
@@ -402,7 +423,122 @@ tog('btnMeasure', () => { viewer.measuring = !viewer.measuring; say(viewer.measu
 $('#btnFrame').onclick = () => viewer.frame(viewer.selected ?? viewer.content);
 $('#btnShot').onclick = () => { const a = document.createElement('a'); a.href = viewer.screenshot(); a.download = 'opening-builder.png'; a.click(); };
 
+// ---------- Blender models ----------
+function showModel(m: LoadedModel) {
+  mode = 'model'; currentModel = m; asm = null; currentPart = null;
+  modelState.explode = 0; modelState.motion = {};
+  viewer.persp.position.copy(viewer.controls.target).add(new THREE.Vector3(1, 0.7, 1.3));
+  const holder = new THREE.Group(); holder.add(m.scene);
+  const bb = new THREE.Box3().setFromObject(m.scene); m.scene.position.y = -bb.min.y + inch(0.02);
+  viewer.setContent(holder, true);
+  showInfo(null);
+}
+function modelControls(m: LoadedModel) {
+  const d = h('div');
+  d.append(h('h3', {}, 'Dissect'));
+  const ex = h('input', { type: 'range', min: 0, max: 1.5, step: 0.01, value: modelState.explode, oninput: (e: Event) => { modelState.explode = Number((e.target as HTMLInputElement).value); explode(m.scene, modelState.explode); } });
+  d.append(h('label', { class: 'row' }, 'Exploded view', ex));
+  const mot = m.manifest.motions ?? {};
+  if (Object.keys(mot).length || m.manifest.linkage) d.append(h('h3', {}, 'Working parts'));
+  for (const [k, v] of Object.entries(mot)) {
+    d.append(h('label', { class: 'row' }, k === 'swing' ? 'Door leaf swing (°)' : k === 'lever' ? 'Lever turn (°)' : k, h('input', { type: 'range', min: v.range_deg[0], max: v.range_deg[1], step: 1, value: modelState.motion[k] ?? 0, oninput: (e: Event) => { modelState.motion[k] = Number((e.target as HTMLInputElement).value); explode(m.scene, 0); applyMotion(m.scene, m.manifest, k, modelState.motion[k]); } })));
+  }
+  if (m.manifest.linkage) {
+    d.append(h('label', { class: 'row' }, 'Door angle (°)', h('input', { type: 'range', min: 0, max: m.manifest.linkage.hold_open_deg, step: 0.5, value: 0, oninput: (e: Event) => poseCloser(m.scene, m.manifest, Number((e.target as HTMLInputElement).value)) })));
+    d.append(h('div', { class: 'muted' }, `Arms re-solved every step from the data-sheet linkage (hold-open ${m.manifest.linkage.hold_open_deg}°).`));
+  }
+  d.append(h('div', { class: 'btns' },
+    h('button', { onclick: () => { lastResults = validateModel(m); tab = 'Validate'; renderTabs(); renderSide(); } }, 'Validate model'),
+    h('button', { onclick: () => exportGLB(m.scene, m.name) }, 'Export .glb')));
+  return d;
+}
+function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
+  p.append(h('h2', {}, m.manifest.part_number || m.name), h('div', { class: 'muted' }, `${m.name} · ${m.origin === 'prebuilt' ? 'prebuilt' : 'generated by Blender on this computer'}`));
+  if (sel) {
+    let x: THREE.Object3D | null = sel; while (x && !x.userData.obm_component) x = x.parent;
+    if (x) { const b = new THREE.Box3().setFromObject(x).getSize(new THREE.Vector3()); p.append(h('h3', {}, 'Selected'), h('div', {}, `Item ${x.userData.obm_item}: ${x.userData.obm_component}`), h('div', { class: 'muted' }, `${fmtIn(toInch(b.x))} × ${fmtIn(toInch(b.y))} × ${fmtIn(toInch(b.z))}`)); }
+  }
+  p.append(h('h3', {}, 'Parts list'));
+  const t = h('table', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'Component'), h('th', {}, 'Qty')));
+  for (const r of components(m.scene)) t.append(h('tr', {}, h('td', {}, r.item), h('td', {}, r.component), h('td', {}, String(r.names.length))));
+  p.append(t);
+  p.append(h('h3', {}, 'Source'), h('div', {}, m.manifest.source ?? ''));
+  if (m.manifest.estimates?.length) { p.append(h('h3', {}, 'Estimated, not from the manufacturer')); m.manifest.estimates.forEach((e) => p.append(h('div', { class: 'WARN' }, '• ' + e))); }
+}
+
+// ---------- Catalog (part numbers) ----------
+let catQuery = '', catMfr = '', catCat = '', catSel: CatalogItem | null = null, catPage = 0;
+function sideCatalog(s: HTMLElement) {
+  const all = seedItems().length + importedItems().length;
+  s.append(h('h2', {}, 'Part numbers'), h('div', { class: 'muted' }, `${all.toLocaleString()} part numbers from ${SERIES.length} series plus anything imported. Pick one, then Generate 3D model. Nothing is modeled until you ask.`));
+  const mfrs = [...new Set([...SERIES.map((x) => x.manufacturer), ...importedItems().map((i) => i.manufacturer)])].sort();
+  const cats = [...new Set([...SERIES.map((x) => x.category), ...importedItems().map((i) => i.category)])].sort();
+  const q = h('input', { placeholder: 'Search, e.g. 8205 LNL 26D', value: catQuery, style: 'width:100%;margin:6px 0' }) as HTMLInputElement;
+  const mf = h('select', {}, h('option', { value: '' }, 'All manufacturers'), ...mfrs.map((m) => h('option', { selected: m === catMfr }, m))) as HTMLSelectElement;
+  const ct = h('select', {}, h('option', { value: '' }, 'All categories'), ...cats.map((m) => h('option', { selected: m === catCat }, m))) as HTMLSelectElement;
+  const list = h('div', { class: 'list' });
+  const draw = () => {
+    catQuery = q.value; catMfr = mf.value; catCat = ct.value;
+    const res = search(catQuery, catMfr, catCat);
+    list.innerHTML = '';
+    const per = 60, pages = Math.max(1, Math.ceil(res.length / per)); catPage = Math.min(catPage, pages - 1);
+    list.append(h('div', { class: 'muted' }, `${res.length.toLocaleString()} found`));
+    for (const it of res.slice(catPage * per, catPage * per + per)) {
+      const j = modelFor(it);
+      list.append(h('div', { class: 'item' + (catSel?.pn === it.pn && catSel.manufacturer === it.manufacturer ? ' on' : ''), onclick: () => { catSel = it; renderSide(); } },
+        h('div', {}, h('strong', {}, it.pn), ' ', h('span', { class: 'badge' }, it.manufacturer), typeof j !== 'string' ? h('span', { class: 'badge PASS' }, '3D') : null, it.imported ? h('span', { class: 'badge' }, 'imported') : null),
+        h('div', { class: 'muted' }, it.description)));
+    }
+    if (pages > 1) list.append(h('div', { class: 'btns' }, h('button', { onclick: () => { catPage = Math.max(0, catPage - 1); draw(); } }, '◀'), `page ${catPage + 1} of ${pages}`, h('button', { onclick: () => { catPage = Math.min(pages - 1, catPage + 1); draw(); } }, '▶')));
+  };
+  q.oninput = () => { catPage = 0; draw(); }; mf.onchange = () => { catPage = 0; draw(); }; ct.onchange = () => { catPage = 0; draw(); };
+  s.append(q, h('div', { class: 'btns' }, mf, ct));
+  if (catSel) s.append(catalogDetail(catSel));
+  s.append(list); draw();
+  s.append(h('h3', {}, 'Import part numbers'), h('div', { class: 'muted' }, 'Pick a manufacturer catalog (PDF) or price book (CSV). Part numbers are read on this computer and saved with the file name and page they came from.'));
+  const im = h('select', {}, ...[...new Set([...Object.keys(PATTERNS), ...mfrs])].sort().map((m) => h('option', {}, m))) as HTMLSelectElement;
+  const out = h('div', { class: 'muted' });
+  s.append(h('label', { class: 'row' }, 'Manufacturer', im), h('div', { class: 'btns' },
+    h('button', { onclick: async () => {
+      const f = await pickFile('.pdf,.csv,.txt'); if (!f) return;
+      out.textContent = `Reading ${f.name}…`;
+      try {
+        const items = /\.pdf$/i.test(f.name) ? extract(im.value, await pdfText(await f.arrayBuffer()), f.name) : extractCSV(im.value, await f.text(), f.name);
+        const n = addImported(items); out.className = 'PASS'; out.textContent = `Found ${items.length} part numbers in ${f.name}. Imported total: ${n}.`; renderSide();
+      } catch (e) { out.className = 'FAIL'; out.textContent = String(e); }
+    } }, 'Import file'),
+    importedItems().length > 0 && h('button', { onclick: () => { clearImported(); renderSide(); } }, 'Clear imported')), out);
+  s.append(h('h3', {}, 'Blender'));
+  const bp = h('input', { value: blenderPath(), placeholder: 'Auto-detect', style: 'width:100%' }) as HTMLInputElement;
+  const bs = h('div', { class: 'muted' }, isDesktop() ? '' : 'The browser version cannot run Blender; use the desktop app to generate new models.');
+  s.append(h('div', { class: 'muted' }, 'Path to Blender (free, blender.org). Leave empty to find it automatically.'), bp, h('div', { class: 'btns' },
+    h('button', { onclick: () => { setBlenderPath(bp.value.trim()); say('Saved'); } }, 'Save'),
+    h('button', { onclick: async () => { try { bs.textContent = 'Found: ' + await findBlender(); } catch (e) { bs.textContent = String(e); } } }, 'Find Blender')), bs);
+}
+function catalogDetail(it: CatalogItem) {
+  const j = modelFor(it);
+  const d = h('div', { style: 'border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;background:#fafbfc' });
+  d.append(h('div', {}, h('strong', {}, it.pn), ' · ', it.manufacturer, ' ', it.series), h('div', { class: 'muted' }, it.description));
+  d.append(h('div', { class: it.verified ? 'PASS' : 'WARN' }, it.verified ? 'Options verified against catalog' : `Source: ${it.source} (not yet verified)`));
+  if (typeof j === 'string') d.append(h('div', { class: 'INFO' }, j));
+  else {
+    const exists = PREBUILT[j.name] || generated[j.name];
+    d.append(h('div', { class: 'btns' }, h('button', { class: 'primary', onclick: async (e: Event) => {
+      const b = e.target as HTMLButtonElement; b.disabled = true; b.textContent = exists ? 'Loading…' : 'Blender is building…';
+      try { const m = await loadModel(j.name, j); if (m.origin === 'generated') generated[j.name] = m; showModel(m); tab = 'Library'; renderTabs(); renderSide(); }
+      catch (er) { say(String(er), 8000); b.disabled = false; b.textContent = 'Generate 3D model'; }
+    } }, exists ? 'Show 3D model' : 'Generate 3D model'), h('span', { class: 'muted' }, j.name)));
+  }
+  return d;
+}
+
+async function loadSeedModels() {
+  const pick = (re: RegExp) => Object.keys(PREBUILT).find((n) => re.test(n));
+  const get = async (re: RegExp) => { const n = pick(re); return n ? loadModel(n) : undefined; };
+  MODELS = { hinge: await get(/TA2714-4\.5x4\.5/), lever: await get(/LNL_Lever_RH/), closer: await get(/351-CPS/), kick: await get(/K1050/), threshold: await get(/171A-36/) };
+}
+
 renderTabs();
 tab = 'Assembly'; renderTabs(); renderSide();
-rebuild();
+loadSeedModels().then(() => rebuild()).catch((e) => { console.error(e); rebuild(); });
 void inch;

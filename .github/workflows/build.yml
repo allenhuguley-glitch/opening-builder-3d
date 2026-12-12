@@ -17,8 +17,15 @@ jobs:
       - run: npm ci
       - name: Type check
         run: npx tsc -p .
-      - name: Scale, mesh, code and install validators + validator self-tests
+      - name: Scale, mesh, code and install validators + validator self-tests + Blender model checks
         run: npm test
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Rebuild the Blender models from the scripts (proves the generator still works)
+        run: |
+          pip install bpy
+          python blender/build_seed_models.py /tmp/models-check
+          ls -la /tmp/models-check
       - name: Offline single-file web build
         run: npm run build:web
       - uses: actions/upload-artifact@v4

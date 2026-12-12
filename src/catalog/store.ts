@@ -1,0 +1,20 @@
+import { SERIES, enumerate, type CatalogItem } from './series';
+
+/** Catalog = seed tables (enumerated) + items imported from manufacturer catalogs / price books. */
+const KEY = 'obm.catalog.imported';
+let seed: CatalogItem[] | null = null;
+export function seedItems() { return (seed ??= SERIES.flatMap(enumerate)); }
+export function importedItems(): CatalogItem[] { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } }
+export function addImported(items: CatalogItem[]) {
+  const have = new Map(importedItems().map((i) => [i.manufacturer + '|' + i.pn, i]));
+  for (const i of items) have.set(i.manufacturer + '|' + i.pn, i);
+  localStorage.setItem(KEY, JSON.stringify([...have.values()]));
+  return have.size;
+}
+export function clearImported() { localStorage.removeItem(KEY); }
+export function allItems() { return [...seedItems(), ...importedItems()]; }
+export function search(q: string, mfr = '', cat = ''): CatalogItem[] {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return allItems().filter((i) => (!mfr || i.manufacturer === mfr) && (!cat || i.category === cat) &&
+    words.every((w) => (i.pn + ' ' + i.description + ' ' + i.manufacturer).toLowerCase().includes(w)));
+}

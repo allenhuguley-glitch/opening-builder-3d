@@ -12,6 +12,15 @@ Builds true-to-scale 3D models of doors, frames and door hardware, assembles com
 
 The Mac app is not code-signed yet. The first time, right-click the app → **Open** → **Open**. (Signing needs an Apple Developer account; add it later in `tauri.conf.json`.)
 
+## How models are made
+
+1. **Catalog tab**: every orderable part number per series (how-to-order tables), plus part numbers imported from manufacturer catalogs (PDF) and price books (CSV). Nothing is modeled yet.
+2. Pick a part number and press **Generate 3D model**. The desktop app runs **Blender** (free, [blender.org](https://www.blender.org)) in the background with the build scripts in `blender/`, saves `.blend`, `.glb` and a manifest to `<AppData>/models/<name>/`, and shows it. Next time it opens from the cache.
+3. Builders follow the modeling skills: `hinge_5k` = hinge-creator (`hinge_lib.py`), `lever_trim` = lever-creator, `closer_351` = build-closer-model. Each part is a separate object with its parts-manual item number, an explode direction and its motion, so every model can be dissected and operated.
+4. Prebuilt models (in `models/`) ship with the program so it works without Blender for those.
+
+Part numbers whose builder does not exist yet say exactly what is missing (for example, which template or parts manual to load).
+
 ## What it does
 
 - **Viewer**: orbit, pan, zoom, click a part for its data, double-click to operate it. Isometric camera, X-ray (see inside the door and lock case), measure tool, cut-sheet overlay at true scale, picture export.
@@ -39,6 +48,7 @@ npm test               # all validators + validator self-tests
 npm run build:web      # one offline HTML file in dist-web/
 npm run desktop:dev    # desktop window (needs Rust: https://rustup.rs)
 npm run desktop:build  # installer for the computer you run it on
+npm run models         # rebuild the prebuilt Blender models (needs Python 3.13 + `pip install bpy`)
 ```
 
 Pushing to `main` runs the validators and builds the Mac and Windows installers. Pushing a tag like `v0.2.0` also makes a draft Release.

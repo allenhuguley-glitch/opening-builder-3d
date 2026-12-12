@@ -106,7 +106,7 @@ export function codeCheck(asm: Assembly): Result[] {
   const closerParts = [...roleNodes(asm, 'closer'), asm.root.getObjectByName('closer_linkage')].filter(Boolean) as THREE.Object3D[];
   if (closerParts.length) {
     const minY = Math.min(...closerParts.map((o) => I(worldBox(o).min.y)));
-    push({ check: 'Closer ≥ 78" AFF', status: minY >= 78 ? 'PASS' : 'FAIL', measured: fmtIn(minY), ref: 'ADA 404.2.3 / 307.4' });
+    push({ check: 'Closer ≥ 78" AFF', status: minY >= 78 ? 'PASS' : 'FAIL', measured: fmtIn(minY), ref: 'ADA 404.2.3 / 307.4', note: minY >= 78 ? '' : 'Closer hangs below 78". Options: taller frame (7\'-2\"), top jamb mount, or a lower-profile closer.' });
     push({ check: 'Opening force ≤ 5 lbf (interior, non-fire)', status: 'INFO', note: asm.spec.occupancy.fireRated ? 'Fire door: minimum force set by the AHJ' : 'Adjust spring power at install; verify with a force gauge', ref: 'ADA 404.2.9' });
     push({ check: 'Closing speed: 90° to 12° in ≥ 5 s', status: 'INFO', note: 'Field adjustment', ref: 'ADA 404.2.8.1' });
   }
@@ -116,7 +116,7 @@ export function codeCheck(asm: Assembly): Result[] {
   if (th) {
     const b = worldBox(th); const h = I(b.max.y - b.min.y);
     push({ check: 'Threshold height ≤ 1/2"', status: h <= 0.5 + 1e-3 ? 'PASS' : 'FAIL', measured: fmtIn(h), ref: 'ADA 404.2.5' });
-    const slope = (th.getObjectByName('threshold_body')?.userData.bevelSlope as number) ?? 1;
+    const slope = ((th.getObjectByName('threshold_body')?.userData.bevelSlope ?? th.userData.bevelSlope) as number) ?? 1;
     push({ check: 'Threshold edge beveled ≤ 1:2', status: slope <= 0.5 ? 'PASS' : 'FAIL', measured: `1:${(1 / slope).toFixed(1)}`, ref: 'ADA 303.3' });
   }
 
@@ -140,8 +140,9 @@ export function codeCheck(asm: Assembly): Result[] {
   const hinges = asm.parts.filter((p) => p.role.startsWith('hinge'));
   push({ check: 'Hinge quantity for leaf height', status: hinges.length === hingeCount(H) ? 'PASS' : 'FAIL', expected: String(hingeCount(H)), measured: String(hinges.length), ref: 'BHMA / DHI' });
   if (hinges.length) {
-    const tops = hinges.map((h) => I(worldBox(h.built.root.getObjectByName('leaf_frame_plate')!).max.y));
-    const bots = hinges.map((h) => I(worldBox(h.built.root.getObjectByName('leaf_frame_plate')!).min.y));
+    const fl = (h: typeof hinges[number]) => (h.built.root.getObjectByName('leaf_frame_plate') ?? h.built.root.getObjectByName('Frame_Leaf'))!;
+    const tops = hinges.map((h) => I(worldBox(fl(h)).max.y));
+    const bots = hinges.map((h) => I(worldBox(fl(h)).min.y));
     const topGap = Ho - Math.max(...tops), botGap = Math.min(...bots);
     push({ check: 'Top hinge: 5" head rabbet to top of hinge', status: Math.abs(topGap - 5) < 1 / 32 ? 'PASS' : 'FAIL', measured: fmtIn(topGap), ref: RULES.topHingeFromRabbet.src });
     push({ check: 'Bottom hinge: 10" floor to bottom of hinge', status: Math.abs(botGap - 10) < 1 / 32 ? 'PASS' : 'FAIL', measured: fmtIn(botGap), ref: RULES.bottomHingeFromFloor.src });

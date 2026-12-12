@@ -1,0 +1,26 @@
+"""Regenerate the prebuilt (seed) models shipped with the program:  python build_seed_models.py <outdir>
+(needs Blender's bpy module, or run each job with blender -b -P build_part.py -- job.json outdir)."""
+import sys, os, json, subprocess
+HERE = os.path.dirname(os.path.abspath(__file__))
+JOBS = [
+    {"family": "hinge_5k", "spec": "TA2714 4-1/2 x 4-1/2", "part_number": "TA2714 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_TA2714-4.5x4.5_Hinge_NA_v01"},
+    {"family": "lever_trim", "lever": "L", "rose": "LN", "hand": "RH", "part_number": "LNL 26D (trim)", "finish": "US26D", "name": "Sargent_LNL_Lever_RH_v01"},
+    {"family": "closer_351", "part_number": "351 CPS EN", "finish": "EN", "hold_open": 105, "name": "Sargent_351-CPS_Closer_NA_v01"},
+    {"family": "plate", "height": 10, "width": 34, "part_number": "K1050 10 x 34 US32D", "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v01"},
+    {"family": "threshold", "length": 36, "part_number": "171A x 36", "finish": "689", "name": "Pemko_171A-36_Threshold_NA_v01"},
+]
+out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "models")
+os.makedirs(out, exist_ok=True)
+py = sys.executable
+for j in JOBS:
+    p = os.path.join(out, j["name"] + ".job.json")
+    json.dump(j, open(p, "w"))
+    r = subprocess.run([py, os.path.join(HERE, "build_part.py"), p, out + "/tmp_" + j["name"]], capture_output=True, text=True)
+    ok = "OBM_OK" in r.stdout
+    print(("ok   " if ok else "FAIL ") + j["name"])
+    if not ok:
+        print(r.stdout[-2000:], r.stderr[-2000:]); sys.exit(1)
+    for ext in (".glb", ".json"):
+        os.replace(os.path.join(out, "tmp_" + j["name"], j["name"] + ext), os.path.join(out, j["name"] + ext))
+    os.remove(p)
+    import shutil; shutil.rmtree(os.path.join(out, "tmp_" + j["name"]))

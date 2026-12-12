@@ -42,7 +42,7 @@ export const Sargent8200: PartDef = {
       { key: 'fw', label: 'Armored front width', value: D.frontW, tol: 0.01, measure: { kind: 'size', node: 'front', axis: 'z' }, source: cat, status: 'unverified' },
       { key: 'fh', label: 'Armored front height', value: D.frontH, tol: 0.01, measure: { kind: 'size', node: 'front', axis: 'y' }, source: cat, status: 'unverified' },
       { key: 'lt', label: 'Latchbolt throw', value: D.latchThrow, tol: 0.01, measure: { kind: 'reach', from: 'front', to: 'latchbolt', axis: 'x', side: 'max' }, source: cat, status: 'unverified' },
-      { key: 'rd', label: 'Rose diameter', value: L_LEVER.roseDia, tol: 0.02, measure: { kind: 'diameter', node: 'trim_pull_rose', plane: 'xy' }, source: 'ASSUMPTION — confirm on LNL cut sheet', status: 'unverified' },
+      { key: 'rd', label: 'Rose diameter', value: L_LEVER.roseDia, tol: 0.02, measure: { kind: 'diameter', node: 'trim_pull_rose', plane: 'xy' }, source: 'Sargent LN rose 2" x 5/16" (lever-creator skill)', status: 'unverified' },
     ];
   },
   docs: [
@@ -51,7 +51,7 @@ export const Sargent8200: PartDef = {
   ],
   assumptions: [
     'Case 6" x 4" x 7/8", lever hub level with latchbolt, cylinder 2-1/4" below hub: estimates pending the 8200 template.',
-    'LNL rose 2-9/16" diameter, lever 4-3/4" long, 2-1/2" projection: estimates pending the LNL cut sheet.',
+    'Lock case, front, bolts and cylinder are placeholders until the 8200 template and parts manual are loaded. The L lever and LN rose follow the lever-creator skill.',
   ],
   build: (p) => {
     const fn = FUNCTIONS_8200[String(p.function)] ?? FUNCTIONS_8200['8205'];

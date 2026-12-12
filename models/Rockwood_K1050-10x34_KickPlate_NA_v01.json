@@ -1,0 +1,60 @@
+{
+  "family": "plate",
+  "part_number": "K1050 10 x 34 US32D",
+  "source": "Rockwood protection plate catalog (ordered size)",
+  "estimates": [
+    "bevel and screw-hole layout not modeled"
+  ],
+  "published": [
+    {
+      "label": "Height",
+      "value": 10.0,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Kick Plate",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Width",
+      "value": 34.0,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Kick Plate",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Thickness",
+      "value": 0.05,
+      "tol": 0.002,
+      "measure": {
+        "kind": "size",
+        "node": "Kick Plate",
+        "axis": "y"
+      }
+    }
+  ],
+  "job": {
+    "family": "plate",
+    "height": 10,
+    "width": 34,
+    "part_number": "K1050 10 x 34 US32D",
+    "finish": "US32D",
+    "name": "Rockwood_K1050-10x34_KickPlate_NA_v01"
+  },
+  "geometry": {
+    "Kick Plate": {
+      "non_manifold": 0,
+      "dims_in": [
+        34.0,
+        0.05,
+        10.0
+      ],
+      "component": "Protection plate",
+      "item": "1"
+    }
+  }
+}

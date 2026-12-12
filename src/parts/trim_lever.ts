@@ -9,7 +9,8 @@ import { inch } from '../core/units';
  * Dimensions marked ASSUMPTION in the owning part def.
  */
 export interface LeverDims { roseDia: number; roseProj: number; length: number; proj: number; armW: number; armT: number; returnLen: number }
-export const L_LEVER: LeverDims = { roseDia: 2.5625, roseProj: 0.3125, length: 4.75, proj: 2.5, armW: 0.75, armT: 0.5, returnLen: 1.1 };
+// Sargent L lever + LN rose per the lever-creator skill (8200 cut sheet p.11): 5" long, 2-3/8" projection, rose 2" x 5/16".
+export const L_LEVER: LeverDims = { roseDia: 2.0, roseProj: 0.3125, length: 5.0, proj: 2.375, armW: 1.0, armT: 0.47, returnLen: 2.0625 };
 
 export function buildLeverTrim(name: string, face: 1 | -1, d: LeverDims, finish: string) {
   const g = new THREE.Group(); g.name = name;

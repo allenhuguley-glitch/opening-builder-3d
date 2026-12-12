@@ -1,0 +1,113 @@
+{
+  "family": "lever_trim",
+  "part_number": "LNL 26D (trim)",
+  "hand": "RH",
+  "source": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill; Sargent LN rose cut sheet (2\" x 5/16\")",
+  "estimates": [
+    "shank and bar thickness measured off the plan drawing",
+    "remesh smoothing replaced by bevel",
+    "spindle size"
+  ],
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Lever length",
+      "value": 5.0,
+      "tol": 0.02,
+      "measure": {
+        "kind": "size",
+        "node": "Lever",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Projection from door",
+      "value": 2.375,
+      "tol": 0.02,
+      "measure": {
+        "kind": "reach_origin",
+        "node": "Lever",
+        "axis": "y"
+      }
+    },
+    {
+      "label": "Rose diameter",
+      "value": 2.0,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Rose",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Rose thickness",
+      "value": 0.3125,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Rose",
+        "axis": "y"
+      }
+    }
+  ],
+  "job": {
+    "family": "lever_trim",
+    "lever": "L",
+    "rose": "LN",
+    "hand": "RH",
+    "part_number": "LNL 26D (trim)",
+    "finish": "US26D",
+    "name": "Sargent_LNL_Lever_RH_v01"
+  },
+  "geometry": {
+    "Rose": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.0,
+        0.3125,
+        2.0
+      ],
+      "component": "Rose",
+      "item": "1"
+    },
+    "Lever": {
+      "non_manifold": 0,
+      "dims_in": [
+        4.9998,
+        2.0632,
+        1.1308
+      ],
+      "component": "Lever (L)",
+      "item": "2"
+    },
+    "Spindle": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.38,
+        1.2,
+        0.38
+      ],
+      "component": "Spindle (estimate)",
+      "item": "3"
+    }
+  }
+}

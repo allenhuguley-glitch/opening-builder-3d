@@ -16,6 +16,23 @@ scripts/       headless validator runs used by CI
 
 **Conventions.** Authoring units are inches; the scene is meters. Y is up, floor is y = 0. In an opening, x = 0 is the hinge-jamb rabbet, z = 0 is the stop face, and the door swings toward +z (pull side). Part files are named `MFR_Series_Part` (handing is a parameter, not a separate file). Finishes are materials, not separate models. Every sub-part is a named mesh so it can be selected, measured and exported separately.
 
+## Blender builders (the real models)
+
+`blender/build_part.py` is the entry point: `blender -b --factory-startup -P blender/build_part.py -- job.json outdir`.
+`blender/obm_core.py` has the geometry helpers, finishes, tagging and export. One file per family in `blender/families/`
+returns a manifest (source, estimates, published dimensions, motions, linkage). Tag every object with
+`tag(obj, component, item, explode, moving)`. The program's model validator (`src/validate/model.ts`) measures the exported
+glTF, not Blender's numbers. To add a size or a lever, add a data entry (SPECS / LEVERS), not new geometry code.
+
+## Part-number catalog
+
+`src/catalog/series.ts`: one entry per series with its how-to-order options and a `model()` that returns a Blender job or the
+reason no model exists yet. `src/catalog/importer.ts`: per-manufacturer patterns that pull part numbers out of PDF catalogs
+and CSV price books.
+
+## Placeholder parts (three.js)
+The files in `src/parts/` are simple stand-ins used where no Blender model exists yet (door, frame, lock case, exit device).
+
 ## Add a part
 
 1. Copy a file in `src/parts/` (the hinge is the cleanest example).

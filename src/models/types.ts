@@ -1,0 +1,13 @@
+import type * as THREE from 'three';
+export interface ModelJob { family: string; name: string; part_number?: string; finish?: string; [k: string]: unknown }
+export interface Manifest {
+  family: string; part_number?: string; source?: string; estimates?: string[];
+  motions?: Record<string, { type: 'rotate'; axis: number[]; origin: number[]; range_deg: number[] }>;
+  linkage?: { S: [number, number]; F: [number, number]; L1: number; L2: number; sign: number; main: string; fore: string; frame_parts: string[]; hold_open_deg: number };
+  published?: { label: string; value: number; tol: number; measure: Record<string, string> }[];
+  geometry?: Record<string, { non_manifold: number; dims_in: number[]; component: string; item: string }>;
+  job?: ModelJob;
+  bevel_slope?: number;
+}
+export interface LoadedModel { name: string; scene: THREE.Group; manifest: Manifest; origin: 'prebuilt' | 'generated' }
+

@@ -8,16 +8,19 @@
     "build:web": "vite build --mode single",
     "validate": "tsx scripts/validate-all.ts",
     "selftest": "tsx scripts/validator-selftest.ts",
-    "test": "tsx scripts/validate-all.ts && tsx scripts/validator-selftest.ts",
+    "test": "tsx scripts/validate-all.ts && tsx scripts/validator-selftest.ts && tsx scripts/check-models.ts",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "models": "cd blender && python3 build_seed_models.py ../models",
+    "check:models": "tsx scripts/check-models.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-fs": "^2.8.0",
     "@tauri-apps/plugin-http": "^2.10.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
+    "pdfjs-dist": "^6.5.438",
     "three": "^0.187.0"
   },
   "devDependencies": {
