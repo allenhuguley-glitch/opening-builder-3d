@@ -223,7 +223,7 @@ function sideAssembly(s: HTMLElement) {
   if (asm?.notes.length) s.append(h('h3', {}, 'Notes'), ...asm.notes.map((n) => h('div', { class: 'WARN' }, n)));
 }
 
-function rebuild() {
+function rebuild(show = true) {
   saveSpec();
   mode = 'assembly'; currentPart = null;
   asm = buildOpening(spec, MODELS);
@@ -482,7 +482,7 @@ function sideCatalog(s: HTMLElement) {
     const res = search(catQuery, catMfr, catCat);
     list.innerHTML = '';
     const per = 60, pages = Math.max(1, Math.ceil(res.length / per)); catPage = Math.min(catPage, pages - 1);
-    list.append(h('div', { class: 'muted' }, `${res.length.toLocaleString()} found`));
+    list.append(h('div', { class: 'muted' }, `${res.length.toLocaleString()} found. Click one with a green 3D tag to get the Generate 3D model button.`));
     for (const it of res.slice(catPage * per, catPage * per + per)) {
       const j = modelFor(it);
       list.append(h('div', { class: 'item' + (catSel?.pn === it.pn && catSel.manufacturer === it.manufacturer ? ' on' : ''), onclick: () => { catSel = it; renderSide(); } },
@@ -539,6 +539,7 @@ async function loadSeedModels() {
 }
 
 renderTabs();
-tab = 'Assembly'; renderTabs(); renderSide();
+tab = 'Catalog'; renderTabs(); renderSide();
 loadSeedModels().then(() => rebuild()).catch((e) => { console.error(e); rebuild(); });
+void 0;
 void inch;
