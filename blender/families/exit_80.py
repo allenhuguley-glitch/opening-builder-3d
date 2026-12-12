@@ -20,7 +20,7 @@ SKILL_ESTIMATES = {
     "8500": ["80 Series push pad 45 degree ends and 1/8\" raised black pad estimated from photos", "narrow stile backset 1.0 (template 1238391 / 1238406 not on hand)"],
     "PE8500": ["narrow stile backset 1.0 (template 1238391 / 1238406 not on hand)"],
     "cvr": ["top chassis length and face screws, adjuster lengths, bottom plate width"],
-    "all": ["visual model: do not take clearances or hole locations from it", "push pad stroke 1/2\" (not from a document)", "LH hand is a mirror (skill builds RHR)"],
+    "all": ["pad link is a simplified block standing in for the internal linkage (needs the 80 Series parts manual)", "visual model: do not take clearances or hole locations from it", "push pad stroke 1/2\" (not from a document)", "LH hand is a mirror (skill builds RHR)"],
 }
 
 
@@ -52,7 +52,7 @@ def _program_lever(coll, design="LNL"):
 RULES = [
     ("Push Pad", "Push pad", "1", (0, -3.0, 0), "push"), ("Touchpad Insert", "Touchpad insert", "1a", (0, -3.6, 0), "push"),
     ("Pad Nose", "Pad nose", "1b", (0, -3.2, 0), "push"), ("Pad Gap", "Pad gap trim", "1c", (0, -3.0, 0), "push"),
-    ("Pad Link", "Pad link", "1d", (0, -2.6, 0), "push"), ("Dogging Hex", "Dogging hex", "1e", (0, -3.6, 0), "push"),
+    ("Pad Link", "Pad link (simplified block, not from a parts manual)", "1d", (0, -3.0, 0), "push"), ("Dogging Hex", "Dogging hex", "1e", (0, -3.6, 0), "push"),
     ("End Cap Screw", "End cap screw", "2a", (-2.0, -2.5, 0), ""), ("End Cap", "End cap", "2", (-4.0, -1.5, 0), ""),
     ("Rail", "Rail (channel)", "3", (0, -1.2, 0), ""),
     ("Chassis Cover", "Chassis cover", "4", (2.0, -3.0, 0), ""), ("Cover Screw", "Chassis cover screw", "4a", (3.0, -2.0, 0), ""),
