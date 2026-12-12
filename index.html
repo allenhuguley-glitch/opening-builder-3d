@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opening Builder 3D</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header id="bar">
+    <strong>Opening Builder 3D</strong>
+    <nav id="tabs"></nav>
+    <span class="grow"></span>
+    <button id="btnIso" title="Isometric (I)">Isometric</button>
+    <button id="btnXray" title="X-ray (X)">X-ray</button>
+    <button id="btnMeasure" title="Measure (M)">Measure</button>
+    <button id="btnFrame" title="Frame (F)">Frame</button>
+    <button id="btnShot" title="Save picture">Picture</button>
+  </header>
+  <aside id="side"></aside>
+  <main id="view"></main>
+  <aside id="info"><div class="muted">Click a part to see its details. Double-click to operate it.</div></aside>
+  <footer id="status">Mouse: drag orbit, right-drag pan, wheel zoom, click select, double-click operate · Keys: WASD move, Q/E down/up, arrows orbit, +/- zoom, I iso, X x-ray, M measure, F frame, O open door, L lever, 1-6 views</footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

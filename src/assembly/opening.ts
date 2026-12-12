@@ -1,0 +1,255 @@
+import * as THREE from 'three';
+import { getPart, defaults } from '../core/registry';
+import type { BuiltPart, Params } from '../core/types';
+import { inch, toInch } from '../core/units';
+import { C351 } from '../parts/closer_sargent_351';
+import { frameProfile } from '../parts/frame_hm';
+import { boxMM } from '../core/geom';
+import { HINGE_SIZES } from '../parts/hinge_mckinney_ta2714';
+
+export type OpeningType = 'Exterior' | 'Interior office' | 'Stairwell' | 'Restroom' | 'Passage' | 'Storefront';
+
+export interface OpeningSpec {
+  name: string;
+  type: OpeningType;
+  nominalWidth: number;      // frame opening (rabbet to rabbet), inches
+  nominalHeight: number;     // floor to head rabbet, inches
+  doorThickness: number;
+  doorMaterial: 'Hollow metal' | 'Wood';
+  jambDepth: number;
+  wallThickness: number;     // partition thickness the frame wraps
+  showWall: boolean;
+  hingeId: string; hingeParams: Params;
+  lock: { id: string; params: Params } | null;
+  exit: { id: string; params: Params } | null;
+  closer: boolean;
+  kickPlate: boolean;
+  threshold: boolean;
+  finish: string;
+  occupancy: { panicRequired: boolean; fireRated: boolean; accessibleRoute: boolean };
+}
+
+/** Installation rules. Each one cites where it came from so it can be checked and changed. */
+export const RULES = {
+  edgeGap: { v: 0.125, src: 'SDI-100 / ANSI A250.8: 1/8" clearance at jambs and head' },
+  topGap: { v: 0.125, src: 'SDI-100: 1/8" at head' },
+  undercutNoThreshold: { v: 0.75, src: 'SDI-100: 3/4" maximum to floor without threshold' },
+  clearAboveThreshold: { v: 0.25, src: 'ASSUMPTION: 1/4" clearance above threshold' },
+  topHingeFromRabbet: { v: 5, src: 'DHI Recommended Locations: 5" from head rabbet to top of top hinge' },
+  bottomHingeFromFloor: { v: 10, src: 'DHI Recommended Locations: 10" from finished floor to bottom of bottom hinge' },
+  strikeCL: { v: 40.3125, src: 'DHI Recommended Locations: 40-5/16" finished floor to strike centerline' },
+  exitCL: { v: 40.3125, src: 'ASSUMPTION: exit device centerline at strike height pending 80 Series template' },
+  hingeBackset: { v: 0.25, src: 'ASSUMPTION: 1/4" hinge backset from stop face of door' },
+  closerShoeX: { v: 4.5, src: 'ASSUMPTION: P9 shoe 4-1/2" from hinge-jamb rabbet pending 351 template' },
+  closerPinionX: { v: 10, src: 'ASSUMPTION: pinion 10" from hinge edge pending 351 template' },
+  kickWidthLess: { v: 2, src: 'Rockwood: push-side kick plate 2" less than door width' },
+};
+
+export function hingeCount(doorH: number) {
+  // BHMA/DHI: 2 hinges up to 60", 3 up to 90", one more for each additional 30"
+  if (doorH <= 60) return 2;
+  return 3 + Math.max(0, Math.ceil((doorH - 90) / 30));
+}
+
+export const PRESETS: Record<OpeningType, Partial<OpeningSpec>> = {
+  Exterior: { lock: null, exit: { id: 'SAR_80_8800_RimExit', params: { function: '8804 Night latch' } }, closer: true, kickPlate: true, threshold: true, occupancy: { panicRequired: true, fireRated: false, accessibleRoute: true } },
+  'Interior office': { lock: { id: 'SAR_8200_MortiseLock_LNL', params: { function: '8205' } }, exit: null, closer: false, kickPlate: false, threshold: false, occupancy: { panicRequired: false, fireRated: false, accessibleRoute: true } },
+  Stairwell: { lock: null, exit: { id: 'SAR_80_8800_RimExit', params: { function: '8810 Exit only' } }, closer: true, kickPlate: true, threshold: false, occupancy: { panicRequired: false, fireRated: true, accessibleRoute: true } },
+  Restroom: { lock: { id: 'SAR_8200_MortiseLock_LNL', params: { function: '8265' } }, exit: null, closer: true, kickPlate: true, threshold: false, occupancy: { panicRequired: false, fireRated: false, accessibleRoute: true } },
+  Passage: { lock: { id: 'SAR_10X_CylLock_LL', params: { function: '10U15' } }, exit: null, closer: false, kickPlate: false, threshold: false, occupancy: { panicRequired: false, fireRated: false, accessibleRoute: true } },
+  Storefront: {},
+};
+
+export function defaultSpec(type: OpeningType = 'Interior office'): OpeningSpec {
+  return {
+    name: `${type} opening`, type, nominalWidth: 36, nominalHeight: 84, doorThickness: 1.75, doorMaterial: 'Hollow metal',
+    jambDepth: 5.75, wallThickness: 4.875, showWall: true,
+    hingeId: 'MCK_TA2714_Hinge', hingeParams: { size: '4-1/2 x 4-1/2' },
+    lock: null, exit: null, closer: false, kickPlate: false, threshold: false, finish: 'US26D / 626 Satin Chrome',
+    occupancy: { panicRequired: false, fireRated: false, accessibleRoute: true },
+    ...PRESETS[type],
+  } as OpeningSpec;
+}
+
+export interface Assembly {
+  spec: OpeningSpec;
+  root: THREE.Group;          // world: x=0 hinge rabbet, y=0 floor, z=0 stop face
+  frame: THREE.Object3D;
+  doorPivot: THREE.Group;     // rotates about the hinge pin
+  doorSlab: THREE.Object3D;
+  parts: { def: string; built: BuiltPart; params: Params; role: string }[];
+  dims: { Wo: number; Ho: number; W: number; H: number; T: number; undercut: number; pinX: number; pinZ: number; strikeCL: number };
+  setAngle: (deg: number) => void;
+  angle: number;
+  actuate: (action: 'lever' | 'push' | 'deadbolt', t: number) => void;
+  notes: string[];
+}
+
+function build(id: string, over: Params) {
+  const def = getPart(id);
+  if (!def) throw new Error(`Part ${id} is not in the library`);
+  const params = defaults(def, over);
+  const built = def.build(params);
+  built.root.userData.partId = id;
+  built.root.traverse((o) => { if (!o.userData.partId) o.userData.partId = id; });
+  return { def, params, built };
+}
+
+export function buildOpening(spec: OpeningSpec): Assembly {
+  const notes: string[] = [];
+  if (spec.type === 'Storefront') notes.push('Storefront (aluminum) framing is not in the library yet; showing a hollow metal frame.');
+  const Wo = spec.nominalWidth, Ho = spec.nominalHeight, T = spec.doorThickness;
+  const g = RULES.edgeGap.v;
+  const thr = spec.threshold ? 0.5 : 0;
+  const undercut = spec.threshold ? thr + RULES.clearAboveThreshold.v : RULES.undercutNoThreshold.v;
+  const W = Wo - 2 * g, H = Ho - RULES.topGap.v - undercut;
+  const root = new THREE.Group(); root.name = spec.name;
+  const parts: Assembly['parts'] = [];
+  const add = (id: string, over: Params, role: string) => { const r = build(id, { finish: spec.finish, ...over }); parts.push({ def: id, built: r.built, params: r.params, role }); r.built.root.userData.role = role; return r; };
+
+  // frame
+  const fr = add('GEN_HM_Frame_DoubleRabbet', { width: Wo, height: Ho, depth: spec.jambDepth }, 'frame');
+  const frame = fr.built.root; root.add(frame);
+
+  // door + pivot at the hinge pin
+  const hDef = getPart(spec.hingeId)!;
+  const hParams = defaults(hDef, spec.hingeParams);
+  const hSize = String(hParams.size);
+  const hs = HINGE_SIZES[hSize] ?? { h: 4.5, w: 4.5 };
+  const hw = hs.w, hh = hs.h;
+  const pinX = g / 2, pinZ = RULES.hingeBackset.v + hw / 2;
+  const doorPivot = new THREE.Group(); doorPivot.name = 'door_pivot';
+  doorPivot.position.set(inch(pinX), 0, inch(pinZ));
+  root.add(doorPivot);
+  const doorLocal = new THREE.Group(); doorLocal.name = 'door_local';
+  doorLocal.position.set(inch(g - pinX), inch(undercut), inch(T / 2 - pinZ));
+  doorPivot.add(doorLocal);
+  const dr = add('GEN_Flush_Door', { width: W, height: H, thickness: T, material: spec.doorMaterial }, 'door');
+  doorLocal.add(dr.built.root);
+
+  // hinges
+  const n = hingeCount(H);
+  const top = Ho - RULES.topHingeFromRabbet.v - hh / 2;
+  const bot = RULES.bottomHingeFromFloor.v + hh / 2;
+  for (let i = 0; i < n; i++) {
+    const yc = n === 1 ? top : top - ((top - bot) * i) / (n - 1);
+    const hr = add(spec.hingeId, spec.hingeParams, `hinge${i + 1}`);
+    const hRoot = hr.built.root;
+    hRoot.position.set(inch(pinX), inch(yc), inch(pinZ));
+    root.add(hRoot);
+    hRoot.updateMatrixWorld(true);
+    const leaf = hRoot.getObjectByName('leaf_door');
+    if (leaf) { doorPivot.updateMatrixWorld(true); doorPivot.attach(leaf); leaf.userData.partId = spec.hingeId; leaf.userData.role = `hinge${i + 1}`; }
+  }
+
+  const strikeCL = RULES.strikeCL.v;
+  // lock + strike
+  if (spec.lock) {
+    const lr = add(spec.lock.id, { ...spec.lock.params, doorT: T }, 'lock');
+    lr.built.root.position.set(inch(W), inch(strikeCL - undercut), 0);
+    doorLocal.add(lr.built.root);
+    const sr = add('GEN_ASA_Strike_4-7-8', {}, 'strike');
+    sr.built.root.position.set(inch(Wo), inch(strikeCL), 0);
+    sr.built.root.scale.x = -1;
+    root.add(sr.built.root);
+  }
+  // exit device + rim strike
+  if (spec.exit) {
+    const er = add(spec.exit.id, { ...spec.exit.params, doorW: W }, 'exit');
+    er.built.root.position.set(inch(W), inch(RULES.exitCL.v - undercut), inch(-T / 2));
+    doorLocal.add(er.built.root);
+    const S = 0.625;
+    const rs = add('SAR_80_RimStrike', {}, 'rim strike');
+    rs.built.root.position.set(inch(Wo - S), inch(RULES.exitCL.v), 0);
+    root.add(rs.built.root);
+  }
+  // kick plate
+  if (spec.kickPlate) {
+    const kr = add('ROC_K1050_KickPlate', { width: W - RULES.kickWidthLess.v }, 'kick plate');
+    kr.built.root.position.set(inch(W / 2), 0, inch(-T / 2));
+    doorLocal.add(kr.built.root);
+  }
+  // threshold
+  if (spec.threshold) {
+    const tr = add('PEM_171A_Threshold', { length: Wo }, 'threshold');
+    tr.built.root.position.set(inch(Wo / 2), 0, inch(T / 2));
+    root.add(tr.built.root);
+  }
+  // closer (parallel arm on push side, top rail)
+  let solveCloser: ((a: number) => void) | null = null;
+  if (spec.closer) {
+    const cr = add('SAR_351_Closer_PA', {}, 'closer');
+    const S = 0.625;
+    const soffitY = Ho - S;
+    const pinionY = soffitY - 0.95;
+    const croot = cr.built.root;
+    croot.position.set(inch(RULES.closerPinionX.v), inch(pinionY - undercut), inch(-T / 2));
+    doorLocal.add(croot);
+    // move linkage to world so it can be solved between door and frame
+    const main = croot.getObjectByName('main_arm')!, fore = croot.getObjectByName('forearm')!, shoe = croot.getObjectByName('shoe')!;
+    const link = new THREE.Group(); link.name = 'closer_linkage'; link.userData.partId = cr.def.id; link.userData.role = 'closer';
+    root.add(link);
+    [main, fore, shoe].forEach((o) => { link.add(o); o.userData.partId = cr.def.id; o.userData.role = 'closer'; });
+    const shoeW = new THREE.Vector3(inch(RULES.closerShoeX.v), inch(pinionY), inch(-1.0));
+    shoe.position.copy(shoeW);
+    const pinionLocal = new THREE.Vector3(0, 0, inch(-C351.bodyD / 2));
+    solveCloser = () => {
+      root.updateMatrixWorld(true);
+      const Pw = croot.localToWorld(pinionLocal.clone());
+      const P = root.worldToLocal(Pw);
+      const a = inch(C351.mainArm), b = inch(C351.foreArm);
+      const dx = shoeW.x - P.x, dz = shoeW.z - P.z;
+      let d = Math.hypot(dx, dz);
+      const dd = Math.min(Math.max(d, Math.abs(a - b) + 1e-6), a + b - 1e-6);
+      const ex = dx / d, ez = dz / d; d = dd;
+      const l = (a * a - b * b + d * d) / (2 * d);
+      const hgt = Math.sqrt(Math.max(0, a * a - l * l));
+      const mx = P.x + ex * l, mz = P.z + ez * l;
+      const c1 = new THREE.Vector3(mx - ez * hgt, 0, mz + ex * hgt);
+      const c2 = new THREE.Vector3(mx + ez * hgt, 0, mz - ex * hgt);
+      const E = c1.z < c2.z ? c1 : c2; // elbow away from the door (push side, -z)
+      main.position.set(P.x, inch(pinionY + C351.armDrop), P.z);
+      main.rotation.y = Math.atan2(-(E.z - P.z), E.x - P.x);
+      fore.position.set(E.x, inch(pinionY + C351.armDrop), E.z);
+      fore.rotation.y = Math.atan2(-(shoeW.z - E.z), shoeW.x - E.x);
+    };
+  }
+
+  // partition (wall) the frame wraps
+  if (spec.showWall) {
+    const prof = frameProfile({ gauge: 0.053, face: 2, stop: 0.625, rabbet: 1.9375, depth: spec.jambDepth, backbend: 0.5 });
+    void prof;
+    const R = 1.9375, D = spec.jambDepth;
+    const zc = R - D / 2; // wall centered in jamb depth
+    const wt = spec.wallThickness, z0 = zc - wt / 2, z1 = zc + wt / 2;
+    const ext = 24, F = 2;
+    const wall = new THREE.Group(); wall.name = 'partition'; wall.userData.role = 'partition';
+    wall.add(boxMM('wall_hinge_side', -F + 0.6 - ext, -F + 0.6, 0, Ho + F + 12, z0, z1, 'gyp'));
+    wall.add(boxMM('wall_strike_side', Wo + F - 0.6, Wo + F - 0.6 + ext, 0, Ho + F + 12, z0, z1, 'gyp'));
+    wall.add(boxMM('wall_header', -F + 0.6, Wo + F - 0.6, Ho + F - 0.6, Ho + F + 12, z0, z1, 'gyp'));
+    wall.traverse((o) => { o.userData.partition = true; });
+    root.add(wall);
+  }
+
+  const asm: Assembly = {
+    spec, root, frame, doorPivot, doorSlab: dr.built.root.getObjectByName('slab')!, parts,
+    dims: { Wo, Ho, W, H, T, undercut, pinX, pinZ, strikeCL }, angle: 0, notes,
+    setAngle: (deg) => {
+      asm.angle = deg;
+      doorPivot.rotation.y = -THREE.MathUtils.degToRad(deg);
+      solveCloser?.(deg);
+      root.updateMatrixWorld(true);
+    },
+    actuate: (action, t) => {
+      for (const p of parts) {
+        if (action === 'lever' && p.role === 'lock') p.built.actuate?.('lever', t);
+        if (action === 'deadbolt' && p.role === 'lock') p.built.actuate?.('deadbolt', t);
+        if (action === 'push' && p.role === 'exit') p.built.actuate?.('push', t);
+      }
+    },
+  };
+  asm.setAngle(0);
+  return asm;
+}
+
+export const inchesOf = toInch;
