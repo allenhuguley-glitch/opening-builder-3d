@@ -38,6 +38,35 @@
       }
     }
   ],
+  "values": [
+    {
+      "key": "height",
+      "label": "Height",
+      "unit": "in",
+      "required": true,
+      "value": 10,
+      "from": "ordered",
+      "where": "K1050 10 x 34 US32D"
+    },
+    {
+      "key": "width",
+      "label": "Width",
+      "unit": "in",
+      "required": true,
+      "value": 34,
+      "from": "ordered",
+      "where": "K1050 10 x 34 US32D"
+    },
+    {
+      "key": "thick",
+      "label": "Thickness",
+      "unit": "in",
+      "required": false,
+      "value": 0.05,
+      "from": "default",
+      "where": "definition default"
+    }
+  ],
   "built_from": "definition plate v1",
   "job": {
     "family": "plate",

@@ -28,3 +28,12 @@ the "General part builder design" doc (approved 12/13).
 | threshold | 171A x 36, x 72 | 0.000004" |
 
 Next families are converted only when they rebuild every existing model in the family the same way.
+
+## Dimensions table and edits (step 2)
+- The builder writes `values` into each manifest: every parameter with its value and where it came from
+  (document, ordered, estimate, default, person, approved). Spec tables list `estimated_keys`.
+- Generate 3D model passes `param_sources` so document values keep their page reference.
+- Model panel > Dimensions: edit any value, then build. `src/models/edits.ts`:
+  Verified model (Generate result Verified) → saved as `<name>-ALT<n>`, original untouched;
+  otherwise → next version `_v<nn>`. The edit (old → new) is kept in the manifest (`edit`), added to the
+  estimates, and listed in the Library. An edited model is never Verified. Tests: scripts/edits-test.ts.

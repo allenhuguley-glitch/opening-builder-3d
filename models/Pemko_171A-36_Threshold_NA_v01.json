@@ -38,6 +38,53 @@
       }
     }
   ],
+  "values": [
+    {
+      "key": "length",
+      "label": "Length",
+      "unit": "in",
+      "required": true,
+      "value": 36,
+      "from": "ordered",
+      "where": "171A x 36"
+    },
+    {
+      "key": "width",
+      "label": "Width",
+      "unit": "in",
+      "required": false,
+      "value": 5.0,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "unit": "in",
+      "required": false,
+      "value": 0.5,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "bevel_ratio",
+      "label": "Bevel run per unit of rise",
+      "unit": "ratio",
+      "required": false,
+      "value": 2.0,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "flute_pitch",
+      "label": "Flute pitch",
+      "unit": "in",
+      "required": false,
+      "value": 0.125,
+      "from": "default",
+      "where": "definition default"
+    }
+  ],
   "bevel_slope": 0.5,
   "built_from": "definition threshold v1",
   "job": {

@@ -24,6 +24,7 @@ import { search, addImported, importedItems, clearImported, seedItems } from './
 import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
 import type { ModelJob } from './models/types';
 import { buildFresh } from './models/library';
+import { allEdits, editJob, isVerified, recordEdit } from './models/edits';
 import { Animator, actionsFor, CLOSER } from './models/animate';
 import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, type Research, type Step } from './research/pipeline';
 import { recipeFor, statusOf } from './research/recipes';
@@ -92,10 +93,14 @@ const CAT_ORDER = ['door', 'frame', 'hinge', 'lock', 'trim', 'strike', 'closer',
 function sideLibrary(s: HTMLElement) {
   s.append(h('h2', {}, 'Blender models'), h('div', { class: 'muted' }, 'Built in Blender to manufacturer data (your hinge, lever and closer skills). Every piece is separate: use Explode and the motion sliders. Exit devices and the DC8000 closer come from your exit device and surface closer skills.'));
   const ml = h('div', { class: 'list' });
-  const names = [...new Set([...Object.keys(PREBUILT), ...Object.keys(generated)])];
+  const edited = Object.fromEntries(allEdits().map((e) => [e.name, e]));
+  const names = [...new Set([...Object.keys(PREBUILT), ...Object.keys(generated), ...Object.keys(edited)])];
   for (const n of names) {
     const man = PREBUILT[n]?.manifest ?? generated[n]?.manifest;
-    ml.append(h('div', { class: 'item' + (currentModel?.name === n && mode === 'model' ? ' on' : ''), onclick: async () => { showModel(generated[n] ?? await loadModel(n)); renderSide(); } }, h('div', {}, man?.part_number || n), h('div', { class: 'muted' }, n)));
+    const e = edited[n];
+    ml.append(h('div', { class: 'item' + (currentModel?.name === n && mode === 'model' ? ' on' : ''), onclick: async () => {
+      try { showModel(generated[n] ?? await loadModel(n, e?.job)); } catch (er) { say(String(er), 6000); } renderSide();
+    } }, h('div', {}, (man?.part_number || e?.job.part_number || n) + (e ? (e.kind === 'alternate' ? ' (alternate)' : ' (edited)') : '')), h('div', { class: 'muted' }, n)));
   }
   s.append(ml);
   if (currentModel && mode === 'model') s.append(modelControls(currentModel));
@@ -472,7 +477,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.9.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.10.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -561,6 +566,7 @@ function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
   const t = h('table', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'Component'), h('th', {}, 'Qty')));
   for (const r of components(m.scene)) t.append(h('tr', {}, h('td', {}, r.item), h('td', {}, r.component), h('td', {}, String(r.names.length))));
   p.append(t);
+  dimensionsTable(p, m);
   const pc = m.manifest.parts_check;
   if (pc) {
     p.append(h('h3', {}, 'Parts manual check'));
@@ -576,6 +582,52 @@ function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
   p.append(h('h3', {}, 'Source'), h('div', {}, m.manifest.source ?? ''));
   if (m.manifest.built_from) p.append(h('div', { class: 'muted' }, 'Built from ' + m.manifest.built_from));
   if (m.manifest.estimates?.length) { p.append(h('h3', {}, 'Estimated, not from the manufacturer')); m.manifest.estimates.forEach((e) => p.append(h('div', { class: 'WARN' }, '• ' + e))); }
+}
+
+// ---------- Dimensions table and user edits ----------
+const VAL_CLASS: Record<string, string> = { document: 'PASS', ordered: 'PASS', approved: 'PASS', person: 'INFO', estimate: 'WARN', default: 'WARN' };
+const VAL_FROM: Record<string, string> = { document: 'manufacturer document', ordered: 'ordered size', approved: 'approved change', person: 'edited by a person', estimate: 'estimate', default: 'definition default' };
+function fmtVal(v: unknown): string {
+  if (typeof v === 'boolean') return v ? 'yes' : 'no';
+  if (typeof v === 'number') return String(+v.toFixed(5));
+  if (Array.isArray(v)) return v.map((x) => (Array.isArray(x) ? x.map((n) => +Number(n).toFixed(5)).join(', ') : String(x))).join('; ');
+  return String(v ?? '');
+}
+function parseVal(t: string, like: unknown): unknown {
+  if (typeof like === 'boolean') return /^(y|yes|true|1)$/i.test(t.trim());
+  if (Array.isArray(like)) return t.split(';').map((pr) => pr.split(',').map((n) => parseIn(n.trim()))).filter((pr) => pr.every(Number.isFinite));
+  return parseIn(t);
+}
+function dimensionsTable(p: HTMLElement, m: LoadedModel) {
+  const vals = m.manifest.values;
+  p.append(h('h3', {}, 'Dimensions'));
+  if (!vals?.length) { p.append(h('div', { class: 'muted' }, `${m.manifest.built_from ?? 'This model'} has no dimensions table yet. It is added when its family is converted to a part definition.`)); return; }
+  const verified = isVerified(m);
+  if (m.manifest.edit) p.append(h('div', { class: 'INFO' }, `${m.manifest.edit.kind === 'alternate' ? 'Alternate' : 'New version'} of ${m.manifest.edit.of}, edited ${m.manifest.edit.date.slice(0, 10)}: ` + m.manifest.edit.changes.map((c) => `${c.label} ${fmtVal(c.old)} → ${fmtVal(c.new)}`).join('; ')));
+  const edits: Record<string, unknown> = {};
+  const t = h('table', {}, h('tr', {}, h('th', {}, 'Value'), h('th', {}, 'Inches'), h('th', {}, 'From')));
+  for (const v of vals) {
+    const inp = h('input', { value: fmtVal(v.value), style: `width:${Array.isArray(v.value) ? '150px' : '70px'};box-sizing:border-box`, title: Array.isArray(v.value) ? 'pairs separated by ;' : '' }) as HTMLInputElement;
+    inp.onchange = () => { const x = parseVal(inp.value, v.value); if (typeof x === 'number' && !Number.isFinite(x)) { inp.value = fmtVal(v.value); return; } edits[v.key] = x; inp.style.background = '#fff4c2'; btn.disabled = false; };
+    t.append(h('tr', {}, h('td', {}, v.label + (v.required ? ' *' : '')), h('td', {}, inp),
+      h('td', { class: VAL_CLASS[v.from] ?? 'muted', style: 'font-size:11px' }, (VAL_FROM[v.from] ?? v.from) + (v.where ? ': ' + v.where : ''))));
+  }
+  p.append(t);
+  if (verified) p.append(h('div', { class: 'WARN' }, 'This model is Verified from manufacturer documents. It stays locked: an edit is flagged and saved as an alternate model (…-ALT1).'));
+  else p.append(h('div', { class: 'muted' }, 'An edit is saved as a new version of this model; this version stays in its history.'));
+  const out = h('div', {});
+  const btn = h('button', { disabled: true, onclick: async () => {
+    const r = editJob(m, edits);
+    if (!r) { out.textContent = 'Nothing changed.'; return; }
+    if (!isDesktop()) { out.className = 'FAIL'; out.textContent = 'Building an edited model needs the desktop app (it runs Blender on this computer).'; return; }
+    btn.disabled = true; btn.textContent = 'Blender is building…';
+    try {
+      const nm = await buildFresh(r.job); generated[r.job.name] = nm; recordEdit(r.edit);
+      lastResults = validateModel(nm); showModel(nm); renderSide();
+      say(`${r.edit.kind === 'alternate' ? 'Alternate' : 'New version'} saved: ${r.job.name}`, 6000);
+    } catch (e) { out.className = 'FAIL'; out.textContent = String(e); btn.disabled = false; btn.textContent = verified ? 'Build alternate model' : 'Build new version'; }
+  } }, verified ? 'Build alternate model' : 'Build new version') as HTMLButtonElement;
+  p.append(h('div', { class: 'btns' }, btn), out);
 }
 
 // ---------- Catalog (part numbers) ----------
@@ -715,6 +767,7 @@ function researchPanel(it: CatalogItem) {
       const job = r.recipe!.job(r.vals, it);
       job.doc_source = r.vals.filter((v) => v.from === 'document' || v.from === 'you').map((v) => `${v.label}: ${v.where}`).join('; ') || 'no manufacturer document read';
       job.doc_estimates = r.vals.filter((v) => v.from === 'estimate').map((v) => `${v.label}: ${v.where ?? 'estimate'}`);
+      job.param_sources = Object.fromEntries(r.vals.map((v) => [v.key, { from: v.from === 'you' ? 'person' : v.from === 'part number' ? 'ordered' : v.from === 'approved model' ? 'estimate' : v.from, where: v.where ?? '' }]));
       const m = await buildFresh(job); generated[job.name] = m;
       const checks = validateModel(m);
       const c = { pass: checks.filter((x) => x.status === 'PASS').length, fail: checks.filter((x) => x.status === 'FAIL').length, warn: checks.filter((x) => x.status === 'WARN').length };

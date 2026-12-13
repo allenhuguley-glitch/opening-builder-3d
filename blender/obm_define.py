@@ -239,9 +239,40 @@ def manifest(defn, env, job):
          "published": [{**c, "value": ev(c["value"], env)} for c in defn.get("published", [])]}
     if job.get("spec") is not None:
         m["spec"] = job["spec"]
+    m["values"] = values(defn, env, job)
+    if job.get("edit"):
+        m["edit"] = job["edit"]
     for k in ("motions", "axes"):
         if k in defn:
             m[k] = defn[k]
     for k, v in defn.get("extra", {}).items():
         m[k] = ev(v, env)
     return m
+
+
+VALUE_UNITS = ("in", "deg", "ratio", "bool")
+
+
+def values(defn, env, job):
+    """The dimensions table: every value the model was built from, with where it came from.
+    from = document | estimate | ordered | default | person | approved"""
+    spec = defn.get("specs", {}).get(job.get("spec")) or {}
+    est_keys = set(spec.get("estimated_keys", []))
+    srcs = job.get("param_sources") or {}
+    out = []
+    for k, p in defn.get("params", {}).items():
+        if p.get("unit") not in VALUE_UNITS:
+            continue
+        if k in srcs:
+            fr, wh = srcs[k].get("from", ""), srcs[k].get("where", "")
+        elif k in (job.get("params") or {}):
+            fr, wh = "document", ""
+        elif k in spec:
+            fr, wh = ("estimate", "estimate kept with this spec, not on the document") if k in est_keys else ("document", spec.get("source", ""))
+        elif k in job:
+            fr, wh = "ordered", job.get("part_number") or job.get("name", "")
+        else:
+            fr, wh = "default", "definition default"
+        out.append({"key": k, "label": p.get("label", k), "unit": p.get("unit", ""), "required": bool(p.get("required")),
+                    "value": env.get(k), "from": fr, "where": wh})
+    return out
