@@ -1,0 +1,937 @@
+{
+  "family": "lock_10x",
+  "part_number": "10XG05 LL 26D",
+  "function": "10XG05",
+  "kind": "set",
+  "hand": "RH",
+  "source": "cylindrical-lockbody-creator skill, script lockbody_sargent_10x_v02.py; parts: SARGENT 10X Line Parts Manual A8287 02/26 (AADSS1182311): exploded view p.3, lockbodies p.4, spring housings p.6, roses p.7, latches p.8, strikes p.9, cylinders p.10, spacer p.13, levers p.14; dimensions: SARGENT template A8294 (10X Line bored lock, rel. 12/22); SARGENT 10X Line catalog (AADSS1182289) p.5-6",
+  "estimates": [
+    "internal shapes, lock body size and lever cross-section have no published sizes (skill)",
+    "cylinder spacer 10-1278: the manual gives no size; drawn as a ring behind the cylinder",
+    "deadlock plunger is shown held in by the strike (door closed), as the skill draws it",
+    "L lever per catalog p.6 (4-1/2 long, 2-15/16 from the door), confirmed by the person 12/13; parts manual p.14 shows 5\" and 2-1/2\"",
+    "LH is a mirror of the skill's RH model"
+  ],
+  "published": [
+    {
+      "label": "Latch front height (A8294, catalog p.5: 2-1/4)",
+      "value": 2.25,
+      "tol": 0.02,
+      "measure": {
+        "kind": "size",
+        "node": "Latch Front",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Latch front width (A8294, A8287 p.8: 1-1/8)",
+      "value": 1.125,
+      "tol": 0.02,
+      "measure": {
+        "kind": "size",
+        "node": "Latch Front",
+        "axis": "y"
+      }
+    },
+    {
+      "label": "Latch front screws apart (A8294: 1-5/8)",
+      "value": 1.625,
+      "tol": 0.02,
+      "measure": {
+        "kind": "dist",
+        "a": "Latch Screw 0",
+        "b": "Latch Screw 1",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Backset + latch throw (A8287 p.8: 2-3/4 + 1/2)",
+      "value": 3.25,
+      "tol": 0.02,
+      "measure": {
+        "kind": "reach_origin",
+        "node": "Latchbolt",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Through-bolts apart (A8294: 2 x 1-3/8)",
+      "value": 2.75,
+      "tol": 0.02,
+      "measure": {
+        "kind": "dist",
+        "a": "Thru Bolt 1",
+        "b": "Thru Bolt -1",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Lock body fits the 2-1/8 cross bore (A8294)",
+      "value": 2.125,
+      "tol": 0.0,
+      "measure": {
+        "kind": "size",
+        "node": "Lock Body",
+        "axis": "x",
+        "cmp": "max"
+      }
+    },
+    {
+      "label": "Latch case fits the 1\" edge bore (A8294)",
+      "value": 1.0,
+      "tol": 0.0,
+      "measure": {
+        "kind": "size",
+        "node": "Latch Tube",
+        "axis": "z",
+        "cmp": "max"
+      }
+    },
+    {
+      "label": "Strike height (A8287 p.9: 4-7/8)",
+      "value": 4.875,
+      "tol": 0.02,
+      "measure": {
+        "kind": "size",
+        "node": "Strike Plate",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Strike screws apart (A8287 p.9: 4-1/8)",
+      "value": 4.125,
+      "tol": 0.02,
+      "measure": {
+        "kind": "dist",
+        "a": "Strike Screw 0",
+        "b": "Strike Screw 1",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Strike lip from screw centers (A8287 p.9: 1-1/4)",
+      "value": 1.25,
+      "tol": 0.02,
+      "measure": {
+        "kind": "extent",
+        "node": "Strike Plate",
+        "side": "max",
+        "from": 0.875,
+        "axis": "y"
+      }
+    },
+    {
+      "label": "Rose diameter (catalog p.6: 3-1/2)",
+      "value": 3.5,
+      "tol": 0.02,
+      "measure": {
+        "kind": "size",
+        "node": "Rose Outside",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Lever length from spindle (catalog p.6: 4-1/2)",
+      "value": 4.5,
+      "tol": 0.03,
+      "measure": {
+        "kind": "reach_origin",
+        "node": "Lever Outside L",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Lever from door face (catalog p.6: 2-15/16)",
+      "value": 2.9375,
+      "tol": 0.03,
+      "measure": {
+        "kind": "reach_origin",
+        "node": "Lever Outside L",
+        "axis": "y"
+      }
+    }
+  ],
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        40
+      ]
+    },
+    "latch": {
+      "type": "translate",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "range_in": [
+        0,
+        0.5
+      ]
+    },
+    "key": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        90
+      ]
+    },
+    "button": {
+      "type": "translate",
+      "axis": [
+        0,
+        -1,
+        0
+      ],
+      "range_in": [
+        0,
+        0.2
+      ]
+    }
+  },
+  "mounts": {
+    "LeverOutside": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "LeverInside": [
+      0.0,
+      1.75,
+      0.0
+    ],
+    "Cylinder": [
+      0.0,
+      -2.9375,
+      0.0
+    ]
+  },
+  "repaired_meshes": [
+    "Spring Housing Out",
+    "Return Spring Out 0",
+    "Return Spring Out 1",
+    "Return Spring In 0",
+    "Return Spring In 1",
+    "Retractor Spring 0",
+    "Retractor Spring 1",
+    "Latch Spring"
+  ],
+  "parts_check": {
+    "manual": [
+      {
+        "item": "1",
+        "description": "Lockbody with Mounting Plate (10XG05, includes finished button)",
+        "part_number": "10-3588",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Lock Body",
+          "Crush Ring",
+          "Body Cover",
+          "Cover Screw 0",
+          "Cover Screw 1",
+          "Cover Screw 2",
+          "Mounting Plate",
+          "Post 1",
+          "Post -1",
+          "Retractor Bar",
+          "Retractor Spring 0",
+          "Spring Seat 0",
+          "Retractor Spring 1",
+          "Spring Seat 1",
+          "Locking Bar",
+          "Push Turn Button",
+          "Turn Grip",
+          "Button Barrel",
+          "Button Rod"
+        ]
+      },
+      {
+        "item": "2",
+        "description": "Latch, deadlocking, 1-1/8 front, 2-3/4 backset, 1/2 throw",
+        "part_number": "10-3192",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Latchbolt",
+          "Latch Tail Bar",
+          "Latch Tail Head",
+          "Latch Spring",
+          "Deadlock Plunger",
+          "Plunger Tail",
+          "Latch Tube",
+          "Latch Front"
+        ]
+      },
+      {
+        "item": "3",
+        "description": "Spring Housing Assembly, Outside",
+        "part_number": "10-3858",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Spring Housing Out",
+          "Return Spring Out 0",
+          "Return Spring Out 1",
+          "Outside Sleeve",
+          "Outside Cam"
+        ]
+      },
+      {
+        "item": "4",
+        "description": "Spring Housing Assembly, Inside",
+        "part_number": "10-3859",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Spring Housing In",
+          "Return Spring In 0",
+          "Return Spring In 1",
+          "Inside Sleeve",
+          "Inside Cam"
+        ]
+      },
+      {
+        "item": "5",
+        "description": "Rose, L",
+        "part_number": "10-1200",
+        "qty": 2,
+        "status": "in model",
+        "objects": [
+          "Rose Outside",
+          "Rose Inside"
+        ]
+      },
+      {
+        "item": "6",
+        "description": "Cylinder (fixed core, 6-pin; tailpiece pack 10-3629)",
+        "part_number": "C10X-1",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Cylinder Body",
+          "Cylinder Plug",
+          "Tailpiece"
+        ]
+      },
+      {
+        "item": "7",
+        "description": "Cylinder Spacer (fixed core)",
+        "part_number": "10-1278",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Cylinder Spacer"
+        ]
+      },
+      {
+        "item": "8",
+        "description": "Lever, L (push/turn button, fixed core cylinder)",
+        "part_number": "10-1127",
+        "qty": 2,
+        "status": "in model",
+        "objects": [
+          "Lever Outside L",
+          "Lever Inside L"
+        ]
+      },
+      {
+        "item": "9",
+        "description": "Strike, 4-7/8 ANSI curved lip",
+        "part_number": "808",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Strike Plate"
+        ]
+      },
+      {
+        "item": "10",
+        "description": "Strike Box",
+        "part_number": "77-1141",
+        "qty": 1,
+        "status": "not modeled: optional (WBS- option), not ordered",
+        "objects": []
+      },
+      {
+        "item": "11",
+        "description": "Latch & Strike Screws (screw pack)",
+        "part_number": "10-1224",
+        "qty": 4,
+        "status": "in model",
+        "objects": [
+          "Latch Screw 0",
+          "Latch Screw 1",
+          "Strike Screw 0",
+          "Strike Screw 1"
+        ]
+      },
+      {
+        "item": "12",
+        "description": "Throughbolt Screws (screw pack)",
+        "part_number": "10-1224",
+        "qty": 2,
+        "status": "in model",
+        "objects": [
+          "Thru Bolt 1",
+          "Thru Bolt -1"
+        ]
+      }
+    ],
+    "not_in_manual": [],
+    "untagged": []
+  },
+  "job": {
+    "family": "lock_10x",
+    "kind": "set",
+    "function": "10XG05",
+    "hand": "RH",
+    "finish": "US26D",
+    "part_number": "10XG05 LL 26D",
+    "name": "Sargent_10XG05-LL_Lockset_RH_v01"
+  },
+  "geometry": {
+    "Lock Body": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.04,
+        1.47,
+        2.04
+      ],
+      "component": "Lockbody with Mounting Plate: body 10-3588",
+      "item": "1"
+    },
+    "Crush Ring": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.9442,
+        0.08,
+        2.1
+      ],
+      "component": "Lockbody with Mounting Plate: crush ring 10-3588",
+      "item": "1"
+    },
+    "Body Cover": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.9,
+        0.08,
+        1.9
+      ],
+      "component": "Lockbody with Mounting Plate: body cover 10-3588",
+      "item": "1"
+    },
+    "Cover Screw 0": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.16,
+        0.25,
+        0.16
+      ],
+      "component": "Lockbody with Mounting Plate: cover screw 10-3588",
+      "item": "1"
+    },
+    "Cover Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.16,
+        0.25,
+        0.16
+      ],
+      "component": "Lockbody with Mounting Plate: cover screw 10-3588",
+      "item": "1"
+    },
+    "Cover Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.16,
+        0.25,
+        0.16
+      ],
+      "component": "Lockbody with Mounting Plate: cover screw 10-3588",
+      "item": "1"
+    },
+    "Mounting Plate": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.5,
+        0.1,
+        3.4
+      ],
+      "component": "Lockbody with Mounting Plate: mounting plate 10-3588",
+      "item": "1"
+    },
+    "Spring Housing Out": {
+      "non_manifold": 0,
+      "dims_in": [
+        3.1,
+        0.16,
+        3.1
+      ],
+      "component": "Spring Housing Assembly, Outside 10-3858",
+      "item": "3"
+    },
+    "Return Spring Out 0": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.7306,
+        0.122,
+        0.6398
+      ],
+      "component": "Spring Housing Assembly, Outside: return spring 10-3858",
+      "item": "3"
+    },
+    "Return Spring Out 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.7306,
+        0.122,
+        0.6398
+      ],
+      "component": "Spring Housing Assembly, Outside: return spring 10-3858",
+      "item": "3"
+    },
+    "Spring Housing In": {
+      "non_manifold": 0,
+      "dims_in": [
+        3.1,
+        0.16,
+        3.1
+      ],
+      "component": "Spring Housing Assembly, Inside 10-3859",
+      "item": "4"
+    },
+    "Return Spring In 0": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.7306,
+        0.122,
+        0.6398
+      ],
+      "component": "Spring Housing Assembly, Inside: return spring 10-3859",
+      "item": "4"
+    },
+    "Return Spring In 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.7306,
+        0.122,
+        0.6398
+      ],
+      "component": "Spring Housing Assembly, Inside: return spring 10-3859",
+      "item": "4"
+    },
+    "Post 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        1.85,
+        0.32
+      ],
+      "component": "Lockbody with Mounting Plate: through-bolt post 10-3588",
+      "item": "1"
+    },
+    "Thru Bolt 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.34,
+        1.3,
+        0.34
+      ],
+      "component": "Throughbolt screw (screw pack) 10-1224",
+      "item": "12"
+    },
+    "Post -1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        1.85,
+        0.32
+      ],
+      "component": "Lockbody with Mounting Plate: through-bolt post 10-3588",
+      "item": "1"
+    },
+    "Thru Bolt -1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.34,
+        1.3,
+        0.34
+      ],
+      "component": "Throughbolt screw (screw pack) 10-1224",
+      "item": "12"
+    },
+    "Outside Sleeve": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.98,
+        1.95,
+        0.98
+      ],
+      "component": "Spring Housing Assembly, Outside: sleeve 10-3858",
+      "item": "3"
+    },
+    "Outside Cam": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.68,
+        0.14,
+        0.98
+      ],
+      "component": "Spring Housing Assembly, Outside: cam 10-3858",
+      "item": "3"
+    },
+    "Inside Sleeve": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.98,
+        1.95,
+        0.98
+      ],
+      "component": "Spring Housing Assembly, Inside: sleeve 10-3859",
+      "item": "4"
+    },
+    "Inside Cam": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.68,
+        0.14,
+        0.98
+      ],
+      "component": "Spring Housing Assembly, Inside: cam 10-3859",
+      "item": "4"
+    },
+    "Lever Outside L": {
+      "non_manifold": 0,
+      "dims_in": [
+        5.2163,
+        2.4346,
+        1.4394
+      ],
+      "component": "Lever, L 10-1127",
+      "item": "8"
+    },
+    "Lever Inside L": {
+      "non_manifold": 0,
+      "dims_in": [
+        5.2163,
+        2.4346,
+        1.4394
+      ],
+      "component": "Lever, L 10-1127",
+      "item": "8"
+    },
+    "Rose Outside": {
+      "non_manifold": 0,
+      "dims_in": [
+        3.5,
+        0.66,
+        3.5
+      ],
+      "component": "Rose, L 3-1/2 10-1200",
+      "item": "5"
+    },
+    "Rose Inside": {
+      "non_manifold": 0,
+      "dims_in": [
+        3.5,
+        0.66,
+        3.5
+      ],
+      "component": "Rose, L 3-1/2 10-1200",
+      "item": "5"
+    },
+    "Retractor Bar": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.12,
+        1.04,
+        1.24
+      ],
+      "component": "Lockbody with Mounting Plate: retractor 10-3588",
+      "item": "1"
+    },
+    "Retractor Spring 0": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.5517,
+        0.2003,
+        0.2
+      ],
+      "component": "Lockbody with Mounting Plate: retractor spring 10-3588",
+      "item": "1"
+    },
+    "Spring Seat 0": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.05,
+        0.27,
+        0.22
+      ],
+      "component": "Lockbody with Mounting Plate: spring seat 10-3588",
+      "item": "1"
+    },
+    "Retractor Spring 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.5517,
+        0.2003,
+        0.2
+      ],
+      "component": "Lockbody with Mounting Plate: retractor spring 10-3588",
+      "item": "1"
+    },
+    "Spring Seat 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.05,
+        0.27,
+        0.22
+      ],
+      "component": "Lockbody with Mounting Plate: spring seat 10-3588",
+      "item": "1"
+    },
+    "Locking Bar": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.12,
+        1.35,
+        0.07
+      ],
+      "component": "Lockbody with Mounting Plate: locking bar 10-3588",
+      "item": "1"
+    },
+    "Latchbolt": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.8,
+        0.63,
+        0.54
+      ],
+      "component": "Latch: latchbolt 10-3192",
+      "item": "2"
+    },
+    "Latch Tail Bar": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.74,
+        0.09,
+        0.12
+      ],
+      "component": "Latch: tail 10-3192",
+      "item": "2"
+    },
+    "Latch Tail Head": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.07,
+        0.31,
+        0.15
+      ],
+      "component": "Latch: tail 10-3192",
+      "item": "2"
+    },
+    "Latch Spring": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.9476,
+        0.3855,
+        0.3856
+      ],
+      "component": "Latch: spring 10-3192",
+      "item": "2"
+    },
+    "Deadlock Plunger": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.65,
+        0.63,
+        0.18
+      ],
+      "component": "Latch: deadlock plunger 10-3192",
+      "item": "2"
+    },
+    "Plunger Tail": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.83,
+        0.08,
+        0.08
+      ],
+      "component": "Latch: plunger tail 10-3192",
+      "item": "2"
+    },
+    "Latch Tube": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.6,
+        1.0,
+        1.0
+      ],
+      "component": "Latch: case tube 10-3192",
+      "item": "2"
+    },
+    "Latch Front": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2263,
+        1.125,
+        2.25
+      ],
+      "component": "Latch: front 2-1/4 x 1-1/8 10-3192",
+      "item": "2"
+    },
+    "Latch Screw 0": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.7653,
+        0.32,
+        0.32
+      ],
+      "component": "Latch screw (screw pack) 10-1224",
+      "item": "11"
+    },
+    "Latch Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.7653,
+        0.32,
+        0.32
+      ],
+      "component": "Latch screw (screw pack) 10-1224",
+      "item": "11"
+    },
+    "Cylinder Body": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.994,
+        1.3775,
+        0.994
+      ],
+      "component": "Cylinder C10X-1: body",
+      "item": "6"
+    },
+    "Cylinder Plug": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.65,
+        1.3175,
+        0.65
+      ],
+      "component": "Cylinder C10X-1: plug",
+      "item": "6"
+    },
+    "Tailpiece": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.18,
+        2.21,
+        0.06
+      ],
+      "component": "Cylinder tailpiece (pack 10-3629) 10-3629",
+      "item": "6"
+    },
+    "Cylinder Spacer": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.79,
+        0.08,
+        0.79
+      ],
+      "component": "Cylinder Spacer (size estimated) 10-1278",
+      "item": "7"
+    },
+    "Push Turn Button": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.8,
+        0.32,
+        0.8
+      ],
+      "component": "Lockbody with Mounting Plate: push/turn button (finished) 10-3588",
+      "item": "1"
+    },
+    "Turn Grip": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.12,
+        0.14
+      ],
+      "component": "Lockbody with Mounting Plate: push/turn button (finished) 10-3588",
+      "item": "1"
+    },
+    "Button Barrel": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.8,
+        0.6
+      ],
+      "component": "Lockbody with Mounting Plate: button barrel 10-3588",
+      "item": "1"
+    },
+    "Button Rod": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.06,
+        2.8875,
+        0.18
+      ],
+      "component": "Lockbody with Mounting Plate: button rod 10-3588",
+      "item": "1"
+    },
+    "Strike Plate": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.265,
+        1.88,
+        4.875
+      ],
+      "component": "Strike 808, 4-7/8 ANSI curved lip 808",
+      "item": "9"
+    },
+    "Strike Screw 0": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.75,
+        0.38,
+        0.38
+      ],
+      "component": "Strike screw #12 (screw pack) 10-1224",
+      "item": "11"
+    },
+    "Strike Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.75,
+        0.38,
+        0.38
+      ],
+      "component": "Strike screw #12 (screw pack) 10-1224",
+      "item": "11"
+    }
+  }
+}

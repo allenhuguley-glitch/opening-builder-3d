@@ -84,10 +84,10 @@ export function codeCheck(asm: Assembly): Result[] {
 
   // Operable parts heights
   for (const lk of roleNodes(asm, 'lock')) {
-    for (const nm of ['trim_pull_rose', 'trim_push_rose']) {
+    for (const nm of ['trim_pull_rose', 'trim_push_rose', 'Rose_Inside', 'Rose_Outside']) {
       const n = lk.getObjectByName(nm); if (!n) continue;
       const y = I(worldBox(n).getCenter(new THREE.Vector3()).y);
-      push({ check: `Lever (${nm.includes('pull') ? 'pull' : 'push'} side) height 34"–48" AFF`, status: y >= 34 && y <= 48 ? 'PASS' : 'FAIL', measured: fmtIn(y), ref: 'ADA 404.2.7 / 308' });
+      push({ check: `Lever (${/pull|Inside/.test(nm) ? 'pull' : 'push'} side) height 34"–48" AFF`, status: y >= 34 && y <= 48 ? 'PASS' : 'FAIL', measured: fmtIn(y), ref: 'ADA 404.2.7 / 308' });
     }
     push({ check: 'Hardware operable without tight grasping (lever)', status: 'PASS', ref: 'ADA 404.2.7 / 309.4' });
   }
@@ -158,13 +158,19 @@ export function codeCheck(asm: Assembly): Result[] {
       push({ check: 'Hinge size for leaf over 36" wide', status: 'WARN', note: 'BHMA recommends 5" hinges for doors over 36"', ref: 'BHMA A156.7 selection guide' });
   }
   for (const lk of roleNodes(asm, 'lock')) {
-    const lb = lk.getObjectByName('latchbolt') ?? lk.getObjectByName('latch_assy');
+    const lb = lk.getObjectByName('latchbolt') ?? lk.getObjectByName('latch_assy') ?? lk.getObjectByName('Latchbolt');
     if (!lb) continue;
     const b = worldBox(lb);
     const engage = I(b.max.x) - Wo;
     push({ check: 'Latchbolt engages strike (≥ 1/2" past rabbet)', status: engage >= 0.5 ? 'PASS' : engage > 0 ? 'WARN' : 'FAIL', measured: fmtIn(engage), ref: 'ANSI A115 / manufacturer template' });
     const y = I(b.getCenter(new THREE.Vector3()).y);
-    push({ check: 'Latch centerline at strike height', status: Math.abs(y - asm.dims.strikeCL) < 1 / 16 ? 'PASS' : 'WARN', expected: fmtIn(asm.dims.strikeCL), measured: fmtIn(y), ref: RULES.strikeCL.src });
+    let sp: THREE.Object3D | undefined; for (const s of roleNodes(asm, 'strike')) sp ??= s.getObjectByName('Strike_Plate');
+    if (sp) {   // Blender lock model: the strike is placed by its own centreline (mortise locks: latch sits below it)
+      const sb = worldBox(sp); const sy = I(sb.getCenter(new THREE.Vector3()).y);
+      push({ check: 'Strike centerline 40-5/16" AFF', status: Math.abs(sy - asm.dims.strikeCL) < 1 / 16 ? 'PASS' : 'WARN', expected: fmtIn(asm.dims.strikeCL), measured: fmtIn(sy), ref: RULES.strikeCL.src });
+      const inside = I(b.min.y) >= I(sb.min.y) && I(b.max.y) <= I(sb.max.y);
+      push({ check: 'Latchbolt lines up with the strike', status: inside ? 'PASS' : 'FAIL', measured: `latch ${fmtIn(I(b.min.y))}–${fmtIn(I(b.max.y))}, strike ${fmtIn(I(sb.min.y))}–${fmtIn(I(sb.max.y))} AFF`, ref: 'manufacturer strike template' });
+    } else push({ check: 'Latch centerline at strike height', status: Math.abs(y - asm.dims.strikeCL) < 1 / 16 ? 'PASS' : 'WARN', expected: fmtIn(asm.dims.strikeCL), measured: fmtIn(y), ref: RULES.strikeCL.src });
   }
 
   // Partition fit (wrap-around frame)

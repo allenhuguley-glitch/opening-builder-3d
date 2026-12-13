@@ -58,9 +58,11 @@ function hingeSeries(mfr: string, series: string, ansi: string, desc: string, fi
 }
 
 const S8200_FN = [
-  ['8204', 'Storeroom'], ['8205', 'Office / entry'], ['8206', 'Apartment / corridor'], ['8215', 'Passage'], ['8217', 'Asylum / institutional'],
-  ['8225', 'Dormitory / exit'], ['8236', 'Closet'], ['8237', 'Classroom'], ['8238', 'Classroom security'], ['8243', 'Apartment entry'], ['8265', 'Privacy'],
+  ['8204', 'Storeroom or closet'], ['8205', 'Office / entry'], ['8206', 'Storeroom or service (cylinder only outside)'], ['8213', 'Exit latch (no outside trim)'], ['8215', 'Passage'], ['8217', 'Asylum / institutional'],
+  ['8225', 'Dormitory / exit'], ['8231', 'Utility (no inside trim)'], ['8236', 'Closet'], ['8237', 'Classroom'], ['8238', 'Classroom security'], ['8243', 'Apartment entry'], ['8265', 'Privacy'],
 ].map(([code, label]) => ({ code, label }));
+/** 8200 functions built from the mortise-lockbody-creator script (same lock body, A4741 p.2). */
+export const LOCK_8200_BUILT = ['8204', '8205', '8206', '8213', '8231', '8236', '8237', '8238'];
 const S10X_FN = [
   ['10G04', 'Storeroom'], ['10G05', 'Entry / office'], ['10G16', 'Classroom security'], ['10G37', 'Classroom'], ['10G38', 'Classroom security'], ['10U15', 'Passage'], ['10U65', 'Privacy'],
 ].map(([code, label]) => ({ code, label }));
@@ -150,17 +152,21 @@ export const SERIES: Series[] = [
     id: 'Sargent_8200', manufacturer: 'Sargent', series: '8200', category: 'Locks', description: 'Mortise lock, lever trim with LN rose',
     format: '{function} LN{lever} {finish}',
     options: [{ key: 'function', label: 'Function', values: S8200_FN }, { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: SARGENT_FIN }],
-    source: 'Sargent 8200 Series catalog (functions p.4-9, levers p.11) — seed list, confirm', verified: false,
-    model: (o) => o.lever === 'L'
-      ? { family: 'lever_trim', lever: 'L', rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_LN${o.lever}_Lever_RH_v01`, part_number: '' }
-      : `Lever ${o.lever} needs its spec entry in the lever builder (lever-creator: loft levers B, E, F, W, A; sweep J).`,
+    source: 'Sargent 8200 Series catalog (functions p.4-9, levers p.11) — seed list, confirm. Lock body: parts manual A4741, template 7057', verified: false,
+    // Lock body from the mortise-lockbody-creator skill (8205 only so far). The LN lever trim is its own file (lever_trim family).
+    model: (o) => LOCK_8200_BUILT.includes(o.function)
+      ? { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v01`, part_number: '' }
+      : `${o.function} is not built yet. Built: ${LOCK_8200_BUILT.join(', ')} (the A4741 p.2 lock body). ${o.function} needs its own parts manual page.`,
   },
   {
     id: 'Sargent_10X', manufacturer: 'Sargent', series: '10X Line', category: 'Locks', description: 'Cylindrical (bored) lock, L rose',
     format: '{function} L{lever} {finish}',
     options: [{ key: 'function', label: 'Function', values: S10X_FN }, { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: SARGENT_FIN }],
-    source: 'Sargent 10X Line catalog — seed list, confirm', verified: false,
-    model: () => '10X chassis and L rose are not built in Blender yet. Load the 10X template / parts manual.',
+    source: 'Sargent 10X Line catalog — seed list, confirm. Lock: parts manual A8287, template A8294', verified: false,
+    // Full lock set from the cylindrical-lockbody-creator skill (10XG05 with L lever and L rose so far).
+    model: (o) => o.function === '10G05' && o.lever === 'L'
+      ? { family: 'lock_10x', kind: 'set', function: '10XG05', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_10XG05-LL_Lockset_RH_v01', part_number: '' }
+      : `Only 10XG05 with the L lever is built so far (cylindrical-lockbody-creator). ${o.function} L${o.lever} needs its own script copy and parts manual check (A8287).`,
   },
   ...EXIT_SERIES,
   EXIT_TRIM,

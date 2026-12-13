@@ -476,6 +476,18 @@ function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
   const t = h('table', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'Component'), h('th', {}, 'Qty')));
   for (const r of components(m.scene)) t.append(h('tr', {}, h('td', {}, r.item), h('td', {}, r.component), h('td', {}, String(r.names.length))));
   p.append(t);
+  const pc = m.manifest.parts_check;
+  if (pc) {
+    p.append(h('h3', {}, 'Parts manual check'));
+    const pt = h('table', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'Part no.'), h('th', {}, 'Description'), h('th', {}, 'Qty'), h('th', {}, 'Model')));
+    for (const r of pc.manual) pt.append(h('tr', {}, h('td', {}, r.item), h('td', {}, r.part_number), h('td', {}, r.description), h('td', {}, String(r.qty)),
+      h('td', { class: r.status === 'in model' ? 'PASS' : r.status.startsWith('MISSING') ? 'FAIL' : 'WARN' }, r.status)));
+    p.append(pt);
+    if (pc.not_in_manual.length) {
+      p.append(h('div', { class: 'muted' }, 'Also in the model, outside this parts manual page:'));
+      pc.not_in_manual.forEach((r) => p.append(h('div', { class: 'muted' }, `• ${r.item} ${r.description}${r.part_number ? ' ' + r.part_number : ''} (${r.source})`)));
+    }
+  }
   p.append(h('h3', {}, 'Source'), h('div', {}, m.manifest.source ?? ''));
   if (m.manifest.estimates?.length) { p.append(h('h3', {}, 'Estimated, not from the manufacturer')); m.manifest.estimates.forEach((e) => p.append(h('div', { class: 'WARN' }, '• ' + e))); }
 }
@@ -645,6 +657,12 @@ async function loadSeedModels() {
   const pick = (re: RegExp) => Object.keys(PREBUILT).find((n) => re.test(n));
   const get = async (re: RegExp) => { const n = pick(re); return n ? loadModel(n) : undefined; };
   MODELS = { hinge: await get(/TA2714-4\.5x4\.5/), lever: await get(/LNL_Lever_RH/), closer: await get(/351-CPS/), kick: await get(/K1050/), threshold: await get(/171A-36/), exit: await get(/^Sargent_8800-F_ExitDevice/), exitTrim: await get(/P700WEx-LNL_Trim/) };
+  const locks: Record<string, LoadedModel> = {};
+  for (const n of Object.keys(PREBUILT)) {
+    const f = /^Sargent_8200-(\d{4})_LockBody_RH/.exec(n)?.[1] ?? (/^Sargent_10XG05-LL_Lockset_RH/.test(n) ? '10G05' : '');
+    if (f) { try { locks[f] = await loadModel(n); } catch { /* fall back to the placeholder lock */ } }
+  }
+  MODELS.locks = locks;
 }
 
 renderTabs();
