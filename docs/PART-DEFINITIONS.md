@@ -92,11 +92,14 @@ Next families are converted only when they rebuild every existing model in the f
 - Sync runs at start and a few seconds after any change; Changes > Dropbox library > Sync now.
 - Tests: scripts/sync-test.ts (two computers, 20 checks).
 
-## Converted families (step 7, stopped by choice 12/13)
+## Converted families (step 7; stopped by choice 12/13, revisited 12/13 one family at a time)
 - Now definitions (proven against their old scripts in CI): closer_351, closer_281, closer_dc8000, lever_trim
   (plus hinge_5k, plate, threshold from step 1). Max deviation 0.00004" (DC8000), the rest 0.000000".
-- Still scripts (the person chose to stop step 7 here): lock_8200, lock_10x, lock_ml2000 (mortise and
-  cylindrical lock skills), exit_80 / exit_80_manual (exit device skill). New products in these families go
+- lock_ml2000 (v0.17.0): 6 reference jobs (ML2051/52/53/20/10/60, RH and LH, three finishes), deviation 0.
+  Adds `tag_rules` (parts-manual item, description, manual part number, explode, moving, internal and
+  source per part name; the parts_check list is built from them), `manual_items`, `mirror_x` (left hands
+  are a mirror of the right) and `published_present_only`. Formula function `join(sep, items)`.
+- Still scripts: lock_8200, lock_10x (mortise and cylindrical lock skills), exit_80 / exit_80_manual (exit device skill). New products in these families go
   through Check this part, which can return a fixed family script for approval.
 - Builder vocabulary added for these: `data` tables, `reject` rules, `specs_by` (one spec table per ordered
   option, e.g. lever and rose), part `if`, `location`, `rotation`, `scale`, `internal`, `smooth_shade`;

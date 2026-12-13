@@ -39,7 +39,7 @@ export const FUNCS = ['min', 'max', 'abs', 'round', 'int', 'float', 'len', 'sum'
 
 export const FAMILY_ID = /^[a-z][a-z0-9_]{2,40}$/;
 /** Families still built by their skill scripts (blender/families): an editor family cannot take their names. */
-export const SCRIPT_FAMILIES = ['lock_8200', 'lock_10x', 'lock_ml2000', 'exit_80', 'exit_80_manual', 'closer_lib', 'exit_lib', 'lockbody_common', 'trim_parts'];
+export const SCRIPT_FAMILIES = ['lock_8200', 'lock_10x', 'exit_80', 'exit_80_manual', 'closer_lib', 'exit_lib', 'lockbody_common', 'trim_parts'];
 
 /** A new family to start from: one value table, one part, one check. Every value is required, with no default:
  *  the product's documents give them (nothing is guessed). */

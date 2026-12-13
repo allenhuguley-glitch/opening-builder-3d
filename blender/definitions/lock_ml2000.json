@@ -1,0 +1,2102 @@
+{
+ "family": "lock_ml2000",
+ "version": 1,
+ "status": "active",
+ "converted_from": "blender/families/lock_ml2000.py",
+ "description": "Corbin Russwin ML2000 mortise lock body (latchbolt case, functions without a deadbolt). Frame: inches, outside door face Y=0, door to Y=1.75, lever spindle x=z=0; RH seen from outside: lock edge -X (door edge at x=-2.75), hinges +X. LH is the mirror.",
+ "source": "Corbin Russwin template T30600-11 (12-18); parts: ML2000 Mortise Lock Parts Manual, ML2051 parts table p.25",
+ "params": {
+  "function": {
+   "label": "Function",
+   "unit": "code",
+   "default": "ML2051",
+   "find": [
+    "ML2002",
+    "ML2003",
+    "ML2010",
+    "ML2020",
+    "ML2032",
+    "ML2042",
+    "ML2051",
+    "ML2052",
+    "ML2053",
+    "ML2054",
+    "ML2055",
+    "ML2056",
+    "ML2057",
+    "ML2058",
+    "ML2059",
+    "ML2060",
+    "ML2072",
+    "ML2073",
+    "ML2080",
+    "ML2090"
+   ]
+  },
+  "hand": {
+   "label": "Hand",
+   "unit": "code",
+   "default": "RH"
+  },
+  "backset": {
+   "label": "Backset",
+   "unit": "in",
+   "required": true,
+   "default": 2.75,
+   "find": [
+    "backset",
+    "2-3/4"
+   ]
+  },
+  "throw": {
+   "label": "Latch throw",
+   "unit": "in",
+   "required": true,
+   "default": 0.75,
+   "find": [
+    "throw",
+    "3/4"
+   ]
+  },
+  "front_h": {
+   "label": "Front height",
+   "unit": "in",
+   "required": true,
+   "default": 8.0,
+   "find": [
+    "8\"",
+    "front"
+   ]
+  },
+  "front_w": {
+   "label": "Front width",
+   "unit": "in",
+   "required": true,
+   "default": 1.25,
+   "find": [
+    "1-1/4"
+   ]
+  },
+  "front_screws": {
+   "label": "Front screws apart",
+   "unit": "in",
+   "required": true,
+   "default": 7.25,
+   "find": [
+    "7-1/4"
+   ]
+  },
+  "lock_cl": {
+   "label": "Lock centerline above lever",
+   "unit": "in",
+   "required": true,
+   "default": 1.5,
+   "find": [
+    "1-1/2"
+   ]
+  },
+  "latch_below": {
+   "label": "Latchbolt centerline below lock centerline",
+   "unit": "in",
+   "required": true,
+   "default": 0.21875,
+   "find": [
+    "7/32"
+   ]
+  },
+  "cyl_above": {
+   "label": "Cylinder above lever",
+   "unit": "in",
+   "required": true,
+   "default": 3.625,
+   "find": [
+    "3-5/8"
+   ]
+  },
+  "turn_below_cyl": {
+   "label": "Turnpiece below cylinder",
+   "unit": "in",
+   "required": true,
+   "default": 1.1875,
+   "find": [
+    "1-3/16"
+   ]
+  },
+  "mortise_d": {
+   "label": "Mortise depth",
+   "unit": "in",
+   "required": true,
+   "default": 4.5,
+   "find": [
+    "4-1/2"
+   ]
+  },
+  "mortise_h": {
+   "label": "Mortise height",
+   "unit": "in",
+   "required": true,
+   "default": 5.625,
+   "find": [
+    "5-5/8"
+   ]
+  },
+  "mortise_w": {
+   "label": "Mortise width",
+   "unit": "in",
+   "required": true,
+   "default": 1.0625,
+   "find": [
+    "1-1/16"
+   ]
+  },
+  "strike_h": {
+   "label": "Strike height",
+   "unit": "in",
+   "required": true,
+   "default": 4.875,
+   "find": [
+    "4-7/8"
+   ]
+  },
+  "strike_screws": {
+   "label": "Strike screws apart",
+   "unit": "in",
+   "required": true,
+   "default": 4.125,
+   "find": [
+    "4-1/8"
+   ]
+  }
+ },
+ "data": {
+  "HOLES": {
+   "ML2002": "B",
+   "ML2003": "A",
+   "ML2010": "",
+   "ML2020": "D",
+   "ML2032": "B",
+   "ML2042": "B",
+   "ML2051": "A",
+   "ML2052": "B",
+   "ML2053": "AC",
+   "ML2054": "AC",
+   "ML2055": "A",
+   "ML2056": "A",
+   "ML2057": "A",
+   "ML2058": "AC",
+   "ML2059": "A",
+   "ML2060": "D",
+   "ML2072": "B",
+   "ML2073": "A",
+   "ML2080": "",
+   "ML2090": ""
+  },
+  "DEADBOLT": [
+   "ML2011",
+   "ML2012",
+   "ML2013",
+   "ML2017",
+   "ML2022",
+   "ML2024",
+   "ML2029",
+   "ML2030",
+   "ML2048",
+   "ML2049",
+   "ML2062",
+   "ML2065",
+   "ML2067",
+   "ML2068",
+   "ML2069",
+   "ML2075",
+   "ML2082",
+   "ML2087",
+   "ML2092"
+  ]
+ },
+ "reject": [
+  {
+   "when": "str(function) not in HOLES",
+   "message": "str(function) + (' has a deadbolt case (not drawn yet)' if str(function) in DEADBOLT else \" is not in the template's hole table\") + '. Built: latchbolt-case functions ' + join(', ', HOLES) + '.'"
+  }
+ ],
+ "derived": {
+  "fn": "str(function)",
+  "holes": "HOLES[fn]",
+  "EDGE": "-backset",
+  "ZL": "lock_cl",
+  "ZLATCH": "lock_cl - latch_below",
+  "ZCYL": "cyl_above",
+  "ZTURN": "cyl_above - turn_below_cyl",
+  "YC": "0.875",
+  "sx": "-backset - 0.125",
+  "out_cyl": "'A' in holes or 'B' in holes",
+  "turn": "'C' in holes or 'D' in holes",
+  "lx": "-1 if str(hand)[:1] == 'L' else 1"
+ },
+ "materials": {
+  "fin": {
+   "finish": true,
+   "default": "US26D"
+  },
+  "zinc": {
+   "name": "Case Zinc",
+   "color": [
+    0.46,
+    0.48,
+    0.5
+   ],
+   "rough": 0.45,
+   "metal": 1.0
+  },
+  "steel": {
+   "name": "Stainless",
+   "color": [
+    0.7,
+    0.7,
+    0.69
+   ],
+   "rough": 0.3,
+   "metal": 1.0
+  },
+  "inner": {
+   "name": "Internal",
+   "color": [
+    0.62,
+    0.57,
+    0.42
+   ],
+   "rough": 0.4,
+   "metal": 1.0
+  },
+  "spring": {
+   "name": "Spring",
+   "color": [
+    0.16,
+    0.16,
+    0.17
+   ],
+   "rough": 0.35,
+   "metal": 1.0
+  },
+  "dark": {
+   "name": "Keyway",
+   "color": [
+    0.005,
+    0.005,
+    0.005
+   ],
+   "rough": 1.0,
+   "metal": 0.0
+  }
+ },
+ "parts": [
+  {
+   "name": "Armor Front",
+   "material": "fin",
+   "shape": {
+    "op": "bevel",
+    "width": 0.03,
+    "segments": 2,
+    "shape": {
+     "op": "box",
+     "bounds": [
+      "EDGE - 0.11",
+      "EDGE",
+      "YC - 0.625",
+      "YC + 0.625",
+      "ZL - 4",
+      "ZL + 4"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lock Front",
+   "material": "zinc",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE",
+     "EDGE + 0.11",
+     "YC - 0.625",
+     "YC + 0.625",
+     "ZL - 4",
+     "ZL + 4"
+    ]
+   }
+  },
+  {
+   "name": "Case",
+   "material": "zinc",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 0.11",
+     "EDGE + 4.125",
+     "YC - 0.40625",
+     "YC + 0.32",
+     "ZL - 2.75",
+     "ZL + 2.75"
+    ]
+   }
+  },
+  {
+   "name": "Case Cap",
+   "material": "zinc",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 0.11",
+     "EDGE + 4.125",
+     "YC + 0.32",
+     "YC + 0.40625",
+     "ZL - 2.75",
+     "ZL + 2.75"
+    ]
+   }
+  },
+  {
+   "name": "Front Mount Screw {i}",
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.11,
+    "z": [
+     "EDGE - 0.14",
+     "EDGE + 0.6"
+    ],
+    "axis": "X",
+    "center": [
+     0,
+     "YC",
+     "z"
+    ],
+    "segments": 24
+   },
+   "each": "list(enumerate((ZL + 3.625, ZL - 3.625)))",
+   "as": [
+    "i",
+    "z"
+   ]
+  },
+  {
+   "name": "Armor Front Screw {i}",
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.08,
+    "z": [
+     "EDGE - 0.13",
+     "EDGE + 0.1"
+    ],
+    "axis": "X",
+    "center": [
+     0,
+     "YC",
+     "z"
+    ],
+    "segments": 24
+   },
+   "each": "list(enumerate((ZL + 2.9, ZL - 2.9)))",
+   "as": [
+    "i",
+    "z"
+   ]
+  },
+  {
+   "name": "Case Cap Screw {i}",
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.13,
+    "z": [
+     "YC + 0.40625",
+     "YC + 0.44"
+    ],
+    "axis": "Y",
+    "center": [
+     "x",
+     0,
+     "z"
+    ],
+    "segments": 24
+   },
+   "each": "[(i, x, z) for i, (x, z) in enumerate([(EDGE + 0.6, ZL + 2.3), (EDGE + 3.7, ZL + 2.3), (EDGE + 0.6, ZL - 2.3), (EDGE + 3.7, ZL - 2.3)])]",
+   "as": [
+    "i",
+    "x",
+    "z"
+   ]
+  },
+  {
+   "name": "Latchbolt",
+   "material": "steel",
+   "shape": {
+    "op": "prism",
+    "outline": "[(x, y + (YC - 0.31)) for x, y in [(EDGE - 0.75, 0.0), (EDGE - 0.75 + 0.42, 0.62), (EDGE + 0.9, 0.62), (EDGE + 0.9, 0.0)]]",
+    "z": [
+     "ZLATCH - 0.47",
+     "ZLATCH + 0.47"
+    ]
+   }
+  },
+  {
+   "name": "Latch Tail",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 0.9",
+     "EDGE + 1.9",
+     "YC - 0.12",
+     "YC + 0.12",
+     "ZLATCH - 0.15",
+     "ZLATCH + 0.15"
+    ]
+   }
+  },
+  {
+   "name": "Auxiliary Latch",
+   "material": "steel",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE - 0.375",
+     "EDGE + 0.8",
+     "YC - 0.2",
+     "YC + 0.2",
+     "ZL + 0.55",
+     "ZL + 0.85"
+    ]
+   }
+  },
+  {
+   "name": "Case Hub",
+   "material": "inner",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.56,
+    "z": [
+     "YC - 0.40625",
+     "YC"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "0"
+    ],
+    "segments": 48
+   }
+  },
+  {
+   "name": "Cap Hub",
+   "material": "inner",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.56,
+    "z": [
+     "YC",
+     "YC + 0.32"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "0"
+    ],
+    "segments": 48
+   }
+  },
+  {
+   "name": "Hub Spacer",
+   "material": "inner",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.62,
+    "z": [
+     "YC - 0.05",
+     "YC + 0.05"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "0"
+    ],
+    "segments": 48
+   }
+  },
+  {
+   "name": "Outside Spindle",
+   "material": "steel",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "-0.15625",
+     "0.15625",
+     "-2.4",
+     "YC",
+     "-0.15625",
+     "0.15625"
+    ]
+   }
+  },
+  {
+   "name": "Inside Spindle",
+   "material": "steel",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "-0.15625",
+     "0.15625",
+     "YC",
+     "1.75 + 2.4",
+     "-0.15625",
+     "0.15625"
+    ]
+   }
+  },
+  {
+   "name": "Hub Lever",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "-0.2",
+     "1.1",
+     "YC - 0.05",
+     "YC + 0.05",
+     "0.2",
+     "0.55"
+    ]
+   }
+  },
+  {
+   "name": "Hub Lever Spring",
+   "material": "spring",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "0.9",
+     "1.2",
+     "YC - 0.08",
+     "YC + 0.08",
+     "-0.6",
+     "0.2"
+    ]
+   }
+  },
+  {
+   "name": "Deadlocking Lever",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 1.9",
+     "EDGE + 2.4",
+     "YC - 0.05",
+     "YC + 0.05",
+     "ZLATCH - 0.1",
+     "ZL + 0.9"
+    ]
+   }
+  },
+  {
+   "name": "Deadlocking Spring",
+   "material": "spring",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 2.4",
+     "EDGE + 2.55",
+     "YC - 0.08",
+     "YC + 0.08",
+     "ZL + 0.6",
+     "ZL + 1.0"
+    ]
+   }
+  },
+  {
+   "name": "Auxiliary Lever",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 0.8",
+     "EDGE + 1.9",
+     "YC - 0.05",
+     "YC + 0.05",
+     "ZL + 0.85",
+     "ZL + 1.05"
+    ]
+   }
+  },
+  {
+   "name": "Auxiliary Lever Spring",
+   "material": "spring",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 1.9",
+     "EDGE + 2.05",
+     "YC - 0.08",
+     "YC + 0.08",
+     "ZL + 1.05",
+     "ZL + 1.45"
+    ]
+   }
+  },
+  {
+   "name": "Cylinder Latch Lever",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "-0.6",
+     "0.6",
+     "YC - 0.05",
+     "YC + 0.05",
+     "ZCYL - 1.3",
+     "ZCYL - 0.85"
+    ]
+   }
+  },
+  {
+   "name": "Cylinder Latch Lever Spring",
+   "material": "spring",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "0.6",
+     "0.75",
+     "YC - 0.08",
+     "YC + 0.08",
+     "ZCYL - 1.3",
+     "ZCYL - 0.9"
+    ]
+   }
+  },
+  {
+   "name": "Retaining Ring",
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.12,
+    "z": [
+     "YC + 0.06",
+     "YC + 0.12"
+    ],
+    "axis": "Y",
+    "center": [
+     "0.0",
+     0,
+     "ZCYL - 1.05"
+    ],
+    "segments": 24
+   }
+  },
+  {
+   "name": "Toggle",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "0.3",
+     "0.9",
+     "YC - 0.08",
+     "YC + 0.08",
+     "ZL + 0.2",
+     "ZL + 0.9"
+    ]
+   }
+  },
+  {
+   "name": "Square Spacer 0",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "0.85",
+     "1.15",
+     "YC - 0.15",
+     "YC + 0.15",
+     "-0.9 - 0.15",
+     "-0.9 + 0.15"
+    ]
+   }
+  },
+  {
+   "name": "Return Spring 0",
+   "material": "spring",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.09,
+    "z": [
+     "YC - 0.25",
+     "YC + 0.25"
+    ],
+    "axis": "Y",
+    "center": [
+     "0.6",
+     0,
+     "-0.9"
+    ],
+    "segments": 16
+   }
+  },
+  {
+   "name": "Return Spring Spacer 0",
+   "material": "inner",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.06,
+    "z": [
+     "YC - 0.2",
+     "YC + 0.2"
+    ],
+    "axis": "Y",
+    "center": [
+     "0.3",
+     0,
+     "-0.9"
+    ],
+    "segments": 16
+   }
+  },
+  {
+   "name": "Square Spacer 1",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "0.85",
+     "1.15",
+     "YC - 0.15",
+     "YC + 0.15",
+     "-1.25 - 0.15",
+     "-1.25 + 0.15"
+    ]
+   }
+  },
+  {
+   "name": "Return Spring 1",
+   "material": "spring",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.09,
+    "z": [
+     "YC - 0.25",
+     "YC + 0.25"
+    ],
+    "axis": "Y",
+    "center": [
+     "0.6",
+     0,
+     "-1.25"
+    ],
+    "segments": 16
+   }
+  },
+  {
+   "name": "Return Spring Spacer 1",
+   "material": "inner",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.06,
+    "z": [
+     "YC - 0.2",
+     "YC + 0.2"
+    ],
+    "axis": "Y",
+    "center": [
+     "0.3",
+     0,
+     "-1.25"
+    ],
+    "segments": 16
+   }
+  },
+  {
+   "name": "Stop",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 3.2",
+     "EDGE + 3.7",
+     "YC - 0.15",
+     "YC + 0.15",
+     "ZL + 1.4",
+     "ZL + 1.9"
+    ]
+   }
+  },
+  {
+   "name": "Stop Screw",
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.07,
+    "z": [
+     "YC - 0.4",
+     "YC + 0.4"
+    ],
+    "axis": "Y",
+    "center": [
+     "EDGE + 3.45",
+     0,
+     "ZL + 1.65"
+    ],
+    "segments": 16
+   }
+  },
+  {
+   "name": "Cylinder Set Screw Bracket",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 0.15",
+     "EDGE + 0.45",
+     "YC - 0.3",
+     "YC + 0.3",
+     "ZCYL - 0.4",
+     "ZCYL + 0.4"
+    ]
+   }
+  },
+  {
+   "name": "Align Bracket",
+   "material": "inner",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "EDGE + 0.15",
+     "EDGE + 1.2",
+     "YC - 0.3",
+     "YC + 0.3",
+     "ZL - 2.5",
+     "ZL - 2.3"
+    ]
+   }
+  },
+  {
+   "name": "Cylinder Collar",
+   "material": "fin",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.75,
+    "z": [
+     "-0.25",
+     "0.0"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "ZCYL"
+    ],
+    "segments": 48
+   },
+   "if": "out_cyl"
+  },
+  {
+   "name": "Cylinder Body",
+   "material": "fin",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.625,
+    "z": [
+     "0.0",
+     "YC"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "ZCYL"
+    ],
+    "segments": 48
+   },
+   "if": "out_cyl"
+  },
+  {
+   "name": "Cylinder Plug",
+   "material": "fin",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.25,
+    "z": [
+     "-0.27",
+     "YC"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "ZCYL"
+    ],
+    "segments": 48
+   },
+   "if": "out_cyl"
+  },
+  {
+   "name": "Cylinder Plug Keyway",
+   "material": "dark",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "-0.03",
+     "0.03",
+     "-0.29",
+     "-0.2",
+     "ZCYL - 0.18",
+     "ZCYL + 0.18"
+    ]
+   },
+   "if": "out_cyl"
+  },
+  {
+   "name": "Inside Cylinder Collar",
+   "material": "fin",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.75,
+    "z": [
+     "1.75",
+     "2.0"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "ZCYL"
+    ],
+    "segments": 48
+   },
+   "if": "'B' in holes"
+  },
+  {
+   "name": "Inside Cylinder Body",
+   "material": "fin",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.625,
+    "z": [
+     "YC",
+     "1.75"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "ZCYL"
+    ],
+    "segments": 48
+   },
+   "if": "'B' in holes"
+  },
+  {
+   "name": "Turn Rose",
+   "material": "fin",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.6875,
+    "z": [
+     "1.75",
+     "1.9"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "ZTURN"
+    ],
+    "segments": 48
+   },
+   "if": "turn"
+  },
+  {
+   "name": "Turn Spindle",
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.12,
+    "z": [
+     "YC",
+     "2.25"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "ZTURN"
+    ],
+    "segments": 24
+   },
+   "if": "turn"
+  },
+  {
+   "name": "Turn Paddle",
+   "material": "fin",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "-0.6",
+     "0.6",
+     "1.95",
+     "2.25",
+     "ZTURN - 0.17",
+     "ZTURN + 0.17"
+    ]
+   },
+   "if": "turn"
+  },
+  {
+   "name": "Emergency Rose",
+   "material": "fin",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.6875,
+    "z": [
+     "-0.15",
+     "0.0"
+    ],
+    "axis": "Y",
+    "center": [
+     "0",
+     0,
+     "ZTURN"
+    ],
+    "segments": 48
+   },
+   "if": "'D' in holes"
+  },
+  {
+   "name": "Strike Plate",
+   "material": "steel",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "sx - 0.06",
+     "sx",
+     "YC - 0.625",
+     "YC + 0.625 + 1.125",
+     "ZL - 2.4375",
+     "ZL + 2.4375"
+    ]
+   }
+  },
+  {
+   "name": "Strike Screw {i}",
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.11,
+    "z": [
+     "sx - 0.1",
+     "sx + 0.02"
+    ],
+    "axis": "X",
+    "center": [
+     0,
+     "YC",
+     "z"
+    ],
+    "segments": 24
+   },
+   "each": "list(enumerate((ZL + 2.0625, ZL - 2.0625)))",
+   "as": [
+    "i",
+    "z"
+   ]
+  }
+ ],
+ "tag_rules": [
+  {
+   "match": "Case Cap Screw",
+   "item": "34",
+   "description": "Screw, FHUM-PH-TITE #8-32 x 3/8",
+   "part_number": "684F188",
+   "explode": [
+    0,
+    3.4,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "M"
+  },
+  {
+   "match": "Case Cap",
+   "item": "2",
+   "description": "Cap, Case, Standard",
+   "part_number": "700F278",
+   "explode": [
+    0,
+    3.0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "M"
+  },
+  {
+   "match": "Cap Hub",
+   "item": "4",
+   "description": "Hub (Cap Side), Lever",
+   "part_number": "820F068",
+   "explode": [
+    0,
+    2.0,
+    0
+   ],
+   "moving": "lever",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Case Hub",
+   "item": "5",
+   "description": "Hub (Case Side), Lever",
+   "part_number": "820F078",
+   "explode": [
+    0,
+    -1.0,
+    0
+   ],
+   "moving": "lever",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Hub Spacer",
+   "item": "35",
+   "description": "Spacer, Hub (Lever)",
+   "part_number": "684F119",
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "moving": "lever",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Stop Screw",
+   "item": "37",
+   "description": "Screw, Stop",
+   "part_number": "684F067",
+   "explode": [
+    0,
+    1.6,
+    0.8
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Stop",
+   "item": "6",
+   "description": "Stop",
+   "part_number": "684F055",
+   "explode": [
+    0,
+    1.3,
+    0.8
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Latchbolt",
+   "item": "9",
+   "description": "Latchbolt Sub-Assembly, Standard",
+   "part_number": "688F177",
+   "explode": [
+    -1.6,
+    0,
+    0
+   ],
+   "moving": "latch",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Latch Tail",
+   "item": "9",
+   "description": "Latchbolt Sub-Assembly, Standard",
+   "part_number": "688F177",
+   "explode": [
+    -1.6,
+    0,
+    0
+   ],
+   "moving": "latch",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Deadlocking Spring",
+   "item": "13",
+   "description": "Spring, Deadlocking",
+   "part_number": "700F907",
+   "explode": [
+    -0.6,
+    1.4,
+    0.3
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Deadlocking Lever",
+   "item": "12",
+   "description": "Lever, Deadlocking",
+   "part_number": "602F198",
+   "explode": [
+    -0.6,
+    1.2,
+    0.3
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Auxiliary Latch",
+   "item": "14",
+   "description": "Latch, Auxiliary",
+   "part_number": "403F677",
+   "explode": [
+    -1.6,
+    0,
+    0
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Auxiliary Lever Spring",
+   "item": "16",
+   "description": "Spring, Auxiliary Lever",
+   "part_number": "678F677",
+   "explode": [
+    -0.4,
+    1.5,
+    0.6
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Auxiliary Lever",
+   "item": "15",
+   "description": "Lever, Auxiliary",
+   "part_number": "678F548",
+   "explode": [
+    -0.4,
+    1.3,
+    0.6
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Hub Lever Spring",
+   "item": "20",
+   "description": "Spring, Hub Lever",
+   "part_number": "820F048",
+   "explode": [
+    0.4,
+    1.5,
+    -0.4
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Hub Lever",
+   "item": "17",
+   "description": "Lever, Hub Assembly",
+   "part_number": "820F008",
+   "explode": [
+    0,
+    1.2,
+    -0.3
+   ],
+   "moving": "lever",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Cylinder Latch Lever Spring",
+   "item": "44",
+   "description": "Spring, Cylinder Latch Lever",
+   "part_number": "700F957",
+   "explode": [
+    0.4,
+    1.5,
+    1.0
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Cylinder Latch Lever",
+   "item": "21",
+   "description": "Lever, Cylinder Latch Lever",
+   "part_number": "701F748",
+   "explode": [
+    0,
+    1.3,
+    1.0
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Retaining Ring",
+   "item": "23",
+   "description": "Ring, Retaining",
+   "part_number": "436F177",
+   "explode": [
+    0,
+    1.8,
+    1.0
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Toggle",
+   "item": "25",
+   "description": "Toggle Sub-Assembly",
+   "part_number": "461F012",
+   "explode": [
+    0.6,
+    1.2,
+    0.6
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Square Spacer",
+   "item": "28",
+   "description": "Spacer, Square",
+   "part_number": "466F229",
+   "explode": [
+    0.8,
+    1.0,
+    -0.6
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Return Spring Spacer",
+   "item": "36",
+   "description": "Spacer, Lever Return Spring",
+   "part_number": "684F129",
+   "explode": [
+    0.8,
+    1.6,
+    -0.6
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Return Spring",
+   "item": "29",
+   "description": "Spring, Lever Return",
+   "part_number": "404F858",
+   "explode": [
+    0.8,
+    1.3,
+    -0.6
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Cylinder Set Screw Bracket",
+   "item": "30",
+   "description": "Bracket, Cylinder Set Screw",
+   "part_number": "402F738",
+   "explode": [
+    -1.0,
+    0.8,
+    1.0
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "Align Bracket",
+   "item": "31",
+   "description": "Bracket, Align",
+   "part_number": "404F868",
+   "explode": [
+    0,
+    0.8,
+    -1.0
+   ],
+   "moving": "",
+   "internal": true,
+   "source": "M"
+  },
+  {
+   "match": "=Case",
+   "item": "1",
+   "description": "Case & Front SA, Standard",
+   "part_number": "820F268",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "M"
+  },
+  {
+   "match": "Lock Front",
+   "item": "1",
+   "description": "Case & Front SA: front",
+   "part_number": "820F268",
+   "explode": [
+    -1.2,
+    0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "M"
+  },
+  {
+   "match": "Armor Front Screw",
+   "item": "F3",
+   "description": "Armored front screw (mounting packet 429F41)",
+   "part_number": "429F41",
+   "explode": [
+    -2.8,
+    0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "M"
+  },
+  {
+   "match": "Armor Front",
+   "item": "F2",
+   "description": "Armored front",
+   "part_number": "681F31",
+   "explode": [
+    -2.4,
+    0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "M"
+  },
+  {
+   "match": "Front Mount Screw",
+   "item": "F1",
+   "description": "Front mounting screw #12-24 (mounting packet 429F41)",
+   "part_number": "429F41",
+   "explode": [
+    -2.0,
+    0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Outside Spindle",
+   "item": "T1",
+   "description": "Lever spindle, outside (with lever trim)",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.5,
+    0
+   ],
+   "moving": "lever",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Inside Spindle",
+   "item": "T2",
+   "description": "Lever spindle, inside (with lever trim)",
+   "part_number": "",
+   "explode": [
+    0,
+    4.0,
+    0
+   ],
+   "moving": "lever",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Inside Cylinder",
+   "item": "K5",
+   "description": "Inside mortise cylinder (cylinder thru, separate item)",
+   "part_number": "",
+   "explode": [
+    0,
+    3.0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Cylinder Plug",
+   "item": "K1",
+   "description": "Mortise cylinder (separate item): plug",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.0,
+    0
+   ],
+   "moving": "key",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Cylinder Body",
+   "item": "K1",
+   "description": "Mortise cylinder (separate item): body",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Cylinder Collar",
+   "item": "K2",
+   "description": "Cylinder collar",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.6,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Turn Rose",
+   "item": "K3",
+   "description": "Turnpiece rose (inside trim)",
+   "part_number": "",
+   "explode": [
+    0,
+    3.0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Turn Paddle",
+   "item": "K4",
+   "description": "Turnpiece (inside trim)",
+   "part_number": "",
+   "explode": [
+    0,
+    3.6,
+    0
+   ],
+   "moving": "turn",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Turn Spindle",
+   "item": "K4",
+   "description": "Turnpiece spindle",
+   "part_number": "",
+   "explode": [
+    0,
+    3.6,
+    0
+   ],
+   "moving": "turn",
+   "internal": true,
+   "source": "T"
+  },
+  {
+   "match": "Emergency Rose",
+   "item": "K6",
+   "description": "Emergency key / indicator rose (outside)",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Strike Screw",
+   "item": "S2",
+   "description": "Strike screw #12-24",
+   "part_number": "",
+   "explode": [
+    -4.5,
+    0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "T"
+  },
+  {
+   "match": "Strike Plate",
+   "item": "S1",
+   "description": "Strike 236L72018, 4-7/8 x 1-1/4, 1-1/8 lip",
+   "part_number": "236L72018",
+   "explode": [
+    -4.0,
+    0,
+    0
+   ],
+   "moving": "",
+   "internal": false,
+   "source": "M"
+  }
+ ],
+ "rule_sources": {
+  "M": "Corbin Russwin ML2000 Mortise Lock Parts Manual, ML2051 parts table p.25",
+  "T": "Corbin Russwin template T30600-11 (ML2000 Series Mortise Lock, 12-18)"
+ },
+ "manual_items": [
+  [
+   "1",
+   "Case & Front SA, Standard",
+   "820F268",
+   1,
+   true
+  ],
+  [
+   "2",
+   "Cap, Case, Standard",
+   "700F278",
+   1,
+   true
+  ],
+  [
+   "4",
+   "Hub (Cap Side), Lever",
+   "820F068",
+   1,
+   true
+  ],
+  [
+   "5",
+   "Hub (Case Side), Lever",
+   "820F078",
+   1,
+   true
+  ],
+  [
+   "6",
+   "Stop",
+   "684F055",
+   1,
+   true
+  ],
+  [
+   "9",
+   "Latchbolt Sub-Assembly, Standard",
+   "688F177",
+   1,
+   true
+  ],
+  [
+   "12",
+   "Lever, Deadlocking",
+   "602F198",
+   1,
+   true
+  ],
+  [
+   "13",
+   "Spring, Deadlocking",
+   "700F907",
+   1,
+   true
+  ],
+  [
+   "14",
+   "Latch, Auxiliary",
+   "403F677",
+   1,
+   true
+  ],
+  [
+   "15",
+   "Lever, Auxiliary",
+   "678F548",
+   1,
+   true
+  ],
+  [
+   "16",
+   "Spring, Auxiliary Lever",
+   "678F677",
+   1,
+   true
+  ],
+  [
+   "17",
+   "Lever, Hub Assembly",
+   "820F008",
+   1,
+   true
+  ],
+  [
+   "20",
+   "Spring, Hub Lever",
+   "820F048",
+   1,
+   true
+  ],
+  [
+   "21",
+   "Lever, Cylinder Latch Lever",
+   "701F748",
+   1,
+   true
+  ],
+  [
+   "23",
+   "Ring, Retaining",
+   "436F177",
+   1,
+   true
+  ],
+  [
+   "25",
+   "Toggle Sub-Assembly",
+   "461F012",
+   1,
+   true
+  ],
+  [
+   "26",
+   "Spring, Toggle",
+   "402F637",
+   1,
+   "part of toggle sub-assembly 461F012"
+  ],
+  [
+   "27",
+   "Toggle Spring Seat",
+   "402F617",
+   1,
+   "part of toggle sub-assembly 461F012"
+  ],
+  [
+   "28",
+   "Spacer, Square",
+   "466F229",
+   2,
+   true
+  ],
+  [
+   "29",
+   "Spring, Lever Return",
+   "404F858",
+   2,
+   true
+  ],
+  [
+   "30",
+   "Bracket, Cylinder Set Screw",
+   "402F738",
+   1,
+   true
+  ],
+  [
+   "31",
+   "Bracket, Align",
+   "404F868",
+   1,
+   true
+  ],
+  [
+   "34",
+   "Screw, FHUM-PH-TITE #8-32 x 3/8",
+   "684F188",
+   4,
+   true
+  ],
+  [
+   "35",
+   "Spacer, Hub (Lever)",
+   "684F119",
+   2,
+   true
+  ],
+  [
+   "36",
+   "Spacer, Lever Return Spring",
+   "684F129",
+   2,
+   true
+  ],
+  [
+   "37",
+   "Screw, Stop",
+   "684F067",
+   1,
+   true
+  ],
+  [
+   "44",
+   "Spring, Cylinder Latch Lever",
+   "700F957",
+   1,
+   true
+  ]
+ ],
+ "mirror_x": "str(hand)[:1] == 'L'",
+ "published_present_only": true,
+ "published": [
+  {
+   "label": "Front height (T30600: 8)",
+   "value": "front_h",
+   "tol": 0.02,
+   "measure": {
+    "kind": "size",
+    "node": "Armor Front",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Front width (T30600: 1-1/4)",
+   "value": "front_w",
+   "tol": 0.02,
+   "measure": {
+    "kind": "size",
+    "node": "Armor Front",
+    "axis": "y"
+   }
+  },
+  {
+   "label": "Front screws apart (T30600: 7-1/4)",
+   "value": "front_screws",
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Front Mount Screw 0",
+    "b": "Front Mount Screw 1",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Lock centerline above lever (T30600: 1-1/2)",
+   "value": "lock_cl",
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Armor Front",
+    "b": "Outside Spindle",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Cylinder above lever (T30600: 3-5/8)",
+   "value": "cyl_above",
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Cylinder Body",
+    "b": "Outside Spindle",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Turnpiece above lever (T30600: 3-5/8 - 1-3/16)",
+   "value": "cyl_above - turn_below_cyl",
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Turn Rose",
+    "b": "Outside Spindle",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Backset + latch throw (2-3/4 + 3/4)",
+   "value": "backset + throw",
+   "tol": 0.02,
+   "measure": {
+    "kind": "reach_origin",
+    "node": "Latchbolt",
+    "axis": "x"
+   }
+  },
+  {
+   "label": "Lock body fits mortise depth (T30600: 4-1/2)",
+   "value": "mortise_d",
+   "tol": 0.0,
+   "measure": {
+    "kind": "extent",
+    "node": "Case",
+    "side": "max",
+    "from": -2.75,
+    "axis": "x",
+    "cmp": "max"
+   }
+  },
+  {
+   "label": "Lock body fits mortise height (T30600: 5-5/8)",
+   "value": "mortise_h",
+   "tol": 0.0,
+   "measure": {
+    "kind": "size",
+    "node": "Case",
+    "axis": "z",
+    "cmp": "max"
+   }
+  },
+  {
+   "label": "Lock body fits mortise width (T30600 J: 1-1/16)",
+   "value": "mortise_w",
+   "tol": 0.0,
+   "measure": {
+    "kind": "span",
+    "a": "Case",
+    "b": "Case Cap",
+    "axis": "y",
+    "cmp": "max"
+   }
+  },
+  {
+   "label": "Strike height (T30600: 4-7/8)",
+   "value": "strike_h",
+   "tol": 0.02,
+   "measure": {
+    "kind": "size",
+    "node": "Strike Plate",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Strike screws apart (T30600: 4-1/8)",
+   "value": "strike_screws",
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Strike Screw 0",
+    "b": "Strike Screw 1",
+    "axis": "z"
+   }
+  }
+ ],
+ "estimates": [
+  "internal part shapes and places: from the parts manual exploded view, sizes estimated (the manual gives none)",
+  "case 4-1/8 deep x 5-1/2 high x 13/16 thick: chosen to fit the template mortise (4-1/2 x 5-5/8 x 1-1/16)",
+  "latchbolt 15/16 high, auxiliary latch above it: proportioned from the template drawing",
+  "cylinder 1-1/4 dia with 1-1/2 collar; turnpiece rose 1-3/8: trim sizes are on separate templates",
+  "parts list is the ML2051 table; other functions add or drop small levers (stop lever, turnpiece hub) not drawn",
+  "LH is a mirror of RH"
+ ],
+ "extra": {
+  "function": "fn",
+  "hand": "hand",
+  "required_holes": "holes or 'lever only'",
+  "parts_check": "parts_check",
+  "source": "'Corbin Russwin template T30600-11 (ML2000 Series Mortise Lock, 12-18); parts: Corbin Russwin ML2000 Mortise Lock Parts Manual, ML2051 parts table p.25'",
+  "motions": "dict([('lever', {'type': 'rotate', 'axis': [0, 1, 0], 'origin': [0, 0, 0], 'range_deg': [0, 30]}), ('latch', {'type': 'translate', 'axis': [lx, 0, 0], 'range_in': [0, throw]})] + ([('turn', {'type': 'rotate', 'axis': [0, 1, 0], 'origin': [0, 0, ZTURN], 'range_deg': [0, 90]})] if turn else []) + ([('key', {'type': 'rotate', 'axis': [0, 1, 0], 'origin': [0, 0, ZCYL], 'range_deg': [0, 100]})] if out_cyl else []))"
+ },
+ "reference_jobs": [
+  {
+   "family": "lock_ml2000",
+   "function": "ML2051",
+   "hand": "RH",
+   "part_number": "ML2051 (lock body) 626",
+   "finish": "US26D",
+   "name": "CorbinRusswin_ML2000-ML2051_LockBody_RH_v01"
+  },
+  {
+   "family": "lock_ml2000",
+   "function": "ML2052",
+   "hand": "LH",
+   "part_number": "ML2052 (lock body) 626",
+   "finish": "US10B",
+   "name": "CorbinRusswin_ML2000-ML2052_LockBody_LH_v01"
+  },
+  {
+   "family": "lock_ml2000",
+   "function": "ML2053",
+   "hand": "RH",
+   "part_number": "ML2053 (lock body) 626",
+   "finish": "US26D",
+   "name": "CorbinRusswin_ML2000-ML2053_LockBody_RH_v01"
+  },
+  {
+   "family": "lock_ml2000",
+   "function": "ML2020",
+   "hand": "RH",
+   "part_number": "ML2020 (lock body) 626",
+   "finish": "US32D",
+   "name": "CorbinRusswin_ML2000-ML2020_LockBody_RH_v01"
+  },
+  {
+   "family": "lock_ml2000",
+   "function": "ML2010",
+   "hand": "LH",
+   "part_number": "ML2010 (lock body) 626",
+   "finish": "US26D",
+   "name": "CorbinRusswin_ML2000-ML2010_LockBody_LH_v01"
+  },
+  {
+   "family": "lock_ml2000",
+   "function": "ML2060",
+   "hand": "RH",
+   "part_number": "ML2060 (lock body) 626",
+   "finish": "US26D",
+   "name": "CorbinRusswin_ML2000-ML2060_LockBody_RH_v01"
+  }
+ ]
+}

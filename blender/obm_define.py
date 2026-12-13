@@ -133,7 +133,7 @@ FUNCS = {
     "range": range, "zip": zip, "list": list, "tuple": tuple, "enumerate": enumerate,
     "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "tan": math.tan, "atan2": math.atan2,
     "radians": math.radians, "degrees": math.degrees, "pi": math.pi, "floor": math.floor, "ceil": math.ceil,
-    "str": str, "dict": dict, "set": set, "sorted": sorted, "hypot": math.hypot, "asin": math.asin, "acos": math.acos, "atan": math.atan,
+    "str": str, "dict": dict, "set": set, "sorted": sorted, "join": lambda sep, items: sep.join(str(i) for i in items), "hypot": math.hypot, "asin": math.asin, "acos": math.acos, "atan": math.atan,
     "circle": circle, "hull": hull, "prism_secs": prism_secs, "swing_linkage": swing_linkage, "swing_pose": swing_pose,
     "rounded_rect": rounded_rect, "strap_outline": strap_outline, "elbow": elbow, "bezier": bezier,
     "stack_down": stack_down, "True": True, "False": False, "None": None,
@@ -475,8 +475,9 @@ def build(job, defn=None):
             nm = part["name"].format(**e)
             o = shape(part["shape"], e, e["_mats"][part["material"]], nm)
             o.name = nm
-            tag(o, part.get("component", nm).format(**e), str(part.get("item", "")),
-                tuple(ev(part.get("explode", [0, 0, 0]), e)), part.get("moving", "").format(**e), env["part_number"])
+            if "tag_rules" not in defn:             # else tagged afterwards by the parts-manual rules
+                tag(o, part.get("component", nm).format(**e), str(part.get("item", "")),
+                    tuple(ev(part.get("explode", [0, 0, 0]), e)), part.get("moving", "").format(**e), env["part_number"])
             if part.get("mfr_pn"):
                 o["obm_mfr_pn"] = part["mfr_pn"]
             if part.get("internal"):
@@ -494,7 +495,51 @@ def build(job, defn=None):
         env["poses"], env["max_deg"] = _poses(defn["poses"], env)
     if "fill_holes" in defn.get("cleanup", []):
         _fill_holes()
+    if "tag_rules" in defn:
+        env["parts_check"] = _tag_rules(defn, env)
+    if "mirror_x" in defn and ev(defn["mirror_x"], env):   # left hand = mirror of the right hand, every mesh
+        from mathutils import Matrix
+        import bpy
+        for o in bpy.context.scene.objects:
+            if o.type == "MESH":
+                o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0))); o.data.flip_normals()
     return manifest(defn, env, job)
+
+
+def _tag_rules(defn, env):
+    """Tag every mesh from the parts-manual rules (first match wins: "match" is a name prefix, or "=Name" exact),
+    then compare the manual's item list with the model: the parts check shown in the parts table."""
+    import bpy
+    srcs = defn.get("rule_sources", {})
+    used, missing = {}, []
+    for o in bpy.context.scene.objects:
+        if o.type != "MESH":
+            continue
+        for r in defn["tag_rules"]:
+            m = r["match"]
+            if (o.name == m[1:]) if m.startswith("=") else o.name.startswith(m):
+                mpn, desc, src = r.get("part_number", ""), r["description"], srcs.get(r.get("source", ""), r.get("source", ""))
+                comp = f"{desc} {mpn}".strip() if mpn and mpn[0].isdigit() else desc
+                tag(o, comp, r["item"], tuple(r.get("explode", (0, 0, 0))), r.get("moving", ""), env["part_number"])
+                o["obm_mfr_pn"] = mpn
+                o["obm_source"] = src
+                o["obm_keep_shading"] = True
+                if r.get("internal"):
+                    o["obm_internal"] = True
+                used.setdefault(r["item"], {"item": r["item"], "description": desc, "part_number": mpn, "source": src, "objects": []})["objects"].append(o.name)
+                break
+        else:
+            tag(o, o.name, "", (0, 0, 0), "", env["part_number"])
+            missing.append(o.name)
+    rows = []
+    for item, desc, mpn, qty, modeled in defn.get("manual_items", []):
+        have = used.get(item)
+        status = "in model" if have else ("not modeled: " + modeled if isinstance(modeled, str) else "MISSING from model")
+        rows.append({"item": item, "description": desc, "part_number": mpn, "qty": qty, "status": status, "objects": have["objects"] if have else []})
+    manual = {m[0] for m in defn.get("manual_items", [])}
+    extra = [{"item": u["item"], "description": u["description"], "part_number": u["part_number"], "source": u["source"], "objects": u["objects"]}
+             for k, u in used.items() if k not in manual]
+    return {"manual": rows, "not_in_manual": extra, "untagged": missing}
 
 
 def _poses(spec, env):
@@ -557,7 +602,7 @@ def manifest(defn, env, job):
     src = defn.get("source", "")
     m = {"family": defn["family"], "definition_version": defn.get("version", 1), "part_number": env["part_number"],
          "source": env.get("source") or src, "estimates": list(env.get("estimates") or defn.get("estimates", [])),
-         "published": [{**c, "value": ev(c["value"], env)} for c in defn.get("published", [])]}
+         "published": [{**c, "value": ev(c["value"], env)} for c in defn.get("published", []) if _present(defn, c)]}
     if job.get("spec") is not None:
         m["spec"] = job["spec"]
     m["values"] = values(defn, env, job)
@@ -569,6 +614,15 @@ def manifest(defn, env, job):
     for k, v in defn.get("extra", {}).items():
         m[k] = ev(v, env)
     return m
+
+
+def _present(defn, c):
+    """published_present_only: a check is kept only if the parts it measures exist in this build."""
+    if not defn.get("published_present_only"):
+        return True
+    import bpy
+    names = {o.name for o in bpy.context.scene.objects}
+    return all(c["measure"][k] in names for k in ("node", "a", "b") if k in c["measure"])
 
 
 VALUE_UNITS = ("in", "deg", "ratio", "bool")
