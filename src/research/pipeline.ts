@@ -1,4 +1,4 @@
-import type { CatalogItem } from '../catalog/series';
+import { modelFor, type CatalogItem } from '../catalog/series';
 import { fetchDoc, isDesktop } from '../io/docs';
 import { BUILTIN, addToIndex, fromLocal, loadIndex, rank, type DocRef } from './docindex';
 import { readHtml, readPdf, type Page } from './read';
@@ -117,7 +117,15 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
   recipe?.finish(vals, item);
   const missing = vals.filter((v) => v.required && v.from === 'estimate');
   steps[3].state = !recipe ? 'warn' : missing.length ? 'warn' : 'ok';
-  steps[3].note = !recipe ? `no Blender script for ${item.category.toLowerCase()} yet` : missing.length ? `${missing.length} value(s) not found in the documents` : 'all found';
+  steps[3].note = !recipe ? notBuilt(item) : missing.length ? `${missing.length} value(s) not found in the documents` : 'all found';
   tick();
   return { item, recipe, docs, read, vals, log };
+}
+
+/** Why this exact part number cannot be built yet: the series' own reason (e.g. which lock functions the
+ *  Blender script covers so far), or that the category has no document reader yet. */
+export function notBuilt(item: CatalogItem): string {
+  const j = modelFor(item);
+  if (typeof j === 'string' && j !== 'No 3D builder for this series yet.') return j + ' The documents found are saved for that work.';
+  return `no Blender script for ${item.category.toLowerCase()} yet; the documents found are saved for that work`;
 }
