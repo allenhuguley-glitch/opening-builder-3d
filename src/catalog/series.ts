@@ -8,7 +8,9 @@ import { MORE_SERIES } from './makers';
  * `verified` = the option lists were checked against the named catalog page. Seed lists that have not
  * been checked are flagged so the person can confirm them (or import the catalog to replace them).
  */
-export interface Option { key: string; label: string; values: { code: string; label?: string }[]; optional?: boolean }
+/** values are listed in the catalog; more are codes the catalog's How To Order page also accepts, decoded from a typed
+ *  part number (search) but not listed one by one (the full cross product would be millions of numbers). */
+export interface Option { key: string; label: string; values: { code: string; label?: string }[]; optional?: boolean; more?: { code: string; label?: string }[] }
 export interface Series {
   id: string;
   manufacturer: string;
@@ -19,6 +21,8 @@ export interface Series {
   options: Option[];
   source: string;
   verified: boolean;
+  /** Combinations the maker's How To Order page allows (e.g. a lever only with a rose; trim key = body only). */
+  valid?: (o: Record<string, string>) => boolean;
   /** Blender job for a chosen set of options, or a reason the model is not available yet. */
   model?: (o: Record<string, string>) => ModelJob | string;
 }
@@ -58,9 +62,20 @@ function hingeSeries(mfr: string, series: string, ansi: string, desc: string, fi
   };
 }
 
+// Read from the SARGENT 7800/8200 catalog (90115 11/26) Functions & Descriptions p.18-27 (12/13).
 const S8200_FN = [
-  ['8204', 'Storeroom or closet'], ['8205', 'Office / entry'], ['8206', 'Storeroom or service (cylinder only outside)'], ['8213', 'Exit latch (no outside trim)'], ['8215', 'Passage'], ['8217', 'Asylum / institutional'],
-  ['8225', 'Dormitory / exit'], ['8231', 'Utility (no inside trim)'], ['8236', 'Closet'], ['8237', 'Classroom'], ['8238', 'Classroom security'], ['8243', 'Apartment entry'], ['8265', 'Privacy'],
+  ['8203', 'Classroom Deadlock'], ['8204', 'Storeroom or Closet (F07)'], ['8205', 'Office or Entry (F04)'], ['8206', 'Storeroom or Service'], ['8212', 'Passage with Indicator'],
+  ['8213', 'Exit Latch'], ['8215', 'Passage or Closet'], ['8216', 'Apartment, Exit or Public Restroom (F09)'], ['8217', 'Asylum or Institutional'], ['8220', 'Deadlock'],
+  ['8221', 'Deadlock'], ['8222', 'Deadlock'], ['8223', 'Classroom Deadlock'], ['8224', 'Room Door (F21)'], ['8225', 'Dormitory or Exit (F13)'], ['8226', 'Store Door (F14)'],
+  ['8227', 'Closet or Storeroom'], ['8228', 'Dummy Trim Deadlock'], ['8229', 'Dummy Trim Deadlock'], ['8230', 'Dummy Trim Deadlock'], ['8231', 'Utility'], ['8235', 'Storeroom'],
+  ['8236', 'Closet'], ['8237', 'Classroom (F05)'], ['8238', 'Classroom Security Intruder Latchbolt (F32)'], ['8239', 'Classroom Security Intruder Deadbolt (F33)'],
+  ['8240', 'Classroom Security Intruder Deadbolt (F34)'], ['8241', 'Classroom Security Intruder Deadbolt'], ['8242', 'Classroom Security Intruder Latchbolt'],
+  ['8243', 'Apartment Corridor Door'], ['8245', 'Dormitory or Exit'], ['8246', 'Dormitory or Exit'], ['8247', 'Front Door or Apartment Corridor Door'], ['8248', 'Store Door'],
+  ['8249', 'Security Deadbolt'], ['8250', 'Hotel Guest (F15)'], ['8251', 'Storeroom Deadbolt'], ['8252', 'Institutional Deadbolt'], ['8255', 'Office or Entry'],
+  ['8256', 'Office & Inner Entry'], ['8257', 'Institutional Privacy'], ['8258', 'Institutional Privacy'], ['8259', 'Double Locking'], ['8265', 'Privacy Bath/Bedroom (F22)'],
+  ['8266', 'Privacy Bath/Bedroom (F19)'], ['8267', 'Institutional Privacy'], ['8268', 'Privacy Bath/Bedroom'], ['8289', 'Holdback'], ['8290', 'Classroom Security Holdback'],
+  ['8291', 'All Purpose Holdback'], ['8292', 'All Purpose Holdback'], ['8293', 'Trim Dummy'], ['8294', 'Trim Dummy'], ['8295', 'Single Trim Dummy'], ['8296', 'Double Trim Dummy'],
+  ['8297', 'Active Trim Dummy'],
 ].map(([code, label]) => ({ code, label }));
 /** 8200 functions built from the mortise-lockbody-creator script (same lock body, A4741 p.2). */
 export const LOCK_8200_BUILT = ['8204', '8205', '8206', '8213', '8231', '8236', '8237', '8238'];
@@ -68,6 +83,34 @@ const S10X_FN = [
   ['10G04', 'Storeroom'], ['10G05', 'Entry / office'], ['10G16', 'Classroom security'], ['10G37', 'Classroom'], ['10G38', 'Classroom security'], ['10U15', 'Passage'], ['10U65', 'Privacy'],
 ].map(([code, label]) => ({ code, label }));
 const LEVERS = ['A', 'B', 'E', 'F', 'J', 'L', 'P', 'W'].map((code) => ({ code, label: `${code} lever` }));
+const P2 = (l: string[][]) => l.map(([code, label]) => ({ code, label }));
+// SARGENT 7800/8200 catalog How To Order p.51 (12/13): {options-}82 {function} {rose/escutcheon}{lever} {finish} {hand};
+// e.g. "8205 LNA 3" = function 05, LN rose, A lever, finish 3; "8225 FEL"; "8205 x WTL". No rose/escutcheon code = lock body only.
+const S8200_STD_LEVERS = ['A', 'B', 'E', 'F', 'J', 'L', 'P', 'W'];
+const S8200_TRIM = P2([['', 'body only (no trim)'], ['LN', 'LN rose'], ['L', 'L rose'], ['E', 'E rose'], ['O', 'O rose']]);
+const S8200_TRIM_MORE = P2([['CO', 'CO rose (Studio)'], ['CR', 'CR rose'], ['TO', 'TO rose (Studio)'], ['TR', 'TR rose'], ['E2', 'E2 rose (Studio)'], ['E3', 'E3 rose (Studio)'],
+  ['E4', 'E4 rose (Studio)'], ['CE', 'CE escutcheon'], ['TE', 'TE escutcheon'], ['LE1', 'LE1 escutcheon'], ['LE2', 'LE2 escutcheon'], ['LE3', 'LE3 escutcheon (concealed cylinder)'],
+  ['LE4', 'LE4 escutcheon (concealed cylinder)'], ['LW1', 'LW1 escutcheon'], ['LS', 'LS security escutcheon'], ['WT', 'WT escutcheon'], ['VN1', 'VN1 escutcheon (indicator)'],
+  ['FE', 'FE freewheeling trim']]);
+const S8200_LEVER = [{ code: '', label: '' }, ...LEVERS];
+const S8200_LEVER_MORE = [
+  ...P2([['G', 'Gulfport lever (Coastal)'], ['R', 'Rockport lever (Coastal)'], ['S', 'Sanibel lever (Coastal)'], ['Y', 'Yarmouth lever (Coastal)']]),
+  ...['MB', 'MC', 'MD', 'ME', 'MF', 'MG', 'MH', 'MI', 'MJ', 'MN', 'MO', 'MP', 'MS', 'MT', 'MU', 'MW', 'MZ', 'ND', 'NF', 'NJ', 'NU', 'GT', 'WG',
+    'H001', 'H002', 'H003', 'H004', 'H005', 'H006', 'H008', 'H011', 'H015', 'H016', 'H017', 'H018'].map((code) => ({ code, label: `${code} lever (Studio)` })),
+  ...['RAG', 'RAL', 'RAM', 'RAS', 'RCM', 'REM', 'RGM'].map((code) => ({ code, label: `${code} lever (Gramercy)` })),
+];
+const S8200_FIN_MORE = F(['10BL', '20D', '26DSG', '26DCP', '32DSG', '32DCP']);
+/** Combinations from catalog p.7-13 and 52: a lever only with a rose/escutcheon and none without; LE2-LE4, LW1, LS, WT and
+ *  FE take the standard levers only; Coastal levers not with CO/TO; Gramercy roses/escutcheons as p.52 lists. */
+function s8200Valid(o: Record<string, string>) {
+  if (!o.trim !== !o.lever) return false;
+  if (!o.trim) return true;
+  const std = S8200_STD_LEVERS.includes(o.lever);
+  if (['LE2', 'LE3', 'LE4', 'LW1', 'LS', 'WT', 'FE'].includes(o.trim) && !std) return false;
+  if (['G', 'R', 'S', 'Y'].includes(o.lever) && ['CO', 'TO'].includes(o.trim)) return false;
+  if (o.lever.startsWith('R') && o.lever.length === 3 && !['E2', 'E3', 'E4', 'O', 'CO', 'TO', 'LN', 'CR', 'TR', 'CE', 'TE', 'LE1', 'VN1'].includes(o.trim)) return false;
+  return true;
+}
 
 
 // ---- SARGENT 80 / PE80 exit devices (exit-device-creator skill). One series per device family.
@@ -158,19 +201,21 @@ export const SERIES: Series[] = [
   hingeSeries('McKinney', 'MPB91', 'A5112', 'MacPro, stainless, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_SS_FIN),
   hingeSeries('McKinney', 'MP79', 'A8133', 'MacPro, steel, 5 knuckle, plain bearing, standard weight (ASSUMPTION)', HINGE_STEEL_FIN),
   {
-    id: 'Sargent_8200', manufacturer: 'Sargent', series: '8200', category: 'Locks', description: 'Mortise lock, lever trim with LN rose',
-    // How to order (person 12/13): 8205 LNA 3 = function 8205, trim LN (rose) + A (lever), finish 3. Build only what
-    // the number names: no trim designation = no trim. Trim styles other than LN still to be read from the How To Order page.
+    id: 'Sargent_8200', manufacturer: 'Sargent', series: '8200', category: 'Locks', description: 'Mortise lock',
+    // How to order (catalog p.51, person 12/13): 8205 LNA 3 = function 8205, LN rose + A lever, finish 3. Build only what
+    // the number names: no rose/escutcheon code = lock body only.
     format: '{function} {trim}{lever} {finish}',
-    options: [{ key: 'function', label: 'Function', values: S8200_FN }, { key: 'trim', label: 'Trim (rose / escutcheon)', values: [{ code: 'LN', label: 'LN rose' }] }, { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: SARGENT_FIN }],
-    source: 'Sargent 8200 Series catalog (functions p.4-9, levers p.11) — seed list, confirm. Lock body: parts manual A4741, template 7057', verified: false,
+    options: [{ key: 'function', label: 'Function', values: S8200_FN }, { key: 'trim', label: 'Rose / escutcheon', values: S8200_TRIM, more: S8200_TRIM_MORE },
+      { key: 'lever', label: 'Lever', values: S8200_LEVER, more: S8200_LEVER_MORE }, { key: 'finish', label: 'Finish', values: SARGENT_FIN, more: S8200_FIN_MORE }],
+    valid: s8200Valid,
+    source: 'SARGENT 7800/8200 catalog 90115 (sargentlock.com AADSS1004639): How To Order p.51, functions p.18-27, levers and trim p.7-13, Gramercy p.52 (read 12/13). Lock body: parts manual A4741, template 7057', verified: true,
     // An ordered 8200 (e.g. 8204 LNA 3) is the full lock set: lock body + cylinder (A4741 p.2) and the LN trim on each
     // side the function has trim. Separate files, placed together (person 12/13): the body file and the trim file.
     model: (o) => LOCK_8200_BUILT.includes(o.function)
-      ? lockset(`Sargent_8200-${o.function}-${o.trim}${o.lever}_Lockset_RH_v01`, `${o.function} ${o.trim}${o.lever} ${o.finish}`,
+      ? lockset(`Sargent_8200-${o.function}-${o.trim}${o.lever}_Lockset_RH_v01`, `${o.function} ${o.trim}${o.lever} ${o.finish}`.replace(/\s+/g, ' '),
           { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v01`, part_number: `${o.function} (lock body)` },
           !o.trim ? undefined : o.trim === 'LN' && o.lever === 'L' ? { family: 'lever_trim', lever: 'L', rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_LNL_Lever_RH_v01', part_number: 'LNL (trim)' } : null,
-          `Sargent ${o.trim}${o.lever} trim (${o.trim} ${o.trim === 'LN' ? 'rose' : 'trim'}, ${o.lever} lever) is not modeled yet; only LN with the L lever is. The lock body is shown without trim.`)
+          `Sargent ${o.trim}${o.lever} trim (${[...S8200_TRIM, ...S8200_TRIM_MORE].find((t) => t.code === o.trim)?.label ?? o.trim}, ${[...S8200_LEVER, ...S8200_LEVER_MORE].find((t) => t.code === o.lever)?.label ?? o.lever}) is not modeled yet; only LN rose with the L lever is. The lock body is shown without trim.`)
       : `${o.function} is not built yet. Built: ${LOCK_8200_BUILT.join(', ')} (the A4741 p.2 lock body). ${o.function} needs its own parts manual page.`,
   },
   {
@@ -236,15 +281,55 @@ export function enumerate(series: Series): CatalogItem[] {
   const out: CatalogItem[] = [];
   const rec = (i: number, acc: Record<string, string>) => {
     if (i === series.options.length) {
-      const pn = series.format.replace(/\{(\w+)\}/g, (_, k) => acc[k] ?? '').replace(/\s+/g, ' ').trim();
-      const desc = series.options.map((o) => o.values.find((v) => v.code === acc[o.key])?.label).filter(Boolean).join(', ');
-      out.push({ pn, manufacturer: series.manufacturer, series: series.series, category: series.category, description: `${series.description}${desc ? ' — ' + desc : ''}`, options: { ...acc }, seriesId: series.id, source: series.source, verified: series.verified });
+      if (series.valid && !series.valid(acc)) return;
+      out.push(itemFor(series, acc));
       return;
     }
     for (const v of series.options[i].values) rec(i + 1, { ...acc, [series.options[i].key]: v.code });
   };
   rec(0, {});
   return out;
+}
+
+function itemFor(series: Series, acc: Record<string, string>): CatalogItem {
+  const pn = series.format.replace(/\{(\w+)\}/g, (_, k) => acc[k] ?? '').replace(/\s+/g, ' ').trim();
+  const desc = series.options.map((o) => [...o.values, ...(o.more ?? [])].find((v) => v.code === acc[o.key])?.label).filter(Boolean).join(', ');
+  return { pn, manufacturer: series.manufacturer, series: series.series, category: series.category, description: `${series.description}${desc ? ' — ' + desc : ''}`, options: { ...acc }, seriesId: series.id, source: series.source, verified: series.verified };
+}
+
+/** Read a typed part number with each series' order format and code tables (listed + more codes). Separators
+ *  " x " and extra spaces are ignored, case too. Every reading the How To Order rules allow is returned. */
+export function decode(pn: string, list: Series[] = SERIES): CatalogItem[] {
+  const text = pn.toUpperCase().replace(/\s+X\s+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!text) return [];
+  const out: CatalogItem[] = [];
+  for (const s of list) {
+    const parts = s.format.split(/(\{\w+\})/).filter((x) => x !== '');
+    const opts = new Map(s.options.map((o) => [o.key, o]));
+    const rec = (pi: number, pos: number, acc: Record<string, string>) => {
+      if (out.length > 50) return;
+      if (pi === parts.length) {
+        if (pos === text.length && (!s.valid || s.valid(acc))) out.push(itemFor(s, acc));
+        return;
+      }
+      const part = parts[pi];
+      const m = /^\{(\w+)\}$/.exec(part);
+      if (!m) { // literal: spaces are optional, other characters must match
+        let p = pos;
+        for (const ch of part.toUpperCase()) { if (ch === ' ') { while (text[p] === ' ') p++; } else if (text[p] === ch) p++; else return; }
+        rec(pi + 1, p, acc);
+        return;
+      }
+      const o = opts.get(m[1]);
+      if (!o) { rec(pi + 1, pos, acc); return; }
+      for (const v of [...o.values, ...(o.more ?? [])]) {
+        if (text.startsWith(v.code.toUpperCase(), pos)) rec(pi + 1, pos + v.code.length, { ...acc, [o.key]: v.code });
+      }
+    };
+    rec(0, 0, {});
+  }
+  const seen = new Set<string>();
+  return out.filter((i) => !seen.has(i.seriesId + '|' + i.pn) && !!seen.add(i.seriesId + '|' + i.pn));
 }
 
 export function modelFor(item: CatalogItem): ModelJob | string {

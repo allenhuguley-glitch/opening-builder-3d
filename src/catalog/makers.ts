@@ -20,23 +20,48 @@ function S(mfr: string, series: string, category: string, description: string, f
 
 // ---------------------------------------------------------------- Corbin Russwin
 const CR_FIN = ['605', '606', '611', '612', '613', '618', '619', '625', '626', '629', '630'];
+// Read from the Corbin Russwin ML2000 catalog 45300 06/26 (corbinrusswin.com AADSS1006326) 12/13: functions p.4-9,
+// trim designs p.22-58, How to Order p.77-79, finishes p.80.
 const ML2000_FN: P[] = [
-  ['ML2002', 'Classroom'], ['ML2003', 'Classroom Intruder'], ['ML2010', 'Passage or Closet'], ['ML2011', 'Deadlock'], ['ML2012', 'Deadlock'], ['ML2013', 'Deadlock'],
-  ['ML2017', 'Classroom Deadlock'], ['ML2020', 'Privacy, Bedroom or Bathroom'], ['ML2022', 'Store Door'], ['ML2024', 'Entrance or Storeroom'], ['ML2029', 'Hotel or Motel'],
-  ['ML2030', 'Privacy, Bedroom or Bathroom (deadbolt)'], ['ML2032', 'Institution or Utility'], ['ML2042', 'Entrance or Public Restroom'], ['ML2048', 'Entrance or Apartment'],
-  ['ML2049', 'Storeroom Deadbolt'], ['ML2051', 'Entrance or Office'], ['ML2052', 'Classroom Intruder, multi-function'], ['ML2053', 'Entrance or Office, multi-function'],
-  ['ML2054', 'Entrance or Office, multi-function'], ['ML2055', 'Classroom, multi-function'], ['ML2056', 'Classroom Holdback'], ['ML2057', 'Storeroom or Closet'],
-  ['ML2058', 'Entrance or Office Holdback'], ['ML2059', 'Security Storeroom or Closet'], ['ML2060', 'Privacy'], ['ML2062', 'Intruder Deadbolt'], ['ML2065', 'Dormitory or Entrance'],
-  ['ML2067', 'Apartment or Dormitory'], ['ML2068', 'Privacy or Apartment'], ['ML2069', 'Institutional Privacy'], ['ML2072', 'Classroom Intruder'], ['ML2073', 'Classroom Security'],
-  ['ML2075', 'Security Entrance or Office'], ['ML2080', 'Half Active Dummy Trim'], ['ML2082', 'Dormitory or Exit'], ['ML2087', 'Security Vestibule'], ['ML2090', 'Fully Active Dummy Trim'],
-  ['ML2092', 'Security Institution or Utility'],
+  ['ML2002', 'Classroom Intruder'], ['ML2003', 'Classroom'], ['ML2004', 'Classroom'], ['ML2010', 'Passage or Closet (F01)'], ['ML2011', 'Deadlock (F18)'], ['ML2012', 'Deadlock (F16)'],
+  ['ML2013', 'Deadlock (F17)'], ['ML2017', 'Classroom Deadlock (F29)'], ['ML2020', 'Privacy Bedroom or Bathroom (F02)'], ['ML2022', 'Store Door (F14)'],
+  ['ML2024', 'Entrance or Storeroom (F21)'], ['ML2029', 'Hotel or Motel (F15)'], ['ML2030', 'Privacy Bedroom or Bathroom (F19)'], ['ML2032', 'Institution or Utility (F30)'],
+  ['ML2040', 'Passage with Indicator'], ['ML2042', 'Entrance or Public Restroom (F09)'], ['ML2048', 'Entrance or Apartment (F08/F10)'], ['ML2049', 'Storeroom Deadbolt'],
+  ['ML2050', 'Half Dummy Trim'], ['ML2051', 'Entrance or Office (F04)'], ['ML2052', 'Classroom Intruder (F32)'], ['ML2053', 'Entrance or Office'], ['ML2054', 'Entrance or Office (F04)'],
+  ['ML2055', 'Classroom (F05)'], ['ML2056', 'Classroom Holdback (F06)'], ['ML2057', 'Storeroom or Closet (F07)'], ['ML2058', 'Entrance or Office Holdback'],
+  ['ML2059', 'Security Storeroom or Closet'], ['ML2060', 'Privacy (F22)'], ['ML2062', 'Intruder Deadbolt (F33)'], ['ML2065', 'Dormitory or Entrance (F13)'],
+  ['ML2067', 'Apartment or Dormitory (F20)'], ['ML2068', 'Privacy or Apartment'], ['ML2069', 'Institutional Privacy (F26)'], ['ML2070', 'Full Dummy Trim'],
+  ['ML2072', 'Classroom Intruder'], ['ML2073', 'Classroom Security'], ['ML2075', 'Security Entrance or Office'], ['ML2080', 'Half Active Dummy Trim'],
+  ['ML2082', 'Dormitory or Exit (F11)'], ['ML2087', 'Security Vestibule'], ['ML2090', 'Full Active Dummy Trim'], ['ML2092', 'Security Institution or Utility'],
 ];
-const ML2000_LEVER: P[] = [['AS', 'Armstrong'], ['CS', 'Citation'], ['DS', 'Dirke'], ['ES', 'Essex'], ['LS', 'Lustra, cast'], ['LW', 'Lustra, wrought'], ['NS', 'Newport'],
-  ['PS', 'Princeton'], ['RS', 'Regis, cast'], ['RW', 'Regis, wrought'], ['FS', 'Frascati'], ['MS', 'Merlot'], ['ZS', 'Zinfandel']];
-const ML2000: Series = S('Corbin Russwin', 'ML2000', 'Locks', 'Mortise lock, lever trim', '{function} {lever}{trim} {finish}', [
-  opt('function', 'Function', ML2000_FN), opt('lever', 'Lever', ML2000_LEVER),
-  opt('trim', 'Rose / escutcheon', [['A', 'A rose'], ['M', 'M escutcheon'], ['N', 'N escutcheon'], ['P', 'P escutcheon']]), fin(CR_FIN)],
-  'Functions and lever codes read from the Corbin Russwin ML2000 parts manual (12/13); order string "ML2051 NSA 626" from the ML2000 catalog. ASSUMPTION: rose A and escutcheons M, N, P are the common trim letters (catalog lists more: B, E2-E4, F, G, H, J, T-Y).');
+// Trim code = design letter + S (cast lever) / W (wrought lever) / Z (zinc knob) + rose or escutcheon letter, e.g. LWA, NSA.
+// Lock only (case, armored front, strike, screws) is ordered with a trim key instead (p.78): "ML2055 LL 626".
+const ML2000_KEYS: P[] = [['LL', 'Lock only, lever x lever'], ['KK', 'Lock only, knob x knob'], ['LK', 'Lock only, lever x knob'], ['KL', 'Lock only, knob x lever'],
+  ['HL', 'Lock only, lever inside only'], ['HK', 'Lock only, knob inside only']];
+const ML2000_LEVER: P[] = [['AS', 'Armstrong lever, cast'], ['CS', 'Citation lever, cast'], ['DS', 'Dirke lever, cast'], ['ES', 'Essex lever, cast'], ['LS', 'Lustra lever, cast'],
+  ['LW', 'Lustra lever, wrought'], ['NS', 'Newport lever, cast'], ['PS', 'Princeton lever, cast'], ['RS', 'Regis lever, cast'], ['RW', 'Regis lever, wrought'],
+  ['FS', 'Frascati lever (Vineyard)'], ['MS', 'Merlot lever (Vineyard)'], ['ZS', 'Zinfandel lever (Vineyard)'], ['GZ', 'Global knob'], ['YZ', 'Yankee knob'], ...ML2000_KEYS];
+const ML2000_MUSEO: P[] = ['102', '103', '104', '105', '106', '107', '108', '109', '110', '111', '112', '114', '115', '116', '117', '119', '121', '122', '123', '124', '125', '128',
+  '133', '134', '135', '136', '137', '138', '139', '140', '143', '147', '148', '149', '150', '151', '152'].map((c) => [c, `Museo ${c} lever`]);
+const ML2000_ROSE: P[] = [['', ''], ['A', 'A rose (wrought)'], ['B', 'B rose (cast)'], ['F', 'F rose (cast)'], ['M', 'M escutcheon (wrought)'], ['N', 'N escutcheon (wrought)'],
+  ['P', 'P escutcheon (wrought)'], ['R', 'R escutcheon (solid stainless / forged brass)']];
+const ML2000_ROSE_MORE: P[] = [['H', 'H rose (wrought, knobs)'], ['G', 'G rose (cast, Vineyard)'], ['L', 'L escutcheon (cast)'], ['E2', 'E2 rose (Museo)'], ['E3', 'E3 rose (Museo)'],
+  ['E4', 'E4 rose (Museo)'], ['T', 'T rose (Museo)'], ['U', 'U rose (Museo)'], ['V', 'V rose (Museo)'], ['W', 'W rose (Museo)'], ['X', 'X rose (Museo)'], ['Y', 'Y rose (Museo)']];
+function ml2000Valid(o: Record<string, string>) {
+  if (ML2000_KEYS.some(([k]) => k === o.lever)) return !o.trim;
+  if (!o.trim) return false;
+  if (/^\d/.test(o.lever)) return ['E2', 'E3', 'E4', 'T', 'U', 'V', 'W', 'X', 'Y', 'L', 'R'].includes(o.trim);
+  if (['FS', 'MS', 'ZS'].includes(o.lever)) return ['G', 'L'].includes(o.trim);
+  if (['GZ', 'YZ'].includes(o.lever)) return ['A', 'B', 'F', 'H', 'M', 'N', 'P', 'R'].includes(o.trim);
+  return ['A', 'B', 'F', 'M', 'N', 'P', 'R'].includes(o.trim);
+}
+const ML2000: Series = S('Corbin Russwin', 'ML2000', 'Locks', 'Mortise lock', '{function} {lever}{trim} {finish}', [
+  opt('function', 'Function', ML2000_FN), { ...opt('lever', 'Lever / knob (or lock-only trim key)', ML2000_LEVER), more: ML2000_MUSEO.map(([code, label]) => ({ code, label })) },
+  { ...opt('trim', 'Rose / escutcheon', ML2000_ROSE), more: ML2000_ROSE_MORE.map(([code, label]) => ({ code, label })) },
+  { ...fin(['626', '630', '613', '605']), more: ['606', '611', '612', '613E', '613L', '618', '619', '625', '626C', '629', '630C', '722', 'BSP', 'WSP'].map((code) => ({ code })) }],
+  'Corbin Russwin ML2000 catalog 45300 (AADSS1006326), read 12/13: How to Order p.77-78 ("ML2055 LWA 626", lock only "ML2055 LL 626"), functions p.4-9, trim designs p.22-58, finishes p.80. Not decoded: Museo Piet levers (own order format, p.79), ML20900/ML20600 electrified, options.');
+ML2000.valid = ml2000Valid;
+ML2000.verified = true;
 
 const CL3300_FN: P[] = [['CL3310', 'Passage or Closet (F75)'], ['CL3320', 'Privacy (F76A)'], ['CL3320H', 'Hospital Privacy'], ['CL3320TO', 'Time Out'], ['CL3329', 'Hotel or Motel (F93)'],
   ['CL3332', 'Institutional or Utility (F87)'], ['CL3340', 'Patio or Privacy (F77)'], ['CL3340NT', 'Exit Latch (F89)'], ['CL3350', 'Half Dummy Trim'], ['CL3351', 'Entrance or Office (F109)'],
@@ -257,7 +282,7 @@ const ML2000_BUILT = ['ML2002', 'ML2003', 'ML2010', 'ML2020', 'ML2032', 'ML2042'
 ML2000.model = (o) => ML2000_BUILT.includes(o.function)
   ? lockset(`CorbinRusswin_ML2000-${o.function}-${o.lever}${o.trim}_Lockset_RH_v01`, `${o.function} ${o.lever}${o.trim} ${o.finish}`,
       { family: 'lock_ml2000', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `CorbinRusswin_ML2000-${o.function}_LockBody_RH_v01`, part_number: `${o.function} (lock body)` },
-      o.trim ? null : undefined, `Corbin Russwin ${ML2000_LEVER.find(([c]) => c === o.lever)?.[1] ?? o.lever} lever: modeled in Dropbox (Opening Builder Models, CorbinRusswin_ML2000_*Lever v02) but not yet brought into the program. The lock body is shown without trim.`)
-  : `${o.function} has a deadbolt case, which the ML2000 script does not draw yet. Built: the latchbolt-case functions (${ML2000_BUILT.join(', ')}). The lever trim is its own part.`;
+      o.trim ? null : undefined, `Corbin Russwin ${[...ML2000_LEVER, ...ML2000_MUSEO].find(([c]) => c === o.lever)?.[1] ?? o.lever} trim ${o.lever}${o.trim}: the Armstrong, Citation, Dirke, Essex, Lustra, Newport, Princeton and Regis levers are modeled in Dropbox (Opening Builder Models, CorbinRusswin_ML2000_*Lever v02) but not yet brought into the program. The lock body is shown without trim.`)
+  : `${o.function} is not built yet (deadbolt cases and indicator/dummy functions need their own parts manual pages). Built: the latchbolt-case functions (${ML2000_BUILT.join(', ')}). The lever trim is its own part.`;
 
 export const MORE_SERIES: Series[] = [ML2000, CL3300, ED5000, PED5000, ED_TRIM, DC3000, DC6000, ...OTHERS, ...OB_MAKERS];

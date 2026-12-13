@@ -1,4 +1,4 @@
-import { SERIES, enumerate, type CatalogItem } from './series';
+import { SERIES, enumerate, decode, type CatalogItem } from './series';
 
 /** Catalog = seed tables (enumerated) + items imported from manufacturer catalogs / price books. */
 const KEY = 'obm.catalog.imported';
@@ -15,8 +15,12 @@ export function clearImported() { localStorage.removeItem(KEY); }
 export function allItems() { return [...seedItems(), ...importedItems()]; }
 export function search(q: string, mfr = '', cat = ''): CatalogItem[] {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  return allItems().filter((i) => (!mfr || i.manufacturer === mfr) && (!cat || i.category === cat) &&
+  const found = allItems().filter((i) => (!mfr || i.manufacturer === mfr) && (!cat || i.category === cat) &&
     words.every((w) => hay(i).includes(w)));
+  // a typed order number that is not listed (e.g. "8205 LE1MD 26D") is read with the maker's How To Order codes
+  const have = new Set(found.map((i) => i.seriesId + '|' + i.pn));
+  const typed = decode(q).filter((i) => (!mfr || i.manufacturer === mfr) && (!cat || i.category === cat) && !have.has(i.seriesId + '|' + i.pn));
+  return [...typed, ...found];
 }
 
 // search text is built once per item (about 35,000 seed part numbers), not on every keystroke
