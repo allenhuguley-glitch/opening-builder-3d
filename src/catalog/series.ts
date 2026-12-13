@@ -162,9 +162,13 @@ export const SERIES: Series[] = [
     format: '{function} LN{lever} {finish}',
     options: [{ key: 'function', label: 'Function', values: S8200_FN }, { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: SARGENT_FIN }],
     source: 'Sargent 8200 Series catalog (functions p.4-9, levers p.11) — seed list, confirm. Lock body: parts manual A4741, template 7057', verified: false,
-    // Lock body from the mortise-lockbody-creator skill (8205 only so far). The LN lever trim is its own file (lever_trim family).
+    // An ordered 8200 (e.g. 8204 LNA 3) is the full lock set: lock body + cylinder (A4741 p.2) and the LN trim on each
+    // side the function has trim. Separate files, placed together (person 12/13): the body file and the trim file.
     model: (o) => LOCK_8200_BUILT.includes(o.function)
-      ? { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v01`, part_number: '' }
+      ? lockset(`Sargent_8200-${o.function}-LN${o.lever}_Lockset_RH_v01`, `${o.function} LN${o.lever} ${o.finish}`,
+          { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v01`, part_number: `${o.function} (lock body)` },
+          o.lever === 'L' ? { family: 'lever_trim', lever: 'L', rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_LNL_Lever_RH_v01', part_number: 'LNL (trim)' } : null,
+          `Sargent ${o.lever} lever (LN${o.lever} trim) is not modeled yet; only the L lever is. The lock body is shown without trim.`)
       : `${o.function} is not built yet. Built: ${LOCK_8200_BUILT.join(', ')} (the A4741 p.2 lock body). ${o.function} needs its own parts manual page.`,
   },
   {
@@ -212,6 +216,17 @@ export const SERIES: Series[] = [
 ];
 
 /** Every part number for every series (seed tables) — computed, not stored. */
+/** Every lockset part number builds the whole set unless it is ordered as a body only (person 12/13): the lock body
+ *  and the trim are separate files, placed together. Trim files are right hand with the lever pointing -X; a right
+ *  hand lock body has its lever pointing +X (to the hinges), so its trim is the mirror (= the left hand file). */
+export function lockset(name: string, part_number: string, body: ModelJob, trim: ModelJob | null, missing: string): ModelJob {
+  return { family: 'set', name, part_number, finish: body.finish, components: [
+    { role: 'body', job: body },
+    { role: 'trim', side: 'outside', mount: 'LeverOutside', mirror_x: true, ...(trim ? { job: trim } : { missing }) },
+    { role: 'trim', side: 'inside', mount: 'LeverInside', mirror_x: true, ...(trim ? { job: trim } : { missing }) },
+  ] };
+}
+
 export function enumerate(series: Series): CatalogItem[] {
   const out: CatalogItem[] = [];
   const rec = (i: number, acc: Record<string, string>) => {

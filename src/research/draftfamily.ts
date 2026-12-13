@@ -90,7 +90,7 @@ const words = (s: string) => new Set(s.toLowerCase().split(/[^a-z]+/).filter((w)
 /** The starting family's code for a product option, matched by the catalog's words for it. */
 function nearestCode(base: string, key: string, item: CatalogItem, fallback: unknown): { code: unknown; note: string } {
   const mine = SERIES.find((s) => s.id === item.seriesId)?.options.find((o) => o.key === key)?.values.find((v) => v.code === item.options[key]);
-  const theirs = SERIES.filter((s) => { try { const o: Record<string, string> = {}; s.options.forEach((x) => { o[x.key] = x.values[0]?.code ?? ''; }); const j = s.model?.(o); return typeof j !== 'string' && j?.family === base; } catch { return false; } })
+  const theirs = SERIES.filter((s) => { try { const o: Record<string, string> = {}; s.options.forEach((x) => { o[x.key] = x.values[0]?.code ?? ''; }); const j = s.model?.(o); const body = typeof j !== 'string' && j?.family === 'set' ? (j.components as { role: string; job?: ModelJob }[]).find((c) => c.role === 'body')?.job : j; return typeof body === 'object' && body?.family === base; } catch { return false; } })
     .flatMap((s) => s.options.filter((o) => o.key === key).flatMap((o) => o.values));
   if (!mine?.label || !theirs.length) return { code: fallback, note: `${key}: ${String(fallback)} (the ${base} reference part; no catalog words to match)` };
   const w = words(mine.label);

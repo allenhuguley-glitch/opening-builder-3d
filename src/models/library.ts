@@ -40,7 +40,49 @@ function prepare(scene: THREE.Group) {
 const prebuiltFits = (name: string, job?: ModelJob) =>
   !!PREBUILT[name] && (!isDesktop() || ((!job?.finish || PREBUILT[name].manifest.finish === job.finish) && !hasApproved(PREBUILT[name].manifest.family)));
 
+/** A part number made of several products (a lock set: lock body + the trim on each side the function has).
+ *  Each piece is its own file (built and cached on its own); the set places them together:
+ *  job.components = [{ role, job, mount?, inside?, mirror_x?, note? }]. Trim goes on the body's mounts
+ *  (LeverOutside / LeverInside) and only on the sides the body's function has trim (manifest.trim). */
+export interface SetPiece { role: 'body' | 'trim'; job?: ModelJob; mount?: string; side?: 'outside' | 'inside'; mirror_x?: boolean; missing?: string }
+const IN = 0.0254;
+async function loadSet(name: string, job: ModelJob): Promise<LoadedModel> {
+  const pieces = job.components as SetPiece[];
+  const bodyPiece = pieces.find((p) => p.role === 'body')!;
+  const body = await loadModel(bodyPiece.job!.name, bodyPiece.job);
+  const root = new THREE.Group(); root.name = name;
+  body.scene.name = 'body'; root.add(body.scene);
+  const man: Manifest = JSON.parse(JSON.stringify(body.manifest));
+  const sides = (man as unknown as { trim?: Record<string, boolean> }).trim ?? { outside: true, inside: true };
+  const est = [...(man.estimates ?? [])];
+  const files = [{ role: 'body', name: body.name }];
+  for (const p of pieces.filter((x) => x.role === 'trim')) {
+    const side = p.side ?? 'outside';
+    if (!sides[side]) continue;                               // the function has no trim on this side (parts manual)
+    if (!p.job) { if (p.missing) est.push(`${side} trim: ${p.missing}`); continue; }
+    const t = await loadModel(p.job.name, p.job);
+    const at = (man.mounts?.[p.mount ?? (side === 'inside' ? 'LeverInside' : 'LeverOutside')] ?? [0, side === 'inside' ? 1.75 : 0, 0]);
+    // Blender (x, y, z) inches -> three (x, z, -y) metres; the inside trim is the outside one mirrored through the door
+    const g = new THREE.Group(); g.name = `${side} trim`;
+    g.add(t.scene);
+    const doorY = side === 'inside' ? at[1] : 0;
+    g.scale.set(p.mirror_x ? -1 : 1, 1, side === 'inside' ? -1 : 1);
+    g.position.set(at[0] * IN, at[2] * IN, side === 'inside' ? -doorY * IN : 0);
+    t.scene.traverse((o) => { o.userData.basePos = o.position.clone(); o.userData.baseQuat = o.quaternion.clone(); if (o.name && (o as THREE.Mesh).isMesh) o.name = `${side[0].toUpperCase() + side.slice(1)} ${o.name}`; });
+    root.add(g);
+    for (const [k, v] of Object.entries(t.manifest.geometry ?? {})) (man.geometry ??= {})[`${side[0].toUpperCase() + side.slice(1)} ${k}`] = v;
+    for (const e of t.manifest.estimates ?? []) est.push(`${side} trim: ${e}`);
+    files.push({ role: `${side} trim`, name: t.name });
+  }
+  man.estimates = [...new Set(est)];
+  man.part_number = job.part_number ?? man.part_number;
+  man.job = job;
+  (man as unknown as { files: unknown }).files = files;
+  return { name, scene: root, manifest: man, origin: body.origin };
+}
+
 export async function loadModel(name: string, job?: ModelJob): Promise<LoadedModel> {
+  if (job?.family === 'set') return loadSet(name, job);
   const key = job?.finish ? `${name}@${job.finish}` : name;
   const c = cache.get(key);
   if (c) return { ...c, scene: cloneModel(c.scene) };

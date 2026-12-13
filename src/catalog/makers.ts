@@ -1,4 +1,4 @@
-import { blenderFinish, type Series, type Option } from './series';
+import { blenderFinish, lockset, type Series, type Option } from './series';
 
 /**
  * How-to-order tables for the other manufacturers in scope (12/13).
@@ -255,7 +255,9 @@ S281.model = (o) => ['P10', 'PS', 'CPS', 'CPSH'].includes(o.arm)
 // ML2000: latchbolt-case functions are built by the lock_ml2000 Blender script (template T30600-11, parts manual ML2051 table).
 const ML2000_BUILT = ['ML2002', 'ML2003', 'ML2010', 'ML2020', 'ML2032', 'ML2042', 'ML2051', 'ML2052', 'ML2053', 'ML2054', 'ML2055', 'ML2056', 'ML2057', 'ML2058', 'ML2059', 'ML2060', 'ML2072', 'ML2073', 'ML2080', 'ML2090'];
 ML2000.model = (o) => ML2000_BUILT.includes(o.function)
-  ? { family: 'lock_ml2000', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `CorbinRusswin_ML2000-${o.function}_LockBody_RH_v01`, part_number: '' }
+  ? lockset(`CorbinRusswin_ML2000-${o.function}-${o.lever}${o.trim}_Lockset_RH_v01`, `${o.function} ${o.lever}${o.trim} ${o.finish}`,
+      { family: 'lock_ml2000', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `CorbinRusswin_ML2000-${o.function}_LockBody_RH_v01`, part_number: `${o.function} (lock body)` },
+      null, `Corbin Russwin ${ML2000_LEVER.find(([c]) => c === o.lever)?.[1] ?? o.lever} lever: modeled in Dropbox (Opening Builder Models, CorbinRusswin_ML2000_*Lever v02) but not yet brought into the program. The lock body is shown without trim.`)
   : `${o.function} has a deadbolt case, which the ML2000 script does not draw yet. Built: the latchbolt-case functions (${ML2000_BUILT.join(', ')}). The lever trim is its own part.`;
 
 export const MORE_SERIES: Series[] = [ML2000, CL3300, ED5000, PED5000, ED_TRIM, DC3000, DC6000, ...OTHERS, ...OB_MAKERS];
