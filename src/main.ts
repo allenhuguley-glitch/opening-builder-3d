@@ -476,6 +476,18 @@ function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
   const t = h('table', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'Component'), h('th', {}, 'Qty')));
   for (const r of components(m.scene)) t.append(h('tr', {}, h('td', {}, r.item), h('td', {}, r.component), h('td', {}, String(r.names.length))));
   p.append(t);
+  const pc = m.manifest.parts_check;
+  if (pc) {
+    p.append(h('h3', {}, 'Parts manual check'));
+    const pt = h('table', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'Part no.'), h('th', {}, 'Description'), h('th', {}, 'Qty'), h('th', {}, 'Model')));
+    for (const r of pc.manual) pt.append(h('tr', {}, h('td', {}, r.item), h('td', {}, r.part_number), h('td', {}, r.description), h('td', {}, String(r.qty)),
+      h('td', { class: r.status === 'in model' ? 'PASS' : r.status.startsWith('MISSING') ? 'FAIL' : 'WARN' }, r.status)));
+    p.append(pt);
+    if (pc.not_in_manual.length) {
+      p.append(h('div', { class: 'muted' }, 'Also in the model, outside this parts manual page:'));
+      pc.not_in_manual.forEach((r) => p.append(h('div', { class: 'muted' }, `• ${r.item} ${r.description}${r.part_number ? ' ' + r.part_number : ''} (${r.source})`)));
+    }
+  }
   p.append(h('h3', {}, 'Source'), h('div', {}, m.manifest.source ?? ''));
   if (m.manifest.estimates?.length) { p.append(h('h3', {}, 'Estimated, not from the manufacturer')); m.manifest.estimates.forEach((e) => p.append(h('div', { class: 'WARN' }, '• ' + e))); }
 }

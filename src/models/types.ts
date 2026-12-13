@@ -4,7 +4,10 @@ export interface Manifest {
   family: string; part_number?: string; source?: string; estimates?: string[];
   motions?: Record<string, { type: 'rotate' | 'translate' | 'pose'; axis: number[]; origin?: number[]; range_deg?: number[]; range_in?: number[] }>;
   linkage?: { S: [number, number]; F: [number, number]; L1: number; L2: number; sign: number; main: string; fore: string; frame_parts: string[]; hold_open_deg: number };
-  published?: { label: string; value: number; tol: number; measure: Record<string, string> }[];
+  published?: { label: string; value: number; tol: number; measure: Record<string, string | number> }[];
+  /** Parts-manual check written by the Blender family: every manual item and whether the model has it. */
+  parts_check?: { manual: { item: string; description: string; part_number: string; qty: number; status: string; objects: string[] }[]; not_in_manual: { item: string; description: string; part_number: string; source: string; objects: string[] }[]; untagged: string[] };
+  mounts?: Record<string, number[]>;
   geometry?: Record<string, { non_manifold: number; dims_in: number[]; component: string; item: string }>;
   job?: ModelJob;
   bevel_slope?: number;

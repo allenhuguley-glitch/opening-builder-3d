@@ -150,17 +150,21 @@ export const SERIES: Series[] = [
     id: 'Sargent_8200', manufacturer: 'Sargent', series: '8200', category: 'Locks', description: 'Mortise lock, lever trim with LN rose',
     format: '{function} LN{lever} {finish}',
     options: [{ key: 'function', label: 'Function', values: S8200_FN }, { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: SARGENT_FIN }],
-    source: 'Sargent 8200 Series catalog (functions p.4-9, levers p.11) — seed list, confirm', verified: false,
-    model: (o) => o.lever === 'L'
-      ? { family: 'lever_trim', lever: 'L', rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_LN${o.lever}_Lever_RH_v01`, part_number: '' }
-      : `Lever ${o.lever} needs its spec entry in the lever builder (lever-creator: loft levers B, E, F, W, A; sweep J).`,
+    source: 'Sargent 8200 Series catalog (functions p.4-9, levers p.11) — seed list, confirm. Lock body: parts manual A4741, template 7057', verified: false,
+    // Lock body from the mortise-lockbody-creator skill (8205 only so far). The LN lever trim is its own file (lever_trim family).
+    model: (o) => o.function === '8205'
+      ? { family: 'lock_8200', function: '8205', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_8200-8205_LockBody_RH_v01', part_number: '' }
+      : `Only the 8205 lock body is built so far (mortise-lockbody-creator). ${o.function} shares the 8205 case parts list (A4741 p.2) only if it is 8204/06/13/31/36/37/38; it still needs its own script copy for its cylinder and turn.`,
   },
   {
     id: 'Sargent_10X', manufacturer: 'Sargent', series: '10X Line', category: 'Locks', description: 'Cylindrical (bored) lock, L rose',
     format: '{function} L{lever} {finish}',
     options: [{ key: 'function', label: 'Function', values: S10X_FN }, { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: SARGENT_FIN }],
-    source: 'Sargent 10X Line catalog — seed list, confirm', verified: false,
-    model: () => '10X chassis and L rose are not built in Blender yet. Load the 10X template / parts manual.',
+    source: 'Sargent 10X Line catalog — seed list, confirm. Lock: parts manual A8287, template A8294', verified: false,
+    // Full lock set from the cylindrical-lockbody-creator skill (10XG05 with L lever and L rose so far).
+    model: (o) => o.function === '10G05' && o.lever === 'L'
+      ? { family: 'lock_10x', kind: 'set', function: '10XG05', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_10XG05-LL_Lockset_RH_v01', part_number: '' }
+      : `Only 10XG05 with the L lever is built so far (cylindrical-lockbody-creator). ${o.function} L${o.lever} needs its own script copy and parts manual check (A8287).`,
   },
   ...EXIT_SERIES,
   EXIT_TRIM,

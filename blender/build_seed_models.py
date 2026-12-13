@@ -11,6 +11,9 @@ JOBS = [
     {"family": "exit_80", "kind": "device", "model": "PE8800", "rail": "F", "hand": "RHR", "part_number": "PE8804F 32D", "finish": "US32D", "name": "Sargent_PE8800-F_ExitDevice_RHR_v01"},
     {"family": "exit_80", "kind": "trim", "lever": "LNL", "hand": "RHR", "part_number": "ETL P700 WEx 32D", "finish": "US32D", "name": "Sargent_P700WEx-LNL_Trim_RHR_v01"},
     {"family": "closer_dc8000", "mount": "parallel", "arm": "688F95", "part_number": "DC8210 688F95 689", "finish": "689", "name": "CorbinRusswin_DC8210-688F95_Closer_NA_v01"},
+    {"family": "lock_8200", "function": "8205", "hand": "RH", "part_number": "8205 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8205_LockBody_RH_v01"},
+    {"family": "lock_10x", "kind": "body", "function": "10XG05", "hand": "RH", "part_number": "10XG05 (lock body) 26D", "finish": "US26D", "name": "Sargent_10X-10XG05_LockBody_RH_v01"},
+    {"family": "lock_10x", "kind": "set", "function": "10XG05", "hand": "RH", "part_number": "10XG05 LL 26D", "finish": "US26D", "name": "Sargent_10XG05-LL_Lockset_RH_v01"},
     {"family": "threshold", "length": 36, "part_number": "171A x 36", "finish": "689", "name": "Pemko_171A-36_Threshold_NA_v01"},
 ]
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "models")
