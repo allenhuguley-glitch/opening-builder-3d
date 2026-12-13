@@ -159,16 +159,18 @@ export const SERIES: Series[] = [
   hingeSeries('McKinney', 'MP79', 'A8133', 'MacPro, steel, 5 knuckle, plain bearing, standard weight (ASSUMPTION)', HINGE_STEEL_FIN),
   {
     id: 'Sargent_8200', manufacturer: 'Sargent', series: '8200', category: 'Locks', description: 'Mortise lock, lever trim with LN rose',
-    format: '{function} LN{lever} {finish}',
-    options: [{ key: 'function', label: 'Function', values: S8200_FN }, { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: SARGENT_FIN }],
+    // How to order (person 12/13): 8205 LNA 3 = function 8205, trim LN (rose) + A (lever), finish 3. Build only what
+    // the number names: no trim designation = no trim. Trim styles other than LN still to be read from the How To Order page.
+    format: '{function} {trim}{lever} {finish}',
+    options: [{ key: 'function', label: 'Function', values: S8200_FN }, { key: 'trim', label: 'Trim (rose / escutcheon)', values: [{ code: 'LN', label: 'LN rose' }] }, { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: SARGENT_FIN }],
     source: 'Sargent 8200 Series catalog (functions p.4-9, levers p.11) — seed list, confirm. Lock body: parts manual A4741, template 7057', verified: false,
     // An ordered 8200 (e.g. 8204 LNA 3) is the full lock set: lock body + cylinder (A4741 p.2) and the LN trim on each
     // side the function has trim. Separate files, placed together (person 12/13): the body file and the trim file.
     model: (o) => LOCK_8200_BUILT.includes(o.function)
-      ? lockset(`Sargent_8200-${o.function}-LN${o.lever}_Lockset_RH_v01`, `${o.function} LN${o.lever} ${o.finish}`,
+      ? lockset(`Sargent_8200-${o.function}-${o.trim}${o.lever}_Lockset_RH_v01`, `${o.function} ${o.trim}${o.lever} ${o.finish}`,
           { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v01`, part_number: `${o.function} (lock body)` },
-          o.lever === 'L' ? { family: 'lever_trim', lever: 'L', rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_LNL_Lever_RH_v01', part_number: 'LNL (trim)' } : null,
-          `Sargent ${o.lever} lever (LN${o.lever} trim) is not modeled yet; only the L lever is. The lock body is shown without trim.`)
+          !o.trim ? undefined : o.trim === 'LN' && o.lever === 'L' ? { family: 'lever_trim', lever: 'L', rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_LNL_Lever_RH_v01', part_number: 'LNL (trim)' } : null,
+          `Sargent ${o.trim}${o.lever} trim (${o.trim} ${o.trim === 'LN' ? 'rose' : 'trim'}, ${o.lever} lever) is not modeled yet; only LN with the L lever is. The lock body is shown without trim.`)
       : `${o.function} is not built yet. Built: ${LOCK_8200_BUILT.join(', ')} (the A4741 p.2 lock body). ${o.function} needs its own parts manual page.`,
   },
   {
@@ -219,7 +221,10 @@ export const SERIES: Series[] = [
 /** Every lockset part number builds the whole set unless it is ordered as a body only (person 12/13): the lock body
  *  and the trim are separate files, placed together. Trim files are right hand with the lever pointing -X; a right
  *  hand lock body has its lever pointing +X (to the hinges), so its trim is the mirror (= the left hand file). */
-export function lockset(name: string, part_number: string, body: ModelJob, trim: ModelJob | null, missing: string): ModelJob {
+/** Only what the part number names is built (person 12/13): trim undefined = the number has no trim designation
+ *  (body only); null = it names trim the program has not modeled yet (said so, never replaced by another design). */
+export function lockset(name: string, part_number: string, body: ModelJob, trim: ModelJob | null | undefined, missing: string): ModelJob {
+  if (trim === undefined) return { ...body, name: body.name, part_number };
   return { family: 'set', name, part_number, finish: body.finish, components: [
     { role: 'body', job: body },
     { role: 'trim', side: 'outside', mount: 'LeverOutside', mirror_x: true, ...(trim ? { job: trim } : { missing }) },

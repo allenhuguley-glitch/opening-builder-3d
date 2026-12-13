@@ -257,7 +257,7 @@ const ML2000_BUILT = ['ML2002', 'ML2003', 'ML2010', 'ML2020', 'ML2032', 'ML2042'
 ML2000.model = (o) => ML2000_BUILT.includes(o.function)
   ? lockset(`CorbinRusswin_ML2000-${o.function}-${o.lever}${o.trim}_Lockset_RH_v01`, `${o.function} ${o.lever}${o.trim} ${o.finish}`,
       { family: 'lock_ml2000', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `CorbinRusswin_ML2000-${o.function}_LockBody_RH_v01`, part_number: `${o.function} (lock body)` },
-      null, `Corbin Russwin ${ML2000_LEVER.find(([c]) => c === o.lever)?.[1] ?? o.lever} lever: modeled in Dropbox (Opening Builder Models, CorbinRusswin_ML2000_*Lever v02) but not yet brought into the program. The lock body is shown without trim.`)
+      o.trim ? null : undefined, `Corbin Russwin ${ML2000_LEVER.find(([c]) => c === o.lever)?.[1] ?? o.lever} lever: modeled in Dropbox (Opening Builder Models, CorbinRusswin_ML2000_*Lever v02) but not yet brought into the program. The lock body is shown without trim.`)
   : `${o.function} has a deadbolt case, which the ML2000 script does not draw yet. Built: the latchbolt-case functions (${ML2000_BUILT.join(', ')}). The lever trim is its own part.`;
 
 export const MORE_SERIES: Series[] = [ML2000, CL3300, ED5000, PED5000, ED_TRIM, DC3000, DC6000, ...OTHERS, ...OB_MAKERS];
