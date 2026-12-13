@@ -26,5 +26,18 @@ export async function seedModelSet(): Promise<ModelSet> {
     threshold: await loadNode('Pemko_171A-36_Threshold_NA_v01'),
     exit: await loadNode('Sargent_8800-F_ExitDevice_RHR_v01'),
     exitTrim: await loadNode('Sargent_P700WEx-LNL_Trim_RHR_v01'),
+    locks: await lockModels(),
   };
+}
+
+/** Prebuilt lock-body skill models by function code. */
+export async function lockModels(): Promise<Record<string, LoadedModel>> {
+  const out: Record<string, LoadedModel> = {};
+  for (const n of allModelNames()) {
+    let m = /^Sargent_8200-(\d{4})_LockBody_RH/.exec(n);
+    if (m) out[m[1]] = await loadNode(n);
+    m = /^Sargent_10XG05-LL_Lockset_RH/.exec(n);
+    if (m) out['10G05'] = await loadNode(n);
+  }
+  return out;
 }

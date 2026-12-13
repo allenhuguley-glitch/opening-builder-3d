@@ -10,7 +10,10 @@ import type { LoadedModel } from '../models/types';
 import { b2t, poseCloser, nn, applyMotion } from '../models/motion';
 
 /** Blender-built models to use in place of the placeholder geometry (loaded by the caller). */
-export type ModelSet = Partial<Record<'hinge' | 'lever' | 'closer' | 'kick' | 'threshold' | 'exit' | 'exitTrim', LoadedModel>>;
+export type ModelSet = Partial<Record<'hinge' | 'lever' | 'closer' | 'kick' | 'threshold' | 'exit' | 'exitTrim', LoadedModel>> & {
+  /** Blender lock models by function code ('8205', '10G05', ...): lock-body skills, placed in place of the placeholder lock. */
+  locks?: Record<string, LoadedModel>;
+};
 const cl = (m: LoadedModel) => { const c = m.scene.clone(true); c.traverse((o) => { o.userData = { ...o.userData, basePos: o.position.clone(), baseQuat: o.quaternion.clone() }; }); return c; };
 function tagPart(o: THREE.Object3D, id: string, role: string) { o.userData.partId = id; o.userData.role = role; o.traverse((c) => { c.userData.partId ??= id; }); }
 
@@ -170,10 +173,21 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
     lr.built.root.position.set(inch(W), inch(strikeCL - undercut), 0);
     doorLocal.add(lr.built.root);
     if (models.lever && String(spec.lock.params.lever ?? 'L') === 'L') swapLeverTrim(lr.built.root, models.lever);
-    const sr = add('GEN_ASA_Strike_4-7-8', {}, 'strike');
-    sr.built.root.position.set(inch(Wo), inch(strikeCL), 0);
-    sr.built.root.scale.x = -1;
-    root.add(sr.built.root);
+    const lm = models.locks?.[String(spec.lock.params.function ?? '')];
+    if (lm) {
+      const strike = placeLockModel(lr, lm, T, strikeCL - undercut);
+      root.updateMatrixWorld(true);
+      const sg = new THREE.Group(); sg.name = 'strike_blender'; tagPart(sg, spec.lock.id, 'strike'); sg.userData.manifest = lm.manifest; sg.userData.noClash = true;
+      root.add(sg); for (const o of strike) sg.attach(o);
+      parts.push({ def: spec.lock.id, built: { root: sg, anchors: {} }, params: {}, role: 'strike' });
+      notes.push(`Lock shown from the Blender ${lm.manifest.part_number || lm.name} model (${lm.manifest.family === 'lock_10x' ? 'cylindrical' : 'mortise'}-lockbody-creator), strike centerline at ${fmt(strikeCL)} AFF; parts checked against ${lm.manifest.family === 'lock_10x' ? 'A8287' : 'A4741'}.`);
+    } else {
+      if (spec.lock.id.startsWith('SAR_')) notes.push(`Lock ${String(spec.lock.params.function ?? '')} is the placeholder shape: no Blender model for this function yet.`);
+      const sr = add('GEN_ASA_Strike_4-7-8', {}, 'strike');
+      sr.built.root.position.set(inch(Wo), inch(strikeCL), 0);
+      sr.built.root.scale.x = -1;
+      root.add(sr.built.root);
+    }
   }
   // exit device + rim strike
   if (spec.exit) {
@@ -335,6 +349,42 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
 }
 
 export const inchesOf = toInch;
+
+const fmt = (v: number) => `${Math.round(v * 1000) / 1000}"`;
+/** Placeholder lock pieces that the Blender lock model replaces (the trim stays unless the model has its own). */
+const LOCK_BODY_PIECES = ['front', 'case', 'latch_assy', 'aux_deadlatch', 'hub', 'spindle', 'cylinder_assy', 'thumbturn', 'deadbolt', 'faceplate', 'chassis', 'latch_tube', 'cylinder_face', 'privacy_button'];
+
+/**
+ * Put a lock-body skill model (Blender, RH: lock edge -X, outside face y=0, spindle at the origin) into a placeholder
+ * lock's frame (lock edge face x=0, +x toward the strike, spindle at x=-backset, outside = push side -z): a half turn
+ * about the vertical axis, so the hand is unchanged. The lock is raised so the model's strike centreline sits at
+ * `strikeY` (DHI 40-5/16" AFF to strike centreline). Returns the strike parts, which belong on the frame.
+ */
+function placeLockModel(lr: { built: BuiltPart }, lm: LoadedModel, T: number, strikeY: number): THREE.Object3D[] {
+  const lockRoot = lr.built.root;
+  const man = lm.manifest as typeof lm.manifest & { trim?: { outside: boolean; inside: boolean }; kind?: string };
+  for (const n of LOCK_BODY_PIECES) { const o = lockRoot.getObjectByName(n); o?.parent?.remove(o); }
+  const ownTrim = man.family === 'lock_10x' && man.kind === 'set';
+  if (ownTrim || man.trim?.outside === false) { const o = lockRoot.getObjectByName('trim_push'); o?.parent?.remove(o); }
+  if (ownTrim || man.trim?.inside === false) { const o = lockRoot.getObjectByName('trim_pull'); o?.parent?.remove(o); }
+  const m = cl(lm); m.name = `${lm.name}_blender`; tagPart(m, String(lockRoot.userData.partId ?? ''), 'lock');
+  m.userData.manifest = lm.manifest; m.userData.noClash = true;
+  const holder = new THREE.Group(); holder.name = 'lock_blender';
+  holder.rotation.y = Math.PI; holder.position.set(inch(-2.75), 0, inch(-T / 2));
+  holder.add(m); lockRoot.add(holder);
+  const strike: THREE.Object3D[] = [];
+  m.traverse((o) => { if (/^Strike_(Plate|Screw)/.test(o.name)) strike.push(o); });
+  const sp = m.getObjectByName('Strike_Plate');
+  const sy = sp ? new THREE.Box3().setFromObject(sp).getCenter(new THREE.Vector3()).y : 0;   // strike centreline above the spindle
+  lockRoot.position.y = inch(strikeY) - sy;
+  const prev = lr.built.actuate;
+  const rng = (k: string, d: number) => { const mo = man.motions?.[k]; return (mo?.range_deg ?? mo?.range_in ?? [0, d])[1]; };
+  lr.built.actuate = (a: string, t: number) => {
+    prev?.(a as never, t);
+    if (a === 'lever') { applyMotion(m, man, 'lever', t * rng('lever', 30)); applyMotion(m, man, 'latch', t * rng('latch', 0.75)); }
+  };
+  return strike;
+}
 
 /** Replace the placeholder rose + lever of a lock with the Blender L lever / LN rose (lever-creator). */
 function swapLeverTrim(lockRoot: THREE.Object3D, lever: LoadedModel) {

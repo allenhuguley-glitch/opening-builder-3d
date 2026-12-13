@@ -111,7 +111,7 @@ ESTIMATES = [
     "internal shapes, lock body size and lever cross-section have no published sizes (skill)",
     "cylinder spacer 10-1278: the manual gives no size; drawn as a ring behind the cylinder",
     "deadlock plunger is shown held in by the strike (door closed), as the skill draws it",
-    "L lever: catalog p.6 (4-1/2 long, 2-15/16 from the door) is used; parts manual p.14 shows 5\" and 2-1/2\" for the same lever (open question)",
+    "L lever per catalog p.6 (4-1/2 long, 2-15/16 from the door), confirmed by the person 12/13; parts manual p.14 shows 5\" and 2-1/2\"",
     "LH is a mirror of the skill's RH model",
 ]
 

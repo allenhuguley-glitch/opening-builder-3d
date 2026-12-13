@@ -15,6 +15,7 @@ from families import lockbody_common as C
 MANUAL = "SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2"
 TEMPLATE = "SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19)"
 STRIKE = "SARGENT ANSI curved lip strike template (AADSS1055593)"
+CATALOG = "SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt)"
 
 # Manual p.2 parts list: item, description, part number, qty, True or why it is not a modeled solid
 MANUAL_ITEMS = [
@@ -86,6 +87,10 @@ RULES = [
     ("Cylinder Cam", "K1", "Mortise cylinder 1-1/8 (separate item): cam", "", (0, -3.0, 0), "key", True, TEMPLATE),
     ("Cylinder Body", "K1", "Mortise cylinder 1-1/8 (separate item): body", "", (0, -3.0, 0), "", False, TEMPLATE),
     ("Cylinder Ring", "K2", "Cylinder collar", "", (0, -3.6, 0), "", False, TEMPLATE),
+    ("Inside Cylinder Plug", "K5", "Inside mortise cylinder 1-1/8 (8238, -105 cam): plug", "", (0, 3.0, 0), "key", False, CATALOG),
+    ("Inside Cylinder Cam", "K5", "Inside mortise cylinder 1-1/8 (8238, -105 cam): cam", "", (0, 3.0, 0), "key", True, CATALOG),
+    ("Inside Cylinder Body", "K5", "Inside mortise cylinder 1-1/8 (8238): body", "", (0, 3.0, 0), "", False, CATALOG),
+    ("Inside Cylinder Ring", "K6", "Inside cylinder collar", "", (0, 3.6, 0), "", False, CATALOG),
     ("Turn Rose", "K3", "Thumbturn rose 1-1/2 (inside trim)", "", (0, 3.0, 0), "", False, "template 7059B (skill)"),
     ("Turn Screw", "K3", "Thumbturn rose screw", "", (0, 3.3, 0), "", False, "template 7059B (skill)"),
     ("Turn Paddle", "K4", "Thumbturn (inside trim)", "", (0, 3.6, 0), "turn", False, "template 7059B (skill)"),
@@ -93,6 +98,27 @@ RULES = [
     ("Strike Plate", "S1", "ANSI curved lip strike 4-7/8 x 1-1/4", "", (-4.0, 0, 0), "", False, STRIKE),
     ("Strike Screw", "S2", "Strike screw #12-24 x 3/4", "", (-4.5, 0, 0), "", False, STRIKE),
 ]
+
+# Functions whose lock body is the same 22-item case list (A4741 p.2). What differs is the trim and cylinders
+# (catalog function descriptions): outside cylinder, inside cylinder, inside thumbturn, outside / inside lever trim.
+FUNCTIONS = {
+    "8204": dict(label="Storeroom or Closet (F07)", cyl_out=True, cyl_in=False, turn=False, trim_out=True, trim_in=True,
+                 does="key outside retracts latchbolt; outside trim locked at all times; inside trim always retracts"),
+    "8205": dict(label="Office or Entry (F04)", cyl_out=True, cyl_in=False, turn=True, trim_out=True, trim_in=True,
+                 does="key outside retracts latchbolt and locks/unlocks outside trim; thumbturn inside locks/unlocks outside trim; inside trim always retracts"),
+    "8206": dict(label="Storeroom or Service", cyl_out=True, cyl_in=False, turn=False, trim_out=False, trim_in=True,
+                 does="no outside trim, cylinder only; key outside retracts latchbolt; inside trim always retracts"),
+    "8213": dict(label="Exit Latch (F31)", cyl_out=False, cyl_in=False, turn=False, trim_out=False, trim_in=True,
+                 does="no outside trim or cylinder; inside trim retracts latchbolt"),
+    "8231": dict(label="Utility", cyl_out=True, cyl_in=False, turn=False, trim_out=True, trim_in=False,
+                 does="key outside retracts latchbolt; outside trim always locked; no inside trim or cylinder"),
+    "8236": dict(label="Closet", cyl_out=True, cyl_in=False, turn=False, trim_out=True, trim_in=False,
+                 does="key locks and unlocks outside trim; no inside trim or cylinder"),
+    "8237": dict(label="Classroom (F05)", cyl_out=True, cyl_in=False, turn=False, trim_out=True, trim_in=True,
+                 does="key outside retracts latchbolt and locks/unlocks outside trim; inside trim always retracts"),
+    "8238": dict(label="Classroom Security Intruder Latchbolt (F32)", cyl_out=True, cyl_in=True, turn=False, trim_out=True, trim_in=True,
+                 does="key either side locks/unlocks outside trim and retracts latchbolt; inside trim always retracts (inside cylinder uses the special -105 cam)"),
+}
 
 PUBLISHED = [
     ("Armor front height (7057: 8.000)", 8.0, 0.02, {"kind": "size", "node": "Armor Front", "axis": "z"}),
@@ -121,13 +147,43 @@ ESTIMATES = [
 ]
 
 
+def _apply_function(F):
+    """Remove the trim-side parts the function does not have; add the inside cylinder for 8238."""
+    drop = []
+    if not F["cyl_out"]:
+        drop += ["Cylinder Body", "Cylinder Ring", "Cylinder Plug", "Cylinder Cam"]
+    if not F["turn"]:
+        drop += ["Turn Rose", "Turn Screw", "Turn Paddle", "Turn Spindle"]
+    if not F["trim_out"]:
+        drop += ["Outside Spindle"]
+    if not F["trim_in"]:
+        drop += ["Inside Spindle"]
+    if F["cyl_in"]:   # inside cylinder: the skill's outside cylinder mirrored through the door's mid-plane
+        M = Matrix.Translation((0, 1.75 * 0.0254, 0)) @ Matrix.Scale(-1, 4, (0, 1, 0))
+        for n in ("Cylinder Body", "Cylinder Ring", "Cylinder Plug", "Cylinder Cam"):
+            src = bpy.data.objects[n]
+            me = src.data.copy(); me.transform(src.matrix_world); me.transform(M); me.flip_normals()
+            o = bpy.data.objects.new("Inside " + n, me); bpy.context.scene.collection.objects.link(o)
+    for o in list(bpy.context.scene.objects):
+        if o.type == "MESH" and any(o.name.startswith(d) for d in drop):
+            bpy.data.objects.remove(o, do_unlink=True)
+
+
 def build(job):
     fn = str(job.get("function", "8205"))
-    if fn != "8205":
-        raise ValueError(f"Only the 8205 lock body is built so far (the skill's script is 8205-specific). {fn} needs its own versioned copy of the script and its parts manual page.")
+    if fn not in FUNCTIONS:
+        raise ValueError(f"{fn} is not built yet. Built: {', '.join(FUNCTIONS)} (same A4741 p.2 lock body). Others need their parts manual page.")
+    F = FUNCTIONS[fn]
     pn = job.get("part_number", "")
     C.run_skill(C.SKILL_8205)
     mounts = C.flatten("Sargent_8205_RH")
+    _apply_function(F)
+    if not F["turn"]:
+        mounts.pop("Turn", None)
+    if F["cyl_in"]:
+        mounts["CylinderInside"] = [0.0, 1.75, 3.875]
+    if not F["cyl_out"]:
+        mounts.pop("Cylinder", None)
     repaired = C.repair()
     C.set_finish(job.get("finish", "US26D"))
     used, missing = C.tag_parts(RULES, pn)
@@ -138,17 +194,30 @@ def build(job):
                 o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0))); o.data.flip_normals()
         mounts = {k: [-v[0], v[1], v[2]] for k, v in mounts.items()}
     check = C.parts_check(MANUAL_ITEMS, used, missing)
+    names = {o.name for o in bpy.context.scene.objects}
+    ref = "Outside Spindle" if "Outside Spindle" in names else "Inside Spindle"
+    published = []
+    for l, v, t, m in PUBLISHED:
+        m = {k: (ref if val == "Outside Spindle" else val) for k, val in m.items()}
+        if all(m[k] in names for k in ("node", "a", "b") if k in m):
+            published.append(dict(label=l, value=v, tol=t, measure=m))
+    est = list(ESTIMATES)
+    if not (F["trim_out"] and F["trim_in"]):
+        est.append("one-side trim: the catalog says a Trim One Side Kit is added to the multi-function lock body for this function; the kit is not in A4741 p.2 and is not drawn")
+    if F["cyl_in"]:
+        est.append("inside cylinder drawn as the skill's outside cylinder mirrored; its special -105 cam (catalog) is not drawn differently")
     lx = -1 if str(job.get("hand", "RH")).startswith("L") else 1
     return {
-        "family": "lock_8200", "part_number": pn, "function": fn, "hand": job.get("hand", "RH"),
-        "source": f"mortise-lockbody-creator skill, script lockbody_sargent_8205_v02.py; parts: {MANUAL}; dimensions: {TEMPLATE}; {STRIKE}",
-        "estimates": ESTIMATES,
-        "published": [dict(label=l, value=v, tol=t, measure=m) for l, v, t, m in PUBLISHED],
+        "family": "lock_8200", "part_number": pn, "function": fn, "function_label": F["label"], "function_does": F["does"], "hand": job.get("hand", "RH"),
+        "trim": {"outside": F["trim_out"], "inside": F["trim_in"]},
+        "source": f"mortise-lockbody-creator skill, script lockbody_sargent_8205_v02.py; parts: {MANUAL}; dimensions: {TEMPLATE}; {STRIKE}; function: {CATALOG}",
+        "estimates": est,
+        "published": published,
         "motions": {
             "lever": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, 0], "range_deg": [0, 30]},
             "latch": {"type": "translate", "axis": [lx, 0, 0], "range_in": [0, 0.75]},
-            "turn": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, 2.469], "range_deg": [0, 90]},
-            "key": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, 3.875], "range_deg": [0, 100]},
+            **({"turn": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, 2.469], "range_deg": [0, 90]}} if F["turn"] else {}),
+            **({"key": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, 3.875], "range_deg": [0, 100]}} if F["cyl_out"] or F["cyl_in"] else {}),
         },
         "mounts": mounts,
         "repaired_meshes": repaired,

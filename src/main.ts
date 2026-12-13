@@ -657,6 +657,12 @@ async function loadSeedModels() {
   const pick = (re: RegExp) => Object.keys(PREBUILT).find((n) => re.test(n));
   const get = async (re: RegExp) => { const n = pick(re); return n ? loadModel(n) : undefined; };
   MODELS = { hinge: await get(/TA2714-4\.5x4\.5/), lever: await get(/LNL_Lever_RH/), closer: await get(/351-CPS/), kick: await get(/K1050/), threshold: await get(/171A-36/), exit: await get(/^Sargent_8800-F_ExitDevice/), exitTrim: await get(/P700WEx-LNL_Trim/) };
+  const locks: Record<string, LoadedModel> = {};
+  for (const n of Object.keys(PREBUILT)) {
+    const f = /^Sargent_8200-(\d{4})_LockBody_RH/.exec(n)?.[1] ?? (/^Sargent_10XG05-LL_Lockset_RH/.test(n) ? '10G05' : '');
+    if (f) { try { locks[f] = await loadModel(n); } catch { /* fall back to the placeholder lock */ } }
+  }
+  MODELS.locks = locks;
 }
 
 renderTabs();

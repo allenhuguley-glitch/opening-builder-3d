@@ -31,7 +31,31 @@ manual item.
   leaves out the levers and roses, as the skill says.
 
 ## Open questions
-- 10X L lever: catalog p.6 says 4-1/2" long, 2-15/16" from the door; parts manual p.14 says 5" and 2-1/2". The
-  model uses the catalog.
+- 10X L lever: catalog p.6 (4-1/2" long, 2-15/16" from the door) and parts manual p.14 (5", 2-1/2") disagree. The person confirmed the catalog (12/13).
 - 10X latch tube is exactly the 1" edge bore (no clearance).
 - 8205 armor screws 6-3/8 apart and the case outline are the skill's numbers (template A8399); 7057 confirms only that they fit.
+
+## 8200 functions (2026-12-13)
+The 7800/8200 catalog (Functions & Descriptions) shows 8204, 8205, 8206, 8213, 8231, 8236, 8237 and 8238 all use the
+multi-function lock body, and A4741 p.2 gives the same 22-item parts list for all of them. `lock_8200` builds each from
+the same skill script and changes only the trim side, per the catalog:
+
+| Function | Outside cylinder | Inside cylinder | Thumbturn | Outside trim | Inside trim |
+|---|---|---|---|---|---|
+| 8204 Storeroom/Closet | yes | | | yes | yes |
+| 8205 Office/Entry | yes | | yes | yes | yes |
+| 8206 Storeroom/Service | yes | | | no (cylinder only) | yes |
+| 8213 Exit Latch | | | | no | yes |
+| 8231 Utility | yes | | | yes | no |
+| 8236 Closet | yes | | | yes | no |
+| 8237 Classroom | yes | | | yes | yes |
+| 8238 Classroom Security | yes | yes (-105 cam) | | yes | yes |
+
+One-side functions need the catalog's Trim One Side Kit, which is not in A4741 p.2 and is not drawn. The catalog also
+showed the program's 8206 label was wrong ("Apartment / corridor"); fixed to Storeroom or Service.
+
+## Door assembly
+The opening assembly now uses the Blender lock model when one exists for the chosen function (all eight 8200
+functions above, 10XG05). The lock is placed so the strike centerline is at 40-5/16" AFF (DHI); for the 8200 this puts
+the lever at 38-1/8" AFF. The strike comes from the model and is mounted on the frame. Functions without a model
+(e.g. 8265 in the Restroom preset, 10XU15 in the Passage preset) still show the placeholder and say so.

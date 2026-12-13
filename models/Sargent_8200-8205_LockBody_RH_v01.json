@@ -1,9 +1,15 @@
 {
   "family": "lock_8200",
-  "part_number": "8205 LNL 26D (lock body)",
+  "part_number": "8205 (lock body) 26D",
   "function": "8205",
+  "function_label": "Office or Entry (F04)",
+  "function_does": "key outside retracts latchbolt and locks/unlocks outside trim; thumbturn inside locks/unlocks outside trim; inside trim always retracts",
   "hand": "RH",
-  "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v02.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593)",
+  "trim": {
+    "outside": true,
+    "inside": true
+  },
+  "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v02.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593); function: SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt)",
   "estimates": [
     "internal part shapes have no published sizes: drawn from the parts manual exploded view (skill)",
     "case 4-3/32 deep x 5-31/32 high x 27/32 thick, latch 1\" high 11/32 below front center, guard bolt 1/2 projection: skill values (template A8399), fit checked against template 7057",
@@ -626,7 +632,7 @@
     "function": "8205",
     "hand": "RH",
     "finish": "US26D",
-    "part_number": "8205 LNL 26D (lock body)",
+    "part_number": "8205 (lock body) 26D",
     "name": "Sargent_8200-8205_LockBody_RH_v01"
   },
   "geometry": {

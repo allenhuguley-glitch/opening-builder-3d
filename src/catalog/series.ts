@@ -58,9 +58,11 @@ function hingeSeries(mfr: string, series: string, ansi: string, desc: string, fi
 }
 
 const S8200_FN = [
-  ['8204', 'Storeroom'], ['8205', 'Office / entry'], ['8206', 'Apartment / corridor'], ['8215', 'Passage'], ['8217', 'Asylum / institutional'],
-  ['8225', 'Dormitory / exit'], ['8236', 'Closet'], ['8237', 'Classroom'], ['8238', 'Classroom security'], ['8243', 'Apartment entry'], ['8265', 'Privacy'],
+  ['8204', 'Storeroom or closet'], ['8205', 'Office / entry'], ['8206', 'Storeroom or service (cylinder only outside)'], ['8213', 'Exit latch (no outside trim)'], ['8215', 'Passage'], ['8217', 'Asylum / institutional'],
+  ['8225', 'Dormitory / exit'], ['8231', 'Utility (no inside trim)'], ['8236', 'Closet'], ['8237', 'Classroom'], ['8238', 'Classroom security'], ['8243', 'Apartment entry'], ['8265', 'Privacy'],
 ].map(([code, label]) => ({ code, label }));
+/** 8200 functions built from the mortise-lockbody-creator script (same lock body, A4741 p.2). */
+export const LOCK_8200_BUILT = ['8204', '8205', '8206', '8213', '8231', '8236', '8237', '8238'];
 const S10X_FN = [
   ['10G04', 'Storeroom'], ['10G05', 'Entry / office'], ['10G16', 'Classroom security'], ['10G37', 'Classroom'], ['10G38', 'Classroom security'], ['10U15', 'Passage'], ['10U65', 'Privacy'],
 ].map(([code, label]) => ({ code, label }));
@@ -152,9 +154,9 @@ export const SERIES: Series[] = [
     options: [{ key: 'function', label: 'Function', values: S8200_FN }, { key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: SARGENT_FIN }],
     source: 'Sargent 8200 Series catalog (functions p.4-9, levers p.11) — seed list, confirm. Lock body: parts manual A4741, template 7057', verified: false,
     // Lock body from the mortise-lockbody-creator skill (8205 only so far). The LN lever trim is its own file (lever_trim family).
-    model: (o) => o.function === '8205'
-      ? { family: 'lock_8200', function: '8205', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_8200-8205_LockBody_RH_v01', part_number: '' }
-      : `Only the 8205 lock body is built so far (mortise-lockbody-creator). ${o.function} shares the 8205 case parts list (A4741 p.2) only if it is 8204/06/13/31/36/37/38; it still needs its own script copy for its cylinder and turn.`,
+    model: (o) => LOCK_8200_BUILT.includes(o.function)
+      ? { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v01`, part_number: '' }
+      : `${o.function} is not built yet. Built: ${LOCK_8200_BUILT.join(', ')} (the A4741 p.2 lock body). ${o.function} needs its own parts manual page.`,
   },
   {
     id: 'Sargent_10X', manufacturer: 'Sargent', series: '10X Line', category: 'Locks', description: 'Cylindrical (bored) lock, L rose',
