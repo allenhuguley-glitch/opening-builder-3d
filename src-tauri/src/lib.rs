@@ -203,7 +203,7 @@ pub fn run() {
     .plugin(tauri_plugin_http::init())
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_opener::init())
-    .invoke_handler(tauri::generate_handler![generate_model, find_blender, scan_pdfs, read_doc, find_documents, find_claude_code, run_claude_code, check_folder, save_check_request, read_check_result])
+    .invoke_handler(tauri::generate_handler![generate_model, find_blender, scan_pdfs, read_doc, find_documents, find_claude_code, run_claude_code, check_folder, save_check_request, read_check_result, sync_info, sync_read_machines, sync_write_machine, sync_write_once, sync_models])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -306,4 +306,118 @@ fn save_check_request(id: String, files: std::collections::HashMap<String, Strin
 fn read_check_result(id: String) -> Result<String, String> {
   let p = checks_dir(&id)?.join("result.json");
   Ok(std::fs::read_to_string(p).unwrap_or_default())
+}
+
+// ---------------------------------------------------------------- Dropbox library sync (src/sync/library.ts)
+fn library_dir() -> Result<PathBuf, String> {
+  for r in dropbox_roots() {
+    let cm = r.join("Claude Master");
+    if cm.is_dir() { return Ok(cm.join("Opening Builder Models").join("_library")); }
+  }
+  Err("No Dropbox \"Claude Master\" folder on this computer.".into())
+}
+fn clean(s: &str) -> String { s.chars().map(|c| if c.is_ascii_alphanumeric() || "-_.".contains(c) { c } else { '_' }).collect() }
+
+#[derive(serde::Serialize)]
+struct SyncInfo { library: String, label: String }
+
+/// The Dropbox library folder and this computer's name (shown next to its changes).
+#[tauri::command]
+fn sync_info() -> Result<SyncInfo, String> {
+  let lib = library_dir()?;
+  let mut label = std::env::var("COMPUTERNAME").unwrap_or_default();
+  if label.is_empty() {
+    if let Ok(o) = Command::new("scutil").args(["--get", "ComputerName"]).output() { label = String::from_utf8_lossy(&o.stdout).trim().to_string(); }
+  }
+  if label.is_empty() {
+    if let Ok(o) = Command::new("hostname").output() { label = String::from_utf8_lossy(&o.stdout).trim().to_string(); }
+  }
+  Ok(SyncInfo { library: lib.display().to_string(), label })
+}
+
+/// Every computer's library file (_library/machines/*.json), by file name.
+#[tauri::command]
+fn sync_read_machines() -> Result<std::collections::HashMap<String, String>, String> {
+  let d = library_dir()?.join("machines");
+  let mut out = std::collections::HashMap::new();
+  if let Ok(rd) = std::fs::read_dir(&d) {
+    for e in rd.flatten() {
+      let n = e.file_name().to_string_lossy().to_string();
+      if n.ends_with(".json") && !n.contains("conflicted copy") { if let Ok(t) = std::fs::read_to_string(e.path()) { out.insert(n, t); } }
+    }
+  }
+  Ok(out)
+}
+
+/// Write this computer's own library file (only this computer writes it).
+#[tauri::command]
+fn sync_write_machine(machine: String, content: String) -> Result<(), String> {
+  let d = library_dir()?.join("machines");
+  std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
+  let tmp = d.join(format!(".{}.tmp", clean(&machine)));
+  std::fs::write(&tmp, content).map_err(|e| e.to_string())?;
+  std::fs::rename(&tmp, d.join(format!("{}.json", clean(&machine)))).map_err(|e| e.to_string())
+}
+
+/// Write a file in the library once. An existing file is never overwritten: the same content returns "same";
+/// different content is saved beside it as <name>-conflict-<n> and returns "conflict".
+#[tauri::command]
+fn sync_write_once(rel: String, content: String) -> Result<String, String> {
+  let mut p = library_dir()?;
+  for part in rel.split('/') { if part.is_empty() || part == ".." || part == "." { return Err("bad path".into()); } p.push(clean(part)); }
+  if let Some(dir) = p.parent() { std::fs::create_dir_all(dir).map_err(|e| e.to_string())?; }
+  if p.exists() {
+    if std::fs::read_to_string(&p).map(|t| t == content).unwrap_or(false) { return Ok("same".into()); }
+    let stem = p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let ext = p.extension().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let mut n = 1;
+    loop {
+      let c = p.with_file_name(format!("{stem}-conflict-{n}.{ext}"));
+      if !c.exists() { std::fs::write(&c, content).map_err(|e| e.to_string())?; return Ok("conflict".into()); }
+      if std::fs::read_to_string(&c).map(|t| t == content).unwrap_or(false) { return Ok("same".into()); }
+      n += 1;
+    }
+  }
+  std::fs::write(&p, content).map_err(|e| e.to_string())?;
+  Ok("written".into())
+}
+
+#[derive(serde::Serialize)]
+struct ModelSync { pushed: u32, pulled: u32 }
+
+/// Built models are a cache (each is rebuilt when its job differs): copy each <name>/<finish>/ folder to the side
+/// that lacks it, or that holds an older build of a different job.
+#[tauri::command]
+fn sync_models(app: tauri::AppHandle) -> Result<ModelSync, String> {
+  let local = app.path().app_data_dir().map_err(|e| e.to_string())?.join("models");
+  let lib = library_dir()?.join("models");
+  fn leaves(root: &Path) -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    if let Ok(a) = std::fs::read_dir(root) { for n in a.flatten() { if let Ok(b) = std::fs::read_dir(n.path()) {
+      for f in b.flatten() { if f.path().join("job.json").is_file() { v.push(f.path().strip_prefix(root).unwrap().to_path_buf()); } }
+    } } }
+    v
+  }
+  fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for e in std::fs::read_dir(from)?.flatten() { if e.path().is_file() { std::fs::copy(e.path(), to.join(e.file_name()))?; } }
+    Ok(())
+  }
+  let job = |d: &Path| std::fs::read_to_string(d.join("job.json")).ok();
+  let mtime = |d: &Path| std::fs::metadata(d.join("job.json")).and_then(|m| m.modified()).ok();
+  let mut out = ModelSync { pushed: 0, pulled: 0 };
+  let mut all = leaves(&local); for l in leaves(&lib) { if !all.contains(&l) { all.push(l); } }
+  for rel in all {
+    let (a, b) = (local.join(&rel), lib.join(&rel));
+    let ok = |d: &Path| d.join("job.json").is_file() && std::fs::read_dir(d).map(|r| r.flatten().any(|e| e.path().extension().map_or(false, |x| x == "glb"))).unwrap_or(false);
+    match (ok(&a), ok(&b)) {
+      (true, false) => { if copy_dir(&a, &b).is_ok() { out.pushed += 1; } }
+      (false, true) => { if copy_dir(&b, &a).is_ok() { out.pulled += 1; } }
+      (true, true) if job(&a) != job(&b) => {
+        if mtime(&a) > mtime(&b) { if copy_dir(&a, &b).is_ok() { out.pushed += 1; } } else if copy_dir(&b, &a).is_ok() { out.pulled += 1; }
+      }
+      _ => {}
+    }
+  }
+  Ok(out)
 }

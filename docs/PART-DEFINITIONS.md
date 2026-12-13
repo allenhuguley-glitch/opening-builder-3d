@@ -72,3 +72,22 @@ Next families are converted only when they rebuild every existing model in the f
   orange, and keeps the model Modeled. No documented reference → the value stays empty (red) and Build is
   disabled until a value from a document is entered. Metered values are never proposed as definition changes.
 - Tests in scripts/research-test.ts.
+
+## Dropbox library sync (step 6)
+- `src/sync/library.ts` + Rust `sync_info`, `sync_read_machines`, `sync_write_machine`, `sync_write_once`, `sync_models`.
+- Folder `<Dropbox>/Claude Master/Opening Builder Models/_library/`:
+  - `machines/<computer>.json`: each computer's whole library (definition versions, proposals, fixes, edits,
+    Generate results). Only that computer writes its own file, so Dropbox never has two writers on one file.
+  - `definitions/<family>/<version id>.json|.py`: readable copy of every approved version, written once
+    (a different file under the same name is saved beside it as `-conflict-N`, never over it).
+  - `models/<name>/<finish>/`: built models, copied to whichever side lacks them (a build cache; a newer build
+    of a different job replaces the older one).
+  - `checks/<id>/`: Check this part requests for a Claude chat (step 4).
+- Every version has a lasting `id`, its `parent` and its `machine`. Merge keeps everything: versions by id
+  ordered by date and renumbered from the bundled version (both computers show the same numbers); proposals
+  and fixes by id (a decision beats pending; approved vs rejected = kept approved + conflict); edits by name
+  (same name, different edit: the later one becomes `<name>-<computer>`); Generate results newest wins.
+- Two versions made from the same parent on different computers are a conflict: the later one is active,
+  the Changes tab lists it and Restore picks another. Conflicts marked Understood stay dismissed.
+- Sync runs at start and a few seconds after any change; Changes > Dropbox library > Sync now.
+- Tests: scripts/sync-test.ts (two computers, 20 checks).

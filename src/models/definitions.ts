@@ -10,10 +10,15 @@ export interface Definition {
   specs?: Record<string, Record<string, unknown>>;
   [k: string]: unknown;
 }
-export interface DefChange { kind: 'value' | 'new_spec' | 'rollback'; spec?: string; key?: string; label: string; old?: unknown; new?: unknown; where: string }
+export interface DefChange { kind: 'value' | 'new_spec' | 'rollback'; spec?: string; key?: string; label: string; old?: unknown; new?: unknown; where: string; to?: string }
 /** One version of a family. Definition families carry `definition`; families still built by a script carry
  *  `script` (a fix from Check this part) or neither (= the script bundled with the program). */
-export interface DefVersion { version: number; date: string; note: string; changes: DefChange[]; definition?: Definition; script?: string; proposals?: string[] }
+export interface DefVersion {
+  version: number; date: string; note: string; changes: DefChange[]; definition?: Definition; script?: string; proposals?: string[];
+  /** Sync (Dropbox): a version's id never changes; parent = the version it was made from ('bundled' for the first);
+   *  machine = the computer that made it. Version numbers are recounted by date after a sync so every computer agrees. */
+  id?: string; parent?: string; machine?: string;
+}
 export interface Proposal {
   id: string; family: string; part_number: string; date: string; status: 'pending' | 'approved' | 'rejected';
   kind: 'value' | 'new_spec'; spec?: string; key?: string; label: string; old?: unknown; new?: unknown;
@@ -33,16 +38,43 @@ registerBundled(raw);
 
 const VKEY = 'obm.defs', PKEY = 'obm.proposals';
 const load = <T>(k: string, empty: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? '') as T; } catch { return empty; } };
-const versions = (): Record<string, DefVersion[]> => load(VKEY, {});
+const versions = (): Record<string, DefVersion[]> => migrate(load(VKEY, {}));
 export const allProposals = (): Proposal[] => load(PKEY, []);
 const saveProposals = (p: Proposal[]) => localStorage.setItem(PKEY, JSON.stringify(p));
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
+/** This computer's sync id (made once, kept in this computer's storage). */
+export function machineId(): string {
+  let m = localStorage.getItem('obm.machine');
+  if (!m) { m = 'm' + Math.random().toString(36).slice(2, 8); localStorage.setItem('obm.machine', m); }
+  return m;
+}
+const rnd = () => Math.random().toString(36).slice(2, 7);
+/** Id, parent and machine for a new version of a family. */
+function meta(family: string): Pick<DefVersion, 'id' | 'parent' | 'machine'> {
+  const last = history(family).at(-1)!;
+  return { id: `${new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15)}-${machineId()}-${rnd()}`, parent: last.id ?? 'bundled', machine: machineId() };
+}
+/** Versions made before sync existed get an id and parent once. */
+function migrate(all: Record<string, DefVersion[]>): Record<string, DefVersion[]> {
+  let changed = false;
+  for (const vs of Object.values(all)) {
+    let prev = 'bundled';
+    for (const v of vs) {
+      if (!v.id) { v.id = `${v.date.replace(/[-:.]/g, '').slice(0, 15)}-${machineId()}-${rnd()}`; v.machine = machineId(); changed = true; }
+      if (!v.parent) { v.parent = prev; changed = true; }
+      prev = v.id;
+    }
+  }
+  if (changed) localStorage.setItem(VKEY, JSON.stringify(all));
+  return all;
+}
+
 /** Every version of a family: the bundled one first, then the approved ones on this computer. */
 export function history(family: string): DefVersion[] {
   const b = BUNDLED[family];
-  const first: DefVersion[] = b ? [{ version: b.version ?? 1, date: '', note: 'bundled with the program (proven against its script)', changes: [], definition: b }]
-    : [{ version: 1, date: '', note: `family script bundled with the program (blender/families/${family}.py)`, changes: [] }];
+  const first: DefVersion[] = b ? [{ id: 'bundled', version: b.version ?? 1, date: '', note: 'bundled with the program (proven against its script)', changes: [], definition: b }]
+    : [{ id: 'bundled', version: 1, date: '', note: `family script bundled with the program (blender/families/${family}.py)`, changes: [] }];
   return [...first, ...(versions()[family] ?? [])];
 }
 export const active = (family: string): Definition | undefined => history(family).at(-1)?.definition;
@@ -53,7 +85,7 @@ export const versionedFamilies = () => [...new Set([...Object.keys(BUNDLED), ...
 /** Add a version (used by Check this part): a complete fixed definition or family script, with its changes. */
 export function addVersion(family: string, v: { note: string; changes: DefChange[]; definition?: Record<string, unknown>; script?: string }): DefVersion {
   const h = history(family);
-  const nv: DefVersion = { version: h.at(-1)!.version + 1, date: new Date().toISOString(), note: v.note, changes: v.changes };
+  const nv: DefVersion = { version: h.at(-1)!.version + 1, date: new Date().toISOString(), note: v.note, changes: v.changes, ...meta(family) };
   if (v.definition) nv.definition = { ...(clone(v.definition) as Definition), version: nv.version, status: 'active' };
   else if (h.at(-1)!.definition && !v.script) nv.definition = { ...clone(h.at(-1)!.definition!), version: nv.version };
   if (v.script) nv.script = v.script;
@@ -137,7 +169,7 @@ export function approve(ids: string[]): DefVersion[] {
         changes.push({ kind: 'value', key: p.key, label: p.label + ' (default)', old: p.old, new: p.new, where: p.where });
       }
     }
-    const v: DefVersion = { version: (d.version ?? 1) + 1, date: new Date().toISOString(), note: `${changes.length} approved change${changes.length === 1 ? '' : 's'} from documents`, changes, definition: d, proposals: chosen.filter((x) => x.family === family).map((x) => x.id) };
+    const v: DefVersion = { ...meta(family), version: history(family).at(-1)!.version + 1, date: new Date().toISOString(), note: `${changes.length} approved change${changes.length === 1 ? '' : 's'} from documents`, changes, definition: d, proposals: chosen.filter((x) => x.family === family).map((x) => x.id) };
     v.definition!.version = v.version;
     all[family] = [...(all[family] ?? []), v];
     made.push(v);
@@ -153,7 +185,7 @@ export function rollback(family: string, toVersion: number): DefVersion {
   const h = history(family);
   const target = h.find((v) => v.version === toVersion);
   if (!target) throw new Error(`${family} has no version ${toVersion}`);
-  const v: DefVersion = { version: h.at(-1)!.version + 1, date: new Date().toISOString(), note: `rolled back to version ${toVersion}`, changes: [{ kind: 'rollback', label: `Same as version ${toVersion}`, where: 'person' }] };
+  const v: DefVersion = { ...meta(family), version: h.at(-1)!.version + 1, date: new Date().toISOString(), note: `rolled back to version ${toVersion}`, changes: [{ kind: 'rollback', label: `Same as version ${toVersion}`, where: 'person', to: target.id }] };
   if (target.definition) { v.definition = clone(target.definition); v.definition.version = v.version; }
   if (target.script) v.script = target.script;
   const all = versions();
@@ -161,3 +193,10 @@ export function rollback(family: string, toVersion: number): DefVersion {
   localStorage.setItem(VKEY, JSON.stringify(all));
   return v;
 }
+
+// ---------------------------------------------------------------- sync (src/sync/library.ts)
+/** Every computer-made version, by family (for sync). */
+export const localVersions = (): Record<string, DefVersion[]> => versions();
+/** Replace the stored versions with a merged set (sync only). */
+export function storeVersions(all: Record<string, DefVersion[]>) { localStorage.setItem(VKEY, JSON.stringify(all)); }
+export const storeProposals = (p: Proposal[]) => saveProposals(p);

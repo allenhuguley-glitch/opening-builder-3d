@@ -33,6 +33,7 @@ import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, ty
 import { recipeFor, statusOf } from './research/recipes';
 import { resultFor, saveResult } from './research/results';
 import { openSearchInBrowser } from './research/search';
+import { syncNow, startAutoSync, onSync, lastSync, conflicts, dismissConflict } from './sync/library';
 import { nums } from './research/read';
 const parseIn = (t: string) => nums(t)[0]?.v ?? NaN;
 
@@ -480,7 +481,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.13.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.14.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -721,8 +722,22 @@ function fixPanel(p: HTMLElement, fix: Fix) {
 
 // ---------- Changes: proposals from documents, approval, versions, rollback ----------
 const changePick = new Set<string>();
+function sideSync(s: HTMLElement) {
+  s.append(h('h2', {}, 'Dropbox library'), h('div', { class: 'muted' }, 'Approved definition versions, proposals, fixes, edits, Generate results and built models are shared through Dropbox (Claude Master/Opening Builder Models/_library). Each computer writes only its own file there; nothing from another computer overwrites anything. Sync runs when the program starts and a few seconds after each change.'));
+  const st = lastSync();
+  s.append(h('div', { class: st && !st.ok ? 'FAIL' : 'muted', style: 'margin:6px 0;font-size:12px' },
+    !isDesktop() ? 'Sync works in the desktop app (it uses the Dropbox folder on this computer).' : st ? `${st.date.slice(0, 16).replace('T', ' ')} · ${st.text}${st.computers?.length ? ' Computers: ' + st.computers.join(', ') + '.' : ''}` : 'Not synced yet.'));
+  if (isDesktop()) s.append(h('div', { class: 'btns' }, h('button', { onclick: async () => { say('Syncing…'); const r = await syncNow(); say(r.text, 6000); renderSide(); } }, 'Sync now')));
+  const cs = conflicts();
+  if (cs.length) {
+    s.append(h('h3', {}, `Conflicts (${cs.length})`));
+    for (const c of cs) s.append(h('div', { class: 'item' }, h('div', { class: 'WARN' }, c.text), h('div', { class: 'btns' }, h('button', { onclick: () => { dismissConflict(c); renderSide(); } }, 'Understood'))));
+  }
+}
+
 function sideChanges(s: HTMLElement) {
-  s.append(h('h2', {}, 'Proposed changes'), h('div', { class: 'muted' }, 'When Generate 3D model reads a document that gives a different value, or a product a part definition does not have yet, the change waits here. Nothing is used until you approve it. Approving makes a new version of the definition; older versions stay and can be restored.'));
+  sideSync(s);
+  s.append(h('h2', { style: 'margin-top:18px' }, 'Proposed changes'), h('div', { class: 'muted' }, 'When Generate 3D model reads a document that gives a different value, or a product a part definition does not have yet, the change waits here. Nothing is used until you approve it. Approving makes a new version of the definition; older versions stay and can be restored.'));
   const pend = allProposals().filter((p) => p.status === 'pending');
   const pick = changePick;
   for (const id of [...pick]) if (!pend.some((p) => p.id === id)) pick.delete(id);
@@ -968,6 +983,8 @@ async function loadSeedModels() {
 
 renderTabs();
 tab = 'Catalog'; renderTabs(); renderSide();
+onSync(() => { if (tab === 'Changes') renderSide(); });
+startAutoSync();
 loadSeedModels().then(() => rebuild()).catch((e) => { console.error(e); rebuild(); });
 void 0;
 void inch;

@@ -5,7 +5,7 @@ import { allResults } from '../research/results';
 export interface ModelValue { key: string; label: string; unit: string; required: boolean; value: unknown; from: string; where: string }
 export interface ValueChange { key: string; label: string; old: unknown; new: unknown }
 /** A person's edit of a model, kept on this computer. */
-export interface ModelEdit { name: string; of: string; kind: 'alternate' | 'version'; date: string; changes: ValueChange[]; job: ModelJob }
+export interface ModelEdit { name: string; of: string; kind: 'alternate' | 'version'; date: string; changes: ValueChange[]; job: ModelJob; machine?: string }
 
 const KEY = 'obm.edits';
 export const allEdits = (): ModelEdit[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
