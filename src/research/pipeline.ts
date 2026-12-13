@@ -1,4 +1,4 @@
-import type { CatalogItem } from '../catalog/series';
+import { modelFor, type CatalogItem } from '../catalog/series';
 import { fetchDoc, isDesktop } from '../io/docs';
 import { BUILTIN, addToIndex, fromLocal, loadIndex, rank, type DocRef } from './docindex';
 import { readHtml, readPdf, type Page } from './read';
@@ -27,6 +27,20 @@ async function invoke<T>(cmd: string, args: Record<string, unknown>): Promise<T>
   const { invoke } = await import('@tauri-apps/api/core');
   return invoke<T>(cmd, args);
 }
+/** Look in the local Dropbox "Claude Master" folder for the Master Document Index and saved copies, and use
+ *  whatever is found for any setting still empty. Runs once per session on its own (and from the settings button). */
+let autoTried = false;
+export async function autoFindDocuments(force = false): Promise<{ found: string[]; looked: string[] }> {
+  if (!isDesktop() || (autoTried && !force)) return { found: [], looked: [] };
+  autoTried = true;
+  const r = await invoke<{ index: string | null; local: string | null; looked: string[] }>('find_documents', {});
+  const found: string[] = [];
+  if (r.index && (force || !settings.indexFile)) { settings.indexFile = r.index; found.push(r.index); }
+  if (r.local && (force || !settings.localFolder)) { settings.localFolder = r.local; found.push(r.local); }
+  if (found.length) await refreshSources();
+  return { found, looked: r.looked };
+}
+
 /** Re-read the user's index file and saved-copies folder into the document index. */
 export async function refreshSources(): Promise<string> {
   if (!isDesktop()) return 'In the browser version, add documents with "Add a document" instead.';
@@ -78,12 +92,19 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
   const tick = () => onStep(steps.map((s) => ({ ...s })));
   tick();
   const log: string[] = [];
+  let mdiNote = '';
+  if (isDesktop() && !settings.indexFile) {
+    try { const a = await autoFindDocuments(); if (a.found.length) log.push(`Found in your Dropbox: ${a.found.join(', ')}`); } catch (e) { log.push(`Dropbox search failed: ${e}`); }
+  }
+  if (!settings.indexFile) mdiNote = isDesktop()
+    ? ' · Master Document Index NOT SET and not found in Dropbox/Claude Master. Set it under Manufacturers > Where to find documents'
+    : ' · the browser version cannot read your Master Document Index; use the desktop app';
   const terms = recipe?.terms(item) ?? [item.series || item.pn.split(' ')[0]];
   const kinds = recipe?.kinds ?? ['parts', 'template', 'install', 'cutsheet', 'catalog'];
   const pool = [...BUILTIN, ...(await loadIndex()), ...handed.filter((x) => x.doc.mfr === item.manufacturer).map((x) => x.doc)];
   let docs = rank(pool, item.manufacturer, terms, kinds).filter((d) => !recipe?.accept || recipe.accept(d, item));
   handed.forEach((x) => { if (!docs.some((d) => d.url === x.doc.url)) docs.unshift(x.doc); });
-  steps[0].state = docs.length ? 'ok' : 'warn'; steps[0].note = `${docs.length} found`;
+  steps[0].state = docs.length ? 'ok' : 'warn'; steps[0].note = `${docs.length} found` + mdiNote;
   steps[1].state = 'run'; tick();
 
   const haveTemplate = docs.some((d) => d.kind === kinds[0]);
@@ -117,7 +138,15 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
   recipe?.finish(vals, item);
   const missing = vals.filter((v) => v.required && v.from === 'estimate');
   steps[3].state = !recipe ? 'warn' : missing.length ? 'warn' : 'ok';
-  steps[3].note = !recipe ? `no Blender script for ${item.category.toLowerCase()} yet` : missing.length ? `${missing.length} value(s) not found in the documents` : 'all found';
+  steps[3].note = !recipe ? notBuilt(item) : missing.length ? `${missing.length} value(s) not found in the documents` : 'all found';
   tick();
   return { item, recipe, docs, read, vals, log };
+}
+
+/** Why this exact part number cannot be built yet: the series' own reason (e.g. which lock functions the
+ *  Blender script covers so far), or that the category has no document reader yet. */
+export function notBuilt(item: CatalogItem): string {
+  const j = modelFor(item);
+  if (typeof j === 'string' && j !== 'No 3D builder for this series yet.') return j + ' The documents found are saved for that work.';
+  return `no Blender script for ${item.category.toLowerCase()} yet; the documents found are saved for that work`;
 }

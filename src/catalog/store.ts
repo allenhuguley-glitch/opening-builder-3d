@@ -16,5 +16,9 @@ export function allItems() { return [...seedItems(), ...importedItems()]; }
 export function search(q: string, mfr = '', cat = ''): CatalogItem[] {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   return allItems().filter((i) => (!mfr || i.manufacturer === mfr) && (!cat || i.category === cat) &&
-    words.every((w) => (i.pn + ' ' + i.description + ' ' + i.manufacturer).toLowerCase().includes(w)));
+    words.every((w) => hay(i).includes(w)));
 }
+
+// search text is built once per item (about 35,000 seed part numbers), not on every keystroke
+const hays = new WeakMap<CatalogItem, string>();
+function hay(i: CatalogItem) { let t = hays.get(i); if (t === undefined) hays.set(i, (t = (i.pn + ' ' + i.description + ' ' + i.manufacturer).toLowerCase())); return t; }

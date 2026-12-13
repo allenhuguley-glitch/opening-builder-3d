@@ -1,0 +1,233 @@
+{
+  "family": "closer_281",
+  "part_number": "281 CPS EN",
+  "hold_open": 105,
+  "arm": "CPS",
+  "source": "Sargent 281 catalog 90119 05/23; Sargent Closer Arms catalog (arm part numbers); 281 CPS/CPSH installation instructions (hold-open template)",
+  "estimates": [
+    "arm linkage lengths and bracket shape from the 351 heavy-duty parallel arm (same arm family)",
+    "cover top 5/8\" below top of door (from the 5\" minimum top rail)",
+    "spindle 3-1/4\" from the first hole",
+    "body-to-bracket offset 11/16\" as on the 351 template",
+    "cover corner radius",
+    "bumper placement"
+  ],
+  "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
+  "linkage": {
+    "S": [
+      11.0,
+      1.2
+    ],
+    "F": [
+      9.0,
+      4.59
+    ],
+    "L1": 10.1,
+    "L2": 12.2,
+    "sign": 1,
+    "hold_open_deg": 105,
+    "A": 7.0625,
+    "B": 7.75,
+    "main": "Main Arm",
+    "fore": "Forearm",
+    "frame_parts": [
+      "Foot Bracket",
+      "Bracket Pivot",
+      "Bumper Holder"
+    ]
+  },
+  "published": [
+    {
+      "label": "Housing length (catalog 11-13/16)",
+      "value": 11.8125,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Cover",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Housing height (catalog 4-3/8)",
+      "value": 4.375,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Cover",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Projection (catalog 2-3/16)",
+      "value": 2.1875,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Cover",
+        "axis": "y"
+      }
+    },
+    {
+      "label": "Hole pattern width (10-3/8)",
+      "value": 10.375,
+      "tol": 0.01,
+      "measure": {
+        "kind": "dist",
+        "a": "Mounting Screw 1",
+        "b": "Mounting Screw 2",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Hole pattern height (1)",
+      "value": 1.0,
+      "tol": 0.01,
+      "measure": {
+        "kind": "dist",
+        "a": "Mounting Screw 1",
+        "b": "Mounting Screw 3",
+        "axis": "z"
+      }
+    }
+  ],
+  "job": {
+    "family": "closer_281",
+    "arm": "CPS",
+    "hold_open": 105,
+    "part_number": "281 CPS EN",
+    "finish": "EN",
+    "name": "Sargent_281-CPS_Closer_NA_v01"
+  },
+  "geometry": {
+    "Cover": {
+      "non_manifold": 0,
+      "dims_in": [
+        11.8125,
+        2.1875,
+        4.375
+      ],
+      "component": "Cover (281 plastic cover)",
+      "item": "1"
+    },
+    "Closer Body": {
+      "non_manifold": 0,
+      "dims_in": [
+        11.1125,
+        1.8675,
+        3.875
+      ],
+      "component": "Closer body CB-281 (cast iron, internal)",
+      "item": "2"
+    },
+    "Piston": {
+      "non_manifold": 0,
+      "dims_in": [
+        9.8125,
+        1.5,
+        1.5
+      ],
+      "component": "Piston 1-1/2\" dia (internal)",
+      "item": "3"
+    },
+    "Mounting Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.35,
+        0.32
+      ],
+      "component": "Mounting screw (screw pack 63-3481)",
+      "item": "4"
+    },
+    "Mounting Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.35,
+        0.32
+      ],
+      "component": "Mounting screw (screw pack 63-3481)",
+      "item": "4"
+    },
+    "Mounting Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.35,
+        0.32
+      ],
+      "component": "Mounting screw (screw pack 63-3481)",
+      "item": "4"
+    },
+    "Mounting Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.32,
+        0.35,
+        0.32
+      ],
+      "component": "Mounting screw (screw pack 63-3481)",
+      "item": "4"
+    },
+    "Spindle": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.6,
+        0.225
+      ],
+      "component": "Spindle, 7/16\" square end",
+      "item": "5"
+    },
+    "Main Arm": {
+      "non_manifold": 0,
+      "dims_in": [
+        11.25,
+        1.26,
+        0.2
+      ],
+      "component": "Main arm 63-0641",
+      "item": "6"
+    },
+    "Forearm": {
+      "non_manifold": 0,
+      "dims_in": [
+        13.53,
+        1.4,
+        0.4
+      ],
+      "component": "Forearm (arm and bracket assembly 63-3830)",
+      "item": "7"
+    },
+    "Foot Bracket": {
+      "non_manifold": 0,
+      "dims_in": [
+        4.5625,
+        5.4875,
+        0.25
+      ],
+      "component": "Foot bracket (in 63-3830, frame mounted)",
+      "item": "8"
+    },
+    "Bracket Pivot": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.5,
+        0.5,
+        0.45
+      ],
+      "component": "Bracket pivot stud",
+      "item": "9"
+    },
+    "Bumper Holder": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.0,
+        1.0,
+        0.4
+      ],
+      "component": "Bumper holder 63-0516 + bumper 63-3493 (placement estimated)",
+      "item": "10"
+    }
+  }
+}
