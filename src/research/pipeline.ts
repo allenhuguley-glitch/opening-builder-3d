@@ -1,3 +1,4 @@
+import { meterMissing } from './meter';
 import { modelFor, type CatalogItem } from '../catalog/series';
 import { fetchDoc, isDesktop } from '../io/docs';
 import { BUILTIN, addToIndex, fromLocal, loadIndex, rank, type DocRef } from './docindex';
@@ -136,9 +137,11 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
   steps[2].note = `${read.filter((r) => r.pages).length} of ${read.length} read`;
   steps[3].state = 'run'; tick();
   recipe?.finish(vals, item);
-  const missing = vals.filter((v) => v.required && v.from === 'estimate');
-  steps[3].state = !recipe ? 'warn' : missing.length ? 'warn' : 'ok';
-  steps[3].note = !recipe ? notBuilt(item) : missing.length ? `${missing.length} value(s) not found in the documents` : 'all found';
+  if (recipe) meterMissing(recipe.family, vals);        // any value still empty: metered from a documented part, or left empty
+  const missing = vals.filter((v) => v.required && v.value === null);
+  const metered = vals.filter((v) => v.from === 'metered');
+  steps[3].state = !recipe ? 'warn' : missing.length || metered.length ? 'warn' : 'ok';
+  steps[3].note = !recipe ? notBuilt(item) : missing.length ? `${missing.length} value(s) have no document and no documented part to scale from: enter them to build` : metered.length ? `${metered.length} value(s) metered from a documented part (not Verified)` : 'all found';
   tick();
   return { item, recipe, docs, read, vals, log };
 }

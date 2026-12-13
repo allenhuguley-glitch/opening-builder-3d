@@ -32,7 +32,11 @@
     "gauge",
     ".134",
     "leaf thickness"
-   ]
+   ],
+   "meter": {
+    "by": "H",
+    "method": "nearest"
+   }
   },
   "D": {
    "label": "Barrel diameter D",
@@ -42,7 +46,11 @@
     "D",
     "barrel",
     "knuckle diameter"
-   ]
+   ],
+   "meter": {
+    "by": "H",
+    "method": "ratio"
+   }
   },
   "S": {
    "label": "Backset to barrel center S",
@@ -51,7 +59,12 @@
    "find": [
     "S",
     "backset"
-   ]
+   ],
+   "meter": {
+    "by": "W",
+    "method": "offset",
+    "half": true
+   }
   },
   "gap": {
    "label": "Leaf clearance from pin axis plane",
@@ -86,7 +99,12 @@
    "find": [
     "screw hole",
     "hole location"
-   ]
+   ],
+   "meter": {
+    "by": "H",
+    "method": "ratio",
+    "index": 0
+   }
   },
   "csink": {
    "label": "Countersink diameter",

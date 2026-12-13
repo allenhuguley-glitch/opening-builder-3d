@@ -17,7 +17,7 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | G9 | Standing rule: parts manual full breakdown + parts check on every model | PARTIAL | Locks, 8810 exit; hinges/plates/thresholds have no parts manual check yet |
 | G13 | "This doesn't look right, check this part" with a Claude connector, approval required | DONE | Check this part (v0.12.0): Claude Code, Claude API, or Dropbox for a Claude chat |
 | G12 | Program's changes to part definitions shown for approval | DONE | Changes tab (v0.11.0) |
-| G10 | Quality never settled: proven to manufacturer data or metered scaling | PARTIAL | Verified only when all required values come from documents; metered estimates are step 5 |
+| G10 | Quality never settled: proven to manufacturer data or metered scaling | PARTIAL | Verified only when all required values come from documents; missing values are metered from documented parts or left empty (v0.13.0); script families still carry hand-set estimates until converted |
 | G11 | Not a generic designer; existing library models stay as proven | DONE | Conversion only when the rebuild matches within 0.005" (prove_definitions.py in CI) |
 
 ## Part builder (design doc, approved 12/13)
@@ -26,8 +26,8 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | S1 | Definition format + one Blender builder; hinge, plate, threshold | DONE v0.9.0 | |
 | S2 | Dimensions table with sources; edits = new version; Verified → ALT model | DONE v0.10.0 | Panel not screenshotted (headless browser cannot load library models) |
 | S3 | Proposals from documents, approval screen, versions, rollback | DONE v0.11.0 | Versions are kept on each computer until Dropbox sync (S6). Parts-manual items missing from a definition are not proposed yet (needs parts-manual readers per family, S7) |
-| S4 | Check this part (offline check, then Claude, approval) | DONE v0.12.0 | Not yet run against live Claude (no key/Claude Code tested here); the offline check does not re-run Generate's document reading itself (the request lists the documents Generate used) |
-| S5 | Metered estimates (scale from nearest documented part) | OPEN | |
+| S4 | Check this part (offline check, then Claude, approval) | DONE v0.12.0 (CI 49128702048 green) | Not yet run against live Claude (no key/Claude Code tested here); the offline check does not re-run Generate's document reading itself (the request lists the documents Generate used) |
+| S5 | Metered estimates (scale from nearest documented part) | DONE v0.13.0 | Generate (hinge) uses the meter; the hand-set estimates inside not-yet-converted family scripts (e.g. 281 cover height) are replaced as each family converts (S7) |
 | S6 | Dropbox library sync (_library: definitions, models, proposals, history) | OPEN | |
 | S7 | Convert remaining families (levers, closers, exits, locks) | OPEN | |
 | S8 | Family editor for new categories | OPEN | |

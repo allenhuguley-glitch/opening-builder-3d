@@ -480,7 +480,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.12.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.13.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -590,8 +590,8 @@ function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
 }
 
 // ---------- Dimensions table and user edits ----------
-const VAL_CLASS: Record<string, string> = { document: 'PASS', ordered: 'PASS', approved: 'PASS', person: 'INFO', estimate: 'WARN', default: 'WARN' };
-const VAL_FROM: Record<string, string> = { document: 'manufacturer document', ordered: 'ordered size', approved: 'approved change', person: 'edited by a person', estimate: 'estimate', default: 'definition default' };
+const VAL_CLASS: Record<string, string> = { document: 'PASS', ordered: 'PASS', approved: 'PASS', person: 'INFO', metered: 'WARN', estimate: 'WARN', default: 'WARN' };
+const VAL_FROM: Record<string, string> = { document: 'manufacturer document', ordered: 'ordered size', approved: 'approved change', person: 'edited by a person', metered: 'metered estimate', estimate: 'estimate', default: 'definition default' };
 function fmtVal(v: unknown): string {
   if (typeof v === 'boolean') return v ? 'yes' : 'no';
   if (typeof v === 'number') return String(+v.toFixed(5));
@@ -878,7 +878,7 @@ async function startResearch(it: CatalogItem) {
   catch (e) { rs.error = String(e); }
   rs.busy = false; renderSide();
 }
-const FROM_CLASS: Record<string, string> = { document: 'PASS', you: 'PASS', 'part number': 'PASS', 'approved model': 'INFO', estimate: 'WARN' };
+const FROM_CLASS: Record<string, string> = { document: 'PASS', you: 'PASS', 'part number': 'PASS', 'approved model': 'INFO', metered: 'WARN', estimate: 'FAIL' };
 function researchPanel(it: CatalogItem) {
   const p = h('div', { style: 'margin-top:8px' });
   const icon: Record<Step['state'], string> = { wait: '○', run: '…', ok: '✓', warn: '!', fail: '✗' };
@@ -895,7 +895,7 @@ function researchPanel(it: CatalogItem) {
     h('button', { onclick: async () => { const f = await pickFile('.pdf,.html,.htm'); if (!f) return; addHandedDoc(it, f.name, await f.arrayBuffer()); startResearch(it); } }, 'Add a document'),
     h('button', { onclick: () => openSearchInBrowser(q) }, 'Search in browser')));
   if (!r.recipe) { p.append(h('div', { class: 'INFO' }, `The documents are saved in the program's library. The Blender script for ${it.category.toLowerCase()} is not written yet, so no model is built for this part.`)); return p; }
-  p.append(h('h3', {}, 'Dimensions'), h('div', { class: 'muted' }, 'Green came from a document or the part number. Orange is an estimate: type the value from the template to replace it. A model is Verified only when no required value is an estimate.'));
+  p.append(h('h3', {}, 'Dimensions'), h('div', { class: 'muted' }, 'Green came from a document or the part number. Orange is a metered estimate, scaled from the nearest documented part of the same family (the reference and ratio are shown). Red is empty: no document gives it and no documented part can be scaled, so type it from a document. A model is Verified only when every required value comes from a document.'));
   const t = h('div', {});
   for (const v of r.vals) {
     if (typeof v.value === 'boolean') { t.append(h('div', { style: 'margin:4px 0' }, h('strong', {}, v.label + ': '), v.value ? 'yes' : 'no', h('div', { class: 'muted', style: 'font-size:11px' }, v.where ?? v.from))); continue; }
@@ -912,12 +912,14 @@ function researchPanel(it: CatalogItem) {
   }
   p.append(t);
   const out = h('div', {});
-  p.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs!.busy, onclick: async (e: Event) => {
+  const empty = r.vals.filter((v) => v.required && v.value === null);
+  if (empty.length) p.append(h('div', { class: 'FAIL' }, `Cannot build yet: ${empty.map((v) => v.label).join(', ')} ${empty.length === 1 ? 'has' : 'have'} no document value and no documented part to scale from.`));
+  p.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs!.busy || empty.length > 0, onclick: async (e: Event) => {
     const b = e.target as HTMLButtonElement; b.disabled = true; b.textContent = 'Blender is building…';
     try {
       const job = r.recipe!.job(r.vals, it);
       job.doc_source = r.vals.filter((v) => v.from === 'document' || v.from === 'you').map((v) => `${v.label}: ${v.where}`).join('; ') || 'no manufacturer document read';
-      job.doc_estimates = r.vals.filter((v) => v.from === 'estimate').map((v) => `${v.label}: ${v.where ?? 'estimate'}`);
+      job.doc_estimates = r.vals.filter((v) => v.from === 'estimate' || v.from === 'metered').map((v) => `${v.label}: ${v.where ?? 'estimate'}`);
       job.param_sources = Object.fromEntries(r.vals.map((v) => [v.key, { from: v.from === 'you' ? 'person' : v.from === 'part number' ? 'ordered' : v.from === 'approved model' ? 'estimate' : v.from, where: v.where ?? '' }]));
       const m = await buildFresh(job); generated[job.name] = m;
       const checks = validateModel(m);

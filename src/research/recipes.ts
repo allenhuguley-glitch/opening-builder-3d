@@ -2,6 +2,7 @@ import type { CatalogItem } from '../catalog/series';
 import type { ModelJob } from '../models/types';
 import type { DocKind, DocRef } from './docindex';
 import { linesWith, near, nums, type Page } from './read';
+import { meterMissing } from './meter';
 
 /**
  * A recipe says, for one kind of part: what to search for, which documents give which dimensions,
@@ -9,7 +10,7 @@ import { linesWith, near, nums, type Page } from './read';
  * Every value keeps where it came from. A model is "Verified" only when every required value came
  * from a manufacturer document (or the user typed it from one) and the validators pass.
  */
-export type From = 'document' | 'part number' | 'approved model' | 'you' | 'estimate';
+export type From = 'document' | 'part number' | 'approved model' | 'you' | 'metered' | 'estimate';
 export interface Val {
   key: string; label: string; required: boolean;
   value: number | number[][] | boolean | null; from: From; where?: string;
@@ -32,7 +33,7 @@ export interface Recipe {
 export const get = (vals: Val[], k: string) => vals.find((v) => v.key === k)!;
 const set = (v: Val, value: Val['value'], from: From, where?: string) => {
   // never overwrite a document or typed value with a weaker one
-  const rank: Record<From, number> = { you: 5, document: 4, 'part number': 3, 'approved model': 2, estimate: 1 };
+  const rank: Record<From, number> = { you: 5, document: 4, 'part number': 3, 'approved model': 2, metered: 1.5, estimate: 1 };
   if (v.value !== null && rank[v.from] > rank[from]) return;
   v.value = value; v.from = from; v.where = where;
 };
@@ -42,8 +43,6 @@ const fin = (f: string) => (/^US/.test(f) ? f : ({ '26D': 'US26D', '26': 'US26',
 const tagSize = (s: string) => s.replace(/-1\/2/g, '.5').replace(/ /g, '');
 
 // ---------------- 5-knuckle butt hinge (hinge-creator skill) ----------------
-/** The approved model, McKinney TA2714 4-1/2 x 4-1/2 (template 1254032). Used only to fill estimates. */
-const APPROVED = { H: 4.5, W: 4.5, T: 0.134, D: 0.603, S: 1.90625, holes: [[0.508, 1.0], [1.633, 0.375], [2.867, 0.375], [3.992, 1.0]] };
 const seriesCode = (it: CatalogItem) => it.pn.split(' ')[0];
 const heavy = (code: string) => /^(T4A3786|T4A3386|BB1168|BB1199|T3786|T3386)/.test(code);
 const plain = (code: string) => /^(T2714|T2314|1279|1191)$/.test(code);
@@ -111,14 +110,10 @@ export const hinge: Recipe = {
       set(get(vals, 'holes'), holes, ed.length >= 2 ? 'document' : 'estimate', where(doc, pg) + (ed.length >= 2 ? '' : ': heights read, edge distances from the approved pattern'));
     }
   },
-  finish(vals, it) {
-    const H = get(vals, 'H').value as number, W = get(vals, 'W').value as number;
-    const k = H / APPROVED.H;
-    const est = (key: string, v: Val['value'], why: string) => { const x = get(vals, key); if (x.value === null) { x.value = v; x.from = 'estimate'; x.where = why; } };
-    est('T', heavy(seriesCode(it)) ? 0.18 : APPROVED.T, 'standard-weight gauge of the approved TA2714');
-    est('D', APPROVED.D, 'barrel of the approved TA2714 4-1/2');
-    est('S', +(W / 2 - (APPROVED.W / 2 - APPROVED.S)).toFixed(4), 'same leaf-to-barrel offset as the approved TA2714');
-    est('holes', APPROVED.holes.map(([t, o]) => [+(t * k).toFixed(3), o]), 'approved TA2714 pattern scaled to this height');
+  finish(vals) {
+    // T, D, S and the holes not found in a document are metered from the nearest documented hinge in the
+    // hinge_5k definition (scaling rules in its params.<key>.meter); none found -> left empty, review asks.
+    meterMissing('hinge_5k', vals);
   },
   job(vals, it) {
     const p: Record<string, unknown> = {};

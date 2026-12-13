@@ -62,3 +62,13 @@ Next families are converted only when they rebuild every existing model in the f
      Verified → alternate model; otherwise a new version of the definition or the family script
      (`job.family_script`, run by build_part.py). Rollback works the same way.
 - Tests: scripts/check-test.ts (23 checks).
+
+## Metered estimates (step 5)
+- `src/research/meter.ts`. A missing value is scaled from the nearest part of the same family whose value
+  came from a document: the definition's specs (minus `estimated_keys`) and Verified Generate results.
+  Rules live in the definition: `params.<key>.meter` = `{by, method: ratio|offset|nearest, half?, index?}`.
+  hinge_5k: T nearest by H; D ratio by H; S offset by W/2; holes ratio by H on the height only.
+- Every metered value records the reference part, its value, the dimension and the ratio (`where`), shows
+  orange, and keeps the model Modeled. No documented reference → the value stays empty (red) and Build is
+  disabled until a value from a document is entered. Metered values are never proposed as definition changes.
+- Tests in scripts/research-test.ts.

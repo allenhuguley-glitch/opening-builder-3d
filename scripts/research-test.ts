@@ -4,6 +4,13 @@ import { parseBingRss, parseDuck, filterHits } from '../src/research/search';
 import { nums } from '../src/research/read';
 import { hinge, get, statusOf } from '../src/research/recipes';
 import type { CatalogItem } from '../src/catalog/series';
+import { registerBundled } from '../src/models/definitions';
+import { meter, meterMissing, references } from '../src/research/meter';
+import { readFileSync, readdirSync } from 'node:fs';
+const _store: Record<string, string> = {};
+(globalThis as any).localStorage ??= { getItem: (k: string) => _store[k] ?? null, setItem: (k: string, v: string) => { _store[k] = v; }, removeItem: (k: string) => { delete _store[k]; } };
+const _dir = new URL('../blender/definitions/', import.meta.url);
+registerBundled(Object.fromEntries(readdirSync(_dir).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(new URL(f, _dir), 'utf8'))])));
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, msg: string) => { if (c) pass++; else { fail++; console.log('FAIL ' + msg); } };
@@ -54,10 +61,24 @@ ok(statusOf(vals, true) === 'Verified', 'all from documents -> Verified');
 const job = hinge.job(vals, it);
 ok(job.name === 'McKinney_TA2714-4x4_Hinge_NA_v01' && (job.params as Record<string, unknown>).H === 4, 'job name and params');
 
-// nothing read -> estimates, never Verified
+// nothing read -> metered from the nearest documented hinge (TA2714 4-1/2 spec), never Verified
 const v2 = hinge.start(it); hinge.finish(v2, it);
-ok(get(v2, 'D').from === 'estimate' && statusOf(v2, true) === 'Modeled', 'estimates stay Modeled');
-ok(close((get(v2, 'holes').value as number[][])[0][0], 0.508 * 4 / 4.5), 'scaled hole estimate');
+ok(get(v2, 'D').from === 'metered' && statusOf(v2, true) === 'Modeled', 'metered values stay Modeled');
+ok(close(get(v2, 'D').value, +(0.603 * 4 / 4.5).toFixed(4)), 'barrel metered by height ratio');
+ok(close(get(v2, 'T').value, 0.134), 'gauge: nearest documented hinge, unscaled');
+ok(close(get(v2, 'S').value, 1.90625 + (4 - 4.5) / 2), 'S metered by width offset');
+const h2 = get(v2, 'holes').value as number[][];
+ok(close(h2[0][0], +(0.508 * 4 / 4.5).toFixed(4)) && h2[0][1] === 1.0 && h2[1][1] === 0.375, 'holes: heights scaled, edge distances kept');
+ok(String(get(v2, 'D').where).includes('TA2714 4-1/2 x 4-1/2') && String(get(v2, 'D').where).includes('4 / 4.5'), 'metered value names its reference and ratio');
+ok(get(v2, 'H').from === 'part number' && close(get(v2, 'H').value, 4), 'ordered size untouched');
+ok(get(v2, 'pin_r').from === 'estimate' && close(get(v2, 'pin_r').value, 0.165), 'optional value without meter rule keeps its default, marked estimate');
+// a reference must be documented: an estimated spec value is never used to meter
+ok(!references('hinge_5k')[0].documented.has('pin_r'), 'estimated spec values are not references');
+// no documented part in the family -> stays empty, review asks
+const v3 = [{ key: 'width', label: 'Width', required: true, value: null, from: 'estimate' as const }, { key: 'length', label: 'Length', required: true, value: 36, from: 'part number' as const }];
+ok(meterMissing('threshold', v3 as any).length === 0, 'no meter rule: nothing metered');
+ok(meter('hinge_5k', 'D', {}) === null, 'no target dimension: no estimate');
+ok(meter('hinge_5k', 'D', { H: 4 }, []) === null, 'no documented reference part: no estimate (value stays empty, review asks)');
 
 console.log(`research: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);
