@@ -1,0 +1,40 @@
+{
+  "family": "threshold",
+  "version": 1,
+  "status": "active",
+  "description": "Saddle thresholds, e.g. Pemko 171A (5\" x 1/2\", 1:2 beveled edges, fluted top). Length along X, width along Y, height +Z.",
+  "converted_from": "blender/families/threshold.py",
+  "source": "Pemko catalog 171A",
+  "estimates": ["flute pitch 1/8\""],
+  "params": {
+    "length": {"label": "Length", "unit": "in", "required": true, "find": ["length", "door width"]},
+    "width": {"label": "Width", "unit": "in", "required": false, "default": 5.0, "find": ["width", "5\""]},
+    "height": {"label": "Height", "unit": "in", "required": false, "default": 0.5, "find": ["height", "1/2\""]},
+    "bevel_ratio": {"label": "Bevel run per unit of rise", "unit": "ratio", "required": false, "default": 2.0, "find": ["1:2", "bevel"]},
+    "flute_pitch": {"label": "Flute pitch", "unit": "in", "required": false, "default": 0.125, "find": ["fluted"]}
+  },
+  "derived": {
+    "L": "float(length)", "W": "float(width)", "h": "float(height)",
+    "bev": "h * bevel_ratio",
+    "flutes": "[-W/2 + bev + i * flute_pitch for i in range(1, int((W - 2*bev) / flute_pitch))]"
+  },
+  "materials": {"alum": {"finish": true, "default": "689"}},
+  "parts": [
+    {"name": "Threshold", "component": "Threshold", "item": "1", "explode": [0, 0, -1.0], "material": "alum",
+     "shape": {"op": "difference",
+       "base": {"op": "rotate", "deg": [90, 0, 0], "shape": {"op": "rotate", "deg": [0, 90, 0],
+         "shape": {"op": "prism", "outline": [["-W/2", 0], ["W/2", 0], ["W/2 - bev", "h"], ["-W/2 + bev", "h"]], "z": ["-L/2", "L/2"]}}},
+       "with": [{"op": "each", "each": "flutes", "as": "y",
+                 "shape": {"op": "box", "bounds": ["-L/2 - 0.1", "L/2 + 0.1", "y - 0.02", "y + 0.02", "h - 0.02", "h + 0.1"]}}]}}
+  ],
+  "published": [
+    {"label": "Height", "value": "h", "tol": 0.01, "measure": {"kind": "size", "node": "Threshold", "axis": "z"}},
+    {"label": "Width", "value": "W", "tol": 0.01, "measure": {"kind": "size", "node": "Threshold", "axis": "y"}},
+    {"label": "Length", "value": "L", "tol": 0.01, "measure": {"kind": "size", "node": "Threshold", "axis": "x"}}
+  ],
+  "extra": {"bevel_slope": "1 / bevel_ratio"},
+  "reference_jobs": [
+    {"family": "threshold", "length": 36, "finish": "689", "name": "Pemko_171A-36_Threshold_NA_v01", "part_number": ""},
+    {"family": "threshold", "length": 72, "finish": "689", "name": "Pemko_171A-72_Threshold_NA_v01", "part_number": ""}
+  ]
+}

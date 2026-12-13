@@ -3,14 +3,21 @@ or (bpy module) python build_part.py job.json outdir
 job.json: {"family": "hinge_5k", "spec": "...", "part_number": "...", "finish": "US26D", "name": "MFR_Series_Part_Hand_v01"}"""
 import sys, os, json, importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import obm_core
+import obm_core, obm_define
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 job = json.load(open(argv[0]))
 outdir = argv[1]
 obm_core.reset()
-fam = importlib.import_module("families." + job["family"])
-manifest = fam.build(job)
+# A family with an active part definition is built from that data by the one builder (obm_define);
+# the rest still use their family script until their definition is proven (prove_definitions.py).
+defn = obm_define.load(job["family"])
+if defn and defn.get("status") == "active":
+    manifest = obm_define.build(job, defn)
+    manifest["built_from"] = f"definition {job['family']} v{defn.get('version', 1)}"
+else:
+    manifest = importlib.import_module("families." + job["family"]).build(job)
+    manifest["built_from"] = f"script families/{job['family']}.py"
 if job.get("doc_source"):
     manifest["source"] = job["doc_source"]
 if job.get("doc_estimates") is not None:

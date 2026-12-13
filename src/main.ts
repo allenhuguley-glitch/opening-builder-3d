@@ -472,7 +472,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.8.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.9.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -574,6 +574,7 @@ function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
     }
   }
   p.append(h('h3', {}, 'Source'), h('div', {}, m.manifest.source ?? ''));
+  if (m.manifest.built_from) p.append(h('div', { class: 'muted' }, 'Built from ' + m.manifest.built_from));
   if (m.manifest.estimates?.length) { p.append(h('h3', {}, 'Estimated, not from the manufacturer')); m.manifest.estimates.forEach((e) => p.append(h('div', { class: 'WARN' }, '• ' + e))); }
 }
 

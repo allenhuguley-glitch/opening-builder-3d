@@ -1,0 +1,31 @@
+{
+  "family": "plate",
+  "version": 1,
+  "status": "active",
+  "description": "Flat protection plates (kick, mop, armor), e.g. Rockwood K1050. Plate lies in the door face (XZ), thickness toward -Y.",
+  "converted_from": "blender/families/plate.py",
+  "source": "Rockwood protection plate catalog (ordered size)",
+  "estimates": ["bevel and screw-hole layout not modeled"],
+  "params": {
+    "height": {"label": "Height", "unit": "in", "required": true, "find": ["height", "H"]},
+    "width": {"label": "Width", "unit": "in", "required": true, "find": ["width", "W", "less than door width"]},
+    "thick": {"label": "Thickness", "unit": "in", "required": false, "default": 0.05, "find": [".050", "gauge", "thickness"]}
+  },
+  "derived": {
+    "H": "float(height)", "W": "float(width)", "T": "float(thick)"
+  },
+  "materials": {"plate": {"finish": true, "default": "US32D"}},
+  "parts": [
+    {"name": "Kick Plate", "component": "Protection plate", "item": "1", "explode": [0, -1.0, 0], "material": "plate",
+     "shape": {"op": "prism", "outline": [["-W/2", 0], ["W/2", 0], ["W/2", "-T"], ["-W/2", "-T"]], "z": [0, "H"]}}
+  ],
+  "published": [
+    {"label": "Height", "value": "H", "tol": 0.01, "measure": {"kind": "size", "node": "Kick Plate", "axis": "z"}},
+    {"label": "Width", "value": "W", "tol": 0.01, "measure": {"kind": "size", "node": "Kick Plate", "axis": "x"}},
+    {"label": "Thickness", "value": "T", "tol": 0.002, "measure": {"kind": "size", "node": "Kick Plate", "axis": "y"}}
+  ],
+  "reference_jobs": [
+    {"family": "plate", "height": 10, "width": 34, "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v01", "part_number": ""},
+    {"family": "plate", "height": 8, "width": 46, "finish": "US26D", "name": "Rockwood_K1050-8x46_KickPlate_NA_v01", "part_number": ""}
+  ]
+}

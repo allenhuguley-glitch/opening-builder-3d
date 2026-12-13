@@ -21,9 +21,10 @@ jobs:
         run: npm test
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
-      - name: Rebuild the Blender models from the scripts (proves the generator still works)
+      - name: Prove part definitions match their scripts, then rebuild the Blender models
         run: |
           pip install bpy
+          python blender/prove_definitions.py
           python blender/build_seed_models.py /tmp/models-check
           ls -la /tmp/models-check
       - name: Offline single-file web build

@@ -1,6 +1,6 @@
 {
   "family": "hinge_5k",
-  "spec": "TA2714 4-1/2 x 4-1/2",
+  "definition_version": 1,
   "part_number": "TA2714 4-1/2 x 4-1/2 US26D",
   "source": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43",
   "estimates": [
@@ -10,29 +10,6 @@
     "countersink .44 / drill .255",
     "swage curve"
   ],
-  "axes": {
-    "up": "Z (Blender) = Y (program)",
-    "pin_axis": "origin"
-  },
-  "motions": {
-    "swing": {
-      "type": "rotate",
-      "axis": [
-        0,
-        0,
-        1
-      ],
-      "origin": [
-        0,
-        0,
-        0
-      ],
-      "range_deg": [
-        0,
-        180
-      ]
-    }
-  },
   "published": [
     {
       "label": "Leaf height",
@@ -66,6 +43,31 @@
       }
     }
   ],
+  "spec": "TA2714 4-1/2 x 4-1/2",
+  "motions": {
+    "swing": {
+      "type": "rotate",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        180
+      ]
+    }
+  },
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "pin_axis": "origin"
+  },
+  "built_from": "definition hinge_5k v1",
   "job": {
     "family": "hinge_5k",
     "spec": "TA2714 4-1/2 x 4-1/2",
