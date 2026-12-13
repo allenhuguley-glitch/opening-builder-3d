@@ -7,7 +7,11 @@ A definition (blender/definitions/<family>.json) is data, not a script:
   materials  name -> {"finish": true} (ordered finish) | {"variant": "Bearing", "rough_scale": .65} | {"color": [r,g,b], ...}
   parts      every item of the parts manual: name, component, item no., explode, moving, material, shape
   published  the checks the validators measure (values are formulas)
+  reject     [{"when": formula, "message": formula}]: products the family cannot build yet
+  data       fixed tables from the documents (e.g. hold-open template rows), given to formulas as they are
   motions, estimates, source, reference_jobs (jobs the old script built, to prove the definition)
+Parts may also carry "location" (inches) and "rotation" (radians) kept as object transforms (moving links),
+and "internal": true (inside the housing; hidden unless dissected).
 
 Shapes are trees of fixed operations on inches (see SHAPES below). A value anywhere may be a formula
 string such as "W/2 - S"; formulas see the params, derived values and loop variables, plus a fixed set
@@ -31,11 +35,53 @@ def stack_down(top, lengths, labels):
     return out
 
 
+def rounded_rect(x0, x1, y0, y1, r, n=8):
+    """Closed outline of a rectangle with round corners (radius r, n steps per corner)."""
+    pts = []
+    for cx, cy, a0 in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180), (x1 - r, y0 + r, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n); pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def strap_outline(length, w, r_start, r_end, n=24):
+    """Plan outline of a link (arm) along +X from a pivot at the origin: round bosses r_start, r_end, web width w."""
+    pts = []
+    for i in range(n + 1):
+        a = math.pi / 2 + math.pi * i / n; pts.append((r_start * math.cos(a), r_start * math.sin(a)))
+    pts.append((r_start * 0.6, -w / 2)); pts.append((length - r_end * 0.6, -w / 2))
+    for i in range(n + 1):
+        a = -math.pi / 2 + math.pi * i / n; pts.append((length + r_end * math.cos(a), r_end * math.sin(a)))
+    pts.append((length - r_end * 0.6, w / 2)); pts.append((r_start * 0.6, w / 2))
+    return pts
+
+
+def elbow(S, F, L1, L2, sign):
+    """Two-link joint: the elbow point of links L1 (from S) and L2 (to F); sign picks the branch."""
+    dx, dy = F[0] - S[0], F[1] - S[1]; d = math.hypot(dx, dy)
+    d = min(max(d, abs(L1 - L2) + 1e-4), L1 + L2 - 0.02)
+    a = (L1 * L1 - L2 * L2 + d * d) / (2 * d); h = math.sqrt(max(0.0, L1 * L1 - a * a))
+    ex, ey = dx / math.hypot(dx, dy), dy / math.hypot(dx, dy)
+    mx, my = S[0] + ex * a, S[1] + ey * a
+    return (mx - sign * ey * h, my + sign * ex * h)
+
+
+def bezier(p0, p1, p2, p3, n):
+    """Cubic Bezier through 2D control points, n segments (n + 1 points)."""
+    out = []
+    for i in range(n + 1):
+        t = i / n; a = (1 - t) ** 3; b = 3 * t * (1 - t) ** 2; c = 3 * t * t * (1 - t); d = t ** 3
+        out.append((a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
+    return out
+
+
 FUNCS = {
     "min": min, "max": max, "abs": abs, "round": round, "int": int, "float": float, "len": len, "sum": sum,
     "range": range, "zip": zip, "list": list, "tuple": tuple, "enumerate": enumerate,
     "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "tan": math.tan, "atan2": math.atan2,
     "radians": math.radians, "degrees": math.degrees, "pi": math.pi, "floor": math.floor, "ceil": math.ceil,
+    "str": str, "dict": dict, "set": set, "sorted": sorted, "hypot": math.hypot, "asin": math.asin, "acos": math.acos, "atan": math.atan,
+    "rounded_rect": rounded_rect, "strap_outline": strap_outline, "elbow": elbow, "bezier": bezier,
     "stack_down": stack_down, "True": True, "False": False, "None": None,
 }
 _ALLOWED = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp, ast.Call, ast.Name, ast.Load,
@@ -60,7 +106,7 @@ def _compile(src):
 def ev(v, env):
     """Evaluate a value: formula strings are computed, lists and dicts recursively."""
     if isinstance(v, str):
-        return eval(_compile(v), {"__builtins__": {}}, {**FUNCS, **env})
+        return eval(_compile(v), {"__builtins__": {}, **FUNCS, **env})   # as globals, so comprehensions see them
     if isinstance(v, list):
         return [ev(x, env) for x in v]
     if isinstance(v, dict):
@@ -144,9 +190,89 @@ def shape(s, env, m, name):
     elif op == "bevel":
         o = shape(s["shape"], env, mm, name)
         obm_core.bevel(o, ev(s["width"], env), int(s.get("segments", 3)), ev(s.get("angle", 40), env))
+    elif op == "sweep":
+        o = _sweep(s, env, mm, name)
+    elif op == "join":                      # several closed solids in one mesh (no boolean), one material
+        objs = [y for t in s["shapes"] for y in _as_list(shape(t, env, mm, name))]
+        o = _join(objs, mm)
+    elif op == "remesh":                    # voxel remesh: fuses overlapping solids into one surface
+        o = shape(s["shape"], env, mm, name)
+        _modifier(o, 'REMESH', mode='VOXEL', voxel_size=ev(s["voxel"], env) * obm_core.IN, use_smooth_shade=True)
+    elif op == "smooth":                    # Laplacian-style smoothing; "weight" (formula of x, y, z) limits it to a region
+        o = shape(s["shape"], env, mm, name)
+        vg = None
+        if "weight" in s:
+            vg = o.vertex_groups.new(name="region")
+            for v in o.data.vertices:
+                w = ev(s["weight"], {**env, "x": v.co.x / obm_core.IN, "y": v.co.y / obm_core.IN, "z": v.co.z / obm_core.IN})
+                if w is not None:
+                    vg.add([v.index], w, 'REPLACE')
+        _modifier(o, 'SMOOTH', factor=ev(s["factor"], env), iterations=int(ev(s["iterations"], env)), **({"vertex_group": "region"} if vg else {}))
+    elif op == "decimate":                  # fewer triangles for the viewer (ratio 1 = unchanged)
+        o = shape(s["shape"], env, mm, name)
+        r = float(ev(s["ratio"], env))
+        if r < 1:
+            _modifier(o, 'DECIMATE', ratio=r)
     else:
         raise ValueError(f"unknown shape operation {op!r} in {name}")
     return o
+
+
+def _modifier(o, kind, **props):
+    import bpy
+    md = o.modifiers.new(kind.title(), kind)
+    for k, v in props.items():
+        setattr(md, k, v)
+    with bpy.context.temp_override(object=o, active_object=o):
+        bpy.ops.object.modifier_apply(modifier=md.name)
+
+
+def _join(objs, m):
+    import bpy
+    g = objs[0]
+    if len(objs) > 1:
+        with bpy.context.temp_override(active_object=g, selected_editable_objects=objs, object=g):
+            bpy.ops.object.join()
+    g.data.materials.clear(); g.data.materials.append(m)
+    for p in g.data.polygons:
+        p.material_index = 0
+    return g
+
+
+def _sweep(s, env, m, name):
+    """Sections swept along a plan path.
+    path     formula: dense polyline [(u, v), ...] (plan coordinates)
+    stations formula of `total` (path length): arc lengths where a section is placed
+    let      per-station formulas; they see sv (arc length), u, v, nx, ny (inward unit normal), total
+    section  formula: closed outline [(a, z), ...] in the section plane (a along the normal)
+    point    formula of a, z (and the station values): the 3D point (x, y, z) in inches
+    Ends are capped flat."""
+    path = [tuple(p) for p in ev(s["path"], env)]
+    arc = [0.0]
+    for (a, b), (c, d) in zip(path, path[1:]):
+        arc.append(arc[-1] + math.hypot(c - a, d - b))
+    total = arc[-1]
+    stations = ev(s["stations"], {**env, "total": total})
+    bm = bmesh.new(); rings = []
+    pc = _compile(s["point"]) if isinstance(s["point"], str) else None
+    for sv in stations:
+        j = max(1, next((k for k, x in enumerate(arc) if x >= sv), len(arc) - 1))
+        f = (sv - arc[j - 1]) / ((arc[j] - arc[j - 1]) or 1)
+        u = path[j - 1][0] + f * (path[j][0] - path[j - 1][0]); v = path[j - 1][1] + f * (path[j][1] - path[j - 1][1])
+        tx, ty = path[j][0] - path[j - 1][0], path[j][1] - path[j - 1][1]; n = math.hypot(tx, ty) or 1
+        e = {**env, "sv": sv, "u": u, "v": v, "nx": ty / n, "ny": -tx / n, "total": total}
+        e = _let(s, e)
+        ring = []
+        for a, z in ev(s["section"], e):
+            e["a"], e["z"] = a, z
+            ring.append(bm.verts.new(tuple(eval(pc, {"__builtins__": {}, **FUNCS, **e}) if pc else ev(s["point"], e))))
+        rings.append(ring)
+    k = len(rings[0])
+    for A, B in zip(rings, rings[1:]):
+        for i in range(k):
+            bm.faces.new((A[i], A[(i + 1) % k], B[(i + 1) % k], B[i]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    return obj_from_bm(name, bm, m)
 
 
 def _let(spec, env):
@@ -165,7 +291,8 @@ def _as_list(o):
     return [o]
 
 
-SHAPES = ["prism", "box", "revolve", "cylinder", "union", "difference", "intersect", "each", "use", "rotate", "bevel"]
+SHAPES = ["prism", "box", "revolve", "cylinder", "union", "difference", "intersect", "each", "use", "rotate", "bevel",
+          "sweep", "join", "remesh", "smooth", "decimate"]
 
 
 # ---------------------------------------------------------------- materials, definitions
@@ -196,6 +323,11 @@ def resolve(defn, job):
     spec = job.get("spec")
     if spec is not None and spec in defn.get("specs", {}):
         env.update(defn["specs"][spec])
+    for field, table in defn.get("specs_by", {}).items():   # one spec table per ordered option, e.g. lever and rose
+        code = job.get(field, defn.get("params", {}).get(field, {}).get("default"))
+        if code not in table:
+            raise ValueError(f"{field} {code} is not in the {defn['family']} definition yet (has: {', '.join(table)})")
+        env.update(table[code])
     for k in defn.get("params", {}):
         if k in job and job[k] is not None:
             env[k] = job[k]
@@ -208,6 +340,11 @@ def resolve(defn, job):
             env[k] = float(env[k])
     env["part_number"] = job.get("part_number", "")
     env["spec"] = spec
+    for k, v in defn.get("data", {}).items():      # fixed tables from the documents (not formulas)
+        env[k] = v
+    for r in defn.get("reject", []):            # products the family cannot build yet: a clear message, no model
+        if ev(r["when"], env):
+            raise ValueError(ev(r["message"], env))
     for k, f in defn.get("derived", {}).items():
         env[k] = ev(f, env)
     return env
@@ -219,7 +356,7 @@ def build(job, defn=None):
     env["_mats"] = materials(defn, job.get("finish"))
     env["_templates"] = defn.get("templates", {})
     for part in defn["parts"]:
-        envs = _loop(part, env) if "each" in part else [env]
+        envs = _loop(part, env) if "each" in part else ([env] if "if" not in part or ev(part["if"], env) else [])
         for e in envs:
             e = _let(part, e)
             nm = part["name"].format(**e)
@@ -229,6 +366,17 @@ def build(job, defn=None):
                 tuple(ev(part.get("explode", [0, 0, 0]), e)), part.get("moving", ""), env["part_number"])
             if part.get("mfr_pn"):
                 o["obm_mfr_pn"] = part["mfr_pn"]
+            if part.get("internal"):
+                o["obm_internal"] = True
+            if "location" in part:                  # object placement (inches), kept as a transform (moving parts)
+                o.location = tuple(c * obm_core.IN for c in ev(part["location"], e))
+            if "rotation" in part:                  # object rotation, radians XYZ, kept as a transform
+                o.rotation_euler = tuple(ev(part["rotation"], e))
+            if "scale" in part:                     # object scale, e.g. [-1, 1, 1] mirrors a left-hand part
+                o.scale = tuple(ev(part["scale"], e))
+            if part.get("smooth_shade"):
+                for p in o.data.polygons:
+                    p.use_smooth = True
     return manifest(defn, env, job)
 
 
@@ -256,7 +404,9 @@ VALUE_UNITS = ("in", "deg", "ratio", "bool")
 def values(defn, env, job):
     """The dimensions table: every value the model was built from, with where it came from.
     from = document | estimate | ordered | default | person | approved"""
-    spec = defn.get("specs", {}).get(job.get("spec")) or {}
+    spec = dict(defn.get("specs", {}).get(job.get("spec")) or {})
+    for field, table in defn.get("specs_by", {}).items():
+        spec.update(table.get(job.get(field, defn.get("params", {}).get(field, {}).get("default")), {}))
     est_keys = set(spec.get("estimated_keys", []))
     srcs = job.get("param_sources") or {}
     out = []

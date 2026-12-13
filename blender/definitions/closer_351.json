@@ -1,0 +1,620 @@
+{
+ "family": "closer_351",
+ "version": 1,
+ "status": "active",
+ "converted_from": "blender/families/closer_351.py",
+ "description": "Sargent 351 parallel-arm surface closer (CPS). Origin hinge centerline, top of door, push face; +X latch, +Y away from the door, +Z up. The linkage is solved for each door angle by the program (manifest linkage).",
+ "source": "Sargent data sheet A7379 (351 CPS/CPSH), installation instructions; build-closer-model skill",
+ "estimates": [
+  "spindle position along the cover",
+  "arm widths",
+  "bumper placement",
+  "cover ledge and groove detail"
+ ],
+ "params": {
+  "hold_open": {
+   "label": "Hold-open angle",
+   "unit": "deg",
+   "required": false,
+   "default": 105,
+   "find": [
+    "hold open",
+    "85",
+    "90",
+    "95",
+    "100",
+    "105",
+    "110"
+   ]
+  },
+  "cover_L": {
+   "label": "Cover length",
+   "unit": "in",
+   "required": true,
+   "default": 13.0625,
+   "find": [
+    "13-1/16",
+    "cover length"
+   ]
+  },
+  "cover_H": {
+   "label": "Cover height",
+   "unit": "in",
+   "required": true,
+   "default": 3.875,
+   "find": [
+    "3-7/8",
+    "height"
+   ]
+  },
+  "cover_P": {
+   "label": "Cover projection",
+   "unit": "in",
+   "required": true,
+   "default": 2.1875,
+   "find": [
+    "2-3/16",
+    "projection"
+   ]
+  },
+  "top_below": {
+   "label": "Cover top below top of door",
+   "unit": "in",
+   "required": true,
+   "default": 2.1875,
+   "find": [
+    "below top of door"
+   ]
+  },
+  "cols": {
+   "label": "Mounting pattern width",
+   "unit": "in",
+   "required": true,
+   "default": 9.0,
+   "find": [
+    "9\""
+   ]
+  },
+  "rows": {
+   "label": "Mounting pattern height",
+   "unit": "in",
+   "required": true,
+   "default": 2.5,
+   "find": [
+    "2-1/2"
+   ]
+  },
+  "top_row_below": {
+   "label": "Top screw row below top of door",
+   "unit": "in",
+   "required": true,
+   "default": 2.625,
+   "find": [
+    "2-5/8"
+   ]
+  },
+  "spindle_from_end": {
+   "label": "Spindle from cover end",
+   "unit": "in",
+   "required": false,
+   "default": 5.28,
+   "find": [
+    "spindle"
+   ]
+  },
+  "z_plate": {
+   "label": "Foot bracket plate (below top of door)",
+   "unit": "in",
+   "required": false,
+   "default": -0.75
+  }
+ },
+ "data": {
+  "HOLD_OPEN": {
+   "85": [
+    9.5,
+    10.1875
+   ],
+   "90": [
+    8.75,
+    9.4375
+   ],
+   "95": [
+    8.125,
+    8.8125
+   ],
+   "100": [
+    7.5625,
+    8.25
+   ],
+   "105": [
+    7.0625,
+    7.75
+   ],
+   "110": [
+    6.625,
+    7.3125
+   ]
+  },
+  "HOLES": [
+   [
+    1.12,
+    0.32
+   ],
+   [
+    -1.12,
+    0.32
+   ],
+   [
+    1.94,
+    0.64
+   ],
+   [
+    -1.94,
+    0.64
+   ],
+   [
+    1.32,
+    1.22
+   ],
+   [
+    -1.32,
+    1.22
+   ]
+  ],
+  "L1": 10.1,
+  "L2": 12.2,
+  "main_w": 0.72,
+  "main_t": 0.2,
+  "main_boss": 0.52,
+  "elbow_cap": 0.63,
+  "fore_w": 1.1,
+  "fore_t": 0.4,
+  "fore_boss": 0.7
+ },
+ "derived": {
+  "ho": "int(hold_open)",
+  "A": "HOLD_OPEN[str(ho)][0]",
+  "B": "HOLD_OPEN[str(ho)][1]",
+  "x0": "B - (cover_L - cols) / 2",
+  "x1": "x0 + cover_L",
+  "zt": "-top_below",
+  "zb": "zt - cover_H",
+  "zg": "(zb + zt) / 2 + 0.25",
+  "S": "(x0 + spindle_from_end, 1.2)",
+  "F": "(A + 1.9375, 4.59)",
+  "E": "elbow(S, F, L1, L2, 1)",
+  "z_fore": "z_plate - fore_t",
+  "z_main": "z_fore - main_t",
+  "px": "F[0]",
+  "y_edge": "F[1] - 4.55",
+  "bracket": "[(px - 2.28125, y_edge), (px + 2.28125, y_edge), (px + 2.28125, y_edge + 1.0), (px + 0.9375, y_edge + 2.2)] + [(px + 0.9375 * cos(radians(180 * i / 16)), F[1] + 0.9375 * sin(radians(180 * i / 16))) for i in range(17)] + [(px - 0.9375, y_edge + 2.2), (px - 2.28125, y_edge + 1.0)]",
+  "bracket_holes": "HOLES",
+  "screws": "[(B, -top_row_below), (B + cols, -top_row_below), (B, -top_row_below - rows), (B + cols, -top_row_below - rows)]"
+ },
+ "materials": {
+  "cover": {
+   "finish": true,
+   "default": "EN"
+  },
+  "black": {
+   "name": "Black",
+   "color": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "rough": 0.5,
+   "metal": 0.2
+  },
+  "iron": {
+   "name": "Cast iron",
+   "color": [
+    0.25,
+    0.25,
+    0.26
+   ],
+   "rough": 0.7,
+   "metal": 0.6
+  },
+  "steel": {
+   "name": "Steel",
+   "color": [
+    0.6,
+    0.6,
+    0.62
+   ],
+   "rough": 0.4,
+   "metal": 1.0
+  }
+ },
+ "parts": [
+  {
+   "name": "Cover",
+   "component": "Cover (two-piece, parting line)",
+   "item": "1",
+   "explode": [
+    0,
+    2.5,
+    0
+   ],
+   "material": "cover",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "bevel",
+     "width": 0.12,
+     "segments": 3,
+     "angle": 40,
+     "shape": {
+      "op": "prism",
+      "outline": "rounded_rect(x0, x1, 0, cover_P, 0.35)",
+      "z": [
+       "zb + 0.55",
+       "zt"
+      ]
+     }
+    },
+    "with": [
+     {
+      "op": "box",
+      "bounds": [
+       "x0 - 0.1",
+       "x1 + 0.1",
+       "cover_P - 0.02",
+       "cover_P + 0.1",
+       "zg - 0.02",
+       "zg + 0.02"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cover Ledge",
+   "component": "Cover bottom ledge",
+   "item": "2",
+   "explode": [
+    0,
+    2.5,
+    -0.6
+   ],
+   "material": "cover",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "prism",
+     "outline": "rounded_rect(x0 + 0.1, x1 - 0.1, 0, cover_P - 0.12, 0.3)",
+     "z": [
+      "zb",
+      "zb + 0.55"
+     ]
+    },
+    "with": [
+     {
+      "op": "each",
+      "each": "[zb + 0.18, zb + 0.36]",
+      "as": "zz",
+      "shape": {
+       "op": "box",
+       "bounds": [
+        "x0",
+        "x1",
+        "cover_P - 0.17",
+        "cover_P",
+        "zz - 0.025",
+        "zz + 0.025"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "Closer Body",
+   "component": "Closer body (cast iron, internal)",
+   "item": "3",
+   "explode": [
+    0,
+    1.2,
+    0
+   ],
+   "material": "iron",
+   "internal": true,
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "x0 + 0.6",
+     "x1 - 0.6",
+     0.15,
+     "cover_P - 0.25",
+     "zb + 0.3",
+     "zt - 0.3"
+    ]
+   }
+  },
+  {
+   "name": "Mounting Screw {n}",
+   "each": "list(enumerate(screws))",
+   "as": [
+    "i",
+    "p"
+   ],
+   "let": {
+    "n": "i + 1"
+   },
+   "component": "Mounting screw",
+   "item": "4",
+   "explode": [
+    0,
+    1.0,
+    0
+   ],
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.16,
+    "z": [
+     0.0,
+     0.35
+    ],
+    "segments": 24,
+    "axis": "Y",
+    "center": [
+     "p[0]",
+     0,
+     "p[1]"
+    ]
+   }
+  },
+  {
+   "name": "Spindle",
+   "component": "Spindle (pinion shaft)",
+   "item": "5",
+   "explode": [
+    0,
+    0,
+    0.8
+   ],
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.3,
+    "z": [
+     "zt",
+     "z_main + main_t + 0.05"
+    ],
+    "segments": 32,
+    "axis": "Z",
+    "center": [
+     "S[0]",
+     "S[1]",
+     0
+    ]
+   }
+  },
+  {
+   "name": "Main Arm",
+   "component": "Main arm",
+   "item": "6",
+   "explode": [
+    0,
+    0,
+    1.4
+   ],
+   "moving": "main_arm",
+   "material": "black",
+   "shape": {
+    "op": "prism",
+    "outline": "strap_outline(L1, main_w, main_boss, elbow_cap)",
+    "z": [
+     "z_main",
+     "z_main + main_t"
+    ]
+   },
+   "location": [
+    "S[0]",
+    "S[1]",
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    "atan2(E[1] - S[1], E[0] - S[0])"
+   ]
+  },
+  {
+   "name": "Forearm",
+   "component": "Forearm",
+   "item": "7",
+   "explode": [
+    0,
+    0,
+    2.0
+   ],
+   "moving": "forearm",
+   "material": "black",
+   "shape": {
+    "op": "prism",
+    "outline": "strap_outline(L2, fore_w, elbow_cap, fore_boss)",
+    "z": [
+     "z_fore",
+     "z_fore + fore_t"
+    ]
+   },
+   "location": [
+    "E[0]",
+    "E[1]",
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    "atan2(F[1] - E[1], F[0] - E[0])"
+   ]
+  },
+  {
+   "name": "Foot Bracket",
+   "component": "CPS foot bracket (frame mounted)",
+   "item": "8",
+   "explode": [
+    0,
+    0,
+    2.6
+   ],
+   "moving": "frame",
+   "material": "black",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "prism",
+     "outline": "bracket",
+     "z": [
+      "z_plate",
+      "z_plate + 0.25"
+     ]
+    },
+    "with": [
+     {
+      "op": "each",
+      "each": "bracket_holes",
+      "as": [
+       "hx",
+       "hy"
+      ],
+      "shape": {
+       "op": "cylinder",
+       "r": 0.1,
+       "z": [
+        "z_plate - 0.1",
+        "z_plate + 0.4"
+       ],
+       "segments": 16,
+       "axis": "Z",
+       "center": [
+        "px + hx",
+        "y_edge + hy",
+        0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "Bracket Pivot",
+   "component": "Bracket pivot stud",
+   "item": "9",
+   "explode": [
+    0,
+    0,
+    2.6
+   ],
+   "moving": "frame",
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.25,
+    "z": [
+     "z_fore - 0.05",
+     "z_plate"
+    ],
+    "segments": 24,
+    "axis": "Z",
+    "center": [
+     "F[0]",
+     "F[1]",
+     0
+    ]
+   }
+  },
+  {
+   "name": "Cush Stop Holder",
+   "component": "Cush stop holder + bumper (placement estimated)",
+   "item": "10",
+   "explode": [
+    0,
+    0,
+    2.6
+   ],
+   "moving": "frame",
+   "material": "black",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "px - 0.5",
+     "px + 0.5",
+     "F[1] - 2.6",
+     "F[1] - 1.6",
+     "z_fore",
+     "z_plate"
+    ]
+   }
+  }
+ ],
+ "extra": {
+  "hold_open": "ho",
+  "coords": "\"origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up\"",
+  "linkage": "{'S': S, 'F': F, 'L1': L1, 'L2': L2, 'sign': 1, 'hold_open_deg': ho, 'A': A, 'B': B, 'main': 'Main Arm', 'fore': 'Forearm', 'frame_parts': ['Foot Bracket', 'Bracket Pivot', 'Cush Stop Holder']}"
+ },
+ "published": [
+  {
+   "label": "Cover length",
+   "value": "cover_L",
+   "tol": 0.03,
+   "measure": {
+    "kind": "size",
+    "node": "Cover",
+    "axis": "x"
+   }
+  },
+  {
+   "label": "Cover projection",
+   "value": "cover_P",
+   "tol": 0.03,
+   "measure": {
+    "kind": "size",
+    "node": "Cover",
+    "axis": "y"
+   }
+  },
+  {
+   "label": "Mounting pattern width",
+   "value": "cols",
+   "tol": 0.01,
+   "measure": {
+    "kind": "dist",
+    "a": "Mounting Screw 1",
+    "b": "Mounting Screw 2",
+    "axis": "x"
+   }
+  },
+  {
+   "label": "Mounting pattern height",
+   "value": "rows",
+   "tol": 0.01,
+   "measure": {
+    "kind": "dist",
+    "a": "Mounting Screw 1",
+    "b": "Mounting Screw 3",
+    "axis": "z"
+   }
+  }
+ ],
+ "reference_jobs": [
+  {
+   "family": "closer_351",
+   "part_number": "351 CPS EN",
+   "finish": "EN",
+   "hold_open": 105,
+   "name": "Sargent_351-CPS_Closer_NA_v01"
+  },
+  {
+   "family": "closer_351",
+   "part_number": "351 CPS BLK",
+   "finish": "BLK",
+   "hold_open": 90,
+   "name": "Sargent_351-CPS_Closer_NA_v01_h90"
+  }
+ ]
+}

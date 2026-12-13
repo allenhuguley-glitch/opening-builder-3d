@@ -1,0 +1,632 @@
+{
+ "family": "closer_281",
+ "version": 1,
+ "status": "active",
+ "converted_from": "blender/families/closer_281.py",
+ "description": "Sargent 281 Powerglide parallel-arm surface closer (P10, PS, CPS, CPSH arms). Same frame as closer_351. The arm linkage reuses the 351 heavy-duty parallel arm geometry (ASSUMPTION, listed in estimates).",
+ "source": "Sargent 281 catalog 90119 05/23; Sargent Closer Arms catalog (arm part numbers); 281 CPS/CPSH installation instructions (hold-open template)",
+ "estimates": [
+  "arm linkage lengths and bracket shape from the 351 heavy-duty parallel arm (same arm family)",
+  "cover top 5/8\" below top of door (from the 5\" minimum top rail)",
+  "spindle 3-1/4\" from the first hole",
+  "body-to-bracket offset 11/16\" as on the 351 template",
+  "cover corner radius",
+  "bumper placement"
+ ],
+ "params": {
+  "arm": {
+   "label": "Arm",
+   "unit": "code",
+   "required": false,
+   "default": "CPS",
+   "find": [
+    "P10",
+    "PS",
+    "CPS",
+    "CPSH"
+   ]
+  },
+  "hold_open": {
+   "label": "Hold-open angle",
+   "unit": "deg",
+   "required": false,
+   "default": null,
+   "find": [
+    "hold open",
+    "Dim A"
+   ]
+  },
+  "cover_L": {
+   "label": "Housing length",
+   "unit": "in",
+   "required": true,
+   "default": 11.8125,
+   "find": [
+    "11-13/16"
+   ]
+  },
+  "cover_H": {
+   "label": "Housing height",
+   "unit": "in",
+   "required": true,
+   "default": 4.375,
+   "find": [
+    "4-3/8"
+   ]
+  },
+  "cover_P": {
+   "label": "Projection",
+   "unit": "in",
+   "required": true,
+   "default": 2.1875,
+   "find": [
+    "2-3/16",
+    "projection"
+   ]
+  },
+  "top_below": {
+   "label": "Cover top below top of door",
+   "unit": "in",
+   "required": true,
+   "default": 0.625,
+   "find": [
+    "5\" minimum top rail"
+   ]
+  },
+  "cols": {
+   "label": "Hole pattern width",
+   "unit": "in",
+   "required": true,
+   "default": 10.375,
+   "find": [
+    "10-3/8"
+   ]
+  },
+  "rows": {
+   "label": "Hole pattern height",
+   "unit": "in",
+   "required": true,
+   "default": 1.0,
+   "find": [
+    "1\""
+   ]
+  },
+  "body_to_bracket": {
+   "label": "Body hole to bracket offset",
+   "unit": "in",
+   "required": false,
+   "default": 0.6875
+  },
+  "spindle_from_hole": {
+   "label": "Spindle from first hole",
+   "unit": "in",
+   "required": false,
+   "default": 3.25
+  },
+  "z_plate": {
+   "label": "Foot bracket plate (below top of door)",
+   "unit": "in",
+   "required": false,
+   "default": -0.5
+  }
+ },
+ "data": {
+  "HOLD_OPEN": {
+   "85": [
+    9.4375,
+    4.5625
+   ],
+   "90": [
+    8.75,
+    3.9375
+   ],
+   "95": [
+    8.125,
+    3.3125
+   ],
+   "100": [
+    7.5625,
+    2.6875
+   ],
+   "105": [
+    7.0625,
+    2.1875
+   ]
+  },
+  "ARM_PN": {
+   "P10": "63-3727",
+   "PS": "63-3837",
+   "CPS": "63-3830",
+   "CPSH": "63-3836"
+  },
+  "HOLES": [
+   [
+    1.12,
+    0.32
+   ],
+   [
+    -1.12,
+    0.32
+   ],
+   [
+    1.94,
+    0.64
+   ],
+   [
+    -1.94,
+    0.64
+   ],
+   [
+    1.32,
+    1.22
+   ],
+   [
+    -1.32,
+    1.22
+   ]
+  ],
+  "L1": 10.1,
+  "L2": 12.2,
+  "main_w": 0.72,
+  "main_t": 0.2,
+  "main_boss": 0.52,
+  "elbow_cap": 0.63,
+  "fore_w": 1.1,
+  "fore_t": 0.4,
+  "fore_boss": 0.7
+ },
+ "reject": [
+  {
+   "when": "arm not in ARM_PN",
+   "message": "'281 arm ' + arm + ' is not built yet (built: P10, PS, CPS, CPSH)'"
+  }
+ ],
+ "derived": {
+  "ho": "int(hold_open if hold_open is not None else (90 if arm == 'P10' else 105))",
+  "A": "HOLD_OPEN[str(ho)][0] if str(ho) in HOLD_OPEN else HOLD_OPEN['105'][0]",
+  "apn": "ARM_PN[arm]",
+  "hole_x": "A + body_to_bracket",
+  "x0": "hole_x - (cover_L - cols) / 2",
+  "x1": "x0 + cover_L",
+  "zt": "-top_below",
+  "zb": "zt - cover_H",
+  "zmid": "(zt + zb) / 2",
+  "S": "(hole_x + spindle_from_hole, 1.2)",
+  "F": "(A + 1.9375, 4.59)",
+  "E": "elbow(S, F, L1, L2, 1)",
+  "z_fore": "z_plate - fore_t",
+  "z_main": "z_fore - main_t",
+  "px": "F[0]",
+  "y_edge": "F[1] - 4.55",
+  "bracket": "[(px - 2.28125, y_edge), (px + 2.28125, y_edge), (px + 2.28125, y_edge + 1.0), (px + 0.9375, y_edge + 2.2)] + [(px + 0.9375 * cos(radians(180 * i / 16)), F[1] + 0.9375 * sin(radians(180 * i / 16))) for i in range(17)] + [(px - 0.9375, y_edge + 2.2), (px - 2.28125, y_edge + 1.0)]",
+  "bracket_holes": "HOLES",
+  "screws": "[(hole_x, zmid + rows / 2), (hole_x + cols, zmid + rows / 2), (hole_x, zmid - rows / 2), (hole_x + cols, zmid - rows / 2)]",
+  "frame_parts": "['Foot Bracket', 'Bracket Pivot'] + (['Bumper Holder'] if arm in ('CPS', 'CPSH') else [])"
+ },
+ "materials": {
+  "cover": {
+   "finish": true,
+   "default": "EN"
+  },
+  "black": {
+   "name": "Black",
+   "color": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "rough": 0.5,
+   "metal": 0.2
+  },
+  "iron": {
+   "name": "Cast iron",
+   "color": [
+    0.25,
+    0.25,
+    0.26
+   ],
+   "rough": 0.7,
+   "metal": 0.6
+  },
+  "steel": {
+   "name": "Steel",
+   "color": [
+    0.6,
+    0.6,
+    0.62
+   ],
+   "rough": 0.4,
+   "metal": 1.0
+  }
+ },
+ "parts": [
+  {
+   "name": "Cover",
+   "component": "Cover (281 plastic cover)",
+   "item": "1",
+   "explode": [
+    0,
+    2.5,
+    0
+   ],
+   "material": "cover",
+   "shape": {
+    "op": "bevel",
+    "width": 0.18,
+    "segments": 3,
+    "angle": 40,
+    "shape": {
+     "op": "prism",
+     "outline": "rounded_rect(x0, x1, 0, cover_P, 0.3)",
+     "z": [
+      "zb",
+      "zt"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Closer Body",
+   "component": "Closer body CB-281 (cast iron, internal)",
+   "item": "2",
+   "explode": [
+    0,
+    1.2,
+    0
+   ],
+   "material": "iron",
+   "internal": true,
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "x0 + 0.35",
+     "x1 - 0.35",
+     0.12,
+     "cover_P - 0.2",
+     "zb + 0.25",
+     "zt - 0.25"
+    ]
+   }
+  },
+  {
+   "name": "Piston",
+   "component": "Piston 1-1/2\" dia (internal)",
+   "item": "3",
+   "explode": [
+    0,
+    1.2,
+    -1.0
+   ],
+   "material": "steel",
+   "internal": true,
+   "shape": {
+    "op": "cylinder",
+    "r": 0.75,
+    "z": [
+     "x0 + 1.0",
+     "x1 - 1.0"
+    ],
+    "segments": 32,
+    "axis": "X",
+    "center": [
+     0,
+     1.05,
+     "zmid"
+    ]
+   }
+  },
+  {
+   "name": "Mounting Screw {n}",
+   "each": "list(enumerate(screws))",
+   "as": [
+    "i",
+    "p"
+   ],
+   "let": {
+    "n": "i + 1"
+   },
+   "component": "Mounting screw (screw pack 63-3481)",
+   "item": "4",
+   "explode": [
+    0,
+    1.0,
+    0
+   ],
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.16,
+    "z": [
+     0.0,
+     0.35
+    ],
+    "segments": 24,
+    "axis": "Y",
+    "center": [
+     "p[0]",
+     0,
+     "p[1]"
+    ]
+   }
+  },
+  {
+   "name": "Spindle",
+   "component": "Spindle, 7/16\" square end",
+   "item": "5",
+   "explode": [
+    0,
+    0,
+    0.8
+   ],
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.3,
+    "z": [
+     "zt",
+     "z_main + main_t + 0.05"
+    ],
+    "segments": 32,
+    "axis": "Z",
+    "center": [
+     "S[0]",
+     "S[1]",
+     0
+    ]
+   }
+  },
+  {
+   "name": "Main Arm",
+   "component": "Main arm 63-0641",
+   "item": "6",
+   "explode": [
+    0,
+    0,
+    1.4
+   ],
+   "moving": "main_arm",
+   "material": "black",
+   "shape": {
+    "op": "prism",
+    "outline": "strap_outline(L1, main_w, main_boss, elbow_cap)",
+    "z": [
+     "z_main",
+     "z_main + main_t"
+    ]
+   },
+   "location": [
+    "S[0]",
+    "S[1]",
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    "atan2(E[1] - S[1], E[0] - S[0])"
+   ]
+  },
+  {
+   "name": "Forearm",
+   "component": "Forearm (arm and bracket assembly {apn})",
+   "item": "7",
+   "explode": [
+    0,
+    0,
+    2.0
+   ],
+   "moving": "forearm",
+   "material": "black",
+   "shape": {
+    "op": "prism",
+    "outline": "strap_outline(L2, fore_w, elbow_cap, fore_boss)",
+    "z": [
+     "z_fore",
+     "z_fore + fore_t"
+    ]
+   },
+   "location": [
+    "E[0]",
+    "E[1]",
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    "atan2(F[1] - E[1], F[0] - E[0])"
+   ]
+  },
+  {
+   "name": "Foot Bracket",
+   "component": "Foot bracket (in {apn}, frame mounted)",
+   "item": "8",
+   "explode": [
+    0,
+    0,
+    2.6
+   ],
+   "moving": "frame",
+   "material": "black",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "prism",
+     "outline": "bracket",
+     "z": [
+      "z_plate",
+      "z_plate + 0.25"
+     ]
+    },
+    "with": [
+     {
+      "op": "each",
+      "each": "bracket_holes",
+      "as": [
+       "hx",
+       "hy"
+      ],
+      "shape": {
+       "op": "cylinder",
+       "r": 0.1,
+       "z": [
+        "z_plate - 0.1",
+        "z_plate + 0.4"
+       ],
+       "segments": 16,
+       "axis": "Z",
+       "center": [
+        "px + hx",
+        "y_edge + hy",
+        0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "Bracket Pivot",
+   "component": "Bracket pivot stud",
+   "item": "9",
+   "explode": [
+    0,
+    0,
+    2.6
+   ],
+   "moving": "frame",
+   "material": "steel",
+   "shape": {
+    "op": "cylinder",
+    "r": 0.25,
+    "z": [
+     "z_fore - 0.05",
+     "z_plate"
+    ],
+    "segments": 24,
+    "axis": "Z",
+    "center": [
+     "F[0]",
+     "F[1]",
+     0
+    ]
+   }
+  },
+  {
+   "name": "Bumper Holder",
+   "component": "Bumper holder 63-0516 + bumper 63-3493 (placement estimated)",
+   "item": "10",
+   "explode": [
+    0,
+    0,
+    2.6
+   ],
+   "moving": "frame",
+   "material": "black",
+   "if": "arm in ('CPS', 'CPSH')",
+   "shape": {
+    "op": "box",
+    "bounds": [
+     "px - 0.5",
+     "px + 0.5",
+     "F[1] - 2.6",
+     "F[1] - 1.6",
+     "z_fore",
+     "z_plate"
+    ]
+   }
+  }
+ ],
+ "extra": {
+  "hold_open": "ho",
+  "arm": "arm",
+  "coords": "\"origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up\"",
+  "linkage": "{'S': S, 'F': F, 'L1': L1, 'L2': L2, 'sign': 1, 'hold_open_deg': ho, 'A': A, 'B': hole_x, 'main': 'Main Arm', 'fore': 'Forearm', 'frame_parts': frame_parts}"
+ },
+ "published": [
+  {
+   "label": "Housing length (catalog 11-13/16)",
+   "value": "cover_L",
+   "tol": 0.03,
+   "measure": {
+    "kind": "size",
+    "node": "Cover",
+    "axis": "x"
+   }
+  },
+  {
+   "label": "Housing height (catalog 4-3/8)",
+   "value": "cover_H",
+   "tol": 0.03,
+   "measure": {
+    "kind": "size",
+    "node": "Cover",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Projection (catalog 2-3/16)",
+   "value": "cover_P",
+   "tol": 0.03,
+   "measure": {
+    "kind": "size",
+    "node": "Cover",
+    "axis": "y"
+   }
+  },
+  {
+   "label": "Hole pattern width (10-3/8)",
+   "value": "cols",
+   "tol": 0.01,
+   "measure": {
+    "kind": "dist",
+    "a": "Mounting Screw 1",
+    "b": "Mounting Screw 2",
+    "axis": "x"
+   }
+  },
+  {
+   "label": "Hole pattern height (1)",
+   "value": "rows",
+   "tol": 0.01,
+   "measure": {
+    "kind": "dist",
+    "a": "Mounting Screw 1",
+    "b": "Mounting Screw 3",
+    "axis": "z"
+   }
+  }
+ ],
+ "reference_jobs": [
+  {
+   "family": "closer_281",
+   "arm": "CPS",
+   "hold_open": 105,
+   "part_number": "281 CPS EN",
+   "finish": "EN",
+   "name": "Sargent_281-CPS_Closer_NA_v01"
+  },
+  {
+   "family": "closer_281",
+   "arm": "P10",
+   "hold_open": 90,
+   "part_number": "281 P10 EN",
+   "finish": "BLK",
+   "name": "Sargent_281-P10_Closer_NA_v01"
+  },
+  {
+   "family": "closer_281",
+   "arm": "PS",
+   "hold_open": 100,
+   "part_number": "281 PS EN",
+   "finish": "EN",
+   "name": "Sargent_281-PS_Closer_NA_v01"
+  },
+  {
+   "family": "closer_281",
+   "arm": "CPSH",
+   "hold_open": 85,
+   "part_number": "281 CPSH EN",
+   "finish": "BRZ",
+   "name": "Sargent_281-CPSH_Closer_NA_v01"
+  }
+ ]
+}
