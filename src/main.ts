@@ -18,6 +18,7 @@ import { FUNCTIONS_8200 } from './parts/lock_sargent_8200';
 import { PREBUILT, loadModel, explode, components, applyMotion, poseCloser, findBlender, blenderPath, setBlenderPath, type LoadedModel } from './models/library';
 import type { ModelSet } from './assembly/opening';
 import { validateModel } from './validate/model';
+import { RULES as PACK_RULES, buildPack, scheduleLines } from './export/obpack';
 import { SERIES, modelFor, type CatalogItem } from './catalog/series';
 import { search, addImported, importedItems, clearImported, seedItems } from './catalog/store';
 import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
@@ -225,6 +226,9 @@ function sideAssembly(s: HTMLElement) {
     h('button', { onclick: () => asm && exportGLB(asm.root, spec.name.replace(/\W+/g, '_')) }, 'Export opening .glb'),
     h('button', { onclick: () => download(`${spec.name.replace(/\W+/g, '_')}.opening.json`, JSON.stringify(spec, null, 2), 'application/json') }, 'Save opening'),
     h('button', { onclick: async () => { const f = await pickFile('.json'); if (f) { spec = JSON.parse(await f.text()); renderSide(); rebuild(); } } }, 'Open opening')));
+  s.append(h('h3', {}, 'Opening Builder'));
+  s.append(h('div', { class: 'muted' }, 'Pick the project or Comsense schedule (.json). Every hardware line that one of these models really is gets mapped; the file it saves (.hwpack) opens in the Opening Builder Hardware tab with File > Open asset pack.'));
+  s.append(h('div', { class: 'btns' }, h('button', { onclick: exportObPack }, 'Export for Opening Builder')));
   s.append(h('h3', {}, 'Installation rules used'));
   const t = h('table'); for (const [k, r] of Object.entries(RULES)) t.append(h('tr', {}, h('td', {}, k), h('td', {}, fmtIn(r.v)), h('td', { class: 'muted' }, r.src)));
   s.append(t);
@@ -652,3 +656,18 @@ tab = 'Catalog'; renderTabs(); renderSide();
 loadSeedModels().then(() => rebuild()).catch((e) => { console.error(e); rebuild(); });
 void 0;
 void inch;
+
+/** Export for Opening Builder: schedule .json -> gzip asset pack (src/export/obpack.ts) */
+async function exportObPack() {
+  const f = await pickFile('.json'); if (!f) return;
+  try {
+    const sched = JSON.parse(await f.text()), D = sched.Project ?? sched;
+    const project = String(sched.name || [D.ProjectCode, D.Description].filter(Boolean).join(' ') || f.name.replace(/\.json$/i, ''));
+    const models: Record<string, LoadedModel> = {};
+    for (const r of PACK_RULES) if (!models[r.model] && PREBUILT[r.model]) models[r.model] = await loadModel(r.model);
+    const lines = scheduleLines(sched), { pack } = buildPack({ project, models, schedule: lines });
+    const gz = await new Response(new Blob([JSON.stringify(pack)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    download(`${project.replace(/[^\w.-]+/g, '_')}.hwpack`, gz, 'application/gzip');
+    alert(`${lines.length} hardware lines read, ${Object.keys(pack.lines).length} mapped to a model, ${pack.unmapped.length} kept on the built-in shape (other size).`);
+  } catch (e) { alert('Export for Opening Builder failed: ' + (e as Error).message); }
+}
