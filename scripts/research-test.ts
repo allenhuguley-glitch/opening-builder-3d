@@ -89,3 +89,57 @@ ok(hinge.accept!(BUILTIN[0], it45), '4-1/2 template accepted for 4-1/2');
 ok(hinge.accept!(tpl('TA2714 4" template 1254040'), it), '4" template accepted for 4 x 4');
 console.log(`research (size check): ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);
+
+// ---- Master Document Index records (v0.21): most records have no url; the page builds the link from brand + id.
+{
+  const { readIndexFile } = await import('../src/research/docindex');
+  const { draftFamily, baseFamilyFor, noBaseReason } = await import('../src/research/draftfamily');
+  const { seriesTerms } = await import('../src/research/pipeline');
+  const { SERIES, enumerate } = await import('../src/catalog/series');
+  // a cut-down copy of the index's layout (made-up ids)
+  const mdi = `<script>var DOCS = [{"i": "111", "k": "Template", "t": "T81166 - 45H and 47H mortise locks dimensional template", "n": "", "b": "BST", "dn": "T81166"},
+{"i": "112", "k": "Template", "t": "G12 T81623 - 45HZ electronic mortise locks template", "n": "", "b": "BST", "dn": "T81623"},
+{"i": "113", "k": "Manual", "t": "T81602 - 40H series service manual", "n": "", "b": "BST", "dn": "T81602"},
+{"i": "1014667", "k": "Parts Manual", "t": "8200 Series Mortise Lock Parts Manual", "n": "", "b": "SAR"},
+{"i": "PH-1", "k": "Catalog", "t": "Precision 2000 Catalog", "n": "", "b": "PRC", "url": "https://www.bestaccess.com/x/PH-1.pdf"}];
+var BASES = {CR:"https://www.corbinrusswin.com/en/view-pdf?id=AADSS", SAR:"https://www.sargentlock.com/en/view-pdf?id=AADSS"};
+var BRANDNAME = {CR:"Corbin Russwin", SAR:"SARGENT", PRC:"Precision", BST:"BEST"};
+var LOCAL = {"PRC|PH-1": "_MDI%20Local%20Copies/Precision/PH-1%20Catalog.pdf"};</script>`;
+  const docs = readIndexFile(mdi, '/Users/me/Dropbox/Claude Master/Master Document Index.html');
+  ok(docs.length === 5, 'MDI: 5 records read, got ' + docs.length);
+  const t81166 = docs.find((d) => d.title.startsWith('T81166'));
+  ok(t81166?.mfr === 'Best' && t81166.kind === 'template' && t81166.url === 'https://dhwsupport.dormakaba.com/hc/article_attachments/111', 'MDI: Best template link built from the id: ' + JSON.stringify(t81166));
+  ok(docs.find((d) => d.mfr === 'Sargent')?.url === 'https://www.sargentlock.com/en/view-pdf?id=AADSS1014667', 'MDI: Sargent link from BASES');
+  ok(docs.find((d) => d.mfr === 'Precision')?.local === '/Users/me/Dropbox/Claude Master/_MDI Local Copies/Precision/PH-1 Catalog.pdf', 'MDI: local copy resolved next to the index');
+  const best45 = enumerate(SERIES.find((s) => s.id === 'Best_45H')!).find((x) => x.options.function === 'N')!;
+  const terms = seriesTerms(best45);
+  ok(terms.join() === '45H,40H,mortise', 'series terms 45H, 40H, mortise: ' + terms);
+  const found = rank(docs, 'Best', terms, ['parts', 'template', 'install', 'cutsheet', 'catalog']);
+  ok(found[0]?.title.startsWith('T81166') || found[0]?.title.startsWith('T81602'), 'Best 45H: its template / 40H service manual first: ' + found.map((d) => d.title).join(' | '));
+  ok(found.findIndex((d) => d.title.includes('45HZ')) > found.findIndex((d) => d.title.startsWith('T81166')), '45HZ (another product) ranks below 45H');
+  ok(!found.some((d) => d.mfr === 'Sargent'), 'no other maker');
+
+  // ---- no family builds Best 45H: Generate drafts one (shapes from lock_ml2000, values from the documents)
+  ok(baseFamilyFor(best45) === 'lock_ml2000', 'mortise lock starts from lock_ml2000');
+  const pages = [{ doc: t81166!, pages: [{ n: 1, lines: ['TEST TEXT (not the real template):', 'Backset 2-3/4"', 'Armored front height 8"', 'Armored front width 1-1/4"'] }] }];
+  const dr = draftFamily(best45, pages)!;
+  ok(dr.family === 'best_45h' && dr.base === 'lock_ml2000', 'draft family id best_45h from lock_ml2000');
+  const bs = dr.vals.find((v) => v.key === 'backset');
+  ok(bs?.from === 'document' && bs.value === 2.75 && /template p\.1/.test(bs.where ?? ''), 'backset read from the template with page: ' + JSON.stringify(bs));
+  ok(dr.vals.find((v) => v.key === 'front_h')?.value === 8 && dr.vals.find((v) => v.key === 'front_w')?.value === 1.25, 'front height/width read');
+  ok(dr.vals.filter((v) => v.from === 'metered').every((v) => /lock_ml2000/.test(v.where ?? '')), 'every unread value says where it came from');
+  ok(dr.codes.function === 'ML2010', 'Best N Passage drawn as ML2010 Passage or Closet: ' + dr.codes.function);
+  ok(!JSON.stringify(dr.definition.tag_rules).match(/"part_number":"\d/) && (dr.definition.manual_items as unknown[]).length === 0, 'Corbin Russwin part numbers removed');
+  ok(dr.job.family === 'best_45h' && !!dr.job.definition && dr.job.part_number === best45.pn, 'draft job carries the draft definition');
+  ok(/^Best_45H-N_LockBody_RH_v01$/.test(dr.job.name), 'file name MFR_Series-Product_Part_Hand_v01: ' + dr.job.name);
+  const fb = enumerate(SERIES.find((s) => s.category === 'Flush bolts')!)[0];
+  ok(baseFamilyFor(fb) === null && /No family of this kind/.test(noBaseReason(fb)), 'flush bolt: no family to start from, said plainly');
+  const { checkDefinition, saveFamily } = await import('../src/family/editor');
+  const notes = checkDefinition(dr.job.definition as any).filter((n) => n.level === 'FAIL');
+  ok(!notes.length, 'draft passes the family editor checks: ' + JSON.stringify(notes));
+  const v = saveFamily({ ...(dr.job.definition as any), status: 'active' }, 'approved in test');
+  ok(v.new_family === true && v.version === 1, 'approving saves best_45h as a new family, version 1');
+  (await import('node:fs')).writeFileSync('/tmp/obm-draft-job.json', JSON.stringify(dr.job));   // built in Blender by CI (check_family_job.py)
+  console.log(`research (MDI + draft family): ${pass} pass, ${fail} fail`);
+  if (fail) process.exit(1);
+}

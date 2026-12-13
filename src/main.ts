@@ -24,17 +24,18 @@ import { search, addImported, importedItems, clearImported, seedItems } from './
 import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
 import type { ModelJob } from './models/types';
 import { buildFresh, clearModelCache } from './models/library';
-import { allProposals, approve, reject, rollback, history, versionedFamilies, propose } from './models/definitions';
+import { allProposals, approve, reject, rollback, history, versionedFamilies, propose, type Definition } from './models/definitions';
 import { allEdits, editJob, isVerified, recordEdit } from './models/edits';
 import { offlineCheck, buildRequest, pickRoute, sendClaudeCode, sendDropbox, readDropboxResult, storeFix, allFixes, approveFix, rejectFix, fixedJob, waitingChecks, setWaiting, type Fix, type Finding } from './check/check';
 import { apiKey, setApiKey, askClaudeApi } from './check/claude-api';
 import { Animator, actionsFor, CLOSER } from './models/animate';
-import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, type Research, type Step } from './research/pipeline';
+import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, notBuilt, type Research, type Step } from './research/pipeline';
 import { recipeFor, statusOf } from './research/recipes';
+import { baseFamilyFor, noBaseReason, draftJob, familyFree } from './research/draftfamily';
 import { resultFor, saveResult } from './research/results';
 import { openSearchInBrowser } from './research/search';
 import { familyEditor } from './family/panel';
-import { familyBuilds } from './family/editor';
+import { familyBuilds, recordBuild, saveFamily } from './family/editor';
 import { syncNow, startAutoSync, onSync, lastSync, conflicts, dismissConflict } from './sync/library';
 import { nums } from './research/read';
 const parseIn = (t: string) => nums(t)[0]?.v ?? NaN;
@@ -484,7 +485,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.20.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.21.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -882,7 +883,9 @@ function catalogDetail(it: CatalogItem) {
         h('button', { onclick: () => startResearch(it) }, 'Find documents again')));
   } else {
     if (!(rs && rs.pn === it.pn)) d.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs?.busy, onclick: () => startResearch(it) }, 'Generate 3D model'),
-      h('span', { class: 'muted' }, recipeFor(it) ? 'finds the documents, reads the dimensions, then builds in Blender' : `finds and saves the documents. Not buildable yet: ${typeof j === 'string' ? j : 'no Blender script for ' + it.category.toLowerCase()}`)));
+      h('span', { class: 'muted' }, recipeFor(it) ? 'finds the documents, reads the dimensions, then builds in Blender'
+        : baseFamilyFor(it) ? `finds the documents (your Master Document Index first), drafts a new family from them (shapes from ${baseFamilyFor(it)}), then builds a preview in Blender for your approval`
+        : `finds and saves the documents. ${noBaseReason(it)}`)));
   }
   if (rs && rs.pn === it.pn) d.append(researchPanel(it));
   return d;
@@ -912,7 +915,10 @@ function researchPanel(it: CatalogItem) {
   p.append(h('div', { class: 'btns' },
     h('button', { onclick: async () => { const f = await pickFile('.pdf,.html,.htm'); if (!f) return; addHandedDoc(it, f.name, await f.arrayBuffer()); startResearch(it); } }, 'Add a document'),
     h('button', { onclick: () => openSearchInBrowser(q) }, 'Search in browser')));
-  if (!r.recipe) { p.append(h('div', { class: 'INFO' }, `The documents are saved in the program's library. The Blender script for ${it.category.toLowerCase()} is not written yet, so no model is built for this part.`)); return p; }
+  if (!r.recipe && !r.draft) { p.append(h('div', { class: 'WARN' }, notBuilt(it))); return p; }
+  if (r.draft) p.append(h('h3', {}, `New family drafted: ${r.draft.family}`), h('div', { class: 'muted' },
+    `No family built ${it.manufacturer} ${it.series} yet, so Generate drafted one: the parts and shape operations of ${r.draft.base} (the same kind of product), with every dimension it could read from the ${it.manufacturer} documents. Part numbers from ${r.draft.base} were removed; the ${it.manufacturer} parts manual has to give them. Nothing is saved until you approve it.`),
+    ...r.draft.codeNotes.map((n) => h('div', { class: 'WARN', style: 'font-size:12px' }, 'Drawn as: ' + n)));
   p.append(h('h3', {}, 'Dimensions'), h('div', { class: 'muted' }, 'Green came from a document or the part number. Orange is a metered estimate, scaled from the nearest documented part of the same family (the reference and ratio are shown). Red is empty: no document gives it and no documented part can be scaled, so type it from a document. A model is Verified only when every required value comes from a document.'));
   const t = h('div', {});
   for (const v of r.vals) {
@@ -932,6 +938,31 @@ function researchPanel(it: CatalogItem) {
   const out = h('div', {});
   const empty = r.vals.filter((v) => v.required && v.value === null);
   if (empty.length) p.append(h('div', { class: 'FAIL' }, `Cannot build yet: ${empty.map((v) => v.label).join(', ')} ${empty.length === 1 ? 'has' : 'have'} no document value and no documented part to scale from.`));
+  if (r.draft) {
+    const dr = r.draft;
+    p.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs!.busy || empty.length > 0, onclick: async (e: Event) => {
+      const b = e.target as HTMLButtonElement; b.disabled = true; b.textContent = 'Blender is building…';
+      try {
+        const job = draftJob(dr, it);
+        const m = await buildFresh(job); generated[job.name] = m;
+        const checks = validateModel(m);
+        lastResults = checks; showModel(m);
+        out.className = 'INFO'; out.textContent = `Preview built (${checks.filter((x) => x.status === 'PASS').length} checks pass, ${checks.filter((x) => x.status === 'FAIL').length} fail). Draft family, not approved: approve it below to keep it.`;
+        b.disabled = false; b.textContent = 'Build preview again';
+      } catch (er) { out.className = 'FAIL'; out.textContent = String(er); b.disabled = false; b.textContent = 'Build preview in Blender'; }
+    } }, 'Build preview in Blender'),
+    h('button', { disabled: !familyFree(dr.family), onclick: () => {
+      try {
+        const def = (draftJob(dr, it).definition ?? dr.definition) as Definition;
+        def.status = 'active';
+        saveFamily(def, `New family drafted by Generate from ${it.manufacturer} documents (shapes from ${dr.base}); approved`);
+        recordBuild(draftJob(dr, it));
+        say(`${dr.family} saved as a new family (version 1). Edit it any time in Script > Part families.`, 8000); rs = null; renderSide();
+      } catch (er) { say(String(er), 8000); }
+    } }, familyFree(dr.family) ? 'Approve: save as a new family' : `${dr.family} already exists`),
+    h('button', { onclick: () => { localStorage.setItem('obm.family.draft', JSON.stringify(draftJob(dr, it).definition)); tab = 'Script'; renderTabs(); renderSide(); } }, 'Open in Part families'), out));
+    return p;
+  }
   p.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs!.busy || empty.length > 0, onclick: async (e: Event) => {
     const b = e.target as HTMLButtonElement; b.disabled = true; b.textContent = 'Blender is building…';
     try {

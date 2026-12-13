@@ -1,10 +1,11 @@
 import { meterMissing } from './meter';
 import { modelFor, type CatalogItem } from '../catalog/series';
 import { fetchDoc, isDesktop } from '../io/docs';
-import { BUILTIN, addToIndex, fromLocal, loadIndex, rank, type DocRef } from './docindex';
+import { BUILTIN, INDEX_READER_VERSION, addToIndex, countFor, fromLocal, loadIndex, rank, type DocRef } from './docindex';
 import { readHtml, readPdf, type Page } from './read';
 import { recipeFor, type Recipe, type Val } from './recipes';
 import { filterHits, webSearch } from './search';
+import { draftFamily, noBaseReason, type Draft } from './draftfamily';
 
 /**
  * "Generate 3D model" for a part that has no model yet:
@@ -12,7 +13,9 @@ import { filterHits, webSearch } from './search';
  * Steps 1-3 are here; the UI shows step 4 and runs 5-7 (it owns the viewer).
  */
 export interface Step { name: string; state: 'wait' | 'run' | 'ok' | 'warn' | 'fail'; note?: string }
-export interface Research { item: CatalogItem; recipe: Recipe | null; docs: DocRef[]; read: { doc: DocRef; pages: number; error?: string }[]; vals: Val[]; log: string[] }
+export interface Research { item: CatalogItem; recipe: Recipe | null; docs: DocRef[]; read: { doc: DocRef; pages: number; error?: string }[]; vals: Val[]; log: string[];
+  /** No family builds this product: the new family Generate drafted from the documents (shown for approval). */
+  draft?: Draft | null }
 
 // ---- user settings: their Master Document Index file and saved-copies folder (desktop)
 export const settings = {
@@ -46,12 +49,13 @@ export async function autoFindDocuments(force = false): Promise<{ found: string[
 export async function refreshSources(): Promise<string> {
   if (!isDesktop()) return 'In the browser version, add documents with "Add a document" instead.';
   const notes: string[] = [];
-  const { parseIndex } = await import('./docindex');
+  const { readIndexFile, INDEX_READER_VERSION } = await import('./docindex');
   if (settings.indexFile) {
     const buf = await invoke<ArrayBuffer>('read_doc', { path: settings.indexFile });
-    const refs = parseIndex(new TextDecoder().decode(buf));
+    const refs = readIndexFile(new TextDecoder().decode(buf), settings.indexFile);
     await addToIndex(refs, 'your index');
-    notes.push(`${refs.length.toLocaleString()} links from your index`);
+    localStorage.setItem('obm.mdi.read', `${INDEX_READER_VERSION}|${settings.indexFile}`);
+    notes.push(`${refs.length.toLocaleString()} documents from your index`);
   }
   if (settings.localFolder) {
     const files = await invoke<{ path: string; name: string }[]>('scan_pdfs', { dir: settings.localFolder });
@@ -70,7 +74,10 @@ export function addHandedDoc(item: CatalogItem, name: string, buf: ArrayBuffer) 
 
 async function bytesOf(d: DocRef): Promise<ArrayBuffer> {
   const h = handed.find((x) => x.doc.url === d.url); if (h) return h.buf;
-  if (d.local) return invoke<ArrayBuffer>('read_doc', { path: d.local });
+  if (d.local) {
+    try { return await invoke<ArrayBuffer>('read_doc', { path: d.local }); }
+    catch (e) { if (!/^https?:/.test(d.url)) throw e; }   // the index's local copy is on another computer: download it
+  }
   if (!isDesktop()) throw new Error('the browser version cannot download; use Add a document');
   const saved = await fetchDoc(d.mfr || 'Other', d.title.slice(0, 70), d.url);
   const fs = await import('@tauri-apps/plugin-fs');
@@ -97,15 +104,21 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
   if (isDesktop() && !settings.indexFile) {
     try { const a = await autoFindDocuments(); if (a.found.length) log.push(`Found in your Dropbox: ${a.found.join(', ')}`); } catch (e) { log.push(`Dropbox search failed: ${e}`); }
   }
+  // the index is read again when it was read by an older reader (v0.21 reads the records the page builds its links from)
+  if (isDesktop() && settings.indexFile && localStorage.getItem('obm.mdi.read') !== `${INDEX_READER_VERSION}|${settings.indexFile}`) {
+    try { log.push(`Master Document Index read again: ${await refreshSources()}`); } catch (e) { log.push(`Reading your Master Document Index failed: ${e}`); }
+  }
   if (!settings.indexFile) mdiNote = isDesktop()
     ? ' · Master Document Index NOT SET and not found in Dropbox/Claude Master. Set it under Manufacturers > Where to find documents'
     : ' · the browser version cannot read your Master Document Index; use the desktop app';
-  const terms = recipe?.terms(item) ?? [item.series || item.pn.split(' ')[0]];
+  const terms = recipe?.terms(item) ?? seriesTerms(item);
   const kinds = recipe?.kinds ?? ['parts', 'template', 'install', 'cutsheet', 'catalog'];
   const pool = [...BUILTIN, ...(await loadIndex()), ...handed.filter((x) => x.doc.mfr === item.manufacturer).map((x) => x.doc)];
   let docs = rank(pool, item.manufacturer, terms, kinds).filter((d) => !recipe?.accept || recipe.accept(d, item));
   handed.forEach((x) => { if (!docs.some((d) => d.url === x.doc.url)) docs.unshift(x.doc); });
-  steps[0].state = docs.length ? 'ok' : 'warn'; steps[0].note = `${docs.length} found` + mdiNote;
+  steps[0].state = docs.length ? 'ok' : 'warn';
+  const inIndex = countFor(pool, item.manufacturer);
+  steps[0].note = `${docs.length} found` + (docs.length ? '' : ` (your index has ${inIndex.toLocaleString()} ${item.manufacturer} documents; none name ${terms[0]})`) + mdiNote;
   steps[1].state = 'run'; tick();
 
   const haveTemplate = docs.some((d) => d.kind === kinds[0]);
@@ -125,31 +138,46 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
 
   const vals = recipe?.start(item) ?? [];
   const read: Research['read'] = [];
+  const texts: { doc: DocRef; pages: Page[] }[] = [];
   for (const d of docs) {
     try {
       const pages = await pagesOf(await bytesOf(d));
-      read.push({ doc: d, pages: pages.length });
+      read.push({ doc: d, pages: pages.length }); texts.push({ doc: d, pages });
       recipe?.read(vals, pages, d, item);
-      if (!recipe) log.push(`${d.title}: ${pages.length} pages saved for the ${item.category.toLowerCase()} script`);
     } catch (e) { read.push({ doc: d, pages: 0, error: String(e) }); }
   }
   steps[2].state = read.some((r) => r.pages) ? 'ok' : 'warn';
   steps[2].note = `${read.filter((r) => r.pages).length} of ${read.length} read`;
   steps[3].state = 'run'; tick();
   recipe?.finish(vals, item);
+  // no family builds this product: draft one from the documents (the family of the same kind gives the shapes)
+  const draft = recipe ? null : draftFamily(item, texts);
+  if (draft) vals.push(...draft.vals);
   if (recipe) meterMissing(recipe.family, vals);        // any value still empty: metered from a documented part, or left empty
   const missing = vals.filter((v) => v.required && v.value === null);
   const metered = vals.filter((v) => v.from === 'metered');
-  steps[3].state = !recipe ? 'warn' : missing.length || metered.length ? 'warn' : 'ok';
-  steps[3].note = !recipe ? notBuilt(item) : missing.length ? `${missing.length} value(s) have no document and no documented part to scale from: enter them to build` : metered.length ? `${metered.length} value(s) metered from a documented part (not Verified)` : 'all found';
+  steps[3].state = !recipe ? (draft ? 'warn' : 'fail') : missing.length || metered.length ? 'warn' : 'ok';
+  steps[3].note = !recipe ? (draft ? `new family ${draft.family} drafted from ${draft.base}: ${draft.vals.filter((v) => v.from === 'document').length} of ${draft.vals.length} dimensions read from ${item.manufacturer} documents, the rest estimates (shown below)` : notBuilt(item)) : missing.length ? `${missing.length} value(s) have no document and no documented part to scale from: enter them to build` : metered.length ? `${metered.length} value(s) metered from a documented part (not Verified)` : 'all found';
   tick();
-  return { item, recipe, docs, read, vals, log };
+  return { item, recipe, docs, read, vals, log, draft };
+}
+
+/** Words a series' documents use: the series ("45H"), its family ("40H series" covers 45H and 47H), and the
+ *  kind of product ("mortise"). */
+export function seriesTerms(item: CatalogItem): string[] {
+  const s = item.series || item.pn.split(' ')[0];
+  const t = [s];
+  const fam = /^(\d)\d([A-Z]+)$/.exec(s);
+  if (fam) t.push(`${fam[1]}0${fam[2]}`);
+  const kind = /mortise|cylindrical|exit|closer|hinge|threshold|pivot|strike|stop|holder|pull|plate/i.exec(item.description)?.[0];
+  if (kind) t.push(kind.toLowerCase());
+  return t;
 }
 
 /** Why this exact part number cannot be built yet: the series' own reason (e.g. which lock functions the
  *  Blender script covers so far), or that the category has no document reader yet. */
 export function notBuilt(item: CatalogItem): string {
   const j = modelFor(item);
-  if (typeof j === 'string' && j !== 'No 3D builder for this series yet.') return j + ' The documents found are saved for that work.';
-  return `no Blender script for ${item.category.toLowerCase()} yet; the documents found are saved for that work`;
+  if (typeof j === 'string' && j !== 'No 3D builder for this series yet.' && !/has no family yet/.test(j)) return j + ' The documents found are saved for that work.';
+  return noBaseReason(item);
 }

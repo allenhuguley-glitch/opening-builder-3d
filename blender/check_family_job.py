@@ -15,7 +15,8 @@ for c in m.get("published", []):
     if ms.get("kind") != "size":
         continue
     got = m["geometry"][ms["node"]]["dims_in"]["xyz".index(ms["axis"])]
-    good = abs(got - c["value"]) <= c["tol"]
+    cmp = ms.get("cmp")                  # "max": must fit inside (e.g. lock body in its mortise)
+    good = got <= c["value"] + c["tol"] if cmp == "max" else got >= c["value"] - c["tol"] if cmp == "min" else abs(got - c["value"]) <= c["tol"]
     bad += not good
     print("PASS" if good else "FAIL", job["family"], c["label"], f"{got:.4f} vs {c['value']:.4f}")
 print(m["built_from"], f"{len(m['geometry'])} parts")

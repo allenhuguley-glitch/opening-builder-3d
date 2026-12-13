@@ -26,6 +26,7 @@ jobs:
           pip install bpy
           python blender/prove_definitions.py
           python blender/check_family_job.py /tmp/obm-family-job.json
+          python blender/check_family_job.py /tmp/obm-draft-job.json
           python blender/build_seed_models.py /tmp/models-check
           ls -la /tmp/models-check
       - name: Offline single-file web build

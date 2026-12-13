@@ -147,3 +147,14 @@ Next families are converted only when they rebuild every existing model in the f
 - Tests: scripts/family-editor-test.ts (every bundled definition passes the check; a test family is made,
   saved, versioned, restored, synced, named). CI then builds that family in Blender and measures its published
   sizes (blender/check_family_job.py).
+
+## Draft families from Generate (v0.21.0)
+When Generate 3D model runs for a product that no family builds (e.g. Best 45H), `src/research/draftfamily.ts`:
+1. picks the family of the same kind to start from (mortise lock -> lock_ml2000, cylindrical -> lock_10x, exit -> exit_80, surface closer -> closer_dc8000, ...);
+2. reads each of its inch dimensions from the product's documents by label (template first), keeping document, page and line;
+3. keeps the starting family's documented value for anything not read, marked as an estimate with where it came from;
+4. draws the product's function (or other ordered code) as the starting family's code with the same catalog words (Best "N Passage" -> ML2010 "Passage or Closet");
+5. removes the starting maker's part numbers (the new maker's parts manual has to give them).
+The draft is built as a preview; it becomes a family (version 1, new_family) only when the person presses Approve. Kinds with no family to start from say so plainly.
+
+Documents come from the Master Document Index first: `parseMdi` reads its records (`{"i","k","t","b","url"?,"u"?,"dn"?}`), builds each link the way the page's linkFor does, maps brand codes with its BRANDNAME table, and resolves local copies next to the index.
