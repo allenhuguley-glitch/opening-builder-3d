@@ -11,7 +11,9 @@ export interface Definition {
   [k: string]: unknown;
 }
 export interface DefChange { kind: 'value' | 'new_spec' | 'rollback'; spec?: string; key?: string; label: string; old?: unknown; new?: unknown; where: string }
-export interface DefVersion { version: number; date: string; note: string; changes: DefChange[]; definition: Definition; proposals?: string[] }
+/** One version of a family. Definition families carry `definition`; families still built by a script carry
+ *  `script` (a fix from Check this part) or neither (= the script bundled with the program). */
+export interface DefVersion { version: number; date: string; note: string; changes: DefChange[]; definition?: Definition; script?: string; proposals?: string[] }
 export interface Proposal {
   id: string; family: string; part_number: string; date: string; status: 'pending' | 'approved' | 'rejected';
   kind: 'value' | 'new_spec'; spec?: string; key?: string; label: string; old?: unknown; new?: unknown;
@@ -39,16 +41,35 @@ const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 /** Every version of a family: the bundled one first, then the approved ones on this computer. */
 export function history(family: string): DefVersion[] {
   const b = BUNDLED[family];
-  const first: DefVersion[] = b ? [{ version: b.version ?? 1, date: '', note: 'bundled with the program (proven against its script)', changes: [], definition: b }] : [];
+  const first: DefVersion[] = b ? [{ version: b.version ?? 1, date: '', note: 'bundled with the program (proven against its script)', changes: [], definition: b }]
+    : [{ version: 1, date: '', note: `family script bundled with the program (blender/families/${family}.py)`, changes: [] }];
   return [...first, ...(versions()[family] ?? [])];
 }
 export const active = (family: string): Definition | undefined => history(family).at(-1)?.definition;
 export const hasApproved = (family: string) => (versions()[family]?.length ?? 0) > 0;
+/** Families with versions on this computer (definition families and script families fixed by Check this part). */
+export const versionedFamilies = () => [...new Set([...Object.keys(BUNDLED), ...Object.keys(versions())])].sort();
+
+/** Add a version (used by Check this part): a complete fixed definition or family script, with its changes. */
+export function addVersion(family: string, v: { note: string; changes: DefChange[]; definition?: Record<string, unknown>; script?: string }): DefVersion {
+  const h = history(family);
+  const nv: DefVersion = { version: h.at(-1)!.version + 1, date: new Date().toISOString(), note: v.note, changes: v.changes };
+  if (v.definition) nv.definition = { ...(clone(v.definition) as Definition), version: nv.version, status: 'active' };
+  else if (h.at(-1)!.definition && !v.script) nv.definition = { ...clone(h.at(-1)!.definition!), version: nv.version };
+  if (v.script) nv.script = v.script;
+  const all = versions();
+  all[family] = [...(all[family] ?? []), nv];
+  localStorage.setItem(VKEY, JSON.stringify(all));
+  return nv;
+}
 
 /** The job Blender gets: the newest approved definition goes with it (bundled ones are already in Blender's folder). */
 export function withDefinition(job: ModelJob): ModelJob {
-  if (!hasApproved(job.family)) return job;
-  const d = clone(active(job.family)!);
+  if (!hasApproved(job.family) || job.definition || job.family_script) return job;   // a job that carries its own (preview, alternate) keeps it
+  const last = history(job.family).at(-1)!;
+  if (last.script) return { ...job, family_script: last.script };
+  if (!last.definition) return job;                       // rolled back to the bundled script
+  const d = clone(last.definition);
   delete d.reference_jobs;
   return { ...job, definition: d };
 }
@@ -117,7 +138,7 @@ export function approve(ids: string[]): DefVersion[] {
       }
     }
     const v: DefVersion = { version: (d.version ?? 1) + 1, date: new Date().toISOString(), note: `${changes.length} approved change${changes.length === 1 ? '' : 's'} from documents`, changes, definition: d, proposals: chosen.filter((x) => x.family === family).map((x) => x.id) };
-    v.definition.version = v.version;
+    v.definition!.version = v.version;
     all[family] = [...(all[family] ?? []), v];
     made.push(v);
   }
@@ -132,9 +153,9 @@ export function rollback(family: string, toVersion: number): DefVersion {
   const h = history(family);
   const target = h.find((v) => v.version === toVersion);
   if (!target) throw new Error(`${family} has no version ${toVersion}`);
-  const d = clone(target.definition);
-  const v: DefVersion = { version: h.at(-1)!.version + 1, date: new Date().toISOString(), note: `rolled back to version ${toVersion}`, changes: [{ kind: 'rollback', label: `Same as version ${toVersion}`, where: 'person' }], definition: d };
-  d.version = v.version;
+  const v: DefVersion = { version: h.at(-1)!.version + 1, date: new Date().toISOString(), note: `rolled back to version ${toVersion}`, changes: [{ kind: 'rollback', label: `Same as version ${toVersion}`, where: 'person' }] };
+  if (target.definition) { v.definition = clone(target.definition); v.definition.version = v.version; }
+  if (target.script) v.script = target.script;
   const all = versions();
   all[family] = [...(all[family] ?? []), v];
   localStorage.setItem(VKEY, JSON.stringify(all));

@@ -47,3 +47,18 @@ Next families are converted only when they rebuild every existing model in the f
 - Builds send the newest approved version inside the job (`definition`); build_part.py uses it.
   Prebuilt models are skipped for a family with approved versions. The desktop cache rebuilds whenever the job differs.
 - Tests: scripts/definitions-test.ts (17 checks).
+
+## Check this part (step 4)
+- Model panel > Check this part: note (+ selected part). `src/check/check.ts`:
+  1. Offline: validator FAIL/WARN, parts-manual gaps, values that are estimates/defaults (flagged when they
+     match the note), estimates matching the note, selected part size and its published checks.
+  2. Request (request.json, definition.json, screenshot) to Claude by the first available route:
+     Claude Code on this computer (Rust `run_claude_code`, work folder AppData/checks/<id>, result.json),
+     the Claude API with the user's key (`src/check/claude-api.ts`: claude-opus-5-5, adaptive thinking,
+     web search + fetch, `submit_fix` tool, server-side fallbacks "default"), or Dropbox
+     `/Claude Master/Opening Builder Models/_library/checks/<id>/` for a Claude chat (Changes > Look for results).
+  3. The result is validated (every change needs its document; complete definition or script), built as
+     `<name>-CHECK`, shown beside the current model with all checks, and applied only on approval:
+     Verified → alternate model; otherwise a new version of the definition or the family script
+     (`job.family_script`, run by build_part.py). Rollback works the same way.
+- Tests: scripts/check-test.ts (23 checks).

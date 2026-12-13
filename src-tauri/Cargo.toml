@@ -1,6 +1,6 @@
 [package]
 name = "opening-builder"
-version = "0.11.0"
+version = "0.12.0"
 description = "Opening Builder 3D"
 authors = ["Opening Builder"]
 license = ""
@@ -26,3 +26,4 @@ tauri-plugin-log = "2"
 tauri-plugin-http = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-opener = "2"
+base64 = "0.22"

@@ -20,7 +20,7 @@ ok(D.propose(job, [{ key: 'D', label: 'Barrel', value: 0.605, from: 'document', 
 ok(D.active('hinge_5k')!.specs![spec].D === 0.603, 'nothing changes before approval');
 const v2 = D.approve([p1[0].id]);
 ok(v2.length === 1 && v2[0].version === 2 && D.active('hinge_5k')!.specs![spec].D === 0.605, 'approve: version 2 has the new value');
-ok(D.history('hinge_5k')[0].definition.specs![spec].D === 0.603, 'version 1 untouched');
+ok(D.history('hinge_5k')[0].definition!.specs![spec].D === 0.603, 'version 1 untouched');
 ok((D.withDefinition(job).definition as any)?.version === 2 && !(D.withDefinition(job).definition as any).reference_jobs, 'builds send version 2 to Blender');
 ok(D.allProposals()[0].status === 'approved', 'proposal marked approved');
 

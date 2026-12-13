@@ -109,11 +109,8 @@ struct LocalDoc { path: String, name: String, bytes: u64 }
 #[derive(serde::Serialize)]
 struct FoundDocs { index: Option<String>, local: Option<String>, looked: Vec<String> }
 
-/// Find the user's Master Document Index and saved-copies folder in their local Dropbox "Claude Master" folder.
-/// Dropbox roots come from Dropbox's own info.json (where Dropbox says it keeps files), then the usual places
-/// (~/Dropbox, ~/Library/CloudStorage/Dropbox*, ~/Dropbox (Personal)). Read only.
-#[tauri::command]
-fn find_documents() -> FoundDocs {
+/// Where Dropbox keeps files on this computer: Dropbox's own info.json first, then the usual places.
+fn dropbox_roots() -> Vec<PathBuf> {
   let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_default();
   let h = PathBuf::from(&home);
   let mut roots: Vec<PathBuf> = Vec::new();
@@ -131,6 +128,15 @@ fn find_documents() -> FoundDocs {
   if let Ok(rd) = std::fs::read_dir(h.join("Library").join("CloudStorage")) {
     for e in rd.flatten() { if e.file_name().to_string_lossy().starts_with("Dropbox") { roots.push(e.path()); } }
   }
+  roots
+}
+
+/// Find the user's Master Document Index and saved-copies folder in their local Dropbox "Claude Master" folder.
+/// Dropbox roots come from Dropbox's own info.json (where Dropbox says it keeps files), then the usual places
+/// (~/Dropbox, ~/Library/CloudStorage/Dropbox*, ~/Dropbox (Personal)). Read only.
+#[tauri::command]
+fn find_documents() -> FoundDocs {
+  let roots = dropbox_roots();
   let mut out = FoundDocs { index: None, local: None, looked: Vec::new() };
   for r in roots {
     let cm = r.join("Claude Master");
@@ -197,7 +203,7 @@ pub fn run() {
     .plugin(tauri_plugin_http::init())
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_opener::init())
-    .invoke_handler(tauri::generate_handler![generate_model, find_blender, scan_pdfs, read_doc, find_documents])
+    .invoke_handler(tauri::generate_handler![generate_model, find_blender, scan_pdfs, read_doc, find_documents, find_claude_code, run_claude_code, check_folder, save_check_request, read_check_result])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -210,4 +216,94 @@ pub fn run() {
     })
     .run(tauri::generate_context!())
     .expect("error while running Opening Builder 3D");
+}
+
+
+// ---------------------------------------------------------------- Check this part
+fn home() -> PathBuf { PathBuf::from(std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_default()) }
+
+/// Claude Code's command line on this computer, if installed ("" when not found).
+#[tauri::command]
+fn find_claude_code() -> String {
+  let h = home();
+  let mut c: Vec<PathBuf> = vec![h.join(".claude").join("local").join("claude"), h.join(".local").join("bin").join("claude"),
+    PathBuf::from("/opt/homebrew/bin/claude"), PathBuf::from("/usr/local/bin/claude")];
+  if let Ok(a) = std::env::var("APPDATA") { c.push(PathBuf::from(&a).join("npm").join("claude.cmd")); }
+  if let Ok(l) = std::env::var("LOCALAPPDATA") { c.push(PathBuf::from(&l).join("Programs").join("claude").join("claude.exe")); }
+  c.push(h.join(".local").join("bin").join("claude.exe"));
+  if let Ok(path) = std::env::var("PATH") {
+    for d in std::env::split_paths(&path) { for n in ["claude", "claude.exe", "claude.cmd"] { c.push(d.join(n)); } }
+  }
+  c.into_iter().find(|p| p.is_file()).map(|p| p.display().to_string()).unwrap_or_default()
+}
+
+fn write_files(dir: &Path, files: &std::collections::HashMap<String, String>) -> Result<(), String> {
+  use base64::Engine;
+  std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+  for (name, text) in files {
+    let safe: String = name.chars().filter(|c| c.is_ascii_alphanumeric() || "-_.".contains(*c)).collect();
+    if let Some(png) = safe.strip_suffix(".b64") {
+      let bytes = base64::engine::general_purpose::STANDARD.decode(text).map_err(|e| e.to_string())?;
+      std::fs::write(dir.join(png), bytes).map_err(|e| e.to_string())?;
+    } else {
+      std::fs::write(dir.join(&safe), text).map_err(|e| e.to_string())?;
+    }
+  }
+  Ok(())
+}
+
+/// Run Claude Code on this computer in a work folder holding the check request; return its result.json.
+#[tauri::command]
+async fn run_claude_code(app: tauri::AppHandle, id: String, files: std::collections::HashMap<String, String>, prompt: String) -> Result<String, String> {
+  let exe = find_claude_code();
+  if exe.is_empty() { return Err("Claude Code is not installed on this computer.".into()); }
+  let safe: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
+  let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("checks").join(&safe);
+  write_files(&dir, &files)?;
+  let scripts = app.path().resource_dir().map_err(|e| e.to_string())?.join("blender");
+  let d2 = dir.clone();
+  let out = tauri::async_runtime::spawn_blocking(move || {
+    let mut cmd = if exe.to_lowercase().ends_with(".cmd") { let mut c = Command::new("cmd"); c.arg("/C").arg(&exe); c } else { Command::new(&exe) };
+    cmd.current_dir(&d2).arg("-p").arg(&prompt)
+      .args(["--permission-mode", "acceptEdits", "--allowedTools", "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch", "--add-dir"]).arg(&scripts);
+    #[cfg(windows)]
+    {
+      use std::os::windows::process::CommandExt;
+      cmd.creation_flags(0x08000000);
+    }
+    cmd.output()
+  }).await.map_err(|e| e.to_string())?.map_err(|e| format!("Could not start Claude Code: {e}"))?;
+  let res = dir.join("result.json");
+  std::fs::read_to_string(&res).map_err(|_| {
+    let tail: String = String::from_utf8_lossy(&out.stdout).chars().rev().take(1200).collect::<String>().chars().rev().collect();
+    format!("Claude Code finished without writing result.json.\n{tail}")
+  })
+}
+
+fn checks_dir(id: &str) -> Result<PathBuf, String> {
+  let safe: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
+  for r in dropbox_roots() {
+    let cm = r.join("Claude Master");
+    if cm.is_dir() { return Ok(cm.join("Opening Builder Models").join("_library").join("checks").join(safe)); }
+  }
+  Err("No Dropbox \"Claude Master\" folder on this computer.".into())
+}
+
+/// Where a check request for a Claude chat goes in Dropbox (not created).
+#[tauri::command]
+fn check_folder(id: String) -> Result<String, String> { checks_dir(&id).map(|p| p.display().to_string()) }
+
+/// Save a check request to Dropbox for a Claude chat to pick up; returns the folder.
+#[tauri::command]
+fn save_check_request(id: String, files: std::collections::HashMap<String, String>) -> Result<String, String> {
+  let d = checks_dir(&id)?;
+  write_files(&d, &files)?;
+  Ok(d.display().to_string())
+}
+
+/// The result.json a Claude chat left in the Dropbox checks folder ("" while not there yet).
+#[tauri::command]
+fn read_check_result(id: String) -> Result<String, String> {
+  let p = checks_dir(&id)?.join("result.json");
+  Ok(std::fs::read_to_string(p).unwrap_or_default())
 }
