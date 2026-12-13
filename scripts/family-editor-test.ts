@@ -47,7 +47,7 @@ ok(fails(bad).some((n) => /"Plate", which is not a part name/.test(n.text)), 'a 
 const w = JSON.parse(JSON.stringify(d)); w.parts[0].shape.r = 'diam/2';
 ok(F.checkDefinition(w).some((n) => n.level === 'WARN' && /Unknown name diam/.test(n.text)), 'a misspelled value in a formula is flagged');
 ok(F.formulaNames('[(x * k, y) for x, y in pts if x > 0]').sort().join() === 'k,pts', 'comprehension variables are not reported as unknown');
-ok(fails({ ...d, family: 'lock_8200' }).some((n) => /skill script/.test(n.text)), 'a skill-script family name cannot be taken');
+ok(fails({ ...d, family: 'lock_10x' }).some((n) => /skill script/.test(n.text)), 'a skill-script family name cannot be taken');
 
 // save: new family v1, own history only
 const v1 = F.saveFamily(d, 'made in the editor');

@@ -10,7 +10,7 @@ export interface OpInfo { op: string; label: string; help: string; example: Reco
  *  any value may be a formula of the family's values (e.g. "W/2 - 0.125"). */
 export const OPS: OpInfo[] = [
   { op: 'box', label: 'Box', needs: ['bounds'], help: 'A block between x0..x1, y0..y1, z0..z1.', example: { op: 'box', bounds: ['-W/2', 'W/2', 0, 'D', 0, 'H'] } },
-  { op: 'prism', label: 'Extrude a profile', needs: ['outline', 'z'], help: 'A closed plan outline [(x, y), ...] extruded from z0 to z1.', example: { op: 'prism', outline: 'rounded_rect(-W/2, W/2, 0, D, 0.125)', z: [0, 'H'] } },
+  { op: 'prism', label: 'Extrude a profile', needs: ['outline', 'z'], help: 'A closed plan outline [(x, y), ...] extruded from z0 to z1. axis Y: outline is (x, z) extruded along y; X: (y, z) along x; Zm: along z, built in metres like the lock skills.', example: { op: 'prism', outline: 'rounded_rect(-W/2, W/2, 0, D, 0.125)', z: [0, 'H'] } },
   { op: 'cylinder', label: 'Cylinder', needs: ['r', 'z'], help: 'Radius r from z0 to z1 along an axis (Z, Y or X) through center.', example: { op: 'cylinder', r: 'dia/2', z: [0, 'H'], axis: 'Z', center: [0, 0, 0], segments: 64 } },
   { op: 'revolve', label: 'Revolve a profile', needs: ['profile'], help: 'A closed (radius, height) profile turned about an axis through center.', example: { op: 'revolve', profile: '[(0.0005, 0), (dia/2, 0), (dia/2, H), (0.0005, H)]', axis: 'Z', segments: 96 } },
   { op: 'loft', label: 'Loft sections', needs: ['sections'], help: 'Closed sections (same point count) joined in order; ends capped. prism_secs(outline, z0, z1) makes two.', example: { op: 'loft', sections: 'prism_secs(circle(0, 0, dia/2, 64), 0, H)', bevel: 0.02 } },
@@ -29,6 +29,9 @@ export const OPS: OpInfo[] = [
   { op: 'smooth', label: 'Smooth', needs: ['shape', 'factor', 'iterations'], help: 'Smooth the surface; "weight" (formula of x, y, z) limits it to a region.', example: { op: 'smooth', factor: 0.5, iterations: 6, shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
   { op: 'decimate', label: 'Fewer triangles', needs: ['shape', 'ratio'], help: 'Lighter mesh for the viewer (ratio 1 = unchanged).', example: { op: 'decimate', ratio: 0.2, shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
   { op: 'faces', label: 'Materials by face', needs: ['shape', 'materials', 'index'], help: 'Pick a material per face by a rule of its centre (cx, cy, cz) and normal (nx, ny, nz).', example: { op: 'faces', materials: ['body', 'dark'], index: '1 if cz > H - 0.05 else 0', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 'H'] } } },
+  { op: 'helix', label: 'Coil spring', needs: ['p0', 'p1', 'r', 'wire', 'turns'], help: 'A wire of radius "wire" wound "turns" times at radius r, from point p0 to point p1.', example: { op: 'helix', p0: [0, 0, 0], p1: [1, 0, 0], r: 0.15, wire: 0.02, turns: 8 } },
+  { op: 'warp', label: 'Move points by a rule', needs: ['shape'], help: 'Each point moved by formulas of x, y, z (a raked lock front: x - (y - 0.875) * 0.0625).', example: { op: 'warp', x: 'x - (y - 0.875) * 0.0625', y: 'y', z: 'z', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
+  { op: 'mirror', label: 'Mirror through a plane', needs: ['shape'], help: 'Flip the mesh through the plane axis = at (an inside copy of an outside part).', example: { op: 'mirror', axis: 'y', at: 'door / 2', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
   { op: 'weighted_normal', label: 'Crisp shading', needs: ['shape'], help: 'Weighted normals for hard-edged parts.', example: { op: 'weighted_normal', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
 ];
 const OP_NAMES = new Set(OPS.map((o) => o.op));
@@ -39,7 +42,7 @@ export const FUNCS = ['min', 'max', 'abs', 'round', 'int', 'float', 'len', 'sum'
 
 export const FAMILY_ID = /^[a-z][a-z0-9_]{2,40}$/;
 /** Families still built by their skill scripts (blender/families): an editor family cannot take their names. */
-export const SCRIPT_FAMILIES = ['lock_8200', 'lock_10x', 'exit_80', 'exit_80_manual', 'closer_lib', 'exit_lib', 'lockbody_common', 'trim_parts'];
+export const SCRIPT_FAMILIES = ['lock_10x', 'exit_80', 'exit_80_manual', 'closer_lib', 'exit_lib', 'lockbody_common', 'trim_parts'];
 
 /** A new family to start from: one value table, one part, one check. Every value is required, with no default:
  *  the product's documents give them (nothing is guessed). */

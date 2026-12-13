@@ -1,14 +1,7 @@
 {
   "family": "lock_8200",
+  "definition_version": 1,
   "part_number": "8204 (lock body) 26D",
-  "function": "8204",
-  "function_label": "Storeroom or Closet (F07)",
-  "function_does": "key outside retracts latchbolt; outside trim locked at all times; inside trim always retracts",
-  "hand": "RH",
-  "trim": {
-    "outside": true,
-    "inside": true
-  },
   "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v02.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593); function: SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt)",
   "estimates": [
     "internal part shapes have no published sizes: drawn from the parts manual exploded view (skill)",
@@ -172,6 +165,177 @@
       }
     }
   ],
+  "values": [
+    {
+      "key": "FZ",
+      "label": "Lock body centerline above lever",
+      "unit": "in",
+      "required": false,
+      "value": 1.797,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "CZ",
+      "label": "Cylinder above lever",
+      "unit": "in",
+      "required": false,
+      "value": 3.875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "TZ",
+      "label": "Thumbturn above lever",
+      "unit": "in",
+      "required": false,
+      "value": 2.469,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "XF",
+      "label": "Case front face (from lever center)",
+      "unit": "in",
+      "required": false,
+      "value": -2.531,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "XB",
+      "label": "Case back (from lever center)",
+      "unit": "in",
+      "required": false,
+      "value": 1.344,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "ZB",
+      "label": "Case bottom (from lever center)",
+      "unit": "in",
+      "required": false,
+      "value": -1.172,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "ZT",
+      "label": "Case top (from lever center)",
+      "unit": "in",
+      "required": false,
+      "value": 4.797,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "CY0",
+      "label": "Case outside face (from outside door face)",
+      "unit": "in",
+      "required": false,
+      "value": 0.453,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "CY1",
+      "label": "Cap inside face (from outside door face)",
+      "unit": "in",
+      "required": false,
+      "value": 1.297,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "front_screws",
+      "label": "Front mounting screws apart",
+      "unit": "in",
+      "required": false,
+      "value": 7.25,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "armor_screws",
+      "label": "Armor front screws apart",
+      "unit": "in",
+      "required": false,
+      "value": 6.375,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "strike_rise",
+      "label": "Strike centerline above lock front centerline",
+      "unit": "in",
+      "required": false,
+      "value": 0.375,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "strike_h",
+      "label": "Strike height",
+      "unit": "in",
+      "required": false,
+      "value": 4.875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "strike_screws",
+      "label": "Strike screws apart",
+      "unit": "in",
+      "required": false,
+      "value": 4.125,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "lip_len",
+      "label": "Strike lip length",
+      "unit": "in",
+      "required": false,
+      "value": 3.375,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "throw",
+      "label": "Latchbolt throw",
+      "unit": "in",
+      "required": false,
+      "value": 0.75,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "guard_held",
+      "label": "Guard bolt held in by the strike",
+      "unit": "in",
+      "required": false,
+      "value": 0.375,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "door",
+      "label": "Door thickness",
+      "unit": "in",
+      "required": false,
+      "value": 1.75,
+      "from": "default",
+      "where": "definition default"
+    }
+  ],
+  "function_label": "Storeroom or Closet (F07)",
+  "function_does": "key outside retracts latchbolt; outside trim locked at all times; inside trim always retracts",
+  "hand": "RH",
+  "trim": {
+    "outside": true,
+    "inside": true
+  },
   "motions": {
     "lever": {
       "type": "rotate",
@@ -573,6 +737,8 @@
     ],
     "untagged": []
   },
+  "function": "8204",
+  "built_from": "definition lock_8200 v1",
   "job": {
     "family": "lock_8200",
     "function": "8204",

@@ -30,7 +30,7 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | S4 | Check this part (offline check, then Claude, approval) | DONE v0.12.0 (CI 49128702048 green) | Not yet run against live Claude (no key/Claude Code tested here); the offline check does not re-run Generate's document reading itself (the request lists the documents Generate used) |
 | S5 | Metered estimates (scale from nearest documented part) | DONE v0.13.0 | Generate (hinge) uses the meter; the hand-set estimates inside not-yet-converted family scripts (e.g. 281 cover height) are replaced as each family converts (S7) |
 | S6 | Dropbox library sync (_library: definitions, models, proposals, history) | DONE v0.14.0 | Per-computer files merge without overwriting; conflicts listed in Changes. Not yet run between two real computers (the container has no Dropbox folder); the merge itself is tested with two simulated computers |
-| S7 | Convert remaining families (levers, closers, exits, locks) | PARTIAL v0.17.0 (revisited 12/13, one family per go-ahead) | Converted: 351, 281, DC8000 closers, the lever, ML2000 lock (v0.17.0, exact). Still scripts: 8200 and 10X locks, 80 Series exits; next one starts only on the person's go |
+| S7 | Convert remaining families (levers, closers, exits, locks) | PARTIAL v0.18.0 (revisited 12/13, one family per go-ahead) | Converted: 351, 281, DC8000 closers, the lever, ML2000 lock (v0.17.0), 8200 lock (v0.18.0), all exact. Still scripts: 10X lock, 80 Series exits; next one starts only on the person's go |
 | S8 | Family editor for new categories | DONE v0.16.0 | Script tab > Part families. A family made only in the editor builds in Blender and passes its checks (CI). Not yet used on a real new product category |
 
 ## Process rules

@@ -56,14 +56,14 @@ const a2 = C.approveFix(fx2);
 ok(a2.kind === 'alternate' && a2.job!.name.endsWith('-ALT1') && !!a2.job!.definition && D.active('hinge_5k')!.version === 2, 'approve (Verified): alternate model, definition unchanged');
 
 // script family -> script version carried to Blender
-const m3: any = { name: 'Sargent_8200-8205_LockBody_RH_v01', manifest: { family: 'lock_8200', job: { family: 'lock_8200', name: 'Sargent_8200-8205_LockBody_RH_v01' } } };
+const m3: any = { name: 'Sargent_10X-10XG05_LockBody_RH_v01', manifest: { family: 'lock_10x', job: { family: 'lock_10x', name: 'Sargent_10X-10XG05_LockBody_RH_v01' } } };
 const req3 = C.buildRequest(m3, 'arm too long', undefined, []);
-ok(req3.script_family === 'lock_8200' && !req3.definition, 'script family: request names the script');
+ok(req3.script_family === 'lock_10x' && !req3.definition, 'script family: request names the script');
 const res3 = C.parseResult({ summary: 'arm 11-1/4', verdict: 'fixed', changes: [{ key: 'main_arm', label: 'Main arm', old: '11.5', new: '11.25', where: 'Sargent 281 catalog p.3' }], definition_json: '', script: 'def build(job):\n    return {}\n', sources: [] }, req3);
 C.approveFix(C.storeFix(req3, res3));
-ok(D.withDefinition({ family: 'lock_8200', name: 'x' }).family_script === 'def build(job):\n    return {}\n', 'approved script goes to Blender with the job');
-D.rollback('lock_8200', 1);
-ok(D.withDefinition({ family: 'lock_8200', name: 'x' }).family_script === undefined, 'rollback to version 1 uses the bundled script again');
+ok(D.withDefinition({ family: 'lock_10x', name: 'x' }).family_script === 'def build(job):\n    return {}\n', 'approved script goes to Blender with the job');
+D.rollback('lock_10x', 1);
+ok(D.withDefinition({ family: 'lock_10x', name: 'x' }).family_script === undefined, 'rollback to version 1 uses the bundled script again');
 if (fail) { console.log(`${fail} check-this-part checks failed`); process.exit(1); }
 console.log('all check-this-part checks pass');
 export {};

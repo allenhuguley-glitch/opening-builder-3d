@@ -133,7 +133,7 @@ FUNCS = {
     "range": range, "zip": zip, "list": list, "tuple": tuple, "enumerate": enumerate,
     "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "tan": math.tan, "atan2": math.atan2,
     "radians": math.radians, "degrees": math.degrees, "pi": math.pi, "floor": math.floor, "ceil": math.ceil,
-    "str": str, "dict": dict, "set": set, "sorted": sorted, "join": lambda sep, items: sep.join(str(i) for i in items), "hypot": math.hypot, "asin": math.asin, "acos": math.acos, "atan": math.atan,
+    "str": str, "dict": dict, "set": set, "sorted": sorted, "track_euler": lambda dx, dy, dz: track_euler(dx, dy, dz), "join": lambda sep, items: sep.join(str(i) for i in items), "hypot": math.hypot, "asin": math.asin, "acos": math.acos, "atan": math.atan,
     "circle": circle, "hull": hull, "prism_secs": prism_secs, "swing_linkage": swing_linkage, "swing_pose": swing_pose,
     "rounded_rect": rounded_rect, "strap_outline": strap_outline, "elbow": elbow, "bezier": bezier,
     "stack_down": stack_down, "True": True, "False": False, "None": None,
@@ -217,7 +217,8 @@ def shape(s, env, m, name):
     if op == "prism":                       # closed XY outline extruded between z[0] and z[1]
         pts = [tuple(p) for p in ev(s["outline"], env)]
         z0, z1 = ev(s["z"], env)
-        o = obm_core.prism(pts, z0, z1, mm, name)
+        ax = s.get("axis", "Z")             # Y: outline is (x, z), extruded along y; X: outline is (y, z)
+        o = obm_core.prism(pts, z0, z1, mm, name) if ax == "Z" else _prism_axis(pts, z0, z1, mm, name, ax.rstrip("m") or "Z")
     elif op == "box":
         x0, x1, y0, y1, z0, z1 = ev(s["bounds"], env)
         o = obm_core.box(name, x0, x1, y0, y1, z0, z1, mm)
@@ -307,9 +308,66 @@ def shape(s, env, m, name):
         r = float(ev(s["ratio"], env))
         if r < 1:
             _modifier(o, 'DECIMATE', ratio=r)
+    elif op == "helix":                     # coil spring: wire of radius `wire` wound `turns` times at radius r from p0 to p1
+        o = _helix(name, ev(s["p0"], env), ev(s["p1"], env), ev(s["r"], env), ev(s["wire"], env), ev(s["turns"], env), mm)
+    elif op == "warp":                      # move every vertex by formulas of x, y, z (inches), e.g. a raked lock front
+        o = shape(s["shape"], env, mm, name)
+        cx_, cy_, cz_ = (_compile(s.get(k, k)) for k in ("x", "y", "z"))
+        g = {"__builtins__": {}, **FUNCS, **env}
+        for v in o.data.vertices:
+            g.update(x=v.co.x / obm_core.IN, y=v.co.y / obm_core.IN, z=v.co.z / obm_core.IN)
+            v.co = tuple(eval(c, g) * obm_core.IN for c in (cx_, cy_, cz_))
+    elif op == "mirror":                    # mirror through the plane axis = at (inches), e.g. an inside copy of an outside part
+        o = shape(s["shape"], env, mm, name)
+        i, at = "xyz".index(s.get("axis", "x")), ev(s.get("at", 0), env) * obm_core.IN
+        for v in o.data.vertices:
+            v.co[i] = 2 * at - v.co[i]
+        o.data.flip_normals()
     else:
         raise ValueError(f"unknown shape operation {op!r} in {name}")
     return o
+
+
+def _prism_axis(pts, a0, a1, m, name, axis):
+    """Coordinates are scaled to metres before the mesh is made (as the lock skills do), so booleans see the same numbers."""
+    import bpy
+    IN = obm_core.IN
+    f3 = {"Y": lambda p, a: (p[0] * IN, a * IN, p[1] * IN), "X": lambda p, a: (a * IN, p[0] * IN, p[1] * IN),
+          "Z": lambda p, a: (p[0] * IN, p[1] * IN, a * IN)}[axis]
+    bm = bmesh.new()
+    lo = [bm.verts.new(f3(p, a0)) for p in pts]; hi = [bm.verts.new(f3(p, a1)) for p in pts]
+    bm.faces.new(lo); bm.faces.new(hi); n = len(pts)
+    for i in range(n):
+        bm.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(m)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def _helix(name, p0, p1, r, wire, turns, m):
+    import bpy
+    from mathutils import Vector
+    IN = obm_core.IN
+    p0, p1 = Vector(p0) * IN, Vector(p1) * IN; d = p1 - p0; L = d.length; z = d / L
+    x = z.orthogonal().normalized(); y = z.cross(x)
+    cu = bpy.data.curves.new(name, "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = wire * IN; cu.bevel_resolution = 2; cu.use_fill_caps = True
+    n = int(turns * 14); sp = cu.splines.new("POLY"); sp.points.add(n)
+    for i in range(n + 1):
+        t = i / n; a = 2 * math.pi * turns * t; p = p0 + z * (L * t) + (x * math.cos(a) + y * math.sin(a)) * r * IN
+        sp.points[i].co = (*p, 1)
+    c = bpy.data.objects.new(name + "_c", cu); bpy.context.scene.collection.objects.link(c)
+    me = bpy.data.meshes.new_from_object(c.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(c); bpy.data.curves.remove(cu)
+    me.materials.clear(); me.materials.append(m)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def track_euler(dx, dy, dz):
+    """Rotation (radians XYZ) that points +Z along the direction (dx, dy, dz), Y up: a rod placed between two points."""
+    from mathutils import Vector
+    return tuple(Vector((dx, dy, dz)).to_track_quat("Z", "Y").to_euler())
 
 
 def _modifier(o, kind, **props):
@@ -402,7 +460,8 @@ def _as_list(o):
 
 
 SHAPES = ["prism", "box", "revolve", "cylinder", "union", "difference", "intersect", "each", "use", "rotate", "bevel",
-          "sweep", "join", "remesh", "smooth", "decimate", "loft", "finish", "faces", "weighted_normal", "mirror_z"]
+          "sweep", "join", "remesh", "smooth", "decimate", "loft", "finish", "faces", "weighted_normal", "mirror_z",
+          "helix", "warp", "mirror"]
 
 
 # ---------------------------------------------------------------- materials, definitions
@@ -417,8 +476,11 @@ def materials(defn, finish):
         else:
             out[key] = mat(md.get("name", key), tuple(md["color"]), md.get("rough", 0.4), md.get("metal", 1.0))
             rc = md.get("recolor")          # a fixed colour that takes the ordered finish when one is ordered
-            if rc and finish and finish != rc.get("skip"):
+            skip = rc.get("skip") if rc else None
+            if rc and finish and finish not in (skip if isinstance(skip, list) else [skip]):
                 obm_core.recolor(out[key].name, finish, rc.get("rough_scale", 1.0), rc.get("shade", 1.0), rc.get("part"))
+                if rc.get("rename"):            # the material takes the finish code as its name (lock skills' set_finish)
+                    out[key].name = finish
     return out
 
 
@@ -493,8 +555,13 @@ def build(job, defn=None):
                     p.use_smooth = True
     if "poses" in defn:
         env["poses"], env["max_deg"] = _poses(defn["poses"], env)
-    if "fill_holes" in defn.get("cleanup", []):
-        _fill_holes()
+    for step in defn.get("cleanup", []):
+        if step == "fill_holes":
+            _fill_holes()
+        elif step == "smooth_sharp":            # every mesh smooth shaded, edges sharper than sharp_deg kept sharp
+            _smooth_sharp(defn.get("sharp_deg", 35))
+        elif step == "repair":                  # close sliver openings on meshes that are not manifold; names kept
+            env["repaired_meshes"] = _repair()
     if "tag_rules" in defn:
         env["parts_check"] = _tag_rules(defn, env)
     if "mirror_x" in defn and ev(defn["mirror_x"], env):   # left hand = mirror of the right hand, every mesh
@@ -502,6 +569,7 @@ def build(job, defn=None):
         import bpy
         for o in bpy.context.scene.objects:
             if o.type == "MESH":
+                o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4)
                 o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0))); o.data.flip_normals()
     return manifest(defn, env, job)
 
@@ -598,11 +666,36 @@ def _fill_holes():
         bm.to_mesh(o.data); bm.free()
 
 
+def _smooth_sharp(deg):
+    import bpy
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH':
+            for f in o.data.polygons:
+                f.use_smooth = True
+            o.data.set_sharp_from_angle(angle=math.radians(deg))
+
+
+def _repair():
+    import bpy
+    fixed = []
+    for o in bpy.context.scene.objects:
+        if o.type != 'MESH':
+            continue
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        if all(e.is_manifold for e in bm.edges):
+            bm.free(); continue
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+        bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+        bm.to_mesh(o.data); bm.free(); fixed.append(o.name)
+    return fixed
+
+
 def manifest(defn, env, job):
     src = defn.get("source", "")
     m = {"family": defn["family"], "definition_version": defn.get("version", 1), "part_number": env["part_number"],
          "source": env.get("source") or src, "estimates": list(env.get("estimates") or defn.get("estimates", [])),
-         "published": [{**c, "value": ev(c["value"], env)} for c in defn.get("published", []) if _present(defn, c)]}
+         "published": [{**{k: v for k, v in c.items() if k != "if"}, "value": ev(c["value"], env)} for c in defn.get("published", [])
+                       if ("if" not in c or ev(c["if"], env)) and _present(defn, c)]}
     if job.get("spec") is not None:
         m["spec"] = job["spec"]
     m["values"] = values(defn, env, job)

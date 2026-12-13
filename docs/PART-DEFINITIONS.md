@@ -99,7 +99,14 @@ Next families are converted only when they rebuild every existing model in the f
   Adds `tag_rules` (parts-manual item, description, manual part number, explode, moving, internal and
   source per part name; the parts_check list is built from them), `manual_items`, `mirror_x` (left hands
   are a mirror of the right) and `published_present_only`. Formula function `join(sep, items)`.
-- Still scripts: lock_8200, lock_10x (mortise and cylindrical lock skills), exit_80 / exit_80_manual (exit device skill). New products in these families go
+- lock_8200 (v0.18.0): the mortise-lockbody-creator skill script ported part by part; 7 reference jobs
+  (8205 RH/LH, 8204, 8206 LH, 8213, 8231, 8238; three finishes), deviation 0.000001" max, and all 8 seed
+  models' manifests unchanged. Template values (lock body, cylinder and thumbturn heights, screw spacings,
+  strike) are parameters, so the dimensions table can change them. Adds operations `helix` (coil springs),
+  `warp` (the raked lock front), `mirror` (the 8238 inside cylinder), prism `axis` Y / X / Zm (built in
+  metres like the skills, so exact booleans see the same numbers), formula `track_euler` (wire springs),
+  cleanup `smooth_sharp` and `repair`, material `recolor.rename`, and published `if`.
+- Still scripts: lock_10x (cylindrical lock skill), exit_80 / exit_80_manual (exit device skill). New products in these families go
   through Check this part, which can return a fixed family script for approval.
 - Builder vocabulary added for these: `data` tables, `reject` rules, `specs_by` (one spec table per ordered
   option, e.g. lever and rose), part `if`, `location`, `rotation`, `scale`, `internal`, `smooth_shade`;

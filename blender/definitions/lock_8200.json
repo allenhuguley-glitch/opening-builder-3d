@@ -1,0 +1,6403 @@
+{
+ "family": "lock_8200",
+ "version": 1,
+ "status": "active",
+ "label": "SARGENT 8200 mortise lock body (8204, 8205, 8206, 8213, 8231, 8236, 8237, 8238)",
+ "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v02.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593); function: SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt)",
+ "params": {
+  "function": {
+   "label": "Function (A4741 p.2)",
+   "default": "8205",
+   "options": [
+    "8204",
+    "8205",
+    "8206",
+    "8213",
+    "8231",
+    "8236",
+    "8237",
+    "8238"
+   ]
+  },
+  "hand": {
+   "label": "Hand",
+   "default": "RH",
+   "options": [
+    "RH",
+    "LH"
+   ]
+  },
+  "FZ": {
+   "label": "Lock body centerline above lever",
+   "unit": "in",
+   "default": 1.797,
+   "source": "template 7057"
+  },
+  "CZ": {
+   "label": "Cylinder above lever",
+   "unit": "in",
+   "default": 3.875,
+   "source": "template 7057"
+  },
+  "TZ": {
+   "label": "Thumbturn above lever",
+   "unit": "in",
+   "default": 2.469,
+   "source": "template 7057"
+  },
+  "XF": {
+   "label": "Case front face (from lever center)",
+   "unit": "in",
+   "default": -2.531,
+   "source": "skill (template A8399)"
+  },
+  "XB": {
+   "label": "Case back (from lever center)",
+   "unit": "in",
+   "default": 1.344,
+   "source": "skill (template A8399)"
+  },
+  "ZB": {
+   "label": "Case bottom (from lever center)",
+   "unit": "in",
+   "default": -1.172,
+   "source": "skill (template A8399)"
+  },
+  "ZT": {
+   "label": "Case top (from lever center)",
+   "unit": "in",
+   "default": 4.797,
+   "source": "skill (template A8399)"
+  },
+  "CY0": {
+   "label": "Case outside face (from outside door face)",
+   "unit": "in",
+   "default": 0.453,
+   "source": "skill (template A8399)"
+  },
+  "CY1": {
+   "label": "Cap inside face (from outside door face)",
+   "unit": "in",
+   "default": 1.297,
+   "source": "skill (template A8399)"
+  },
+  "front_screws": {
+   "label": "Front mounting screws apart",
+   "unit": "in",
+   "default": 7.25,
+   "source": "template 7057"
+  },
+  "armor_screws": {
+   "label": "Armor front screws apart",
+   "unit": "in",
+   "default": 6.375,
+   "source": "skill (not on template 7057)"
+  },
+  "strike_rise": {
+   "label": "Strike centerline above lock front centerline",
+   "unit": "in",
+   "default": 0.375,
+   "source": "template 7057"
+  },
+  "strike_h": {
+   "label": "Strike height",
+   "unit": "in",
+   "default": 4.875,
+   "source": "strike template AADSS1055593"
+  },
+  "strike_screws": {
+   "label": "Strike screws apart",
+   "unit": "in",
+   "default": 4.125,
+   "source": "strike template AADSS1055593"
+  },
+  "lip_len": {
+   "label": "Strike lip length",
+   "unit": "in",
+   "default": 3.375,
+   "source": "strike template AADSS1055593"
+  },
+  "throw": {
+   "label": "Latchbolt throw",
+   "unit": "in",
+   "default": 0.75,
+   "source": "template A8399"
+  },
+  "guard_held": {
+   "label": "Guard bolt held in by the strike",
+   "unit": "in",
+   "default": 0.375,
+   "source": "skill (door closed)"
+  },
+  "door": {
+   "label": "Door thickness",
+   "unit": "in",
+   "default": 1.75,
+   "source": "template 7057"
+  }
+ },
+ "data": {
+  "FUNCTIONS": {
+   "8204": {
+    "label": "Storeroom or Closet (F07)",
+    "cyl_out": true,
+    "cyl_in": false,
+    "turn": false,
+    "trim_out": true,
+    "trim_in": true,
+    "does": "key outside retracts latchbolt; outside trim locked at all times; inside trim always retracts"
+   },
+   "8205": {
+    "label": "Office or Entry (F04)",
+    "cyl_out": true,
+    "cyl_in": false,
+    "turn": true,
+    "trim_out": true,
+    "trim_in": true,
+    "does": "key outside retracts latchbolt and locks/unlocks outside trim; thumbturn inside locks/unlocks outside trim; inside trim always retracts"
+   },
+   "8206": {
+    "label": "Storeroom or Service",
+    "cyl_out": true,
+    "cyl_in": false,
+    "turn": false,
+    "trim_out": false,
+    "trim_in": true,
+    "does": "no outside trim, cylinder only; key outside retracts latchbolt; inside trim always retracts"
+   },
+   "8213": {
+    "label": "Exit Latch (F31)",
+    "cyl_out": false,
+    "cyl_in": false,
+    "turn": false,
+    "trim_out": false,
+    "trim_in": true,
+    "does": "no outside trim or cylinder; inside trim retracts latchbolt"
+   },
+   "8231": {
+    "label": "Utility",
+    "cyl_out": true,
+    "cyl_in": false,
+    "turn": false,
+    "trim_out": true,
+    "trim_in": false,
+    "does": "key outside retracts latchbolt; outside trim always locked; no inside trim or cylinder"
+   },
+   "8236": {
+    "label": "Closet",
+    "cyl_out": true,
+    "cyl_in": false,
+    "turn": false,
+    "trim_out": true,
+    "trim_in": false,
+    "does": "key locks and unlocks outside trim; no inside trim or cylinder"
+   },
+   "8237": {
+    "label": "Classroom (F05)",
+    "cyl_out": true,
+    "cyl_in": false,
+    "turn": false,
+    "trim_out": true,
+    "trim_in": true,
+    "does": "key outside retracts latchbolt and locks/unlocks outside trim; inside trim always retracts"
+   },
+   "8238": {
+    "label": "Classroom Security Intruder Latchbolt (F32)",
+    "cyl_out": true,
+    "cyl_in": true,
+    "turn": false,
+    "trim_out": true,
+    "trim_in": true,
+    "does": "key either side locks/unlocks outside trim and retracts latchbolt; inside trim always retracts (inside cylinder uses the special -105 cam)"
+   }
+  },
+  "KEYWAY": [
+   [
+    0.0068,
+    0.0904
+   ],
+   [
+    0.0006,
+    0.0875
+   ],
+   [
+    -0.0032,
+    0.0819
+   ],
+   [
+    -0.0043,
+    0.0751
+   ],
+   [
+    -0.0043,
+    0.0682
+   ],
+   [
+    -0.0047,
+    0.0613
+   ],
+   [
+    -0.0061,
+    0.0545
+   ],
+   [
+    -0.0089,
+    0.0482
+   ],
+   [
+    -0.0127,
+    0.0424
+   ],
+   [
+    -0.017,
+    0.037
+   ],
+   [
+    -0.0213,
+    0.0317
+   ],
+   [
+    -0.0255,
+    0.0261
+   ],
+   [
+    -0.0294,
+    0.0205
+   ],
+   [
+    -0.0332,
+    0.0147
+   ],
+   [
+    -0.0368,
+    0.0088
+   ],
+   [
+    -0.04,
+    0.0027
+   ],
+   [
+    -0.0427,
+    -0.0037
+   ],
+   [
+    -0.0446,
+    -0.0103
+   ],
+   [
+    -0.0455,
+    -0.0172
+   ],
+   [
+    -0.045,
+    -0.024
+   ],
+   [
+    -0.0428,
+    -0.0306
+   ],
+   [
+    -0.0395,
+    -0.0367
+   ],
+   [
+    -0.0357,
+    -0.0424
+   ],
+   [
+    -0.0315,
+    -0.0479
+   ],
+   [
+    -0.0271,
+    -0.0532
+   ],
+   [
+    -0.0224,
+    -0.0583
+   ],
+   [
+    -0.0175,
+    -0.0632
+   ],
+   [
+    -0.0124,
+    -0.0679
+   ],
+   [
+    -0.0074,
+    -0.0726
+   ],
+   [
+    -0.0026,
+    -0.0776
+   ],
+   [
+    0.0016,
+    -0.0831
+   ],
+   [
+    0.0049,
+    -0.0892
+   ],
+   [
+    0.007,
+    -0.0957
+   ],
+   [
+    0.0073,
+    -0.1026
+   ],
+   [
+    0.005,
+    -0.109
+   ],
+   [
+    0.0006,
+    -0.1144
+   ],
+   [
+    -0.0048,
+    -0.1186
+   ],
+   [
+    -0.0107,
+    -0.1222
+   ],
+   [
+    -0.0167,
+    -0.1257
+   ],
+   [
+    -0.0226,
+    -0.1292
+   ],
+   [
+    -0.0283,
+    -0.1332
+   ],
+   [
+    -0.0333,
+    -0.1379
+   ],
+   [
+    -0.0374,
+    -0.1435
+   ],
+   [
+    -0.0404,
+    -0.1497
+   ],
+   [
+    -0.0426,
+    -0.1562
+   ],
+   [
+    -0.0438,
+    -0.163
+   ],
+   [
+    -0.0443,
+    -0.1699
+   ],
+   [
+    -0.0444,
+    -0.1768
+   ],
+   [
+    -0.0444,
+    -0.1837
+   ],
+   [
+    -0.0444,
+    -0.1907
+   ],
+   [
+    -0.0444,
+    -0.1976
+   ],
+   [
+    -0.0444,
+    -0.2045
+   ],
+   [
+    -0.0443,
+    -0.2114
+   ],
+   [
+    -0.044,
+    -0.2183
+   ],
+   [
+    -0.0436,
+    -0.2252
+   ],
+   [
+    -0.0439,
+    -0.2321
+   ],
+   [
+    -0.0458,
+    -0.2443
+   ],
+   [
+    -0.0478,
+    -0.2607
+   ],
+   [
+    -0.0431,
+    -0.2715
+   ],
+   [
+    -0.0363,
+    -0.275
+   ],
+   [
+    -0.0294,
+    -0.2771
+   ],
+   [
+    -0.0226,
+    -0.2789
+   ],
+   [
+    -0.0157,
+    -0.2809
+   ],
+   [
+    -0.0088,
+    -0.2825
+   ],
+   [
+    -0.0019,
+    -0.2831
+   ],
+   [
+    0.005,
+    -0.283
+   ],
+   [
+    0.0119,
+    -0.2822
+   ],
+   [
+    0.0188,
+    -0.2805
+   ],
+   [
+    0.0257,
+    -0.2785
+   ],
+   [
+    0.0325,
+    -0.2767
+   ],
+   [
+    0.0394,
+    -0.2744
+   ],
+   [
+    0.0462,
+    -0.2714
+   ],
+   [
+    0.0529,
+    -0.2677
+   ],
+   [
+    0.0597,
+    -0.2637
+   ],
+   [
+    0.0663,
+    -0.2593
+   ],
+   [
+    0.0665,
+    -0.2537
+   ],
+   [
+    0.0597,
+    -0.2499
+   ],
+   [
+    0.0534,
+    -0.2431
+   ],
+   [
+    0.0475,
+    -0.2347
+   ],
+   [
+    0.0416,
+    -0.231
+   ],
+   [
+    0.0357,
+    -0.2275
+   ],
+   [
+    0.0294,
+    -0.2246
+   ],
+   [
+    0.0229,
+    -0.2224
+   ],
+   [
+    0.0162,
+    -0.2204
+   ],
+   [
+    0.0098,
+    -0.2179
+   ],
+   [
+    0.0039,
+    -0.2144
+   ],
+   [
+    -0.0011,
+    -0.2096
+   ],
+   [
+    -0.0045,
+    -0.2036
+   ],
+   [
+    -0.0053,
+    -0.1968
+   ],
+   [
+    -0.0033,
+    -0.1903
+   ],
+   [
+    0.0002,
+    -0.1843
+   ],
+   [
+    0.0046,
+    -0.179
+   ],
+   [
+    0.0096,
+    -0.1742
+   ],
+   [
+    0.015,
+    -0.1699
+   ],
+   [
+    0.0205,
+    -0.1658
+   ],
+   [
+    0.026,
+    -0.1616
+   ],
+   [
+    0.0313,
+    -0.157
+   ],
+   [
+    0.0361,
+    -0.1521
+   ],
+   [
+    0.0404,
+    -0.1467
+   ],
+   [
+    0.0438,
+    -0.1407
+   ],
+   [
+    0.0458,
+    -0.1341
+   ],
+   [
+    0.0462,
+    -0.1272
+   ],
+   [
+    0.0461,
+    -0.1203
+   ],
+   [
+    0.046,
+    -0.1134
+   ],
+   [
+    0.046,
+    -0.1065
+   ],
+   [
+    0.0463,
+    -0.0996
+   ],
+   [
+    0.0469,
+    -0.0927
+   ],
+   [
+    0.0476,
+    -0.0858
+   ],
+   [
+    0.0473,
+    -0.072
+   ],
+   [
+    0.0465,
+    -0.0652
+   ],
+   [
+    0.046,
+    -0.0583
+   ],
+   [
+    0.0453,
+    -0.0514
+   ],
+   [
+    0.0436,
+    -0.0447
+   ],
+   [
+    0.0403,
+    -0.0387
+   ],
+   [
+    0.0354,
+    -0.0338
+   ],
+   [
+    0.0296,
+    -0.0302
+   ],
+   [
+    0.0232,
+    -0.0274
+   ],
+   [
+    0.017,
+    -0.0244
+   ],
+   [
+    0.0114,
+    -0.0204
+   ],
+   [
+    0.0071,
+    -0.015
+   ],
+   [
+    0.0053,
+    -0.0084
+   ],
+   [
+    0.0066,
+    -0.0017
+   ],
+   [
+    0.0097,
+    0.0045
+   ],
+   [
+    0.0136,
+    0.0102
+   ],
+   [
+    0.0179,
+    0.0156
+   ],
+   [
+    0.0226,
+    0.0207
+   ],
+   [
+    0.0274,
+    0.0256
+   ],
+   [
+    0.0321,
+    0.0307
+   ],
+   [
+    0.0363,
+    0.0362
+   ],
+   [
+    0.0397,
+    0.0422
+   ],
+   [
+    0.0419,
+    0.0487
+   ],
+   [
+    0.0427,
+    0.0556
+   ],
+   [
+    0.0416,
+    0.0624
+   ],
+   [
+    0.0391,
+    0.0688
+   ],
+   [
+    0.0357,
+    0.0748
+   ],
+   [
+    0.0314,
+    0.0802
+   ],
+   [
+    0.0262,
+    0.0848
+   ],
+   [
+    0.0203,
+    0.0883
+   ],
+   [
+    0.0137,
+    0.0903
+   ]
+  ],
+  "ESTIMATES": [
+   "internal part shapes have no published sizes: drawn from the parts manual exploded view (skill)",
+   "case 4-3/32 deep x 5-31/32 high x 27/32 thick, latch 1\" high 11/32 below front center, guard bolt 1/2 projection: skill values (template A8399), fit checked against template 7057",
+   "armor front screws 6-3/8 apart: skill value, not on template 7057",
+   "guard bolt is shown held in by the strike (door closed), as the skill draws it",
+   "LH is a mirror of the skill's RH model"
+  ],
+  "yf": -0.25
+ },
+ "reject": [
+  {
+   "when": "str(function) not in FUNCTIONS",
+   "message": "str(function) + ' is not built yet. Built: ' + join(', ', FUNCTIONS) + ' (same A4741 p.2 lock body). Others need their parts manual page.'"
+  }
+ ],
+ "derived": {
+  "function": "str(function)",
+  "F": "FUNCTIONS[function]",
+  "SZ": "FZ + strike_rise",
+  "lx": "-1 if str(hand)[:1] == 'L' else 1",
+  "estimates": "ESTIMATES + (['one-side trim: the catalog says a Trim One Side Kit is added to the multi-function lock body for this function; the kit is not in A4741 p.2 and is not drawn'] if not (F['trim_out'] and F['trim_in']) else []) + (['inside cylinder drawn as the skill\\'s outside cylinder mirrored; its special -105 cam (catalog) is not drawn differently'] if F['cyl_in'] else [])",
+  "mounts": "dict([(k, [lx * v[0] if lx < 0 else v[0], v[1], v[2]]) for k, v in [('LeverOutside', [0.0, 0.0, 0.0]), ('LeverInside', [0.0, door, 0.0])] + ([('Cylinder', [0.0, 0.0, CZ])] if F['cyl_out'] else []) + ([('Turn', [0.0, door, TZ])] if F['turn'] else []) + ([('CylinderInside', [0.0, door, CZ])] if F['cyl_in'] else [])])"
+ },
+ "materials": {
+  "fin": {
+   "name": "26D",
+   "color": [
+    0.78,
+    0.79,
+    0.8
+   ],
+   "metal": 1,
+   "rough": 0.32,
+   "recolor": {
+    "skip": [
+     "US26D",
+     "626",
+     "26D",
+     ""
+    ],
+    "rename": true
+   }
+  },
+  "zinc": {
+   "name": "Case Zinc",
+   "color": [
+    0.46,
+    0.48,
+    0.5
+   ],
+   "metal": 1,
+   "rough": 0.45
+  },
+  "internal": {
+   "name": "Internal",
+   "color": [
+    0.62,
+    0.57,
+    0.42
+   ],
+   "metal": 1,
+   "rough": 0.4
+  },
+  "stainless": {
+   "name": "Stainless",
+   "color": [
+    0.7,
+    0.7,
+    0.69
+   ],
+   "metal": 1,
+   "rough": 0.3
+  },
+  "spring": {
+   "name": "Spring",
+   "color": [
+    0.16,
+    0.16,
+    0.17
+   ],
+   "metal": 1,
+   "rough": 0.35
+  },
+  "keyway": {
+   "name": "Keyway",
+   "color": [
+    0.005,
+    0.005,
+    0.005
+   ],
+   "metal": 0,
+   "rough": 1.0
+  },
+  "label": {
+   "name": "Label",
+   "color": [
+    0.75,
+    0.73,
+    0.66
+   ],
+   "metal": 0,
+   "rough": 0.8
+  }
+ },
+ "parts": [
+  {
+   "name": "Case",
+   "material": "zinc",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "union",
+      "base": {
+       "op": "difference",
+       "base": {
+        "op": "union",
+        "base": {
+         "op": "difference",
+         "base": {
+          "op": "union",
+          "base": {
+           "op": "difference",
+           "base": {
+            "op": "union",
+            "base": {
+             "op": "difference",
+             "base": {
+              "op": "union",
+              "base": {
+               "op": "difference",
+               "base": {
+                "op": "prism",
+                "outline": [
+                 [
+                  "XF",
+                  "ZB"
+                 ],
+                 [
+                  "XB",
+                  "ZB"
+                 ],
+                 [
+                  "XB",
+                  "ZT"
+                 ],
+                 [
+                  "XF",
+                  "ZT"
+                 ]
+                ],
+                "z": [
+                 "CY0",
+                 "CY1 - 0.08"
+                ],
+                "axis": "Y"
+               },
+               "with": [
+                {
+                 "op": "prism",
+                 "outline": [
+                  [
+                   "XF + 0.001",
+                   "ZB + 0.08"
+                  ],
+                  [
+                   "XB - 0.08",
+                   "ZB + 0.08"
+                  ],
+                  [
+                   "XB - 0.08",
+                   "ZT - 0.08"
+                  ],
+                  [
+                   "XF + 0.001",
+                   "ZT - 0.08"
+                  ]
+                 ],
+                 "z": [
+                  "CY0 + 0.08",
+                  "CY1"
+                 ],
+                 "axis": "Y"
+                },
+                {
+                 "op": "prism",
+                 "outline": "circle(0, 0, 0.4, 64)",
+                 "z": [
+                  "0.3",
+                  "0.7"
+                 ],
+                 "axis": "Y"
+                },
+                {
+                 "op": "prism",
+                 "outline": "circle(0, CZ, 0.58, 64)",
+                 "z": [
+                  "0.3",
+                  "0.7"
+                 ],
+                 "axis": "Y"
+                },
+                {
+                 "op": "prism",
+                 "outline": "circle(0, TZ, 0.31, 64)",
+                 "z": [
+                  "0.3",
+                  "0.7"
+                 ],
+                 "axis": "Y"
+                },
+                {
+                 "op": "prism",
+                 "outline": "circle(-0.422, 0.625, 0.19, 64)",
+                 "z": [
+                  "0.3",
+                  "0.7"
+                 ],
+                 "axis": "Y"
+                },
+                {
+                 "op": "prism",
+                 "outline": "circle(0.422, -0.625, 0.19, 64)",
+                 "z": [
+                  "0.3",
+                  "0.7"
+                 ],
+                 "axis": "Y"
+                }
+               ]
+              },
+              "with": [
+               {
+                "op": "prism",
+                "outline": "circle(-2.22, 4.5, 0.13, 32)",
+                "z": [
+                 "CY0 + 0.07",
+                 "CY1 - 0.08"
+                ],
+                "axis": "Y"
+               }
+              ]
+             },
+             "with": [
+              {
+               "op": "prism",
+               "outline": "circle(-2.22, 4.5, 0.07, 24)",
+               "z": [
+                "0.7",
+                "1.3"
+               ],
+               "axis": "Y"
+              }
+             ]
+            },
+            "with": [
+             {
+              "op": "prism",
+              "outline": "circle(1.02, 4.5, 0.13, 32)",
+              "z": [
+               "CY0 + 0.07",
+               "CY1 - 0.08"
+              ],
+              "axis": "Y"
+             }
+            ]
+           },
+           "with": [
+            {
+             "op": "prism",
+             "outline": "circle(1.02, 4.5, 0.07, 24)",
+             "z": [
+              "0.7",
+              "1.3"
+             ],
+             "axis": "Y"
+            }
+           ]
+          },
+          "with": [
+           {
+            "op": "prism",
+            "outline": "circle(0.98, 1.95, 0.13, 32)",
+            "z": [
+             "CY0 + 0.07",
+             "CY1 - 0.08"
+            ],
+            "axis": "Y"
+           }
+          ]
+         },
+         "with": [
+          {
+           "op": "prism",
+           "outline": "circle(0.98, 1.95, 0.07, 24)",
+           "z": [
+            "0.7",
+            "1.3"
+           ],
+           "axis": "Y"
+          }
+         ]
+        },
+        "with": [
+         {
+          "op": "prism",
+          "outline": "circle(-2.22, -0.88, 0.13, 32)",
+          "z": [
+           "CY0 + 0.07",
+           "CY1 - 0.08"
+          ],
+          "axis": "Y"
+         }
+        ]
+       },
+       "with": [
+        {
+         "op": "prism",
+         "outline": "circle(-2.22, -0.88, 0.07, 24)",
+         "z": [
+          "0.7",
+          "1.3"
+         ],
+         "axis": "Y"
+        }
+       ]
+      },
+      "with": [
+       {
+        "op": "prism",
+        "outline": "circle(1.02, -0.88, 0.13, 32)",
+        "z": [
+         "CY0 + 0.07",
+         "CY1 - 0.08"
+        ],
+        "axis": "Y"
+       }
+      ]
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(1.02, -0.88, 0.07, 24)",
+       "z": [
+        "0.7",
+        "1.3"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "difference",
+      "base": {
+       "op": "prism",
+       "outline": "circle(0, CZ, 0.7, 64)",
+       "z": [
+        "CY0 + 0.07",
+        "0.72"
+       ],
+       "axis": "Y"
+      },
+      "with": [
+       {
+        "op": "prism",
+        "outline": "circle(0, CZ, 0.57, 64)",
+        "z": [
+         "0.4",
+         "0.8"
+        ],
+        "axis": "Y"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cap Plate",
+   "material": "zinc",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "prism",
+     "outline": [
+      [
+       "XF",
+       "ZB"
+      ],
+      [
+       "XB",
+       "ZB"
+      ],
+      [
+       "XB",
+       "ZT"
+      ],
+      [
+       "XF",
+       "ZT"
+      ]
+     ],
+     "z": [
+      "CY1 - 0.08",
+      "CY1"
+     ],
+     "axis": "Y"
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(0, 0, 0.4, 64)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(0, CZ, 0.58, 64)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(0, TZ, 0.31, 64)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(-0.422, 0.625, 0.19, 64)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(0.422, -0.625, 0.19, 64)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(-2.22, 4.5, 0.085, 24)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(1.02, 4.5, 0.085, 24)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(0.98, 1.95, 0.085, 24)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(-2.22, -0.88, 0.085, 24)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(1.02, -0.88, 0.085, 24)",
+      "z": [
+       "1.1",
+       "1.4"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cap Screw 0",
+   "material": "stainless",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(-2.22, 4.5, 0.135, 32)",
+      "z": [
+       "CY1",
+       "(CY1) + -0.07"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(-2.22) - 0.07425000000000001",
+         "(4.5) - 0.01485"
+        ],
+        [
+         "(-2.22) + 0.07425000000000001",
+         "(4.5) - 0.01485"
+        ],
+        [
+         "(-2.22) + 0.07425000000000001",
+         "(4.5) + 0.01485"
+        ],
+        [
+         "(-2.22) - 0.07425000000000001",
+         "(4.5) + 0.01485"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(-2.22) - 0.01485",
+         "(4.5) - 0.07425000000000001"
+        ],
+        [
+         "(-2.22) + 0.01485",
+         "(4.5) - 0.07425000000000001"
+        ],
+        [
+         "(-2.22) + 0.01485",
+         "(4.5) + 0.07425000000000001"
+        ],
+        [
+         "(-2.22) - 0.01485",
+         "(4.5) + 0.07425000000000001"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(-2.22, 4.5, 0.07, 24)",
+      "z": [
+       "(CY1) + -0.05",
+       "(CY1) + -0.44"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cap Screw 1",
+   "material": "stainless",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(1.02, 4.5, 0.135, 32)",
+      "z": [
+       "CY1",
+       "(CY1) + -0.07"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(1.02) - 0.07425000000000001",
+         "(4.5) - 0.01485"
+        ],
+        [
+         "(1.02) + 0.07425000000000001",
+         "(4.5) - 0.01485"
+        ],
+        [
+         "(1.02) + 0.07425000000000001",
+         "(4.5) + 0.01485"
+        ],
+        [
+         "(1.02) - 0.07425000000000001",
+         "(4.5) + 0.01485"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(1.02) - 0.01485",
+         "(4.5) - 0.07425000000000001"
+        ],
+        [
+         "(1.02) + 0.01485",
+         "(4.5) - 0.07425000000000001"
+        ],
+        [
+         "(1.02) + 0.01485",
+         "(4.5) + 0.07425000000000001"
+        ],
+        [
+         "(1.02) - 0.01485",
+         "(4.5) + 0.07425000000000001"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(1.02, 4.5, 0.07, 24)",
+      "z": [
+       "(CY1) + -0.05",
+       "(CY1) + -0.44"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cap Screw 2",
+   "material": "stainless",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0.98, 1.95, 0.135, 32)",
+      "z": [
+       "CY1",
+       "(CY1) + -0.07"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(0.98) - 0.07425000000000001",
+         "(1.95) - 0.01485"
+        ],
+        [
+         "(0.98) + 0.07425000000000001",
+         "(1.95) - 0.01485"
+        ],
+        [
+         "(0.98) + 0.07425000000000001",
+         "(1.95) + 0.01485"
+        ],
+        [
+         "(0.98) - 0.07425000000000001",
+         "(1.95) + 0.01485"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(0.98) - 0.01485",
+         "(1.95) - 0.07425000000000001"
+        ],
+        [
+         "(0.98) + 0.01485",
+         "(1.95) - 0.07425000000000001"
+        ],
+        [
+         "(0.98) + 0.01485",
+         "(1.95) + 0.07425000000000001"
+        ],
+        [
+         "(0.98) - 0.01485",
+         "(1.95) + 0.07425000000000001"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(0.98, 1.95, 0.07, 24)",
+      "z": [
+       "(CY1) + -0.05",
+       "(CY1) + -0.44"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cap Screw 3",
+   "material": "stainless",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(-2.22, -0.88, 0.135, 32)",
+      "z": [
+       "CY1",
+       "(CY1) + -0.07"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(-2.22) - 0.07425000000000001",
+         "(-0.88) - 0.01485"
+        ],
+        [
+         "(-2.22) + 0.07425000000000001",
+         "(-0.88) - 0.01485"
+        ],
+        [
+         "(-2.22) + 0.07425000000000001",
+         "(-0.88) + 0.01485"
+        ],
+        [
+         "(-2.22) - 0.07425000000000001",
+         "(-0.88) + 0.01485"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(-2.22) - 0.01485",
+         "(-0.88) - 0.07425000000000001"
+        ],
+        [
+         "(-2.22) + 0.01485",
+         "(-0.88) - 0.07425000000000001"
+        ],
+        [
+         "(-2.22) + 0.01485",
+         "(-0.88) + 0.07425000000000001"
+        ],
+        [
+         "(-2.22) - 0.01485",
+         "(-0.88) + 0.07425000000000001"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(-2.22, -0.88, 0.07, 24)",
+      "z": [
+       "(CY1) + -0.05",
+       "(CY1) + -0.44"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cap Screw 4",
+   "material": "stainless",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(1.02, -0.88, 0.135, 32)",
+      "z": [
+       "CY1",
+       "(CY1) + -0.07"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(1.02) - 0.07425000000000001",
+         "(-0.88) - 0.01485"
+        ],
+        [
+         "(1.02) + 0.07425000000000001",
+         "(-0.88) - 0.01485"
+        ],
+        [
+         "(1.02) + 0.07425000000000001",
+         "(-0.88) + 0.01485"
+        ],
+        [
+         "(1.02) - 0.07425000000000001",
+         "(-0.88) + 0.01485"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(1.02) - 0.01485",
+         "(-0.88) - 0.07425000000000001"
+        ],
+        [
+         "(1.02) + 0.01485",
+         "(-0.88) - 0.07425000000000001"
+        ],
+        [
+         "(1.02) + 0.01485",
+         "(-0.88) + 0.07425000000000001"
+        ],
+        [
+         "(1.02) - 0.01485",
+         "(-0.88) + 0.07425000000000001"
+        ]
+       ],
+       "z": [
+        "(CY1) + 0.02",
+        "(CY1) + -0.04"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(1.02, -0.88, 0.07, 24)",
+      "z": [
+       "(CY1) + -0.05",
+       "(CY1) + -0.44"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Lock Front",
+   "material": "zinc",
+   "shape": {
+    "op": "warp",
+    "shape": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": [
+       [
+        "-2.69",
+        "FZ - 4"
+       ],
+       [
+        "XF",
+        "FZ - 4"
+       ],
+       [
+        "XF",
+        "FZ + 4"
+       ],
+       [
+        "-2.69",
+        "FZ + 4"
+       ]
+      ],
+      "z": [
+       "0.25",
+       "1.5"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "-3",
+         "0.93"
+        ],
+        [
+         "-2",
+         "0.93"
+        ],
+        [
+         "-2",
+         "1.98"
+        ],
+        [
+         "-3",
+         "1.98"
+        ]
+       ],
+       "z": [
+        "0.55",
+        "1.2"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "-3",
+         "0.425"
+        ],
+        [
+         "-2",
+         "0.425"
+        ],
+        [
+         "-2",
+         "0.795"
+        ],
+        [
+         "-3",
+         "0.795"
+        ]
+       ],
+       "z": [
+        "0.55",
+        "1.2"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, CZ, 0.11, 24)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ + front_screws / 2, 0.19, 32)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ - front_screws / 2, 0.19, 32)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ + armor_screws / 2, 0.06, 32)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ - armor_screws / 2, 0.06, 32)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      }
+     ]
+    },
+    "x": "x - (y - 0.875) * 0.0625",
+    "y": "y",
+    "z": "z"
+   }
+  },
+  {
+   "name": "Armor Front",
+   "material": "fin",
+   "shape": {
+    "op": "warp",
+    "shape": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": [
+       [
+        "-2.75",
+        "FZ - 4"
+       ],
+       [
+        "-2.69",
+        "FZ - 4"
+       ],
+       [
+        "-2.69",
+        "FZ + 4"
+       ],
+       [
+        "-2.75",
+        "FZ + 4"
+       ]
+      ],
+      "z": [
+       "0.25",
+       "1.5"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "-3",
+         "0.93"
+        ],
+        [
+         "-2",
+         "0.93"
+        ],
+        [
+         "-2",
+         "1.98"
+        ],
+        [
+         "-3",
+         "1.98"
+        ]
+       ],
+       "z": [
+        "0.55",
+        "1.2"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "-3",
+         "0.425"
+        ],
+        [
+         "-2",
+         "0.425"
+        ],
+        [
+         "-2",
+         "0.795"
+        ],
+        [
+         "-3",
+         "0.795"
+        ]
+       ],
+       "z": [
+        "0.55",
+        "1.2"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, CZ, 0.11, 24)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ + front_screws / 2, 0.19, 32)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ - front_screws / 2, 0.19, 32)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ + armor_screws / 2, 0.12, 32)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ - armor_screws / 2, 0.12, 32)",
+       "z": [
+        "-3",
+        "-2"
+       ],
+       "axis": "X"
+      }
+     ]
+    },
+    "x": "x - (y - 0.875) * 0.0625",
+    "y": "y",
+    "z": "z"
+   }
+  },
+  {
+   "name": "Front Mount Screw 0",
+   "material": "stainless",
+   "shape": {
+    "op": "warp",
+    "shape": {
+     "op": "union",
+     "base": {
+      "op": "difference",
+      "base": {
+       "op": "prism",
+       "outline": "circle(0.875, FZ + front_screws / 2, 0.185, 32)",
+       "z": [
+        "-2.69",
+        "-2.62"
+       ],
+       "axis": "X"
+      },
+      "with": [
+       {
+        "op": "prism",
+        "outline": [
+         [
+          "(0.875) - 0.10175000000000001",
+          "(FZ + front_screws / 2) - 0.02035"
+         ],
+         [
+          "(0.875) + 0.10175000000000001",
+          "(FZ + front_screws / 2) - 0.02035"
+         ],
+         [
+          "(0.875) + 0.10175000000000001",
+          "(FZ + front_screws / 2) + 0.02035"
+         ],
+         [
+          "(0.875) - 0.10175000000000001",
+          "(FZ + front_screws / 2) + 0.02035"
+         ]
+        ],
+        "z": [
+         "-2.71",
+         "-2.65"
+        ],
+        "axis": "X"
+       },
+       {
+        "op": "prism",
+        "outline": [
+         [
+          "(0.875) - 0.02035",
+          "(FZ + front_screws / 2) - 0.10175000000000001"
+         ],
+         [
+          "(0.875) + 0.02035",
+          "(FZ + front_screws / 2) - 0.10175000000000001"
+         ],
+         [
+          "(0.875) + 0.02035",
+          "(FZ + front_screws / 2) + 0.10175000000000001"
+         ],
+         [
+          "(0.875) - 0.02035",
+          "(FZ + front_screws / 2) + 0.10175000000000001"
+         ]
+        ],
+        "z": [
+         "-2.71",
+         "-2.65"
+        ],
+        "axis": "X"
+       }
+      ]
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ + front_screws / 2, 0.108, 24)",
+       "z": [
+        "-2.64",
+        "-1.94"
+       ],
+       "axis": "X"
+      }
+     ]
+    },
+    "x": "x - (y - 0.875) * 0.0625",
+    "y": "y",
+    "z": "z"
+   }
+  },
+  {
+   "name": "Front Mount Screw 1",
+   "material": "stainless",
+   "shape": {
+    "op": "warp",
+    "shape": {
+     "op": "union",
+     "base": {
+      "op": "difference",
+      "base": {
+       "op": "prism",
+       "outline": "circle(0.875, FZ - front_screws / 2, 0.185, 32)",
+       "z": [
+        "-2.69",
+        "-2.62"
+       ],
+       "axis": "X"
+      },
+      "with": [
+       {
+        "op": "prism",
+        "outline": [
+         [
+          "(0.875) - 0.10175000000000001",
+          "(FZ - front_screws / 2) - 0.02035"
+         ],
+         [
+          "(0.875) + 0.10175000000000001",
+          "(FZ - front_screws / 2) - 0.02035"
+         ],
+         [
+          "(0.875) + 0.10175000000000001",
+          "(FZ - front_screws / 2) + 0.02035"
+         ],
+         [
+          "(0.875) - 0.10175000000000001",
+          "(FZ - front_screws / 2) + 0.02035"
+         ]
+        ],
+        "z": [
+         "-2.71",
+         "-2.65"
+        ],
+        "axis": "X"
+       },
+       {
+        "op": "prism",
+        "outline": [
+         [
+          "(0.875) - 0.02035",
+          "(FZ - front_screws / 2) - 0.10175000000000001"
+         ],
+         [
+          "(0.875) + 0.02035",
+          "(FZ - front_screws / 2) - 0.10175000000000001"
+         ],
+         [
+          "(0.875) + 0.02035",
+          "(FZ - front_screws / 2) + 0.10175000000000001"
+         ],
+         [
+          "(0.875) - 0.02035",
+          "(FZ - front_screws / 2) + 0.10175000000000001"
+         ]
+        ],
+        "z": [
+         "-2.71",
+         "-2.65"
+        ],
+        "axis": "X"
+       }
+      ]
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ - front_screws / 2, 0.108, 24)",
+       "z": [
+        "-2.64",
+        "-1.94"
+       ],
+       "axis": "X"
+      }
+     ]
+    },
+    "x": "x - (y - 0.875) * 0.0625",
+    "y": "y",
+    "z": "z"
+   }
+  },
+  {
+   "name": "Armor Screw 0",
+   "material": "stainless",
+   "shape": {
+    "op": "warp",
+    "shape": {
+     "op": "union",
+     "base": {
+      "op": "difference",
+      "base": {
+       "op": "prism",
+       "outline": "circle(0.875, FZ + armor_screws / 2, 0.12, 32)",
+       "z": [
+        "-2.75",
+        "-2.68"
+       ],
+       "axis": "X"
+      },
+      "with": [
+       {
+        "op": "prism",
+        "outline": [
+         [
+          "(0.875) - 0.066",
+          "(FZ + armor_screws / 2) - 0.0132"
+         ],
+         [
+          "(0.875) + 0.066",
+          "(FZ + armor_screws / 2) - 0.0132"
+         ],
+         [
+          "(0.875) + 0.066",
+          "(FZ + armor_screws / 2) + 0.0132"
+         ],
+         [
+          "(0.875) - 0.066",
+          "(FZ + armor_screws / 2) + 0.0132"
+         ]
+        ],
+        "z": [
+         "-2.77",
+         "-2.71"
+        ],
+        "axis": "X"
+       },
+       {
+        "op": "prism",
+        "outline": [
+         [
+          "(0.875) - 0.0132",
+          "(FZ + armor_screws / 2) - 0.066"
+         ],
+         [
+          "(0.875) + 0.0132",
+          "(FZ + armor_screws / 2) - 0.066"
+         ],
+         [
+          "(0.875) + 0.0132",
+          "(FZ + armor_screws / 2) + 0.066"
+         ],
+         [
+          "(0.875) - 0.0132",
+          "(FZ + armor_screws / 2) + 0.066"
+         ]
+        ],
+        "z": [
+         "-2.77",
+         "-2.71"
+        ],
+        "axis": "X"
+       }
+      ]
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ + armor_screws / 2, 0.055, 24)",
+       "z": [
+        "-2.7",
+        "-2.45"
+       ],
+       "axis": "X"
+      }
+     ]
+    },
+    "x": "x - (y - 0.875) * 0.0625",
+    "y": "y",
+    "z": "z"
+   }
+  },
+  {
+   "name": "Armor Screw 1",
+   "material": "stainless",
+   "shape": {
+    "op": "warp",
+    "shape": {
+     "op": "union",
+     "base": {
+      "op": "difference",
+      "base": {
+       "op": "prism",
+       "outline": "circle(0.875, FZ - armor_screws / 2, 0.12, 32)",
+       "z": [
+        "-2.75",
+        "-2.68"
+       ],
+       "axis": "X"
+      },
+      "with": [
+       {
+        "op": "prism",
+        "outline": [
+         [
+          "(0.875) - 0.066",
+          "(FZ - armor_screws / 2) - 0.0132"
+         ],
+         [
+          "(0.875) + 0.066",
+          "(FZ - armor_screws / 2) - 0.0132"
+         ],
+         [
+          "(0.875) + 0.066",
+          "(FZ - armor_screws / 2) + 0.0132"
+         ],
+         [
+          "(0.875) - 0.066",
+          "(FZ - armor_screws / 2) + 0.0132"
+         ]
+        ],
+        "z": [
+         "-2.77",
+         "-2.71"
+        ],
+        "axis": "X"
+       },
+       {
+        "op": "prism",
+        "outline": [
+         [
+          "(0.875) - 0.0132",
+          "(FZ - armor_screws / 2) - 0.066"
+         ],
+         [
+          "(0.875) + 0.0132",
+          "(FZ - armor_screws / 2) - 0.066"
+         ],
+         [
+          "(0.875) + 0.0132",
+          "(FZ - armor_screws / 2) + 0.066"
+         ],
+         [
+          "(0.875) - 0.0132",
+          "(FZ - armor_screws / 2) + 0.066"
+         ]
+        ],
+        "z": [
+         "-2.77",
+         "-2.71"
+        ],
+        "axis": "X"
+       }
+      ]
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(0.875, FZ - armor_screws / 2, 0.055, 24)",
+       "z": [
+        "-2.7",
+        "-2.45"
+       ],
+       "axis": "X"
+      }
+     ]
+    },
+    "x": "x - (y - 0.875) * 0.0625",
+    "y": "y",
+    "z": "z"
+   }
+  },
+  {
+   "name": "Latchbolt",
+   "material": "stainless",
+   "shape": {
+    "op": "bevel",
+    "shape": {
+     "op": "prism",
+     "outline": [
+      [
+       "-2.05",
+       "0.575"
+      ],
+      [
+       "-2.75",
+       "0.575"
+      ],
+      [
+       "-3.5",
+       "0.99"
+      ],
+      [
+       "-3.5",
+       "1.175"
+      ],
+      [
+       "-2.05",
+       "1.175"
+      ]
+     ],
+     "z": [
+      "0.955",
+      "1.955"
+     ],
+     "axis": "Zm"
+    },
+    "width": 0.04,
+    "segments": 2,
+    "angle": 30
+   }
+  },
+  {
+   "name": "Latch Shaft",
+   "material": "stainless",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0.875, 1.453, 0.07, 24)",
+    "z": [
+     "-2.1",
+     "-0.9"
+    ],
+    "axis": "X"
+   }
+  },
+  {
+   "name": "Latch Tail",
+   "material": "stainless",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "-0.92",
+      "1.25"
+     ],
+     [
+      "-0.72",
+      "1.25"
+     ],
+     [
+      "-0.72",
+      "1.66"
+     ],
+     [
+      "-0.92",
+      "1.66"
+     ]
+    ],
+    "z": [
+     "0.575",
+     "1.175"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "name": "Latch Spring",
+   "material": "spring",
+   "shape": {
+    "op": "helix",
+    "p0": [
+     "-2.05",
+     "0.875",
+     "1.453"
+    ],
+    "p1": [
+     "-1.22",
+     "0.875",
+     "1.453"
+    ],
+    "r": 0.17,
+    "wire": 0.028,
+    "turns": 9
+   }
+  },
+  {
+   "name": "Guard Bolt",
+   "material": "stainless",
+   "shape": {
+    "op": "bevel",
+    "shape": {
+     "op": "prism",
+     "outline": [
+      [
+       "-2.3",
+       "0.6"
+      ],
+      [
+       "-2.85",
+       "0.6"
+      ],
+      [
+       "-3.04",
+       "0.66"
+      ],
+      [
+       "-3.18",
+       "0.8"
+      ],
+      [
+       "-3.25",
+       "1.0"
+      ],
+      [
+       "-3.25",
+       "1.15"
+      ],
+      [
+       "-2.3",
+       "1.15"
+      ]
+     ],
+     "z": [
+      "0.44",
+      "0.78"
+     ],
+     "axis": "Zm"
+    },
+    "width": 0.03,
+    "segments": 2,
+    "angle": 30
+   },
+   "location": [
+    "guard_held",
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Guard Bolt Tail",
+   "material": "stainless",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "-2.32",
+      "0.52"
+     ],
+     [
+      "-1.55",
+      "0.52"
+     ],
+     [
+      "-1.55",
+      "0.7"
+     ],
+     [
+      "-2.32",
+      "0.7"
+     ]
+    ],
+    "z": [
+     "0.8",
+     "0.95"
+    ],
+    "axis": "Y"
+   },
+   "location": [
+    "guard_held",
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Guardbolt Spring",
+   "material": "spring",
+   "shape": {
+    "op": "helix",
+    "p0": [
+     "-1.55",
+     "0.875",
+     "0.4"
+    ],
+    "p1": [
+     "-0.75",
+     "0.875",
+     "0.4"
+    ],
+    "r": 0.085,
+    "wire": 0.02,
+    "turns": 12
+   }
+  },
+  {
+   "name": "Guard Spring Stop",
+   "material": "zinc",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "-0.75",
+      "0.25"
+     ],
+     [
+      "-0.68",
+      "0.25"
+     ],
+     [
+      "-0.68",
+      "0.52"
+     ],
+     [
+      "-0.75",
+      "0.52"
+     ]
+    ],
+    "z": [
+     "0.533",
+     "1.0"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "name": "Case Hub",
+   "material": "internal",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "union",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0, 0, 0.42, 64)",
+      "z": [
+       "0.545",
+       "0.8"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(0, 0, 0.37, 64)",
+       "z": [
+        "0.453",
+        "0.6"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "0.12",
+         "0.2"
+        ],
+        [
+         "0.16",
+         "0.42"
+        ],
+        [
+         "-0.82",
+         "1.34"
+        ],
+        [
+         "-0.92",
+         "1.34"
+        ],
+        [
+         "-0.92",
+         "1.55"
+        ],
+        [
+         "-1.1",
+         "1.55"
+        ],
+        [
+         "-1.1",
+         "1.28"
+        ],
+        [
+         "-0.35",
+         "0.1"
+        ]
+       ],
+       "z": [
+        "0.56",
+        "0.79"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "0.07",
+         "0.36"
+        ],
+        [
+         "0.27",
+         "0.36"
+        ],
+        [
+         "0.27",
+         "0.52"
+        ],
+        [
+         "0.07",
+         "0.52"
+        ]
+       ],
+       "z": [
+        "0.545",
+        "0.8"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": [
+       [
+        "-0.165",
+        "-0.165"
+       ],
+       [
+        "0.165",
+        "-0.165"
+       ],
+       [
+        "0.165",
+        "0.165"
+       ],
+       [
+        "-0.165",
+        "0.165"
+       ]
+      ],
+      "z": [
+       "0.2",
+       "1.6"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Cap Hub",
+   "material": "internal",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "union",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0, 0, 0.42, 64)",
+      "z": [
+       "0.95",
+       "1.205"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(0, 0, 0.37, 64)",
+       "z": [
+        "1.15",
+        "1.297"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "0.12",
+         "0.2"
+        ],
+        [
+         "0.16",
+         "0.42"
+        ],
+        [
+         "-0.82",
+         "1.34"
+        ],
+        [
+         "-0.92",
+         "1.34"
+        ],
+        [
+         "-0.92",
+         "1.55"
+        ],
+        [
+         "-1.1",
+         "1.55"
+        ],
+        [
+         "-1.1",
+         "1.28"
+        ],
+        [
+         "-0.35",
+         "0.1"
+        ]
+       ],
+       "z": [
+        "0.96",
+        "1.09"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "0.07",
+         "0.36"
+        ],
+        [
+         "0.27",
+         "0.36"
+        ],
+        [
+         "0.27",
+         "0.52"
+        ],
+        [
+         "0.07",
+         "0.52"
+        ]
+       ],
+       "z": [
+        "0.95",
+        "1.205"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": [
+       [
+        "-0.165",
+        "-0.165"
+       ],
+       [
+        "0.165",
+        "-0.165"
+       ],
+       [
+        "0.165",
+        "0.165"
+       ],
+       [
+        "-0.165",
+        "0.165"
+       ]
+      ],
+      "z": [
+       "0.2",
+       "1.6"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Hub Spacer",
+   "material": "internal",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "prism",
+     "outline": "circle(0, 0, 0.4, 64)",
+     "z": [
+      "0.805",
+      "0.945"
+     ],
+     "axis": "Y"
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(0, 0, 0.24, 64)",
+      "z": [
+       "0.7",
+       "1.1"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Outside Spindle",
+   "material": "stainless",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "-0.16",
+      "-0.16"
+     ],
+     [
+      "0.16",
+      "-0.16"
+     ],
+     [
+      "0.16",
+      "0.16"
+     ],
+     [
+      "-0.16",
+      "0.16"
+     ]
+    ],
+    "z": [
+     "-0.05",
+     "0.79"
+    ],
+    "axis": "Y"
+   },
+   "if": "F['trim_out']"
+  },
+  {
+   "name": "Inside Spindle",
+   "material": "stainless",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "-0.16",
+      "-0.16"
+     ],
+     [
+      "0.16",
+      "-0.16"
+     ],
+     [
+      "0.16",
+      "0.16"
+     ],
+     [
+      "-0.16",
+      "0.16"
+     ]
+    ],
+    "z": [
+     "0.96",
+     "1.8"
+    ],
+    "axis": "Y"
+   },
+   "if": "F['trim_in']"
+  },
+  {
+   "name": "Spring Cartridge Coil",
+   "material": "spring",
+   "shape": {
+    "op": "helix",
+    "p0": [
+     "0.46",
+     "0.875",
+     "0.22"
+    ],
+    "p1": [
+     "1.14",
+     "0.875",
+     "0.22"
+    ],
+    "r": 0.2,
+    "wire": 0.035,
+    "turns": 8
+   }
+  },
+  {
+   "name": "Cartridge Pin",
+   "material": "internal",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0.875, 0.22, 0.09, 24)",
+    "z": [
+     "0.38",
+     "1.22"
+    ],
+    "axis": "X"
+   }
+  },
+  {
+   "name": "Cartridge Seat",
+   "material": "internal",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "1.14",
+      "-0.05"
+     ],
+     [
+      "1.262",
+      "-0.05"
+     ],
+     [
+      "1.262",
+      "0.5"
+     ],
+     [
+      "1.14",
+      "0.5"
+     ]
+    ],
+    "z": [
+     "0.65",
+     "1.1"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "name": "Control Hub",
+   "material": "internal",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "union",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0, TZ, 0.3, 64)",
+      "z": [
+       "0.6",
+       "1.19"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "-0.02",
+         "TZ - 0.169"
+        ],
+        [
+         "0.24",
+         "TZ - 0.289"
+        ],
+        [
+         "0.34",
+         "TZ - 0.449"
+        ],
+        [
+         "0.22",
+         "TZ - 0.489"
+        ],
+        [
+         "-0.02",
+         "TZ - 0.329"
+        ]
+       ],
+       "z": [
+        "0.66",
+        "0.9"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": [
+       [
+        "-0.05",
+        "TZ - 0.17"
+       ],
+       [
+        "0.05",
+        "TZ - 0.17"
+       ],
+       [
+        "0.05",
+        "TZ + 0.17"
+       ],
+       [
+        "-0.05",
+        "TZ + 0.17"
+       ]
+      ],
+      "z": [
+       "0.9",
+       "1.3"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Locking Piece",
+   "material": "stainless",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "prism",
+     "outline": [
+      [
+       "0.14",
+       "0.62"
+      ],
+      [
+       "0.42",
+       "0.62"
+      ],
+      [
+       "0.42",
+       "2.12"
+      ],
+      [
+       "0.2",
+       "2.12"
+      ],
+      [
+       "0.2",
+       "1.7"
+      ],
+      [
+       "0.1",
+       "1.55"
+      ],
+      [
+       "0.14",
+       "1.4"
+      ]
+     ],
+     "z": [
+      "0.62",
+      "0.78"
+     ],
+     "axis": "Y"
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": [
+       [
+        "0.24",
+        "0.95"
+       ],
+       [
+        "0.32",
+        "0.95"
+       ],
+       [
+        "0.32",
+        "1.45"
+       ],
+       [
+        "0.24",
+        "1.45"
+       ]
+      ],
+      "z": [
+       "0.5",
+       "0.9"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Locking Guide Pin",
+   "material": "zinc",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0.28, 1.2, 0.035, 16)",
+    "z": [
+     "0.533",
+     "0.8"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "name": "Cylinder Retainer",
+   "material": "stainless",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0.875, CZ, 0.085, 24)",
+    "z": [
+     "XF",
+     "-0.575"
+    ],
+    "axis": "X"
+   }
+  },
+  {
+   "name": "Retainer Block",
+   "material": "internal",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "-1.55",
+      "CZ - 0.175"
+     ],
+     [
+      "-1.3",
+      "CZ - 0.175"
+     ],
+     [
+      "-1.3",
+      "CZ + 0.175"
+     ],
+     [
+      "-1.55",
+      "CZ + 0.175"
+     ]
+    ],
+    "z": [
+     "0.533",
+     "1.0"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "name": "Lever Spacer",
+   "material": "internal",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(-0.75, 3.05, 0.1, 32)",
+    "z": [
+     "0.533",
+     "1.1"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "name": "Classroom Spring",
+   "material": "spring",
+   "shape": {
+    "op": "helix",
+    "p0": [
+     "-0.75",
+     "0.95",
+     "3.05"
+    ],
+    "p1": [
+     "-0.75",
+     "1.09",
+     "3.05"
+    ],
+    "r": 0.14,
+    "wire": 0.022,
+    "turns": 3
+   }
+  },
+  {
+   "name": "Cylinder Latch Lever",
+   "material": "internal",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "prism",
+     "outline": [
+      [
+       "-0.62",
+       "3.14"
+      ],
+      [
+       "-0.12",
+       "3.36"
+      ],
+      [
+       "-0.07",
+       "3.22"
+      ],
+      [
+       "-0.64",
+       "2.92"
+      ],
+      [
+       "-0.88",
+       "2.2"
+      ],
+      [
+       "-0.93",
+       "1.55"
+      ],
+      [
+       "-1.1",
+       "1.55"
+      ],
+      [
+       "-1.08",
+       "2.3"
+      ],
+      [
+       "-0.88",
+       "3.12"
+      ]
+     ],
+     "z": [
+      "1.1",
+      "1.19"
+     ],
+     "axis": "Y"
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(-0.75, 3.05, 0.1, 32)",
+      "z": [
+       "1.0",
+       "1.3"
+      ],
+      "axis": "Y"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Guard Lever",
+   "material": "internal",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "-1.7",
+      "0.72"
+     ],
+     [
+      "-1.55",
+      "0.72"
+     ],
+     [
+      "-1.55",
+      "0.82"
+     ],
+     [
+      "-0.55",
+      "0.9"
+     ],
+     [
+      "-0.45",
+      "1.02"
+     ],
+     [
+      "-0.55",
+      "1.06"
+     ],
+     [
+      "-1.7",
+      "0.86"
+     ]
+    ],
+    "z": [
+     "0.545",
+     "0.62"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "name": "Guard Lever Spring 0",
+   "material": "spring",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0, 0, 0.022, 12)",
+    "z": [
+     "0",
+     "0.448219"
+    ],
+    "axis": "Zm"
+   },
+   "location": [
+    -0.55,
+    0.6,
+    1.02
+   ],
+   "rotation": "track_euler(0.35000000000000003, 0.0, 0.28)"
+  },
+  {
+   "name": "Guard Lever Spring 1",
+   "material": "spring",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0, 0, 0.022, 12)",
+    "z": [
+     "0",
+     "0.474342"
+    ],
+    "axis": "Zm"
+   },
+   "location": [
+    -0.2,
+    0.6,
+    1.3
+   ],
+   "rotation": "track_euler(0.15000000000000002, 0.0, 0.44999999999999996)"
+  },
+  {
+   "name": "Guard Lever Spring 2",
+   "material": "spring",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0, 0, 0.022, 12)",
+    "z": [
+     "0",
+     "0.320156"
+    ],
+    "axis": "Zm"
+   },
+   "location": [
+    -0.05,
+    0.6,
+    1.75
+   ],
+   "rotation": "track_euler(-0.25, 0.0, 0.19999999999999996)"
+  },
+  {
+   "name": "Toggle Spring 0",
+   "material": "spring",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0, 0, 0.022, 12)",
+    "z": [
+     "0",
+     "0.47"
+    ],
+    "axis": "Zm"
+   },
+   "location": [
+    0.75,
+    0.6,
+    -1.09
+   ],
+   "rotation": "track_euler(0.0, 0.0, 0.4700000000000001)"
+  },
+  {
+   "name": "Toggle Spring 1",
+   "material": "spring",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0, 0, 0.022, 12)",
+    "z": [
+     "0",
+     "0.344819"
+    ],
+    "axis": "Zm"
+   },
+   "location": [
+    0.75,
+    0.6,
+    -0.62
+   ],
+   "rotation": "track_euler(-0.3, 0.0, 0.16999999999999998)"
+  },
+  {
+   "name": "Toggle Spring 2",
+   "material": "spring",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(0, 0, 0.022, 12)",
+    "z": [
+     "0",
+     "0.262488"
+    ],
+    "axis": "Zm"
+   },
+   "location": [
+    0.45,
+    0.6,
+    -0.45
+   ],
+   "rotation": "track_euler(0.16999999999999998, 0.0, 0.2)"
+  },
+  {
+   "name": "Catch Screw",
+   "material": "stainless",
+   "shape": {
+    "op": "prism",
+    "outline": "circle(-0.9, 0.875, 0.09, 24)",
+    "z": [
+     "ZB - 0.03",
+     "ZB + 0.20"
+    ],
+    "axis": "Zm"
+   }
+  },
+  {
+   "name": "Body Label",
+   "material": "label",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "XB - 0.02",
+      "2.65"
+     ],
+     [
+      "XB + 0.006",
+      "2.65"
+     ],
+     [
+      "XB + 0.006",
+      "3.65"
+     ],
+     [
+      "XB - 0.02",
+      "3.65"
+     ]
+    ],
+    "z": [
+     "0.447",
+     "1.303"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "name": "Cylinder Body",
+   "material": "fin",
+   "shape": {
+    "op": "bevel",
+    "shape": {
+     "op": "difference",
+     "base": {
+      "op": "difference",
+      "base": {
+       "op": "difference",
+       "base": {
+        "op": "difference",
+        "base": {
+         "op": "difference",
+         "base": {
+          "op": "difference",
+          "base": {
+           "op": "difference",
+           "base": {
+            "op": "difference",
+            "base": {
+             "op": "difference",
+             "base": {
+              "op": "difference",
+              "base": {
+               "op": "difference",
+               "base": {
+                "op": "difference",
+                "base": {
+                 "op": "difference",
+                 "base": {
+                  "op": "difference",
+                  "base": {
+                   "op": "difference",
+                   "base": {
+                    "op": "prism",
+                    "outline": "circle(0, CZ, 0.5625, 128)",
+                    "z": [
+                     "-0.19",
+                     "1.08"
+                    ],
+                    "axis": "Y"
+                   },
+                   "with": [
+                    {
+                     "op": "difference",
+                     "base": {
+                      "op": "prism",
+                      "outline": "circle(0, CZ, 0.6, 96)",
+                      "z": [
+                       "0.3",
+                       "0.322"
+                      ],
+                      "axis": "Y"
+                     },
+                     "with": [
+                      {
+                       "op": "prism",
+                       "outline": "circle(0, CZ, 0.543, 96)",
+                       "z": [
+                        "0.2",
+                        "0.4"
+                       ],
+                       "axis": "Y"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  "with": [
+                   {
+                    "op": "difference",
+                    "base": {
+                     "op": "prism",
+                     "outline": "circle(0, CZ, 0.6, 96)",
+                     "z": [
+                      "0.352",
+                      "0.374"
+                     ],
+                     "axis": "Y"
+                    },
+                    "with": [
+                     {
+                      "op": "prism",
+                      "outline": "circle(0, CZ, 0.543, 96)",
+                      "z": [
+                       "0.252",
+                       "0.452"
+                      ],
+                      "axis": "Y"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "with": [
+                  {
+                   "op": "difference",
+                   "base": {
+                    "op": "prism",
+                    "outline": "circle(0, CZ, 0.6, 96)",
+                    "z": [
+                     "0.404",
+                     "0.426"
+                    ],
+                    "axis": "Y"
+                   },
+                   "with": [
+                    {
+                     "op": "prism",
+                     "outline": "circle(0, CZ, 0.543, 96)",
+                     "z": [
+                      "0.304",
+                      "0.504"
+                     ],
+                     "axis": "Y"
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "with": [
+                 {
+                  "op": "difference",
+                  "base": {
+                   "op": "prism",
+                   "outline": "circle(0, CZ, 0.6, 96)",
+                   "z": [
+                    "0.456",
+                    "0.478"
+                   ],
+                   "axis": "Y"
+                  },
+                  "with": [
+                   {
+                    "op": "prism",
+                    "outline": "circle(0, CZ, 0.543, 96)",
+                    "z": [
+                     "0.356",
+                     "0.556"
+                    ],
+                    "axis": "Y"
+                   }
+                  ]
+                 }
+                ]
+               },
+               "with": [
+                {
+                 "op": "difference",
+                 "base": {
+                  "op": "prism",
+                  "outline": "circle(0, CZ, 0.6, 96)",
+                  "z": [
+                   "0.508",
+                   "0.53"
+                  ],
+                  "axis": "Y"
+                 },
+                 "with": [
+                  {
+                   "op": "prism",
+                   "outline": "circle(0, CZ, 0.543, 96)",
+                   "z": [
+                    "0.408",
+                    "0.608"
+                   ],
+                   "axis": "Y"
+                  }
+                 ]
+                }
+               ]
+              },
+              "with": [
+               {
+                "op": "difference",
+                "base": {
+                 "op": "prism",
+                 "outline": "circle(0, CZ, 0.6, 96)",
+                 "z": [
+                  "0.56",
+                  "0.582"
+                 ],
+                 "axis": "Y"
+                },
+                "with": [
+                 {
+                  "op": "prism",
+                  "outline": "circle(0, CZ, 0.543, 96)",
+                  "z": [
+                   "0.46",
+                   "0.66"
+                  ],
+                  "axis": "Y"
+                 }
+                ]
+               }
+              ]
+             },
+             "with": [
+              {
+               "op": "difference",
+               "base": {
+                "op": "prism",
+                "outline": "circle(0, CZ, 0.6, 96)",
+                "z": [
+                 "0.612",
+                 "0.634"
+                ],
+                "axis": "Y"
+               },
+               "with": [
+                {
+                 "op": "prism",
+                 "outline": "circle(0, CZ, 0.543, 96)",
+                 "z": [
+                  "0.512",
+                  "0.712"
+                 ],
+                 "axis": "Y"
+                }
+               ]
+              }
+             ]
+            },
+            "with": [
+             {
+              "op": "difference",
+              "base": {
+               "op": "prism",
+               "outline": "circle(0, CZ, 0.6, 96)",
+               "z": [
+                "0.664",
+                "0.686"
+               ],
+               "axis": "Y"
+              },
+              "with": [
+               {
+                "op": "prism",
+                "outline": "circle(0, CZ, 0.543, 96)",
+                "z": [
+                 "0.564",
+                 "0.764"
+                ],
+                "axis": "Y"
+               }
+              ]
+             }
+            ]
+           },
+           "with": [
+            {
+             "op": "difference",
+             "base": {
+              "op": "prism",
+              "outline": "circle(0, CZ, 0.6, 96)",
+              "z": [
+               "0.716",
+               "0.738"
+              ],
+              "axis": "Y"
+             },
+             "with": [
+              {
+               "op": "prism",
+               "outline": "circle(0, CZ, 0.543, 96)",
+               "z": [
+                "0.616",
+                "0.816"
+               ],
+               "axis": "Y"
+              }
+             ]
+            }
+           ]
+          },
+          "with": [
+           {
+            "op": "difference",
+            "base": {
+             "op": "prism",
+             "outline": "circle(0, CZ, 0.6, 96)",
+             "z": [
+              "0.768",
+              "0.79"
+             ],
+             "axis": "Y"
+            },
+            "with": [
+             {
+              "op": "prism",
+              "outline": "circle(0, CZ, 0.543, 96)",
+              "z": [
+               "0.668",
+               "0.868"
+              ],
+              "axis": "Y"
+             }
+            ]
+           }
+          ]
+         },
+         "with": [
+          {
+           "op": "difference",
+           "base": {
+            "op": "prism",
+            "outline": "circle(0, CZ, 0.6, 96)",
+            "z": [
+             "0.82",
+             "0.842"
+            ],
+            "axis": "Y"
+           },
+           "with": [
+            {
+             "op": "prism",
+             "outline": "circle(0, CZ, 0.543, 96)",
+             "z": [
+              "0.72",
+              "0.92"
+             ],
+             "axis": "Y"
+            }
+           ]
+          }
+         ]
+        },
+        "with": [
+         {
+          "op": "difference",
+          "base": {
+           "op": "prism",
+           "outline": "circle(0, CZ, 0.6, 96)",
+           "z": [
+            "0.872",
+            "0.894"
+           ],
+           "axis": "Y"
+          },
+          "with": [
+           {
+            "op": "prism",
+            "outline": "circle(0, CZ, 0.543, 96)",
+            "z": [
+             "0.772",
+             "0.972"
+            ],
+            "axis": "Y"
+           }
+          ]
+         }
+        ]
+       },
+       "with": [
+        {
+         "op": "difference",
+         "base": {
+          "op": "prism",
+          "outline": "circle(0, CZ, 0.6, 96)",
+          "z": [
+           "0.924",
+           "0.946"
+          ],
+          "axis": "Y"
+         },
+         "with": [
+          {
+           "op": "prism",
+           "outline": "circle(0, CZ, 0.543, 96)",
+           "z": [
+            "0.824",
+            "1.024"
+           ],
+           "axis": "Y"
+          }
+         ]
+        }
+       ]
+      },
+      "with": [
+       {
+        "op": "difference",
+        "base": {
+         "op": "prism",
+         "outline": "circle(0, CZ, 0.6, 96)",
+         "z": [
+          "0.976",
+          "0.998"
+         ],
+         "axis": "Y"
+        },
+        "with": [
+         {
+          "op": "prism",
+          "outline": "circle(0, CZ, 0.543, 96)",
+          "z": [
+           "0.876",
+           "1.076"
+          ],
+          "axis": "Y"
+         }
+        ]
+       }
+      ]
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(0, CZ, 0.335, 96)",
+       "z": [
+        "-0.35",
+        "1.0"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "width": 0.02,
+    "segments": 2,
+    "angle": 30
+   },
+   "if": "F['cyl_out']"
+  },
+  {
+   "name": "Cylinder Ring",
+   "material": "fin",
+   "shape": {
+    "op": "bevel",
+    "shape": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0, CZ, 0.72, 128)",
+      "z": [
+       "-0.2",
+       "0.01"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(0, CZ, 0.565, 96)",
+       "z": [
+        "-0.4",
+        "0.2"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "width": 0.06,
+    "segments": 4,
+    "angle": 30
+   },
+   "if": "F['cyl_out']"
+  },
+  {
+   "name": "Cylinder Plug",
+   "material": "fin",
+   "shape": {
+    "op": "faces",
+    "materials": [
+     "fin",
+     "keyway"
+    ],
+    "index": "1 if (yf + 0.003 < cy < yf + 0.31 and hypot(cx, cz - CZ) < 0.30) else 0",
+    "shape": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0, CZ, 0.325, 96)",
+      "z": [
+       "-0.25",
+       "1.08"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "[(x, CZ + z + 0.09) for x, z in KEYWAY]",
+       "z": [
+        "-0.3",
+        "0.05"
+       ],
+       "axis": "Y",
+       "material": "keyway"
+      }
+     ]
+    }
+   },
+   "if": "F['cyl_out']"
+  },
+  {
+   "name": "Cylinder Cam",
+   "material": "stainless",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "-0.09",
+      "CZ + 0.055"
+     ],
+     [
+      "0.09",
+      "CZ + 0.055"
+     ],
+     [
+      "0.07",
+      "CZ - 0.575"
+     ],
+     [
+      "-0.07",
+      "CZ - 0.575"
+     ]
+    ],
+    "z": [
+     "1.09",
+     "1.19"
+    ],
+    "axis": "Y"
+   },
+   "if": "F['cyl_out']"
+  },
+  {
+   "name": "Turn Rose",
+   "material": "fin",
+   "shape": {
+    "op": "bevel",
+    "shape": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0, TZ, 0.75, 128)",
+      "z": [
+       "1.75",
+       "1.93"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": "circle(0, TZ, 0.2, 64)",
+       "z": [
+        "1.6",
+        "2.0"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "width": 0.07,
+    "segments": 5,
+    "angle": 30
+   },
+   "if": "F['turn']"
+  },
+  {
+   "name": "Turn Screw 0",
+   "material": "stainless",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(-0.5, TZ + 0.125, 0.085, 32)",
+      "z": [
+       "1.935",
+       "1.865"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(-0.5) - 0.04675000000000001",
+         "(TZ + 0.125) - 0.00935"
+        ],
+        [
+         "(-0.5) + 0.04675000000000001",
+         "(TZ + 0.125) - 0.00935"
+        ],
+        [
+         "(-0.5) + 0.04675000000000001",
+         "(TZ + 0.125) + 0.00935"
+        ],
+        [
+         "(-0.5) - 0.04675000000000001",
+         "(TZ + 0.125) + 0.00935"
+        ]
+       ],
+       "z": [
+        "1.955",
+        "1.895"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(-0.5) - 0.00935",
+         "(TZ + 0.125) - 0.04675000000000001"
+        ],
+        [
+         "(-0.5) + 0.00935",
+         "(TZ + 0.125) - 0.04675000000000001"
+        ],
+        [
+         "(-0.5) + 0.00935",
+         "(TZ + 0.125) + 0.04675000000000001"
+        ],
+        [
+         "(-0.5) - 0.00935",
+         "(TZ + 0.125) + 0.04675000000000001"
+        ]
+       ],
+       "z": [
+        "1.955",
+        "1.895"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(-0.5, TZ + 0.125, 0.045, 24)",
+      "z": [
+       "1.885",
+       "1.535"
+      ],
+      "axis": "Y"
+     }
+    ]
+   },
+   "if": "F['turn']"
+  },
+  {
+   "name": "Turn Screw 1",
+   "material": "stainless",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0.5, TZ + 0.125, 0.085, 32)",
+      "z": [
+       "1.935",
+       "1.865"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(0.5) - 0.04675000000000001",
+         "(TZ + 0.125) - 0.00935"
+        ],
+        [
+         "(0.5) + 0.04675000000000001",
+         "(TZ + 0.125) - 0.00935"
+        ],
+        [
+         "(0.5) + 0.04675000000000001",
+         "(TZ + 0.125) + 0.00935"
+        ],
+        [
+         "(0.5) - 0.04675000000000001",
+         "(TZ + 0.125) + 0.00935"
+        ]
+       ],
+       "z": [
+        "1.955",
+        "1.895"
+       ],
+       "axis": "Y"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(0.5) - 0.00935",
+         "(TZ + 0.125) - 0.04675000000000001"
+        ],
+        [
+         "(0.5) + 0.00935",
+         "(TZ + 0.125) - 0.04675000000000001"
+        ],
+        [
+         "(0.5) + 0.00935",
+         "(TZ + 0.125) + 0.04675000000000001"
+        ],
+        [
+         "(0.5) - 0.00935",
+         "(TZ + 0.125) + 0.04675000000000001"
+        ]
+       ],
+       "z": [
+        "1.955",
+        "1.895"
+       ],
+       "axis": "Y"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(0.5, TZ + 0.125, 0.045, 24)",
+      "z": [
+       "1.885",
+       "1.535"
+      ],
+      "axis": "Y"
+     }
+    ]
+   },
+   "if": "F['turn']"
+  },
+  {
+   "name": "Turn Paddle",
+   "material": "fin",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "bevel",
+     "shape": {
+      "op": "prism",
+      "outline": [
+       [
+        "0.135",
+        "TZ + 0.53"
+       ],
+       [
+        "0.132406",
+        "TZ + 0.5563371934721774"
+       ],
+       [
+        "0.124724",
+        "TZ + 0.5816622633692872"
+       ],
+       [
+        "0.112248",
+        "TZ + 0.6050019814576464"
+       ],
+       [
+        "0.095459",
+        "TZ + 0.6254594154601839"
+       ],
+       [
+        "0.075002",
+        "TZ + 0.6422483976608436"
+       ],
+       [
+        "0.051662",
+        "TZ + 0.6547237368890237"
+       ],
+       [
+        "0.026337",
+        "TZ + 0.6624060128544361"
+       ],
+       [
+        "0.0",
+        "TZ + 0.665"
+       ],
+       [
+        "-0.026337",
+        "TZ + 0.6624060128544361"
+       ],
+       [
+        "-0.051662",
+        "TZ + 0.6547237368890237"
+       ],
+       [
+        "-0.075002",
+        "TZ + 0.6422483976608436"
+       ],
+       [
+        "-0.095459",
+        "TZ + 0.6254594154601839"
+       ],
+       [
+        "-0.112248",
+        "TZ + 0.6050019814576464"
+       ],
+       [
+        "-0.124724",
+        "TZ + 0.5816622633692872"
+       ],
+       [
+        "-0.132406",
+        "TZ + 0.5563371934721774"
+       ],
+       [
+        "-0.135",
+        "TZ + 0.53"
+       ],
+       [
+        "-0.245",
+        "TZ + -0.17999999999999997"
+       ],
+       [
+        "-0.241984",
+        "TZ + -0.2183264439348565"
+       ],
+       [
+        "-0.233009",
+        "TZ + -0.2557091636218621"
+       ],
+       [
+        "-0.218297",
+        "TZ + -0.2912276724361889"
+       ],
+       [
+        "-0.198209",
+        "TZ + -0.32400738681165586"
+       ],
+       [
+        "-0.173241",
+        "TZ + -0.3532411613907041"
+       ],
+       [
+        "-0.144007",
+        "TZ + -0.3782091636218621"
+       ],
+       [
+        "-0.111228",
+        "TZ + -0.39829659842615006"
+       ],
+       [
+        "-0.075709",
+        "TZ + -0.4130088464923126"
+       ],
+       [
+        "-0.038326",
+        "TZ + -0.42198364344580874"
+       ],
+       [
+        "-0.0",
+        "TZ + -0.425"
+       ],
+       [
+        "0.038326",
+        "TZ + -0.42198364344580874"
+       ],
+       [
+        "0.075709",
+        "TZ + -0.4130088464923126"
+       ],
+       [
+        "0.111228",
+        "TZ + -0.3982965984261502"
+       ],
+       [
+        "0.144007",
+        "TZ + -0.37820916362186213"
+       ],
+       [
+        "0.173241",
+        "TZ + -0.35324116139070416"
+       ],
+       [
+        "0.198209",
+        "TZ + -0.324007386811656"
+       ],
+       [
+        "0.218297",
+        "TZ + -0.29122767243618897"
+       ],
+       [
+        "0.233009",
+        "TZ + -0.25570916362186213"
+       ],
+       [
+        "0.241984",
+        "TZ + -0.21832644393485662"
+       ],
+       [
+        "0.245",
+        "TZ + -0.18000000000000005"
+       ]
+      ],
+      "z": [
+       "2.0",
+       "2.42"
+      ],
+      "axis": "Y"
+     },
+     "width": 0.09,
+     "segments": 4,
+     "angle": 30
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(0, TZ, 0.19, 64)",
+      "z": [
+       "1.8",
+       "2.05"
+      ],
+      "axis": "Y"
+     }
+    ]
+   },
+   "if": "F['turn']"
+  },
+  {
+   "name": "Turn Spindle",
+   "material": "stainless",
+   "shape": {
+    "op": "prism",
+    "outline": [
+     [
+      "-0.04",
+      "TZ - 0.15"
+     ],
+     [
+      "0.04",
+      "TZ - 0.15"
+     ],
+     [
+      "0.04",
+      "TZ + 0.15"
+     ],
+     [
+      "-0.04",
+      "TZ + 0.15"
+     ]
+    ],
+    "z": [
+     "0.95",
+     "1.85"
+    ],
+    "axis": "Y"
+   },
+   "if": "F['turn']"
+  },
+  {
+   "name": "Strike Plate",
+   "material": "fin",
+   "shape": {
+    "op": "difference",
+    "base": {
+     "op": "union",
+     "base": {
+      "op": "prism",
+      "outline": [
+       [
+        "-2.969",
+        "SZ - strike_h / 2"
+       ],
+       [
+        "-2.875",
+        "SZ - strike_h / 2"
+       ],
+       [
+        "-2.875",
+        "SZ + strike_h / 2"
+       ],
+       [
+        "-2.969",
+        "SZ + strike_h / 2"
+       ]
+      ],
+      "z": [
+       "0.25",
+       "1.5"
+      ],
+      "axis": "Y"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "-2.875",
+         "1.45"
+        ],
+        [
+         "-2.875",
+         "1.8"
+        ],
+        [
+         "-2.9",
+         "1.93"
+        ],
+        [
+         "-2.97",
+         "2.04"
+        ],
+        [
+         "-3.06",
+         "2.12"
+        ],
+        [
+         "-3.14",
+         "2.13"
+        ],
+        [
+         "-3.12",
+         "2.08"
+        ],
+        [
+         "-3.04",
+         "2.01"
+        ],
+        [
+         "-2.985",
+         "1.9"
+        ],
+        [
+         "-2.969",
+         "1.76"
+        ],
+        [
+         "-2.969",
+         "1.45"
+        ]
+       ],
+       "z": [
+        "SZ - lip_len / 2",
+        "SZ + lip_len / 2"
+       ],
+       "axis": "Zm"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": [
+       [
+        "-3.3",
+        "0.74"
+       ],
+       [
+        "-2.6",
+        "0.74"
+       ],
+       [
+        "-2.6",
+        "2.06"
+       ],
+       [
+        "-3.3",
+        "2.06"
+       ]
+      ],
+      "z": [
+       "0.53",
+       "1.22"
+      ],
+      "axis": "Y"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(0.875, SZ + strike_screws / 2, 0.12, 32)",
+      "z": [
+       "-3.3",
+       "-2.6"
+      ],
+      "axis": "X"
+     },
+     {
+      "op": "prism",
+      "outline": "circle(0.875, SZ - strike_screws / 2, 0.12, 32)",
+      "z": [
+       "-3.3",
+       "-2.6"
+      ],
+      "axis": "X"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Strike Screw 0",
+   "material": "stainless",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0.875, SZ + strike_screws / 2, 0.19, 32)",
+      "z": [
+       "-2.875",
+       "-2.945"
+      ],
+      "axis": "X"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(0.875) - 0.10450000000000001",
+         "(SZ + strike_screws / 2) - 0.020900000000000002"
+        ],
+        [
+         "(0.875) + 0.10450000000000001",
+         "(SZ + strike_screws / 2) - 0.020900000000000002"
+        ],
+        [
+         "(0.875) + 0.10450000000000001",
+         "(SZ + strike_screws / 2) + 0.020900000000000002"
+        ],
+        [
+         "(0.875) - 0.10450000000000001",
+         "(SZ + strike_screws / 2) + 0.020900000000000002"
+        ]
+       ],
+       "z": [
+        "-2.855",
+        "-2.915"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(0.875) - 0.020900000000000002",
+         "(SZ + strike_screws / 2) - 0.10450000000000001"
+        ],
+        [
+         "(0.875) + 0.020900000000000002",
+         "(SZ + strike_screws / 2) - 0.10450000000000001"
+        ],
+        [
+         "(0.875) + 0.020900000000000002",
+         "(SZ + strike_screws / 2) + 0.10450000000000001"
+        ],
+        [
+         "(0.875) - 0.020900000000000002",
+         "(SZ + strike_screws / 2) + 0.10450000000000001"
+        ]
+       ],
+       "z": [
+        "-2.855",
+        "-2.915"
+       ],
+       "axis": "X"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(0.875, SZ + strike_screws / 2, 0.108, 24)",
+      "z": [
+       "-2.925",
+       "-3.625"
+      ],
+      "axis": "X"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Strike Screw 1",
+   "material": "stainless",
+   "shape": {
+    "op": "union",
+    "base": {
+     "op": "difference",
+     "base": {
+      "op": "prism",
+      "outline": "circle(0.875, SZ - strike_screws / 2, 0.19, 32)",
+      "z": [
+       "-2.875",
+       "-2.945"
+      ],
+      "axis": "X"
+     },
+     "with": [
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(0.875) - 0.10450000000000001",
+         "(SZ - strike_screws / 2) - 0.020900000000000002"
+        ],
+        [
+         "(0.875) + 0.10450000000000001",
+         "(SZ - strike_screws / 2) - 0.020900000000000002"
+        ],
+        [
+         "(0.875) + 0.10450000000000001",
+         "(SZ - strike_screws / 2) + 0.020900000000000002"
+        ],
+        [
+         "(0.875) - 0.10450000000000001",
+         "(SZ - strike_screws / 2) + 0.020900000000000002"
+        ]
+       ],
+       "z": [
+        "-2.855",
+        "-2.915"
+       ],
+       "axis": "X"
+      },
+      {
+       "op": "prism",
+       "outline": [
+        [
+         "(0.875) - 0.020900000000000002",
+         "(SZ - strike_screws / 2) - 0.10450000000000001"
+        ],
+        [
+         "(0.875) + 0.020900000000000002",
+         "(SZ - strike_screws / 2) - 0.10450000000000001"
+        ],
+        [
+         "(0.875) + 0.020900000000000002",
+         "(SZ - strike_screws / 2) + 0.10450000000000001"
+        ],
+        [
+         "(0.875) - 0.020900000000000002",
+         "(SZ - strike_screws / 2) + 0.10450000000000001"
+        ]
+       ],
+       "z": [
+        "-2.855",
+        "-2.915"
+       ],
+       "axis": "X"
+      }
+     ]
+    },
+    "with": [
+     {
+      "op": "prism",
+      "outline": "circle(0.875, SZ - strike_screws / 2, 0.108, 24)",
+      "z": [
+       "-2.925",
+       "-3.625"
+      ],
+      "axis": "X"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Inside Cylinder Body",
+   "material": "fin",
+   "shape": {
+    "op": "mirror",
+    "axis": "y",
+    "at": "door / 2",
+    "shape": {
+     "op": "bevel",
+     "shape": {
+      "op": "difference",
+      "base": {
+       "op": "difference",
+       "base": {
+        "op": "difference",
+        "base": {
+         "op": "difference",
+         "base": {
+          "op": "difference",
+          "base": {
+           "op": "difference",
+           "base": {
+            "op": "difference",
+            "base": {
+             "op": "difference",
+             "base": {
+              "op": "difference",
+              "base": {
+               "op": "difference",
+               "base": {
+                "op": "difference",
+                "base": {
+                 "op": "difference",
+                 "base": {
+                  "op": "difference",
+                  "base": {
+                   "op": "difference",
+                   "base": {
+                    "op": "difference",
+                    "base": {
+                     "op": "prism",
+                     "outline": "circle(0, CZ, 0.5625, 128)",
+                     "z": [
+                      "-0.19",
+                      "1.08"
+                     ],
+                     "axis": "Y"
+                    },
+                    "with": [
+                     {
+                      "op": "difference",
+                      "base": {
+                       "op": "prism",
+                       "outline": "circle(0, CZ, 0.6, 96)",
+                       "z": [
+                        "0.3",
+                        "0.322"
+                       ],
+                       "axis": "Y"
+                      },
+                      "with": [
+                       {
+                        "op": "prism",
+                        "outline": "circle(0, CZ, 0.543, 96)",
+                        "z": [
+                         "0.2",
+                         "0.4"
+                        ],
+                        "axis": "Y"
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   "with": [
+                    {
+                     "op": "difference",
+                     "base": {
+                      "op": "prism",
+                      "outline": "circle(0, CZ, 0.6, 96)",
+                      "z": [
+                       "0.352",
+                       "0.374"
+                      ],
+                      "axis": "Y"
+                     },
+                     "with": [
+                      {
+                       "op": "prism",
+                       "outline": "circle(0, CZ, 0.543, 96)",
+                       "z": [
+                        "0.252",
+                        "0.452"
+                       ],
+                       "axis": "Y"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  "with": [
+                   {
+                    "op": "difference",
+                    "base": {
+                     "op": "prism",
+                     "outline": "circle(0, CZ, 0.6, 96)",
+                     "z": [
+                      "0.404",
+                      "0.426"
+                     ],
+                     "axis": "Y"
+                    },
+                    "with": [
+                     {
+                      "op": "prism",
+                      "outline": "circle(0, CZ, 0.543, 96)",
+                      "z": [
+                       "0.304",
+                       "0.504"
+                      ],
+                      "axis": "Y"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 "with": [
+                  {
+                   "op": "difference",
+                   "base": {
+                    "op": "prism",
+                    "outline": "circle(0, CZ, 0.6, 96)",
+                    "z": [
+                     "0.456",
+                     "0.478"
+                    ],
+                    "axis": "Y"
+                   },
+                   "with": [
+                    {
+                     "op": "prism",
+                     "outline": "circle(0, CZ, 0.543, 96)",
+                     "z": [
+                      "0.356",
+                      "0.556"
+                     ],
+                     "axis": "Y"
+                    }
+                   ]
+                  }
+                 ]
+                },
+                "with": [
+                 {
+                  "op": "difference",
+                  "base": {
+                   "op": "prism",
+                   "outline": "circle(0, CZ, 0.6, 96)",
+                   "z": [
+                    "0.508",
+                    "0.53"
+                   ],
+                   "axis": "Y"
+                  },
+                  "with": [
+                   {
+                    "op": "prism",
+                    "outline": "circle(0, CZ, 0.543, 96)",
+                    "z": [
+                     "0.408",
+                     "0.608"
+                    ],
+                    "axis": "Y"
+                   }
+                  ]
+                 }
+                ]
+               },
+               "with": [
+                {
+                 "op": "difference",
+                 "base": {
+                  "op": "prism",
+                  "outline": "circle(0, CZ, 0.6, 96)",
+                  "z": [
+                   "0.56",
+                   "0.582"
+                  ],
+                  "axis": "Y"
+                 },
+                 "with": [
+                  {
+                   "op": "prism",
+                   "outline": "circle(0, CZ, 0.543, 96)",
+                   "z": [
+                    "0.46",
+                    "0.66"
+                   ],
+                   "axis": "Y"
+                  }
+                 ]
+                }
+               ]
+              },
+              "with": [
+               {
+                "op": "difference",
+                "base": {
+                 "op": "prism",
+                 "outline": "circle(0, CZ, 0.6, 96)",
+                 "z": [
+                  "0.612",
+                  "0.634"
+                 ],
+                 "axis": "Y"
+                },
+                "with": [
+                 {
+                  "op": "prism",
+                  "outline": "circle(0, CZ, 0.543, 96)",
+                  "z": [
+                   "0.512",
+                   "0.712"
+                  ],
+                  "axis": "Y"
+                 }
+                ]
+               }
+              ]
+             },
+             "with": [
+              {
+               "op": "difference",
+               "base": {
+                "op": "prism",
+                "outline": "circle(0, CZ, 0.6, 96)",
+                "z": [
+                 "0.664",
+                 "0.686"
+                ],
+                "axis": "Y"
+               },
+               "with": [
+                {
+                 "op": "prism",
+                 "outline": "circle(0, CZ, 0.543, 96)",
+                 "z": [
+                  "0.564",
+                  "0.764"
+                 ],
+                 "axis": "Y"
+                }
+               ]
+              }
+             ]
+            },
+            "with": [
+             {
+              "op": "difference",
+              "base": {
+               "op": "prism",
+               "outline": "circle(0, CZ, 0.6, 96)",
+               "z": [
+                "0.716",
+                "0.738"
+               ],
+               "axis": "Y"
+              },
+              "with": [
+               {
+                "op": "prism",
+                "outline": "circle(0, CZ, 0.543, 96)",
+                "z": [
+                 "0.616",
+                 "0.816"
+                ],
+                "axis": "Y"
+               }
+              ]
+             }
+            ]
+           },
+           "with": [
+            {
+             "op": "difference",
+             "base": {
+              "op": "prism",
+              "outline": "circle(0, CZ, 0.6, 96)",
+              "z": [
+               "0.768",
+               "0.79"
+              ],
+              "axis": "Y"
+             },
+             "with": [
+              {
+               "op": "prism",
+               "outline": "circle(0, CZ, 0.543, 96)",
+               "z": [
+                "0.668",
+                "0.868"
+               ],
+               "axis": "Y"
+              }
+             ]
+            }
+           ]
+          },
+          "with": [
+           {
+            "op": "difference",
+            "base": {
+             "op": "prism",
+             "outline": "circle(0, CZ, 0.6, 96)",
+             "z": [
+              "0.82",
+              "0.842"
+             ],
+             "axis": "Y"
+            },
+            "with": [
+             {
+              "op": "prism",
+              "outline": "circle(0, CZ, 0.543, 96)",
+              "z": [
+               "0.72",
+               "0.92"
+              ],
+              "axis": "Y"
+             }
+            ]
+           }
+          ]
+         },
+         "with": [
+          {
+           "op": "difference",
+           "base": {
+            "op": "prism",
+            "outline": "circle(0, CZ, 0.6, 96)",
+            "z": [
+             "0.872",
+             "0.894"
+            ],
+            "axis": "Y"
+           },
+           "with": [
+            {
+             "op": "prism",
+             "outline": "circle(0, CZ, 0.543, 96)",
+             "z": [
+              "0.772",
+              "0.972"
+             ],
+             "axis": "Y"
+            }
+           ]
+          }
+         ]
+        },
+        "with": [
+         {
+          "op": "difference",
+          "base": {
+           "op": "prism",
+           "outline": "circle(0, CZ, 0.6, 96)",
+           "z": [
+            "0.924",
+            "0.946"
+           ],
+           "axis": "Y"
+          },
+          "with": [
+           {
+            "op": "prism",
+            "outline": "circle(0, CZ, 0.543, 96)",
+            "z": [
+             "0.824",
+             "1.024"
+            ],
+            "axis": "Y"
+           }
+          ]
+         }
+        ]
+       },
+       "with": [
+        {
+         "op": "difference",
+         "base": {
+          "op": "prism",
+          "outline": "circle(0, CZ, 0.6, 96)",
+          "z": [
+           "0.976",
+           "0.998"
+          ],
+          "axis": "Y"
+         },
+         "with": [
+          {
+           "op": "prism",
+           "outline": "circle(0, CZ, 0.543, 96)",
+           "z": [
+            "0.876",
+            "1.076"
+           ],
+           "axis": "Y"
+          }
+         ]
+        }
+       ]
+      },
+      "with": [
+       {
+        "op": "prism",
+        "outline": "circle(0, CZ, 0.335, 96)",
+        "z": [
+         "-0.35",
+         "1.0"
+        ],
+        "axis": "Y"
+       }
+      ]
+     },
+     "width": 0.02,
+     "segments": 2,
+     "angle": 30
+    }
+   },
+   "if": "F['cyl_in']"
+  },
+  {
+   "name": "Inside Cylinder Ring",
+   "material": "fin",
+   "shape": {
+    "op": "mirror",
+    "axis": "y",
+    "at": "door / 2",
+    "shape": {
+     "op": "bevel",
+     "shape": {
+      "op": "difference",
+      "base": {
+       "op": "prism",
+       "outline": "circle(0, CZ, 0.72, 128)",
+       "z": [
+        "-0.2",
+        "0.01"
+       ],
+       "axis": "Y"
+      },
+      "with": [
+       {
+        "op": "prism",
+        "outline": "circle(0, CZ, 0.565, 96)",
+        "z": [
+         "-0.4",
+         "0.2"
+        ],
+        "axis": "Y"
+       }
+      ]
+     },
+     "width": 0.06,
+     "segments": 4,
+     "angle": 30
+    }
+   },
+   "if": "F['cyl_in']"
+  },
+  {
+   "name": "Inside Cylinder Plug",
+   "material": "fin",
+   "shape": {
+    "op": "mirror",
+    "axis": "y",
+    "at": "door / 2",
+    "shape": {
+     "op": "faces",
+     "materials": [
+      "fin",
+      "keyway"
+     ],
+     "index": "1 if (yf + 0.003 < cy < yf + 0.31 and hypot(cx, cz - CZ) < 0.30) else 0",
+     "shape": {
+      "op": "difference",
+      "base": {
+       "op": "prism",
+       "outline": "circle(0, CZ, 0.325, 96)",
+       "z": [
+        "-0.25",
+        "1.08"
+       ],
+       "axis": "Y"
+      },
+      "with": [
+       {
+        "op": "prism",
+        "outline": "[(x, CZ + z + 0.09) for x, z in KEYWAY]",
+        "z": [
+         "-0.3",
+         "0.05"
+        ],
+        "axis": "Y",
+        "material": "keyway"
+       }
+      ]
+     }
+    }
+   },
+   "if": "F['cyl_in']"
+  },
+  {
+   "name": "Inside Cylinder Cam",
+   "material": "stainless",
+   "shape": {
+    "op": "mirror",
+    "axis": "y",
+    "at": "door / 2",
+    "shape": {
+     "op": "prism",
+     "outline": [
+      [
+       "-0.09",
+       "CZ + 0.055"
+      ],
+      [
+       "0.09",
+       "CZ + 0.055"
+      ],
+      [
+       "0.07",
+       "CZ - 0.575"
+      ],
+      [
+       "-0.07",
+       "CZ - 0.575"
+      ]
+     ],
+     "z": [
+      "1.09",
+      "1.19"
+     ],
+     "axis": "Y"
+    }
+   },
+   "if": "F['cyl_in']"
+  }
+ ],
+ "cleanup": [
+  "smooth_sharp",
+  "repair"
+ ],
+ "sharp_deg": 35,
+ "tag_rules": [
+  {
+   "match": "Cap Plate",
+   "item": "2",
+   "description": "Cap",
+   "part_number": "82-0024",
+   "explode": [
+    0,
+    3.0,
+    0
+   ],
+   "moving": "",
+   "source": "manual"
+  },
+  {
+   "match": "Cap Screw",
+   "item": "3",
+   "description": "Machine Screw #8-32 x 7/16",
+   "part_number": "01-4402",
+   "explode": [
+    0,
+    3.4,
+    0
+   ],
+   "moving": "",
+   "source": "manual"
+  },
+  {
+   "match": "Cap Hub",
+   "item": "12",
+   "description": "Cap Hub (inside lever)",
+   "part_number": "82-0422",
+   "explode": [
+    0,
+    2.0,
+    0
+   ],
+   "moving": "lever",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Case Hub",
+   "item": "13",
+   "description": "Case Hub (outside lever)",
+   "part_number": "82-0421",
+   "explode": [
+    0,
+    -1.0,
+    0
+   ],
+   "moving": "lever",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Body Label",
+   "item": "14",
+   "description": "8200 Lock Body Label",
+   "part_number": "82-0640",
+   "explode": [
+    0,
+    3.0,
+    0
+   ],
+   "moving": "",
+   "source": "manual"
+  },
+  {
+   "match": "Catch Screw",
+   "item": "4",
+   "description": "Catch Screw",
+   "part_number": "01-9180",
+   "explode": [
+    0,
+    0,
+    -1.5
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Toggle Spring",
+   "item": "5",
+   "description": "Toggle Spring",
+   "part_number": "82-0102",
+   "explode": [
+    0,
+    1.2,
+    -0.6
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Guard Lever Spring",
+   "item": "6",
+   "description": "Guard Lever Spring",
+   "part_number": "82-0138",
+   "explode": [
+    0,
+    1.4,
+    0.4
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Guard Lever",
+   "item": "21",
+   "description": "Guard Lever",
+   "part_number": "82-1665",
+   "explode": [
+    0,
+    1.0,
+    0.3
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Cylinder Latch Lever",
+   "item": "7",
+   "description": "Cylinder Latch Lever (Classroom)",
+   "part_number": "82-0160",
+   "explode": [
+    0,
+    1.6,
+    0.6
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Lever Spacer",
+   "item": "8",
+   "description": "Spacer (Classroom)",
+   "part_number": "82-0171",
+   "explode": [
+    0,
+    1.3,
+    0.6
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Classroom Spring",
+   "item": "9",
+   "description": "Spring (Classroom)",
+   "part_number": "82-0161",
+   "explode": [
+    0,
+    1.45,
+    0.6
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Control Hub",
+   "item": "10",
+   "description": "Control Hub",
+   "part_number": "82-0168",
+   "explode": [
+    0,
+    1.2,
+    0
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Guard Bolt",
+   "item": "11",
+   "description": "Guard Bolt Assembly (auxiliary deadlatch)",
+   "part_number": "82-2029",
+   "explode": [
+    -1.6,
+    0,
+    0
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Guardbolt Spring",
+   "item": "22",
+   "description": "Guardbolt Spring Assembly",
+   "part_number": "82-5434",
+   "explode": [
+    -0.8,
+    0.8,
+    0
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Guard Spring Stop",
+   "item": "22",
+   "description": "Guardbolt Spring Assembly",
+   "part_number": "82-5434",
+   "explode": [
+    -0.8,
+    0.8,
+    0
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Locking Piece",
+   "item": "15",
+   "description": "Locking Piece Assembly",
+   "part_number": "82-3092",
+   "explode": [
+    0,
+    1.0,
+    0.2
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Latchbolt",
+   "item": "16",
+   "description": "Latchbolt Assembly",
+   "part_number": "82-5263",
+   "explode": [
+    -1.6,
+    0,
+    0
+   ],
+   "moving": "latch",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Latch Shaft",
+   "item": "16",
+   "description": "Latchbolt Assembly",
+   "part_number": "82-5263",
+   "explode": [
+    -1.6,
+    0,
+    0
+   ],
+   "moving": "latch",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Latch Tail",
+   "item": "16",
+   "description": "Latchbolt Assembly",
+   "part_number": "82-5263",
+   "explode": [
+    -1.6,
+    0,
+    0
+   ],
+   "moving": "latch",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Latch Spring",
+   "item": "16",
+   "description": "Latchbolt Assembly",
+   "part_number": "82-5263",
+   "explode": [
+    -1.6,
+    0,
+    0
+   ],
+   "moving": "latch",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Cylinder Retainer",
+   "item": "17",
+   "description": "Cylinder Retainer",
+   "part_number": "82-4172",
+   "explode": [
+    -1.0,
+    0,
+    0.8
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Hub Spacer",
+   "item": "18",
+   "description": "Spacer (Hub)",
+   "part_number": "82-0120",
+   "explode": [
+    0,
+    0.5,
+    0
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Spring Cartridge Coil",
+   "item": "20",
+   "description": "Spring Cartridge Assembly",
+   "part_number": "82-2004",
+   "explode": [
+    0.8,
+    0.8,
+    -0.4
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Cartridge Pin",
+   "item": "20",
+   "description": "Spring Cartridge Assembly",
+   "part_number": "82-2004",
+   "explode": [
+    0.8,
+    0.8,
+    -0.4
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Cartridge Seat",
+   "item": "20",
+   "description": "Spring Cartridge Assembly",
+   "part_number": "82-2004",
+   "explode": [
+    0.8,
+    0.8,
+    -0.4
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "=Case",
+   "item": "1",
+   "description": "Case Assembly (37 Multi-Function, Latchbolt)",
+   "part_number": "82-4174",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "moving": "",
+   "source": "manual"
+  },
+  {
+   "match": "Lock Front",
+   "item": "1",
+   "description": "Case Assembly: lock front",
+   "part_number": "82-4174",
+   "explode": [
+    -1.2,
+    0,
+    0
+   ],
+   "moving": "",
+   "source": "manual"
+  },
+  {
+   "match": "Retainer Block",
+   "item": "1",
+   "description": "Case Assembly: cylinder retainer boss (not a separate item in A4741, shape estimated)",
+   "part_number": "82-4174",
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Locking Guide Pin",
+   "item": "1",
+   "description": "Case Assembly: locking piece guide pin (not a separate item in A4741, estimated)",
+   "part_number": "82-4174",
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "moving": "",
+   "source": "manual",
+   "internal": true
+  },
+  {
+   "match": "Front Mount Screw",
+   "item": "F1",
+   "description": "Front mounting screw #12-24 x 3/4",
+   "part_number": "",
+   "explode": [
+    -2.0,
+    0,
+    0
+   ],
+   "moving": "",
+   "source": "template"
+  },
+  {
+   "match": "Armor Front",
+   "item": "F2",
+   "description": "Armor front (not a separate item in A4741)",
+   "part_number": "",
+   "explode": [
+    -2.4,
+    0,
+    0
+   ],
+   "moving": "",
+   "source": "mortise-lockbody-creator skill"
+  },
+  {
+   "match": "Armor Screw",
+   "item": "F3",
+   "description": "Armor front screw (not a separate item in A4741)",
+   "part_number": "",
+   "explode": [
+    -2.8,
+    0,
+    0
+   ],
+   "moving": "",
+   "source": "mortise-lockbody-creator skill"
+  },
+  {
+   "match": "Outside Spindle",
+   "item": "T1",
+   "description": "Lever spindle, outside (with lever trim, not a separate item in A4741)",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.5,
+    0
+   ],
+   "moving": "lever",
+   "source": "mortise-lockbody-creator skill"
+  },
+  {
+   "match": "Inside Spindle",
+   "item": "T2",
+   "description": "Lever spindle, inside (with lever trim, not a separate item in A4741)",
+   "part_number": "",
+   "explode": [
+    0,
+    4.0,
+    0
+   ],
+   "moving": "lever",
+   "source": "mortise-lockbody-creator skill"
+  },
+  {
+   "match": "Cylinder Plug",
+   "item": "K1",
+   "description": "Mortise cylinder 1-1/8 (separate item): plug",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.0,
+    0
+   ],
+   "moving": "key",
+   "source": "template"
+  },
+  {
+   "match": "Cylinder Cam",
+   "item": "K1",
+   "description": "Mortise cylinder 1-1/8 (separate item): cam",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.0,
+    0
+   ],
+   "moving": "key",
+   "source": "template",
+   "internal": true
+  },
+  {
+   "match": "Cylinder Body",
+   "item": "K1",
+   "description": "Mortise cylinder 1-1/8 (separate item): body",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.0,
+    0
+   ],
+   "moving": "",
+   "source": "template"
+  },
+  {
+   "match": "Cylinder Ring",
+   "item": "K2",
+   "description": "Cylinder collar",
+   "part_number": "",
+   "explode": [
+    0,
+    -3.6,
+    0
+   ],
+   "moving": "",
+   "source": "template"
+  },
+  {
+   "match": "Inside Cylinder Plug",
+   "item": "K5",
+   "description": "Inside mortise cylinder 1-1/8 (8238, -105 cam): plug",
+   "part_number": "",
+   "explode": [
+    0,
+    3.0,
+    0
+   ],
+   "moving": "key",
+   "source": "catalog"
+  },
+  {
+   "match": "Inside Cylinder Cam",
+   "item": "K5",
+   "description": "Inside mortise cylinder 1-1/8 (8238, -105 cam): cam",
+   "part_number": "",
+   "explode": [
+    0,
+    3.0,
+    0
+   ],
+   "moving": "key",
+   "source": "catalog",
+   "internal": true
+  },
+  {
+   "match": "Inside Cylinder Body",
+   "item": "K5",
+   "description": "Inside mortise cylinder 1-1/8 (8238): body",
+   "part_number": "",
+   "explode": [
+    0,
+    3.0,
+    0
+   ],
+   "moving": "",
+   "source": "catalog"
+  },
+  {
+   "match": "Inside Cylinder Ring",
+   "item": "K6",
+   "description": "Inside cylinder collar",
+   "part_number": "",
+   "explode": [
+    0,
+    3.6,
+    0
+   ],
+   "moving": "",
+   "source": "catalog"
+  },
+  {
+   "match": "Turn Rose",
+   "item": "K3",
+   "description": "Thumbturn rose 1-1/2 (inside trim)",
+   "part_number": "",
+   "explode": [
+    0,
+    3.0,
+    0
+   ],
+   "moving": "",
+   "source": "template 7059B (skill)"
+  },
+  {
+   "match": "Turn Screw",
+   "item": "K3",
+   "description": "Thumbturn rose screw",
+   "part_number": "",
+   "explode": [
+    0,
+    3.3,
+    0
+   ],
+   "moving": "",
+   "source": "template 7059B (skill)"
+  },
+  {
+   "match": "Turn Paddle",
+   "item": "K4",
+   "description": "Thumbturn (inside trim)",
+   "part_number": "",
+   "explode": [
+    0,
+    3.6,
+    0
+   ],
+   "moving": "turn",
+   "source": "template 7059B (skill)"
+  },
+  {
+   "match": "Turn Spindle",
+   "item": "K4",
+   "description": "Thumbturn spindle",
+   "part_number": "",
+   "explode": [
+    0,
+    3.6,
+    0
+   ],
+   "moving": "turn",
+   "source": "template 7059B (skill)",
+   "internal": true
+  },
+  {
+   "match": "Strike Plate",
+   "item": "S1",
+   "description": "ANSI curved lip strike 4-7/8 x 1-1/4",
+   "part_number": "",
+   "explode": [
+    -4.0,
+    0,
+    0
+   ],
+   "moving": "",
+   "source": "strike"
+  },
+  {
+   "match": "Strike Screw",
+   "item": "S2",
+   "description": "Strike screw #12-24 x 3/4",
+   "part_number": "",
+   "explode": [
+    -4.5,
+    0,
+    0
+   ],
+   "moving": "",
+   "source": "strike"
+  }
+ ],
+ "rule_sources": {
+  "manual": "SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2",
+  "template": "SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19)",
+  "catalog": "SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt)",
+  "strike": "SARGENT ANSI curved lip strike template (AADSS1055593)"
+ },
+ "manual_items": [
+  [
+   "1",
+   "Case Assembly (37 Multi-Function, Latchbolt)",
+   "82-4174",
+   1,
+   true
+  ],
+  [
+   "2",
+   "Cap",
+   "82-0024",
+   1,
+   true
+  ],
+  [
+   "3",
+   "Machine Screw (#8-32 x 7/16\")",
+   "01-4402",
+   5,
+   true
+  ],
+  [
+   "4",
+   "Catch Screw",
+   "01-9180",
+   1,
+   true
+  ],
+  [
+   "5",
+   "Toggle Spring",
+   "82-0102",
+   1,
+   true
+  ],
+  [
+   "6",
+   "Guard Lever Spring",
+   "82-0138",
+   1,
+   true
+  ],
+  [
+   "7",
+   "Cylinder Latch Lever (Classroom)",
+   "82-0160",
+   1,
+   true
+  ],
+  [
+   "8",
+   "Spacer (Classroom)",
+   "82-0171",
+   1,
+   true
+  ],
+  [
+   "9",
+   "Spring (Classroom)",
+   "82-0161",
+   1,
+   true
+  ],
+  [
+   "10",
+   "Control Hub",
+   "82-0168",
+   1,
+   true
+  ],
+  [
+   "11",
+   "Guard Bolt Assembly",
+   "82-2029",
+   1,
+   true
+  ],
+  [
+   "12",
+   "Cap Hub",
+   "82-0422",
+   1,
+   true
+  ],
+  [
+   "13",
+   "Case Hub",
+   "82-0421",
+   1,
+   true
+  ],
+  [
+   "14",
+   "8200 Lock Body Label",
+   "82-0640",
+   1,
+   true
+  ],
+  [
+   "15",
+   "Locking Piece Assembly",
+   "82-3092",
+   1,
+   true
+  ],
+  [
+   "16",
+   "Latchbolt Assembly",
+   "82-5263",
+   1,
+   true
+  ],
+  [
+   "17",
+   "Cylinder Retainer",
+   "82-4172",
+   1,
+   true
+  ],
+  [
+   "18",
+   "Spacer (Hub)",
+   "82-0120",
+   1,
+   true
+  ],
+  [
+   "19",
+   "Standard Grease",
+   "01-0001",
+   1,
+   "grease, not a solid part"
+  ],
+  [
+   "20",
+   "Spring Cartridge Assembly",
+   "82-2004",
+   1,
+   true
+  ],
+  [
+   "21",
+   "Guard Lever",
+   "82-1665",
+   1,
+   true
+  ],
+  [
+   "22",
+   "Guardbolt Spring Assembly",
+   "82-5434",
+   1,
+   true
+  ]
+ ],
+ "mirror_x": "lx < 0",
+ "published_present_only": true,
+ "published": [
+  {
+   "label": "Armor front height (7057: 8.000)",
+   "value": 8.0,
+   "tol": 0.02,
+   "measure": {
+    "kind": "size",
+    "node": "Armor Front",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Front width (7057 dim A: 1.250)",
+   "value": 1.25,
+   "tol": 0.02,
+   "measure": {
+    "kind": "size",
+    "node": "Armor Front",
+    "axis": "y"
+   }
+  },
+  {
+   "label": "Front mounting screws apart (7057: 7-1/4)",
+   "value": 7.25,
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Front Mount Screw 0",
+    "b": "Front Mount Screw 1",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Lock body centerline above lever (7057: 1.797)",
+   "value": 1.797,
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Armor Front",
+    "b": "Outside Spindle",
+    "axis": "z"
+   },
+   "if": "F['trim_out']"
+  },
+  {
+   "label": "Lock body centerline above lever (7057: 1.797)",
+   "value": 1.797,
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Armor Front",
+    "b": "Inside Spindle",
+    "axis": "z"
+   },
+   "if": "not F['trim_out']"
+  },
+  {
+   "label": "Cylinder above lever (7057: 3-7/8)",
+   "value": 3.875,
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Cylinder Body",
+    "b": "Outside Spindle",
+    "axis": "z"
+   },
+   "if": "F['trim_out']"
+  },
+  {
+   "label": "Cylinder above lever (7057: 3-7/8)",
+   "value": 3.875,
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Cylinder Body",
+    "b": "Inside Spindle",
+    "axis": "z"
+   },
+   "if": "not F['trim_out']"
+  },
+  {
+   "label": "Thumbturn above lever (7057: 2.469)",
+   "value": 2.469,
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Turn Rose",
+    "b": "Outside Spindle",
+    "axis": "z"
+   },
+   "if": "F['trim_out']"
+  },
+  {
+   "label": "Thumbturn above lever (7057: 2.469)",
+   "value": 2.469,
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Turn Rose",
+    "b": "Inside Spindle",
+    "axis": "z"
+   },
+   "if": "not F['trim_out']"
+  },
+  {
+   "label": "Cylinder diameter (7057 hole 1-1/4, cylinder 1-1/8)",
+   "value": 1.125,
+   "tol": 0.02,
+   "measure": {
+    "kind": "size",
+    "node": "Cylinder Body",
+    "axis": "x"
+   }
+  },
+  {
+   "label": "Backset + latch throw (2-3/4 + 3/4)",
+   "value": 3.5,
+   "tol": 0.02,
+   "measure": {
+    "kind": "reach_origin",
+    "node": "Latchbolt",
+    "axis": "x"
+   }
+  },
+  {
+   "label": "Lock body fits mortise depth (7057 dim C: 4-1/8 max)",
+   "value": 4.125,
+   "tol": 0.0,
+   "measure": {
+    "kind": "extent",
+    "node": "Case",
+    "side": "max",
+    "from": -2.75,
+    "axis": "x",
+    "cmp": "max"
+   }
+  },
+  {
+   "label": "Lock body fits mortise width (7057 dim B: 29/32 max)",
+   "value": 0.906,
+   "tol": 0.0,
+   "measure": {
+    "kind": "span",
+    "a": "Case",
+    "b": "Cap Plate",
+    "axis": "y",
+    "cmp": "max"
+   }
+  },
+  {
+   "label": "Lock body fits mortise height (7057 door cut: 6-1/2 max)",
+   "value": 6.5,
+   "tol": 0.0,
+   "measure": {
+    "kind": "size",
+    "node": "Case",
+    "axis": "z",
+    "cmp": "max"
+   }
+  },
+  {
+   "label": "Strike centerline above lock front centerline (7057, strike: 3/8)",
+   "value": 0.375,
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Strike Plate",
+    "b": "Armor Front",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Strike height (strike template: 4-7/8)",
+   "value": 4.875,
+   "tol": 0.02,
+   "measure": {
+    "kind": "size",
+    "node": "Strike Plate",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Strike screws apart (strike template: 4-1/8)",
+   "value": 4.125,
+   "tol": 0.02,
+   "measure": {
+    "kind": "dist",
+    "a": "Strike Screw 0",
+    "b": "Strike Screw 1",
+    "axis": "z"
+   }
+  },
+  {
+   "label": "Strike lip from screw centers (strike template: 1-1/4)",
+   "value": 1.25,
+   "tol": 0.02,
+   "measure": {
+    "kind": "extent",
+    "node": "Strike Plate",
+    "side": "max",
+    "from": 0.875,
+    "axis": "y"
+   }
+  }
+ ],
+ "estimates": [
+  "internal part shapes have no published sizes: drawn from the parts manual exploded view (skill)",
+  "case 4-3/32 deep x 5-31/32 high x 27/32 thick, latch 1\" high 11/32 below front center, guard bolt 1/2 projection: skill values (template A8399), fit checked against template 7057",
+  "armor front screws 6-3/8 apart: skill value, not on template 7057",
+  "guard bolt is shown held in by the strike (door closed), as the skill draws it",
+  "LH is a mirror of the skill's RH model"
+ ],
+ "extra": {
+  "function_label": "F['label']",
+  "function_does": "F['does']",
+  "hand": "hand",
+  "trim": "{'outside': F['trim_out'], 'inside': F['trim_in']}",
+  "motions": "dict([('lever', {'type': 'rotate', 'axis': [0, 1, 0], 'origin': [0, 0, 0], 'range_deg': [0, 30]}), ('latch', {'type': 'translate', 'axis': [lx, 0, 0], 'range_in': [0, throw]})] + ([('turn', {'type': 'rotate', 'axis': [0, 1, 0], 'origin': [0, 0, TZ], 'range_deg': [0, 90]})] if F['turn'] else []) + ([('key', {'type': 'rotate', 'axis': [0, 1, 0], 'origin': [0, 0, CZ], 'range_deg': [0, 100]})] if F['cyl_out'] or F['cyl_in'] else []))",
+  "mounts": "mounts",
+  "repaired_meshes": "repaired_meshes",
+  "parts_check": "parts_check",
+  "function": "function"
+ },
+ "reference_jobs": [
+  {
+   "family": "lock_8200",
+   "function": "8205",
+   "hand": "RH",
+   "part_number": "8205 (lock body) 26D",
+   "finish": "US26D",
+   "name": "Sargent_8200-8205_LockBody_RH_v01"
+  },
+  {
+   "family": "lock_8200",
+   "function": "8205",
+   "hand": "LH",
+   "part_number": "8205 (lock body) 10B",
+   "finish": "US10B",
+   "name": "Sargent_8200-8205_LockBody_LH_v01"
+  },
+  {
+   "family": "lock_8200",
+   "function": "8204",
+   "hand": "RH",
+   "part_number": "8204 (lock body) 32D",
+   "finish": "US32D",
+   "name": "Sargent_8200-8204_LockBody_RH_v01"
+  },
+  {
+   "family": "lock_8200",
+   "function": "8206",
+   "hand": "LH",
+   "part_number": "8206 (lock body) 26D",
+   "finish": "US26D",
+   "name": "Sargent_8200-8206_LockBody_LH_v01"
+  },
+  {
+   "family": "lock_8200",
+   "function": "8213",
+   "hand": "RH",
+   "part_number": "8213 (lock body) 26D",
+   "finish": "US26D",
+   "name": "Sargent_8200-8213_LockBody_RH_v01"
+  },
+  {
+   "family": "lock_8200",
+   "function": "8231",
+   "hand": "RH",
+   "part_number": "8231 (lock body) 26D",
+   "finish": "US26D",
+   "name": "Sargent_8200-8231_LockBody_RH_v01"
+  },
+  {
+   "family": "lock_8200",
+   "function": "8238",
+   "hand": "RH",
+   "part_number": "8238 (lock body) 26D",
+   "finish": "US26D",
+   "name": "Sargent_8200-8238_LockBody_RH_v01"
+  }
+ ]
+}
