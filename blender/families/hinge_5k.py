@@ -6,7 +6,7 @@ Pin axis = Z and origin of every part. Modeled open 180 deg: frame leaf (3 knuck
 Geometry comes from the McKinney TEMPLATE (D, S, holes); the catalog gives size, gauge and options.
 """
 import math, bmesh
-from obm_core import mat, finish_mat, prism, revolve, boolean, obj_from_bm, tag
+from obm_core import mat, finish_mat, finish_variant, prism, revolve, boolean, obj_from_bm, tag
 
 # One spec per size, from that size's McKinney template. Add data, not geometry.
 SPECS = {
@@ -42,7 +42,8 @@ def build(job):
     H, W, T, G = s["H"], s["W"], s["T"], s["gap"]
     R = s["D"] / 2; RP = s["pin_r"]; RI = RP + 0.003; NECK = W / 2 - s["S"]
     steel = finish_mat(job.get("finish", "US26D"))
-    brg = mat("Bearing", (0.80, 0.81, 0.82), 0.22, 1.0)
+    # the exposed bearing raceway is plated to match the hinge finish (US10B hinge = US10B bearings)
+    brg = finish_variant(job.get("finish", "US26D"), "Bearing", rough_scale=0.65)
     seg = stack(s); gap = 0.006
 
     def tube(a, b, c=0.012):

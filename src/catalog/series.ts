@@ -30,7 +30,7 @@ const F = (codes: string[]) => codes.map((code) => ({ code }));
 const SARGENT_FIN = F(['3', '4', '9', '10', '10B', '10BE', '14', '15', '26', '26D', '32', '32D', 'BSP', 'WSP']);
 const HINGE_STEEL_FIN = F(['US3', 'US4', 'US10', 'US10B', 'US15', 'US26', 'US26D', 'USP']);
 const HINGE_SS_FIN = F(['US32', 'US32D']);
-const finMap: Record<string, string> = { '26D': 'US26D', '26': 'US26', '32D': 'US32D', '32': 'US32', '10B': 'US10B', '3': 'US3', '4': 'US4', US26D: 'US26D', US26: 'US26', US32D: 'US32D', US32: 'US32', US10B: 'US10B', US3: 'US3', US4: 'US4', USP: 'USP', EN: 'EN', '689': '689' };
+const finMap: Record<string, string> = { '26D': 'US26D', '26': 'US26', '32D': 'US32D', '32': 'US32', '10B': 'US10B', '3': 'US3', '4': 'US4', US26D: 'US26D', US26: 'US26', US32D: 'US32D', US32: 'US32', US10B: 'US10B', US3: 'US3', US4: 'US4', USP: 'USP', EN: 'EN', '689': '689', '690': '690', '691': '691', '693': '693', '695': '695', '696': '696', BSP: 'BSP', WSP: 'WSP', '9': 'US9', '10': 'US10', '10BE': '10BE', '14': 'US14', '15': 'US15', US9: 'US9', US10: 'US10', US14: 'US14', US15: 'US15', BRZ: 'BRZ', BLK: 'BLK', WHT: 'WHT', '605': 'US3', '613': 'US10B', '626': 'US26D', '630': 'US32D' };
 const blenderFinish = (f: string) => finMap[f] ?? 'US26D';
 const sizeTag = (s: string) => s.replace(/-1\/2/g, '.5').replace(/ /g, '');
 
@@ -131,7 +131,7 @@ const DC8000: Series = {
   source: 'Corbin Russwin DC8000 catalog 45528 06/26 (surface-closer-creator skill)', verified: false,
   model: (o) => {
     const mount = ({ DC8200: 'regular', DC8210: 'parallel', DC8220: 'topjamb' } as Record<string, string>)[o.model];
-    return { family: 'closer_dc8000', mount, arm: o.arm, finish: '689', name: `CorbinRusswin_${o.model}-${o.arm}_Closer_NA_v01`, part_number: '' };
+    return { family: 'closer_dc8000', mount, arm: o.arm, finish: blenderFinish(o.finish), name: `CorbinRusswin_${o.model}-${o.arm}_Closer_NA_v01`, part_number: '' };
   },
 };
 

@@ -10,7 +10,7 @@ centreline; device projects -Y from the inside face, trim +Y from the outside fa
 """
 import bpy
 from mathutils import Matrix
-from obm_core import tag, reset
+from obm_core import tag, reset, finish_mat, finish_variant
 from families import exit_lib as X
 
 # Catalog / template numbers the skill gives (inches): chassis cover H x w, chassis depth, rail data.
@@ -28,7 +28,7 @@ def _program_lever(coll, design="LNL"):
     """Stands in for exit_lib.lever(): the program's lever-creator L lever, placed exactly as the skill places the hero lever."""
     from families import lever_trim
     before = set(bpy.data.objects)
-    lever_trim.build({"lever": design[-1] if design.startswith("LN") else "L", "rose": "LN", "hand": "RH"})
+    lever_trim.build({"lever": design[-1] if design.startswith("LN") else "L", "rose": "LN", "hand": "RH", "finish": _FIN[0]})
     new = [o for o in bpy.data.objects if o not in before]
     out = next(o for o in new if o.name.startswith("Lever"))
     for o in new:
@@ -85,7 +85,27 @@ def _tag(o, pn):
         o["obm_component"] = o["obm_component"] + " (detail)"
 
 
+_FIN = ["US32D"]
+
+
+def _apply_finish(parts, code):
+    """The skill script colours every finished part 32D. Exposed parts take the ordered finish; parts inside
+    the rail and chassis (manual inner parts) stay plain steel, as they are not plated."""
+    if code in ("US32D", "630"):
+        return
+    fm, pad = finish_mat(code), finish_variant(code, "Pad", shade=1.08, rough_scale=0.9)
+    for o in parts:
+        if o.type != 'MESH' or o.get("obm_internal"):
+            continue
+        for i, m in enumerate(o.data.materials):
+            if m and m.name == "32D":
+                o.data.materials[i] = fm
+            elif m and m.name == "32D pad":
+                o.data.materials[i] = pad
+
+
 def build(job):
+    _FIN[0] = job.get("finish", "US32D")
     kind = job.get("kind", "device")
     pn = job.get("part_number", "")
     coll = bpy.context.scene.collection
@@ -133,6 +153,7 @@ def build(job):
             {"label": "Escutcheon width (catalog p74)", "value": 2.74, "tol": 0.05, "measure": {"kind": "size", "node": "P700 WEx Escutcheon", "axis": "x"}},
             {"label": "Escutcheon height (catalog p74)", "value": 9.40, "tol": 0.1, "measure": {"kind": "size", "node": "P700 WEx Escutcheon", "axis": "z"}},
         ]
+    _apply_finish([o for o in bpy.context.scene.objects], _FIN[0])
     motions = {
         "push": {"type": "translate", "axis": [0, 1, 0], "range_in": [0, 0.5]},
         "latch": {"type": "translate", "axis": [-1, 0, 0], "range_in": [0, 0.75]},

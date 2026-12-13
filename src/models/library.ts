@@ -31,11 +31,17 @@ function prepare(scene: THREE.Group) {
   return scene;
 }
 
+/** A prebuilt model is used only when it was built in the finish asked for (finishes are materials, so a
+ *  different finish is rebuilt by Blender on the desktop; the browser version falls back to the prebuilt one). */
+const prebuiltFits = (name: string, job?: ModelJob) =>
+  !!PREBUILT[name] && (!job?.finish || PREBUILT[name].manifest.finish === job.finish || !isDesktop());
+
 export async function loadModel(name: string, job?: ModelJob): Promise<LoadedModel> {
-  const c = cache.get(name);
+  const key = job?.finish ? `${name}@${job.finish}` : name;
+  const c = cache.get(key);
   if (c) return { ...c, scene: cloneModel(c.scene) };
   let lm: LoadedModel;
-  if (PREBUILT[name]) {
+  if (prebuiltFits(name, job)) {
     const g = await loader.loadAsync(PREBUILT[name].url);
     lm = { name, scene: prepare(g.scene as THREE.Group), manifest: PREBUILT[name].manifest, origin: 'prebuilt' };
   } else {
@@ -44,7 +50,7 @@ export async function loadModel(name: string, job?: ModelJob): Promise<LoadedMod
     const g = await loader.parseAsync(glb, '');
     lm = { name, scene: prepare(g.scene as THREE.Group), manifest, origin: 'generated' };
   }
-  cache.set(name, lm);
+  cache.set(key, lm);
   return { ...lm, scene: cloneModel(lm.scene) };
 }
 
@@ -80,6 +86,6 @@ export async function buildFresh(job: ModelJob): Promise<LoadedModel> {
   const { glb, manifest } = await generate(job, true);
   const g = await loader.parseAsync(glb, '');
   const lm: LoadedModel = { name: job.name, scene: prepare(g.scene as THREE.Group), manifest, origin: 'generated' };
-  cache.set(job.name, lm);
+  cache.set(job.finish ? `${job.name}@${job.finish}` : job.name, lm);
   return { ...lm, scene: cloneModel(lm.scene) };
 }

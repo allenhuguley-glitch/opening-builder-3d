@@ -577,8 +577,8 @@
     "family": "lock_8200",
     "function": "8204",
     "hand": "RH",
-    "finish": "US26D",
     "part_number": "8204 (lock body) 26D",
+    "finish": "US26D",
     "name": "Sargent_8200-8204_LockBody_RH_v01"
   },
   "geometry": {

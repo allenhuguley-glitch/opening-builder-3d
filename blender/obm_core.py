@@ -21,6 +21,17 @@ FINISHES = {  # BHMA finish -> (base color, roughness, metallic)
     "BLK": ((0.03, 0.03, 0.03), 0.55, 0.3), "622": ((0.03, 0.03, 0.03), 0.55, 0.3),
     "EN": ((0.66, 0.68, 0.70), 0.40, 0.8), "689": ((0.66, 0.68, 0.70), 0.40, 0.8),
     "USP": ((0.45, 0.46, 0.45), 0.70, 0.2), "600": ((0.45, 0.46, 0.45), 0.70, 0.2),
+    "US9": ((0.55, 0.36, 0.20), 0.15, 1.0), "611": ((0.55, 0.36, 0.20), 0.15, 1.0),     # bright bronze
+    "US10": ((0.45, 0.30, 0.17), 0.40, 1.0), "612": ((0.45, 0.30, 0.17), 0.40, 1.0),   # satin bronze
+    "10BE": ((0.13, 0.09, 0.065), 0.45, 0.8),                                          # Sargent dark oxidized bronze, equalized
+    "US14": ((0.80, 0.78, 0.72), 0.12, 1.0), "618": ((0.80, 0.78, 0.72), 0.12, 1.0),   # bright nickel
+    "US15": ((0.72, 0.70, 0.66), 0.35, 1.0), "619": ((0.72, 0.70, 0.66), 0.35, 1.0),   # satin nickel
+    "WSP": ((0.85, 0.85, 0.83), 0.65, 0.1), "WHT": ((0.85, 0.85, 0.83), 0.55, 0.1),
+    "BRZ": ((0.12, 0.09, 0.065), 0.60, 0.3),
+    "BSP": ((0.03, 0.03, 0.03), 0.65, 0.2),                        # Sargent black suede powder coat
+    "690": ((0.10, 0.075, 0.055), 0.55, 0.4), "691": ((0.30, 0.22, 0.13), 0.50, 0.5),   # closer paints:
+    "693": ((0.03, 0.03, 0.03), 0.55, 0.3), "695": ((0.12, 0.09, 0.065), 0.60, 0.3),   # dark bronze, light
+    "696": ((0.62, 0.50, 0.26), 0.45, 0.6),                                            # bronze, black, brass
 }
 
 
@@ -48,6 +59,27 @@ def mat(name, color=None, rough=0.4, metal=1.0):
 
 def finish_mat(code):
     return mat(code if code in FINISHES else "US26D")
+
+
+def finish_variant(code, part, rough_scale=1.0, shade=1.0):
+    """A material in the ordered finish for a separately finished part (e.g. hinge bearings, closer arm):
+    same plating colour, its own roughness/shade so the part still reads as separate."""
+    code = code if code in FINISHES else "US26D"
+    c, r, m = FINISHES[code]
+    return mat(f"{code} {part}", tuple(min(1.0, v * shade) for v in c), min(1.0, r * rough_scale), m)
+
+
+def recolor(mat_name, code, rough_scale=1.0, shade=1.0, part=None):
+    """Recolour a material made by a vendored skill script (kept unchanged) to the ordered finish."""
+    m = bpy.data.materials.get(mat_name)
+    if not m or not code:
+        return
+    c, r, met = FINISHES.get(code, FINISHES["US26D"])
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs["Base Color"].default_value = (*(min(1.0, v * shade) for v in c), 1)
+    b.inputs["Roughness"].default_value = min(1.0, r * rough_scale)
+    b.inputs["Metallic"].default_value = met
+    m.name = f"{code} {part or mat_name}"
 
 
 def obj_from_bm(name, bm, m):

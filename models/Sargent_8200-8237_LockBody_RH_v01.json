@@ -577,8 +577,8 @@
     "family": "lock_8200",
     "function": "8237",
     "hand": "RH",
-    "finish": "US26D",
     "part_number": "8237 (lock body) 26D",
+    "finish": "US26D",
     "name": "Sargent_8200-8237_LockBody_RH_v01"
   },
   "geometry": {

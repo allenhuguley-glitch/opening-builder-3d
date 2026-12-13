@@ -1,6 +1,6 @@
 {
   "family": "lock_10x",
-  "part_number": "10XG05 LL 26D (lock body)",
+  "part_number": "10XG05 (lock body) 26D",
   "function": "10XG05",
   "kind": "body",
   "hand": "RH",
@@ -372,8 +372,8 @@
     "kind": "body",
     "function": "10XG05",
     "hand": "RH",
+    "part_number": "10XG05 (lock body) 26D",
     "finish": "US26D",
-    "part_number": "10XG05 LL 26D (lock body)",
     "name": "Sargent_10X-10XG05_LockBody_RH_v01"
   },
   "geometry": {

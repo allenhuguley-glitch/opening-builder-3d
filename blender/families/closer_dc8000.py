@@ -7,7 +7,7 @@ operate the arm exactly as the skill solves it (elbow re-solved every 3 degrees,
 import math
 import bpy
 from mathutils import Vector
-from obm_core import tag, IN
+from obm_core import tag, IN, recolor
 from families import closer_lib as C
 
 ITEMS = {
@@ -24,6 +24,9 @@ def build(job):
     mount, arm = job.get("mount", "regular"), job.get("arm", "688F95")
     pn = job.get("part_number", "")
     m = C.build(mount, arm, job.get("_outdir", "."))
+    fin = job.get("finish", "689")
+    if fin != "689":   # the skill paints everything 689 aluminum; recolour cover, groove and arm for the ordered finish
+        recolor("689 Aluminum", fin, part="Cover"); recolor("689 Groove", fin, shade=0.45, part="Groove"); recolor("689 Aluminum Arm", fin, shade=0.93, part="Arm")
     cfg = C.MOUNTS[mount]
     for o in list(bpy.data.collections["Render Rig"].objects):
         bpy.data.objects.remove(o, do_unlink=True)

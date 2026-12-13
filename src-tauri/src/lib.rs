@@ -56,7 +56,11 @@ struct Generated { glb_path: String, manifest: String }
 #[tauri::command]
 async fn generate_model(app: tauri::AppHandle, job: String, name: String, blender: Option<String>, force: Option<bool>) -> Result<Generated, String> {
   let safe: String = name.chars().map(|c| if c.is_ascii_alphanumeric() || "-_.".contains(c) { c } else { '_' }).collect();
-  let out_dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("models").join(&safe);
+  // finishes are materials only, but each finish keeps its own cached build: <AppData>/models/<name>/<finish>/
+  let fin: String = serde_json::from_str::<serde_json::Value>(&job).ok()
+    .and_then(|v| v.get("finish").and_then(|f| f.as_str()).map(|f| f.to_string()))
+    .unwrap_or_else(|| "default".into()).chars().map(|c| if c.is_ascii_alphanumeric() || "-_.".contains(c) { c } else { '_' }).collect();
+  let out_dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("models").join(&safe).join(&fin);
   let glb = out_dir.join(format!("{safe}.glb"));
   let man = out_dir.join(format!("{safe}.json"));
   if glb.exists() && man.exists() && !force.unwrap_or(false) {
