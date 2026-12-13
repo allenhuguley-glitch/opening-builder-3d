@@ -37,3 +37,13 @@ Next families are converted only when they rebuild every existing model in the f
   Verified model (Generate result Verified) → saved as `<name>-ALT<n>`, original untouched;
   otherwise → next version `_v<nn>`. The edit (old → new) is kept in the manifest (`edit`), added to the
   estimates, and listed in the Library. An edited model is never Verified. Tests: scripts/edits-test.ts.
+
+## Proposals, approval, versions, rollback (step 3)
+- `src/models/definitions.ts`: after a Generate build, values read from documents are compared with the
+  definition. A different value (spec table, or the param default for families without specs) or an
+  unknown product (`new_spec`) becomes a pending proposal with the document and page. Estimates are never proposed.
+- Changes tab: approve or reject; approving makes version N+1 of the definition with every change listed.
+  Restore makes a new version equal to an older one; nothing is deleted.
+- Builds send the newest approved version inside the job (`definition`); build_part.py uses it.
+  Prebuilt models are skipped for a family with approved versions. The desktop cache rebuilds whenever the job differs.
+- Tests: scripts/definitions-test.ts (17 checks).

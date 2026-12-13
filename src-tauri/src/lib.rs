@@ -63,7 +63,14 @@ async fn generate_model(app: tauri::AppHandle, job: String, name: String, blende
   let out_dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("models").join(&safe).join(&fin);
   let glb = out_dir.join(format!("{safe}.glb"));
   let man = out_dir.join(format!("{safe}.json"));
-  if glb.exists() && man.exists() && !force.unwrap_or(false) {
+  let mut v: serde_json::Value = serde_json::from_str(&job).map_err(|e| e.to_string())?;
+  v["name"] = serde_json::Value::String(safe.clone());
+  let job_path = out_dir.join("job.json");
+  // reuse a cached build only if it was made from exactly this job (same values, same definition version)
+  let same_job = std::fs::read_to_string(&job_path).ok()
+    .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+    .map_or(false, |old| old == v);
+  if glb.exists() && man.exists() && same_job && !force.unwrap_or(false) {
     let manifest = std::fs::read_to_string(&man).map_err(|e| e.to_string())?;
     return Ok(Generated { glb_path: glb.display().to_string(), manifest });
   }
@@ -71,10 +78,7 @@ async fn generate_model(app: tauri::AppHandle, job: String, name: String, blende
   if !script.exists() { return Err(format!("Build scripts missing: {}", script.display())); }
   let exe = locate_blender(blender)?;
   std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
-  let job_path = out_dir.join("job.json");
   // the job's "name" must match the cache name
-  let mut v: serde_json::Value = serde_json::from_str(&job).map_err(|e| e.to_string())?;
-  v["name"] = serde_json::Value::String(safe.clone());
   std::fs::write(&job_path, v.to_string()).map_err(|e| e.to_string())?;
   let (exe2, script2, job2, out2) = (exe.clone(), script.clone(), job_path.clone(), out_dir.clone());
   let output = tauri::async_runtime::spawn_blocking(move || run_blender(&exe2, &script2, &job2, &out2))

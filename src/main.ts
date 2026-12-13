@@ -23,7 +23,8 @@ import { SERIES, modelFor, type CatalogItem } from './catalog/series';
 import { search, addImported, importedItems, clearImported, seedItems } from './catalog/store';
 import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
 import type { ModelJob } from './models/types';
-import { buildFresh } from './models/library';
+import { buildFresh, clearModelCache } from './models/library';
+import { allProposals, approve, reject, rollback, history, BUNDLED, propose } from './models/definitions';
 import { allEdits, editJob, isVerified, recordEdit } from './models/edits';
 import { Animator, actionsFor, CLOSER } from './models/animate';
 import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, type Research, type Step } from './research/pipeline';
@@ -75,7 +76,7 @@ function loadSpec(): OpeningSpec | null { try { return JSON.parse(localStorage.g
 const saveSpec = () => localStorage.setItem('obm.spec', JSON.stringify(spec));
 
 // ---------- tabs ----------
-const TABS = ['Catalog', 'Library', 'Assembly', 'Validate', 'Manufacturers', 'Script', 'Help'] as const;
+const TABS = ['Catalog', 'Library', 'Assembly', 'Validate', 'Changes', 'Manufacturers', 'Script', 'Help'] as const;
 type Tab = typeof TABS[number];
 let tab: Tab = 'Library';
 function renderTabs() {
@@ -84,7 +85,7 @@ function renderTabs() {
 }
 function renderSide() {
   const s = $('#side'); s.innerHTML = '';
-  ({ Catalog: sideCatalog, Library: sideLibrary, Assembly: sideAssembly, Validate: sideValidate, Manufacturers: sideMfr, Script: sideScript, Help: sideHelp } as Record<Tab, (e: HTMLElement) => void>)[tab](s);
+  ({ Catalog: sideCatalog, Library: sideLibrary, Assembly: sideAssembly, Validate: sideValidate, Changes: sideChanges, Manufacturers: sideMfr, Script: sideScript, Help: sideHelp } as Record<Tab, (e: HTMLElement) => void>)[tab](s);
 }
 onRegistryChange(() => { if (tab === 'Library') renderSide(); });
 
@@ -477,7 +478,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.10.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.11.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -630,6 +631,49 @@ function dimensionsTable(p: HTMLElement, m: LoadedModel) {
   p.append(h('div', { class: 'btns' }, btn), out);
 }
 
+// ---------- Changes: proposals from documents, approval, versions, rollback ----------
+const changePick = new Set<string>();
+function sideChanges(s: HTMLElement) {
+  s.append(h('h2', {}, 'Proposed changes'), h('div', { class: 'muted' }, 'When Generate 3D model reads a document that gives a different value, or a product a part definition does not have yet, the change waits here. Nothing is used until you approve it. Approving makes a new version of the definition; older versions stay and can be restored.'));
+  const pend = allProposals().filter((p) => p.status === 'pending');
+  const pick = changePick;
+  for (const id of [...pick]) if (!pend.some((p) => p.id === id)) pick.delete(id);
+  if (!pend.length) s.append(h('div', { class: 'muted', style: 'margin:8px 0' }, 'No changes waiting.'));
+  else {
+    const t = h('table', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Change'), h('th', {}, 'From the document')));
+    for (const p of pend) {
+      const cb = h('input', { type: 'checkbox', checked: pick.has(p.id), onchange: (e: Event) => { (e.target as HTMLInputElement).checked ? pick.add(p.id) : pick.delete(p.id); } }) as HTMLInputElement;
+      const what = p.kind === 'new_spec'
+        ? h('div', {}, h('strong', {}, `${p.family}: add ${p.spec}`), h('div', { class: 'muted', style: 'font-size:11px' }, Object.entries(p.values ?? {}).filter(([k]) => !['source', 'estimates'].includes(k)).map(([k, v]) => `${k} ${fmtVal(v)}${p.estimated_keys?.includes(k) ? ' (estimate)' : ''}`).join(' · ')))
+        : h('div', {}, h('strong', {}, `${p.family}${p.spec ? ' ' + p.spec : ''}: ${p.label}`), h('div', {}, `${fmtVal(p.old)} → ${fmtVal(p.new)}`));
+      t.append(h('tr', {}, h('td', {}, cb), h('td', {}, what, h('div', { class: 'muted', style: 'font-size:11px' }, `${p.part_number} · ${p.date.slice(0, 10)}`)), h('td', { style: 'font-size:11px' }, p.where || '—')));
+    }
+    s.append(t, h('div', { class: 'btns' },
+      h('button', { onclick: () => { for (const p of pend) pick.add(p.id); renderSide(); } }, 'Select all'),
+      h('button', { class: 'primary', onclick: () => { if (!pick.size) return say('Tick the changes to approve'); const v = approve([...pick]); clearModelCache(); say(v.map((x) => `${x.definition.family} is now version ${x.version}`).join('; '), 6000); renderSide(); } }, 'Approve selected'),
+      h('button', { onclick: () => { if (!pick.size) return say('Tick the changes to reject'); reject([...pick]); renderSide(); } }, 'Reject selected')));
+  }
+  s.append(h('h2', { style: 'margin-top:18px' }, 'Part definitions'));
+  for (const fam of Object.keys(BUNDLED).sort()) {
+    const hv = history(fam);
+    const cur = hv.at(-1)!;
+    s.append(h('h3', {}, `${fam} · version ${cur.version}`));
+    const l = h('div', { class: 'list' });
+    for (const v of [...hv].reverse()) {
+      const box = h('div', { class: 'item' + (v === cur ? ' on' : '') }, h('div', {}, `Version ${v.version}${v === cur ? ' (in use)' : ''}${v.date ? ' · ' + v.date.slice(0, 10) : ''}`), h('div', { class: 'muted' }, v.note));
+      for (const c of v.changes) box.append(h('div', { class: 'muted', style: 'font-size:11px' }, `• ${c.label}${c.old !== undefined ? `: ${fmtVal(c.old)} → ${fmtVal(c.new)}` : ''}${c.where ? ' (' + c.where + ')' : ''}`));
+      if (v !== cur) box.append(h('div', { class: 'btns' }, h('button', { onclick: (e: Event) => { e.stopPropagation(); const r = rollback(fam, v.version); clearModelCache(); say(`${fam} is now version ${r.version}, the same as version ${v.version}`, 6000); renderSide(); } }, `Restore version ${v.version}`)));
+      l.append(box);
+    }
+    s.append(l);
+  }
+  const done = allProposals().filter((p) => p.status !== 'pending').slice(-20).reverse();
+  if (done.length) {
+    s.append(h('h3', {}, 'Decided'));
+    done.forEach((p) => s.append(h('div', { class: p.status === 'approved' ? 'PASS' : 'muted', style: 'font-size:11px' }, `${p.status}: ${p.family} ${p.kind === 'new_spec' ? 'add ' + p.spec : `${p.label} ${fmtVal(p.old)} → ${fmtVal(p.new)}`}`)));
+  }
+}
+
 // ---------- Catalog (part numbers) ----------
 function badgeFor(it: CatalogItem, j: ModelJob | string) {
   const r = resultFor(it.manufacturer, it.pn);
@@ -773,8 +817,9 @@ function researchPanel(it: CatalogItem) {
       const c = { pass: checks.filter((x) => x.status === 'PASS').length, fail: checks.filter((x) => x.status === 'FAIL').length, warn: checks.filter((x) => x.status === 'WARN').length };
       const status = statusOf(r.vals, c.fail === 0);
       saveResult({ pn: it.pn, manufacturer: it.manufacturer, name: job.name, status, date: new Date().toISOString(), job, docs: r.read.filter((x) => x.pages).map((x) => ({ title: x.doc.title, url: x.doc.url, from: x.doc.from })), vals: r.vals, checks: c });
+      const props = propose(job, r.vals);
       lastResults = checks; rs = null; showModel(m); tab = 'Library'; renderTabs(); renderSide();
-      say(`${status}: ${c.pass} checks pass, ${c.fail} fail`, 6000);
+      say(`${status}: ${c.pass} checks pass, ${c.fail} fail` + (props.length ? `. ${props.length} change${props.length === 1 ? '' : 's'} to the ${job.family} definition proposed from the documents: see Changes` : ''), 8000);
     } catch (er) { out.className = 'FAIL'; out.textContent = String(er); b.disabled = false; b.textContent = 'Build in Blender'; }
   } }, 'Build in Blender'), out));
   return p;

@@ -11,7 +11,8 @@ outdir = argv[1]
 obm_core.reset()
 # A family with an active part definition is built from that data by the one builder (obm_define);
 # the rest still use their family script until their definition is proven (prove_definitions.py).
-defn = obm_define.load(job["family"])
+# An approved newer version travels inside the job ("definition"); otherwise the bundled file is used.
+defn = job.get("definition") or obm_define.load(job["family"])
 if defn and defn.get("status") == "active":
     manifest = obm_define.build(job, defn)
     manifest["built_from"] = f"definition {job['family']} v{defn.get('version', 1)}"
@@ -22,6 +23,6 @@ if job.get("doc_source"):
     manifest["source"] = job["doc_source"]
 if job.get("doc_estimates") is not None:
     manifest["estimates"] = list(dict.fromkeys(list(manifest.get("estimates", [])) + list(job["doc_estimates"])))
-manifest["job"] = job
+manifest["job"] = {k: v for k, v in job.items() if k != "definition"}
 glb = obm_core.export(outdir, job["name"], manifest)
 print("OBM_OK " + glb)

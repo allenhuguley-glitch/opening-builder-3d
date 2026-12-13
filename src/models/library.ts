@@ -10,6 +10,7 @@ import { isDesktop } from '../io/docs';
  */
 import type { ModelJob, Manifest, LoadedModel } from './types';
 export type { ModelJob, Manifest, LoadedModel } from './types';
+import { hasApproved, withDefinition } from './definitions';
 const glbs = import.meta.glob('../../models/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const mans = import.meta.glob('../../models/*.json', { import: 'default', eager: true }) as Record<string, Manifest>;
 const base = (p: string) => p.split('/').pop()!.replace(/\.(glb|json)$/, '');
@@ -17,6 +18,8 @@ export const PREBUILT: Record<string, { url: string; manifest: Manifest }> = {};
 for (const [p, url] of Object.entries(glbs)) { const n = base(p); const m = Object.entries(mans).find(([q]) => base(q) === n)?.[1]; if (m) PREBUILT[n] = { url, manifest: m }; }
 
 const cache = new Map<string, LoadedModel>();
+/** Forget models built this session (after a definition version is approved or rolled back). */
+export const clearModelCache = () => cache.clear();
 const loader = new GLTFLoader();
 
 function prepare(scene: THREE.Group) {
@@ -33,8 +36,9 @@ function prepare(scene: THREE.Group) {
 
 /** A prebuilt model is used only when it was built in the finish asked for (finishes are materials, so a
  *  different finish is rebuilt by Blender on the desktop; the browser version falls back to the prebuilt one). */
+// a prebuilt model is used only if it matches the finish and was built from the definition still in use
 const prebuiltFits = (name: string, job?: ModelJob) =>
-  !!PREBUILT[name] && (!job?.finish || PREBUILT[name].manifest.finish === job.finish || !isDesktop());
+  !!PREBUILT[name] && (!isDesktop() || ((!job?.finish || PREBUILT[name].manifest.finish === job.finish) && !hasApproved(PREBUILT[name].manifest.family)));
 
 export async function loadModel(name: string, job?: ModelJob): Promise<LoadedModel> {
   const key = job?.finish ? `${name}@${job.finish}` : name;
@@ -67,6 +71,7 @@ export const setBlenderPath = (p: string) => localStorage.setItem('obm.blender',
 export async function generate(job: ModelJob, force = false): Promise<{ glb: ArrayBuffer; manifest: Manifest }> {
   if (!isDesktop()) throw new Error('Generating new models needs the desktop app (it runs Blender on this computer). The browser version shows prebuilt models only.');
   const { invoke } = await import('@tauri-apps/api/core');
+  job = withDefinition(job);
   const r = await invoke<{ glb_path: string; manifest: string }>('generate_model', { job: JSON.stringify(job), name: job.name, blender: blenderPath() || null, force });
   const { readFile } = await import('@tauri-apps/plugin-fs');
   const bytes = await readFile(r.glb_path);

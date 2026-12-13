@@ -1,0 +1,36 @@
+# Goals check
+
+Reviewed at the end of every step, before the pause. Each line: the person's requirement, where it
+stands, and what is still open. Status: DONE, PARTIAL, OPEN.
+
+## Program (12/12 goal, 12/13 restatement)
+| # | Requirement | Status | Where / what is open |
+|---|---|---|---|
+| G1 | Mac + Windows desktop program (not a website) | DONE | Tauri 2; CI builds .dmg and .msi/.exe |
+| G2 | True-to-scale manufacturer parts, built in Blender (engine until further notice) | PARTIAL | Hinges, levers, 351/281/DC8000 closers, 80 Series exits, 8200/10X/ML2000 locks. Door and frame still placeholders |
+| G3 | Every part separate, movable, dissectible like the parts manual | PARTIAL | Explode, motions, parts-manual check on locks/exits; not every family has a parts check |
+| G4 | Lists all part numbers; a model is generated only when asked | DONE | Catalog 37,667 numbers (most series ASSUMPTION, not verified) |
+| G5 | Generate finds catalog/template/manual itself (internet required), reads values, builds, validates | PARTIAL | Hinge, plate, threshold recipes only; web search returned 0 results in the app (open) |
+| G6 | Independent scale validators | DONE | validate-all, self-tests, Blender model checks |
+| G7 | Assemble door + frame + hardware per install instructions; into building models; code checks | PARTIAL | Opening assembly + code checks; building import not started |
+| G8 | Open-ended, extensible; no new Blender script per product | PARTIAL | Part definitions (step 1): hinge, plate, threshold converted; others still scripts (step 7) |
+| G9 | Standing rule: parts manual full breakdown + parts check on every model | PARTIAL | Locks, 8810 exit; hinges/plates/thresholds have no parts manual check yet |
+| G12 | Program's changes to part definitions shown for approval | DONE | Changes tab (v0.11.0) |
+| G10 | Quality never settled: proven to manufacturer data or metered scaling | PARTIAL | Verified only when all required values come from documents; metered estimates are step 5 |
+| G11 | Not a generic designer; existing library models stay as proven | DONE | Conversion only when the rebuild matches within 0.005" (prove_definitions.py in CI) |
+
+## Part builder (design doc, approved 12/13)
+| # | Step | Status | Open |
+|---|---|---|---|
+| S1 | Definition format + one Blender builder; hinge, plate, threshold | DONE v0.9.0 | |
+| S2 | Dimensions table with sources; edits = new version; Verified → ALT model | DONE v0.10.0 | Panel not screenshotted (headless browser cannot load library models) |
+| S3 | Proposals from documents, approval screen, versions, rollback | DONE v0.11.0 | Versions are kept on each computer until Dropbox sync (S6). Parts-manual items missing from a definition are not proposed yet (needs parts-manual readers per family, S7) |
+| S4 | Check this part (offline check, then Claude, approval) | OPEN | |
+| S5 | Metered estimates (scale from nearest documented part) | OPEN | |
+| S6 | Dropbox library sync (_library: definitions, models, proposals, history) | OPEN | |
+| S7 | Convert remaining families (levers, closers, exits, locks) | OPEN | |
+| S8 | Family editor for new categories | OPEN | |
+
+## Process rules
+- Pause after every step; the person decides whether to proceed (12/13).
+- Review this file at the end of each step and update it in the same commit.
