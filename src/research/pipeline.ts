@@ -15,7 +15,9 @@ import { draftFamily, noBaseReason, type Draft } from './draftfamily';
 export interface Step { name: string; state: 'wait' | 'run' | 'ok' | 'warn' | 'fail'; note?: string }
 export interface Research { item: CatalogItem; recipe: Recipe | null; docs: DocRef[]; read: { doc: DocRef; pages: number; error?: string }[]; vals: Val[]; log: string[];
   /** No family builds this product: the new family Generate drafted from the documents (shown for approval). */
-  draft?: Draft | null }
+  draft?: Draft | null;
+  /** The documents' text as read (sent along when Claude builds a new family). */
+  texts?: { doc: DocRef; pages: Page[] }[] }
 
 // ---- user settings: their Master Document Index file and saved-copies folder (desktop)
 export const settings = {
@@ -159,7 +161,7 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
   steps[3].state = !recipe ? (draft ? 'warn' : 'fail') : missing.length || metered.length ? 'warn' : 'ok';
   steps[3].note = !recipe ? (draft ? `new family ${draft.family} drafted from ${draft.base}: ${draft.vals.filter((v) => v.from === 'document').length} of ${draft.vals.length} dimensions read from ${item.manufacturer} documents, the rest estimates (shown below)` : notBuilt(item)) : missing.length ? `${missing.length} value(s) have no document and no documented part to scale from: enter them to build` : metered.length ? `${metered.length} value(s) metered from a documented part (not Verified)` : 'all found';
   tick();
-  return { item, recipe, docs, read, vals, log, draft };
+  return { item, recipe, docs, read, vals, log, draft, texts };
 }
 
 /** Words a series' documents use: the series ("45H"), its family ("40H series" covers 45H and 47H), and the

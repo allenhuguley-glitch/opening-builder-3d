@@ -41,7 +41,7 @@ export function baseFamilyFor(item: CatalogItem): string | null {
 /** Kinds with no family to start from, said plainly (Generate stops at the documents for these). */
 export const noBaseReason = (item: CatalogItem) =>
   `No family of this kind (${item.category.toLowerCase()}: ${item.description.toLowerCase()}) exists yet to start a draft from. ` +
-  'Its documents are saved; a family for this kind has to be made once (Part families > New family), then every product of the kind is drafted from it.';
+  'Use "Build with Claude" above: Claude builds the family once from these documents, the program checks it, and after your approval every product of it builds offline.';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 export const draftId = (item: CatalogItem) => {

@@ -1,0 +1,50 @@
+/** New design -> Claude builds the family -> the program checks it (no Claude call here: its answer is simulated). */
+import { readFileSync, readdirSync } from 'node:fs';
+const _store: Record<string, string> = {};
+(globalThis as any).localStorage ??= { getItem: (k: string) => _store[k] ?? null, setItem: (k: string, v: string) => { _store[k] = v; }, removeItem: (k: string) => { delete _store[k]; } };
+const { registerBundled, history } = await import('../src/models/definitions');
+const _dir = new URL('../blender/definitions/', import.meta.url);
+registerBundled(Object.fromEntries(readdirSync(_dir).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(new URL(f, _dir), 'utf8'))])));
+const { SERIES, enumerate } = await import('../src/catalog/series');
+const nf = await import('../src/check/newfamily');
+
+let pass = 0, fail = 0;
+const ok = (c: boolean, m: string) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); } };
+const item = enumerate(SERIES.find((s) => s.id === 'Best_45H')!).find((x) => x.options.function === 'N')!;
+const doc = { mfr: 'Best', title: 'T81166 - 45H and 47H mortise locks dimensional template', url: 'https://dhwsupport.dormakaba.com/hc/article_attachments/111', kind: 'template' as const, from: 'your index' as const };
+const req = nf.buildNewFamilyRequest(item, [doc], [{ doc, pages: [{ n: 1, lines: ['line one', 'line two'] }] }], '/Applications/Blender.app/Contents/MacOS/Blender');
+ok(req.family === 'best_45h' && req.example_family === 'lock_ml2000', 'request: family id and the same-kind example');
+ok(req.documents[0].url.includes('111') && req.document_text[0].pages[0].lines.length === 2, 'request carries the MDI documents and their text');
+const files = nf.requestFiles(req);
+ok(!!files['example_definition.json'] && /PARTS MANUAL/.test(files['README.md']) && /build_part\.py/.test(files['README.md']), 'work folder: instructions (parts manual rule, Blender build) and example definition');
+
+// a simulated answer: a complete definition for best_45h (here the ML2000 definition under the new id)
+const ml = JSON.parse(readFileSync(new URL('lock_ml2000.json', _dir), 'utf8'));
+const good = { ...ml, family: 'best_45h', source: 'Best T81166; Best T81602 40H service manual', reference_jobs: [{ family: 'best_45h', function: 'ML2010', hand: 'RH', part_number: '45H7N14H 625', name: 'Best_45H-7N_LockBody_RH_v01' }] };
+const res = nf.parseNewFamily({ summary: 's', verdict: 'built', definition_json: JSON.stringify(good), sources: ['T81166'] }, req, 'Claude Code');
+ok(res.definition?.family === 'best_45h' && res.definition.status === 'active', 'a complete definition is accepted');
+const bad = (o: Record<string, unknown>, why: string) => { try { nf.parseNewFamily(o, req, 'x'); ok(false, 'should refuse: ' + why); } catch { ok(true, why); } };
+bad({ summary: 's', verdict: 'built', definition_json: JSON.stringify({ ...good, family: 'other' }), sources: [] }, 'wrong family id refused');
+bad({ summary: 's', verdict: 'built', definition_json: JSON.stringify({ ...good, published: [] }), sources: [] }, 'no documented checks refused');
+bad({ summary: 's', verdict: 'built', definition_json: JSON.stringify({ ...good, source: '' }), sources: [] }, 'no source documents refused');
+bad({ summary: 's', verdict: 'built', definition_json: JSON.stringify({ ...good, parts: [{ name: 'X', material: 'fin', shape: { op: 'nope' } }] }), sources: [] }, 'unknown shape operation refused');
+ok(nf.parseNewFamily({ summary: 'need T81602', verdict: 'need_documents', definition_json: '', sources: [] }, req, 'x').verdict === 'need_documents', 'need_documents accepted');
+
+const job = nf.newFamilyJob(res, item);
+ok(job.family === 'best_45h' && job.name === 'Best_45H-7N_LockBody_RH_v01' && (job as any).function === 'ML2010' && !!job.definition, 'preview job from the reference job: ' + job.name);
+// the program's check on a built model
+const m = { name: job.name, manifest: { family: 'best_45h', geometry: { 'Armor Front': { dims_in: [0.11, 1.25, 8.0] } },
+  published: [{ label: 'Front height (T81166: 8)', value: 8, tol: 0.02, measure: { kind: 'size', node: 'Armor Front', axis: 'z' } }, { label: 'Front width', value: 1.25, tol: 0.02, measure: { kind: 'size', node: 'Armor Front', axis: 'y' } }],
+  parts_check: { manual: [{ item: '1', description: 'Case', part_number: '40H-1', qty: 1, status: 'in model', objects: ['Case'] }, { item: '9', description: 'Spring', part_number: '40H-9', qty: 1, status: 'MISSING from model', objects: [] }], not_in_manual: [], untagged: [] },
+  motions: { lever: { type: 'rotate', axis: [0, 1, 0] } } } } as any;
+const v = nf.verifyBuilt(m);
+ok(v.pass === 3 && v.fail === 1 && v.lines.some((l) => l.level === 'FAIL' && /Spring/.test(l.text)), 'check: documented dimensions pass, a missing manual item fails: ' + JSON.stringify(v));
+const v2 = nf.verifyBuilt({ ...m, manifest: { ...m.manifest, parts_check: undefined } });
+ok(v2.lines.some((l) => l.level === 'FAIL' && /parts manual/i.test(l.text)), 'no parts manual check is a FAIL (standing rule)');
+nf.keepPending(item, res);
+ok(nf.pendingNewFamilies().length === 1, 'kept until approved');
+const ver = nf.approveNewFamily(res, item);
+ok(ver.version === 1 && history('best_45h').at(-1)?.new_family === true, 'approve saves the new family, version 1');
+nf.dropPending(item.pn);
+console.log(`new family (Claude builds, program checks): ${pass} pass, ${fail} fail`);
+if (fail) process.exit(1);

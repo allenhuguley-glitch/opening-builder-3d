@@ -31,7 +31,8 @@ import { apiKey, setApiKey, askClaudeApi } from './check/claude-api';
 import { Animator, actionsFor, CLOSER } from './models/animate';
 import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, notBuilt, type Research, type Step } from './research/pipeline';
 import { recipeFor, statusOf } from './research/recipes';
-import { baseFamilyFor, noBaseReason, draftJob, familyFree } from './research/draftfamily';
+import { draftJob, familyFree } from './research/draftfamily';
+import { buildNewFamilyRequest, sendNewFamilyClaudeCode, askNewFamilyApi, verifyBuilt, newFamilyJob, approveNewFamily, keepPending, pendingNewFamilies, dropPending, type NewFamilyResult, type Verdict } from './check/newfamily';
 import { resultFor, saveResult } from './research/results';
 import { openSearchInBrowser } from './research/search';
 import { familyEditor } from './family/panel';
@@ -485,7 +486,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.21.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.22.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -884,8 +885,7 @@ function catalogDetail(it: CatalogItem) {
   } else {
     if (!(rs && rs.pn === it.pn)) d.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs?.busy, onclick: () => startResearch(it) }, 'Generate 3D model'),
       h('span', { class: 'muted' }, recipeFor(it) ? 'finds the documents, reads the dimensions, then builds in Blender'
-        : baseFamilyFor(it) ? `finds the documents (your Master Document Index first), drafts a new family from them (shapes from ${baseFamilyFor(it)}), then builds a preview in Blender for your approval`
-        : `finds and saves the documents. ${noBaseReason(it)}`)));
+        : 'finds the documents (your Master Document Index first); Claude then builds the family once from them, the program checks it, and you approve')));
   }
   if (rs && rs.pn === it.pn) d.append(researchPanel(it));
   return d;
@@ -915,9 +915,10 @@ function researchPanel(it: CatalogItem) {
   p.append(h('div', { class: 'btns' },
     h('button', { onclick: async () => { const f = await pickFile('.pdf,.html,.htm'); if (!f) return; addHandedDoc(it, f.name, await f.arrayBuffer()); startResearch(it); } }, 'Add a document'),
     h('button', { onclick: () => openSearchInBrowser(q) }, 'Search in browser')));
+  if (!r.recipe) p.append(claudeBuildPanel(it, r));
   if (!r.recipe && !r.draft) { p.append(h('div', { class: 'WARN' }, notBuilt(it))); return p; }
-  if (r.draft) p.append(h('h3', {}, `New family drafted: ${r.draft.family}`), h('div', { class: 'muted' },
-    `No family built ${it.manufacturer} ${it.series} yet, so Generate drafted one: the parts and shape operations of ${r.draft.base} (the same kind of product), with every dimension it could read from the ${it.manufacturer} documents. Part numbers from ${r.draft.base} were removed; the ${it.manufacturer} parts manual has to give them. Nothing is saved until you approve it.`),
+  if (r.draft) p.append(h('h3', {}, `Rough draft (not true to the documents): ${r.draft.family}`), h('div', { class: 'muted' },
+    `For a quick look only. No family built ${it.manufacturer} ${it.series} yet, so Generate drafted one: the parts and shape operations of ${r.draft.base} (the same kind of product), with every dimension it could read from the ${it.manufacturer} documents. Part numbers from ${r.draft.base} were removed; the ${it.manufacturer} parts manual has to give them. Nothing is saved until you approve it.`),
     ...r.draft.codeNotes.map((n) => h('div', { class: 'WARN', style: 'font-size:12px' }, 'Drawn as: ' + n)));
   p.append(h('h3', {}, 'Dimensions'), h('div', { class: 'muted' }, 'Green came from a document or the part number. Orange is a metered estimate, scaled from the nearest documented part of the same family (the reference and ratio are shown). Red is empty: no document gives it and no documented part can be scaled, so type it from a document. A model is Verified only when every required value comes from a document.'));
   const t = h('div', {});
@@ -982,6 +983,63 @@ function researchPanel(it: CatalogItem) {
   } }, 'Build in Blender'), out));
   return p;
 }
+// ---------- a new design: Claude builds the family from the documents, the program checks it, the person approves
+let nf: { pn: string; busy: boolean; note: string; result?: NewFamilyResult; verdict?: Verdict; model?: string; error?: string } | null = null;
+function claudeBuildPanel(it: CatalogItem, r: Research) {
+  const box = h('div', { class: 'item', style: 'margin:8px 0' });
+  box.append(h('h3', {}, 'Build this design with Claude'), h('div', { class: 'muted' },
+    `No family builds ${it.manufacturer} ${it.series} yet. Claude builds it once from the documents above (template, parts manual: every item, part number and moving part; installation instructions), the program builds it in Blender and checks every documented dimension and the parts manual list, and you approve. After that every product of the family builds here without Claude.`));
+  const pend = pendingNewFamilies().find((x) => x.item.pn === it.pn);
+  if (pend && !(nf && nf.pn === it.pn)) nf = { pn: it.pn, busy: false, note: `Waiting for your approval (from ${new Date(pend.date).toLocaleString()})`, result: pend.result };
+  const st = nf && nf.pn === it.pn ? nf : null;
+  if (st?.note) box.append(h('div', { class: st.error ? 'FAIL' : 'INFO' }, st.note));
+  if (st?.error) box.append(h('div', { class: 'FAIL', style: 'white-space:pre-wrap;font-size:12px' }, st.error));
+  const run = async (via: 'code' | 'api') => {
+    nf = { pn: it.pn, busy: true, note: via === 'code' ? 'Claude Code is building the family on this computer (this can take a while)…' : 'Claude is building the family (Claude API)…' }; renderSide();
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      const blender = await invoke<string>('find_blender', {}).catch(() => '');
+      const req = buildNewFamilyRequest(it, r.docs, r.texts ?? [], blender);
+      const res = via === 'code' ? await sendNewFamilyClaudeCode(req) : await askNewFamilyApi(req);
+      keepPending(it, res);
+      nf = { pn: it.pn, busy: false, note: res.verdict === 'built' ? `${res.via} returned family ${res.definition!.family}. Building it to check…` : `${res.via}: documents needed. ${res.summary}`, result: res };
+      renderSide();
+      if (res.verdict === 'built') await checkNewFamily(it);
+    } catch (e) { nf = { pn: it.pn, busy: false, note: 'Claude could not build it:', error: String(e) }; renderSide(); }
+  };
+  if (!st?.result) box.append(h('div', { class: 'btns' },
+    h('button', { class: 'primary', disabled: !!st?.busy || !isDesktop(), onclick: () => run('code') }, 'Build with Claude Code (this computer)'),
+    h('button', { disabled: !!st?.busy || !isDesktop() || !apiKey(), onclick: () => run('api') }, apiKey() ? 'Build with the Claude API' : 'Claude API (set a key in Changes)')));
+  if (st?.result?.verdict === 'built') {
+    box.append(h('div', {}, h('strong', {}, 'What Claude did: '), st.result.summary), h('div', { class: 'muted', style: 'font-size:12px' }, 'Sources: ' + st.result.sources.join('; ')));
+    if (st.verdict) {
+      box.append(h('div', { class: st.verdict.fail ? 'FAIL' : 'PASS' }, `Program check: ${st.verdict.pass} pass, ${st.verdict.fail} fail`));
+      for (const l of st.verdict.lines) box.append(h('div', { class: l.level, style: 'font-size:12px' }, l.text));
+    }
+    box.append(h('div', { class: 'btns' },
+      h('button', { disabled: st.busy, onclick: () => checkNewFamily(it) }, st.verdict ? 'Build and check again' : 'Build and check'),
+      h('button', { class: 'primary', disabled: st.busy || !st.verdict || st.verdict.fail > 0, onclick: () => {
+        try { const v = approveNewFamily(st.result!, it); dropPending(it.pn); nf = null; say(`${st.result!.definition!.family} saved as a new family (version ${v.version}). Every product of it now builds offline.`, 9000); renderSide(); }
+        catch (e) { say(String(e), 9000); }
+      } }, st.verdict?.fail ? 'Approve (fix the failed checks first)' : 'Approve: save the family'),
+      h('button', { onclick: () => { dropPending(it.pn); nf = null; renderSide(); } }, 'Reject'),
+      h('button', { onclick: () => { localStorage.setItem('obm.family.draft', JSON.stringify(st.result!.definition)); tab = 'Script'; renderTabs(); renderSide(); } }, 'Open in Part families')));
+  }
+  return box;
+}
+async function checkNewFamily(it: CatalogItem) {
+  const res = nf?.result; if (!res?.definition) return;
+  nf = { ...nf!, busy: true, note: 'Blender is building Claude\'s family…', error: undefined }; renderSide();
+  try {
+    const job = newFamilyJob(res, it);
+    const m = await buildFresh(job); generated[job.name] = m;
+    const verdict = verifyBuilt(m);
+    nf = { pn: it.pn, busy: false, result: res, verdict, model: job.name, note: `Built ${job.name}${verdict.fail ? '. Some checks failed: Build with Claude again or fix in Part families.' : '. Every documented dimension and parts manual item checks out. Approve to keep it.'}` };
+    showModel(m);
+  } catch (e) { nf = { pn: it.pn, busy: false, result: res, note: 'The build failed:', error: String(e) }; }
+  renderSide();
+}
+
 function documentSettings(s: HTMLElement) {
   s.append(h('h3', {}, 'Where to find documents'), h('div', { class: 'muted' }, 'Generate 3D model looks here first, then on the manufacturer sites. Paths are on this computer, e.g. your Dropbox "Claude Master" folder.'));
   const mi = h('input', { value: settings.indexFile, placeholder: 'Master Document Index.html (full path)', style: 'width:100%' }) as HTMLInputElement;

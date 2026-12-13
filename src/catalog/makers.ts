@@ -11,7 +11,7 @@ type P = [string, string?];
 const opt = (key: string, label: string, vals: P[], optional = false): Option =>
   ({ key, label, values: vals.map(([code, l]) => ({ code, label: l })), optional });
 const fin = (codes: string[]) => opt('finish', 'Finish', codes.map((c) => [c] as P));
-const noModel = (what: string) => () => `${what} has no family yet: Generate 3D model drafts one from its documents (shown for your approval).`;
+const noModel = (what: string) => () => `${what} has no family yet: Generate 3D model finds its documents and Claude builds the family once, for your approval; after that it builds offline.`;
 
 function S(mfr: string, series: string, category: string, description: string, format: string, options: Option[], source: string): Series {
   return { id: `${mfr}_${series}`.replace(/\W+/g, '_'), manufacturer: mfr, series, category, description, format, options, source, verified: false,

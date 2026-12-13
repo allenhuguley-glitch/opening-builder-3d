@@ -133,7 +133,7 @@ var LOCAL = {"PRC|PH-1": "_MDI%20Local%20Copies/Precision/PH-1%20Catalog.pdf"};<
   ok(dr.job.family === 'best_45h' && !!dr.job.definition && dr.job.part_number === best45.pn, 'draft job carries the draft definition');
   ok(/^Best_45H-N_LockBody_RH_v01$/.test(dr.job.name), 'file name MFR_Series-Product_Part_Hand_v01: ' + dr.job.name);
   const fb = enumerate(SERIES.find((s) => s.category === 'Flush bolts')!)[0];
-  ok(baseFamilyFor(fb) === null && /No family of this kind/.test(noBaseReason(fb)), 'flush bolt: no family to start from, said plainly');
+  ok(baseFamilyFor(fb) === null && /Build with Claude/.test(noBaseReason(fb)), 'flush bolt: no family to start from, said plainly');
   const { checkDefinition, saveFamily } = await import('../src/family/editor');
   const notes = checkDefinition(dr.job.definition as any).filter((n) => n.level === 'FAIL');
   ok(!notes.length, 'draft passes the family editor checks: ' + JSON.stringify(notes));

@@ -254,7 +254,7 @@ fn write_files(dir: &Path, files: &std::collections::HashMap<String, String>) ->
 
 /// Run Claude Code on this computer in a work folder holding the check request; return its result.json.
 #[tauri::command]
-async fn run_claude_code(app: tauri::AppHandle, id: String, files: std::collections::HashMap<String, String>, prompt: String) -> Result<String, String> {
+async fn run_claude_code(app: tauri::AppHandle, id: String, files: std::collections::HashMap<String, String>, prompt: String, allow_blender: Option<bool>) -> Result<String, String> {
   let exe = find_claude_code();
   if exe.is_empty() { return Err("Claude Code is not installed on this computer.".into()); }
   let safe: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
@@ -262,10 +262,15 @@ async fn run_claude_code(app: tauri::AppHandle, id: String, files: std::collecti
   write_files(&dir, &files)?;
   let scripts = app.path().resource_dir().map_err(|e| e.to_string())?.join("blender");
   let d2 = dir.clone();
+  // a new family: Claude Code may run Blender (only Blender) to build and measure what it wrote
+  let mut tools = String::from("Read,Write,Edit,Glob,Grep,WebSearch,WebFetch");
+  if allow_blender.unwrap_or(false) {
+    if let Ok(b) = locate_blender(None) { tools.push_str(&format!(",Bash({}:*)", b.display())); }
+  }
   let out = tauri::async_runtime::spawn_blocking(move || {
     let mut cmd = if exe.to_lowercase().ends_with(".cmd") { let mut c = Command::new("cmd"); c.arg("/C").arg(&exe); c } else { Command::new(&exe) };
     cmd.current_dir(&d2).arg("-p").arg(&prompt)
-      .args(["--permission-mode", "acceptEdits", "--allowedTools", "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch", "--add-dir"]).arg(&scripts);
+      .args(["--permission-mode", "acceptEdits", "--allowedTools", &tools, "--add-dir"]).arg(&scripts);
     #[cfg(windows)]
     {
       use std::os::windows::process::CommandExt;

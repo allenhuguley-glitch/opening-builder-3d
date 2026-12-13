@@ -1,0 +1,10 @@
+import { readFileSync } from 'fs';
+const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+const doc = await pdfjs.getDocument({ data: new Uint8Array(readFileSync('/home/claude/dl/ml2000/tpl.pdf')) }).promise;
+const p = await doc.getPage(1);
+const ops = await p.getOperatorList();
+const names = Object.fromEntries(Object.entries(pdfjs.OPS).map(([k, v]) => [v, k]));
+const c: Record<string, number> = {};
+ops.fnArray.forEach((f: number) => { c[names[f]] = (c[names[f]] ?? 0) + 1; });
+console.log(c, p.view);
+const i = ops.fnArray.indexOf(pdfjs.OPS.constructPath); console.log(JSON.stringify(ops.argsArray[i]).slice(0, 400));
