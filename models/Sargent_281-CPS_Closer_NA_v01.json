@@ -1,8 +1,7 @@
 {
   "family": "closer_281",
+  "definition_version": 1,
   "part_number": "281 CPS EN",
-  "hold_open": 105,
-  "arm": "CPS",
   "source": "Sargent 281 catalog 90119 05/23; Sargent Closer Arms catalog (arm part numbers); 281 CPS/CPSH installation instructions (hold-open template)",
   "estimates": [
     "arm linkage lengths and bracket shape from the 351 heavy-duty parallel arm (same arm family)",
@@ -12,30 +11,6 @@
     "cover corner radius",
     "bumper placement"
   ],
-  "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
-  "linkage": {
-    "S": [
-      11.0,
-      1.2
-    ],
-    "F": [
-      9.0,
-      4.59
-    ],
-    "L1": 10.1,
-    "L2": 12.2,
-    "sign": 1,
-    "hold_open_deg": 105,
-    "A": 7.0625,
-    "B": 7.75,
-    "main": "Main Arm",
-    "fore": "Forearm",
-    "frame_parts": [
-      "Foot Bracket",
-      "Bracket Pivot",
-      "Bumper Holder"
-    ]
-  },
   "published": [
     {
       "label": "Housing length (catalog 11-13/16)",
@@ -90,6 +65,125 @@
       }
     }
   ],
+  "values": [
+    {
+      "key": "hold_open",
+      "label": "Hold-open angle",
+      "unit": "deg",
+      "required": false,
+      "value": 105,
+      "from": "ordered",
+      "where": "281 CPS EN"
+    },
+    {
+      "key": "cover_L",
+      "label": "Housing length",
+      "unit": "in",
+      "required": true,
+      "value": 11.8125,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "cover_H",
+      "label": "Housing height",
+      "unit": "in",
+      "required": true,
+      "value": 4.375,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "cover_P",
+      "label": "Projection",
+      "unit": "in",
+      "required": true,
+      "value": 2.1875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "top_below",
+      "label": "Cover top below top of door",
+      "unit": "in",
+      "required": true,
+      "value": 0.625,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "cols",
+      "label": "Hole pattern width",
+      "unit": "in",
+      "required": true,
+      "value": 10.375,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "rows",
+      "label": "Hole pattern height",
+      "unit": "in",
+      "required": true,
+      "value": 1.0,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "body_to_bracket",
+      "label": "Body hole to bracket offset",
+      "unit": "in",
+      "required": false,
+      "value": 0.6875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "spindle_from_hole",
+      "label": "Spindle from first hole",
+      "unit": "in",
+      "required": false,
+      "value": 3.25,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "z_plate",
+      "label": "Foot bracket plate (below top of door)",
+      "unit": "in",
+      "required": false,
+      "value": -0.5,
+      "from": "default",
+      "where": "definition default"
+    }
+  ],
+  "hold_open": 105,
+  "arm": "CPS",
+  "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
+  "linkage": {
+    "S": [
+      11.0,
+      1.2
+    ],
+    "F": [
+      9.0,
+      4.59
+    ],
+    "L1": 10.1,
+    "L2": 12.2,
+    "sign": 1,
+    "hold_open_deg": 105,
+    "A": 7.0625,
+    "B": 7.75,
+    "main": "Main Arm",
+    "fore": "Forearm",
+    "frame_parts": [
+      "Foot Bracket",
+      "Bracket Pivot",
+      "Bumper Holder"
+    ]
+  },
+  "built_from": "definition closer_281 v1",
   "job": {
     "family": "closer_281",
     "arm": "CPS",

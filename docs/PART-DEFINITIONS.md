@@ -91,3 +91,17 @@ Next families are converted only when they rebuild every existing model in the f
   the Changes tab lists it and Restore picks another. Conflicts marked Understood stay dismissed.
 - Sync runs at start and a few seconds after any change; Changes > Dropbox library > Sync now.
 - Tests: scripts/sync-test.ts (two computers, 20 checks).
+
+## Converted families (step 7, stopped by choice 12/13)
+- Now definitions (proven against their old scripts in CI): closer_351, closer_281, closer_dc8000, lever_trim
+  (plus hinge_5k, plate, threshold from step 1). Max deviation 0.00004" (DC8000), the rest 0.000000".
+- Still scripts (the person chose to stop step 7 here): lock_8200, lock_10x, lock_ml2000 (mortise and
+  cylindrical lock skills), exit_80 / exit_80_manual (exit device skill). New products in these families go
+  through Check this part, which can return a fixed family script for approval.
+- Builder vocabulary added for these: `data` tables, `reject` rules, `specs_by` (one spec table per ordered
+  option, e.g. lever and rose), part `if`, `location`, `rotation`, `scale`, `internal`, `smooth_shade`;
+  operations sweep, join, remesh, smooth (optionally weighted to a region), decimate, loft, finish, faces
+  (per-face materials and shading), weighted_normal, mirror_z; formula functions rounded_rect,
+  strap_outline, elbow, bezier, circle, hull, prism_secs, swing_linkage, swing_pose; fixed materials that
+  take the ordered finish (`recolor`); `poses` (part placements at door angles from a solver); cleanup
+  `fill_holes`. Formulas are evaluated with their values as globals so list comprehensions see them.

@@ -13,7 +13,7 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | G5 | Generate finds catalog/template/manual itself (internet required), reads values, builds, validates | PARTIAL | Hinge, plate, threshold recipes only; web search returned 0 results in the app (open) |
 | G6 | Independent scale validators | DONE | validate-all, self-tests, Blender model checks |
 | G7 | Assemble door + frame + hardware per install instructions; into building models; code checks | PARTIAL | Opening assembly + code checks; building import not started |
-| G8 | Open-ended, extensible; no new Blender script per product | PARTIAL | Part definitions (step 1): hinge, plate, threshold converted; others still scripts (step 7) |
+| G8 | Open-ended, extensible; no new Blender script per product | PARTIAL | Definitions: hinge, plate, threshold, lever, 351, 281, DC8000. Locks and exits still scripts (step 7 stopped there by choice) |
 | G9 | Standing rule: parts manual full breakdown + parts check on every model | PARTIAL | Locks, 8810 exit; hinges/plates/thresholds have no parts manual check yet |
 | G13 | "This doesn't look right, check this part" with a Claude connector, approval required | DONE | Check this part (v0.12.0): Claude Code, Claude API, or Dropbox for a Claude chat |
 | G12 | Program's changes to part definitions shown for approval | DONE | Changes tab (v0.11.0) |
@@ -30,7 +30,7 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | S4 | Check this part (offline check, then Claude, approval) | DONE v0.12.0 (CI 49128702048 green) | Not yet run against live Claude (no key/Claude Code tested here); the offline check does not re-run Generate's document reading itself (the request lists the documents Generate used) |
 | S5 | Metered estimates (scale from nearest documented part) | DONE v0.13.0 | Generate (hinge) uses the meter; the hand-set estimates inside not-yet-converted family scripts (e.g. 281 cover height) are replaced as each family converts (S7) |
 | S6 | Dropbox library sync (_library: definitions, models, proposals, history) | DONE v0.14.0 | Per-computer files merge without overwriting; conflicts listed in Changes. Not yet run between two real computers (the container has no Dropbox folder); the merge itself is tested with two simulated computers |
-| S7 | Convert remaining families (levers, closers, exits, locks) | OPEN | |
+| S7 | Convert remaining families (levers, closers, exits, locks) | PARTIAL v0.15.0 (stopped by choice) | Converted: 351, 281, DC8000 closers and the lever. Locks (8200, 10X, ML2000) and 80 Series exits stay scripts by the person's choice (12/13); their hand-set estimates remain until converted |
 | S8 | Family editor for new categories | OPEN | |
 
 ## Process rules

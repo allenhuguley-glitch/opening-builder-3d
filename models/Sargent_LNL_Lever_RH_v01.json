@@ -1,32 +1,13 @@
 {
   "family": "lever_trim",
+  "definition_version": 1,
   "part_number": "LNL 26D (trim)",
-  "hand": "RH",
   "source": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill; Sargent LN rose cut sheet (2\" x 5/16\")",
   "estimates": [
     "shank and bar thickness measured off the plan drawing",
     "0.14\" edge radius and return-bend control points (lever-creator)",
     "spindle size"
   ],
-  "motions": {
-    "lever": {
-      "type": "rotate",
-      "axis": [
-        0,
-        1,
-        0
-      ],
-      "origin": [
-        0,
-        0,
-        0
-      ],
-      "range_deg": [
-        0,
-        45
-      ]
-    }
-  },
   "published": [
     {
       "label": "Lever length",
@@ -69,6 +50,119 @@
       }
     }
   ],
+  "values": [
+    {
+      "key": "length",
+      "label": "Lever length",
+      "unit": "in",
+      "required": true,
+      "value": 5.0,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    },
+    {
+      "key": "proj",
+      "label": "Projection from door",
+      "unit": "in",
+      "required": true,
+      "value": 2.375,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    },
+    {
+      "key": "tip_ret",
+      "label": "Tip return (lever face to door)",
+      "unit": "in",
+      "required": true,
+      "value": 0.3125,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    },
+    {
+      "key": "shank_r",
+      "label": "Shank radius",
+      "unit": "in",
+      "required": true,
+      "value": 0.5,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    },
+    {
+      "key": "depth0",
+      "label": "Bar depth at the shank",
+      "unit": "in",
+      "required": true,
+      "value": 0.47,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    },
+    {
+      "key": "depth1",
+      "label": "Bar depth at the tip",
+      "unit": "in",
+      "required": true,
+      "value": 0.18,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    },
+    {
+      "key": "edge_r",
+      "label": "Edge radius",
+      "unit": "in",
+      "required": false,
+      "value": 0.14,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    },
+    {
+      "key": "tip_round",
+      "label": "Tip rounding",
+      "unit": "in",
+      "required": false,
+      "value": 0.08,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    },
+    {
+      "key": "rose_dia",
+      "label": "Rose diameter",
+      "unit": "in",
+      "required": true,
+      "value": 2.0,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    },
+    {
+      "key": "rose_thick",
+      "label": "Rose thickness",
+      "unit": "in",
+      "required": true,
+      "value": 0.3125,
+      "from": "document",
+      "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
+    }
+  ],
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
+  "hand": "RH",
+  "built_from": "definition lever_trim v1",
   "job": {
     "family": "lever_trim",
     "lever": "L",

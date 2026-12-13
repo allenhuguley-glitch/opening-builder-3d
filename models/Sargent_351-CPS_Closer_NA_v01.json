@@ -1,7 +1,7 @@
 {
   "family": "closer_351",
+  "definition_version": 1,
   "part_number": "351 CPS EN",
-  "hold_open": 105,
   "source": "Sargent data sheet A7379 (351 CPS/CPSH), installation instructions; build-closer-model skill",
   "estimates": [
     "spindle position along the cover",
@@ -9,30 +9,6 @@
     "bumper placement",
     "cover ledge and groove detail"
   ],
-  "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
-  "linkage": {
-    "S": [
-      10.998750000000001,
-      1.2
-    ],
-    "F": [
-      9.0,
-      4.59
-    ],
-    "L1": 10.1,
-    "L2": 12.2,
-    "sign": 1,
-    "hold_open_deg": 105,
-    "A": 7.0625,
-    "B": 7.75,
-    "main": "Main Arm",
-    "fore": "Forearm",
-    "frame_parts": [
-      "Foot Bracket",
-      "Bracket Pivot",
-      "Cush Stop Holder"
-    ]
-  },
   "published": [
     {
       "label": "Cover length",
@@ -77,6 +53,124 @@
       }
     }
   ],
+  "values": [
+    {
+      "key": "hold_open",
+      "label": "Hold-open angle",
+      "unit": "deg",
+      "required": false,
+      "value": 105,
+      "from": "ordered",
+      "where": "351 CPS EN"
+    },
+    {
+      "key": "cover_L",
+      "label": "Cover length",
+      "unit": "in",
+      "required": true,
+      "value": 13.0625,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "cover_H",
+      "label": "Cover height",
+      "unit": "in",
+      "required": true,
+      "value": 3.875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "cover_P",
+      "label": "Cover projection",
+      "unit": "in",
+      "required": true,
+      "value": 2.1875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "top_below",
+      "label": "Cover top below top of door",
+      "unit": "in",
+      "required": true,
+      "value": 2.1875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "cols",
+      "label": "Mounting pattern width",
+      "unit": "in",
+      "required": true,
+      "value": 9.0,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "rows",
+      "label": "Mounting pattern height",
+      "unit": "in",
+      "required": true,
+      "value": 2.5,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "top_row_below",
+      "label": "Top screw row below top of door",
+      "unit": "in",
+      "required": true,
+      "value": 2.625,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "spindle_from_end",
+      "label": "Spindle from cover end",
+      "unit": "in",
+      "required": false,
+      "value": 5.28,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "z_plate",
+      "label": "Foot bracket plate (below top of door)",
+      "unit": "in",
+      "required": false,
+      "value": -0.75,
+      "from": "default",
+      "where": "definition default"
+    }
+  ],
+  "hold_open": 105,
+  "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
+  "linkage": {
+    "S": [
+      10.998750000000001,
+      1.2
+    ],
+    "F": [
+      9.0,
+      4.59
+    ],
+    "L1": 10.1,
+    "L2": 12.2,
+    "sign": 1,
+    "hold_open_deg": 105,
+    "A": 7.0625,
+    "B": 7.75,
+    "main": "Main Arm",
+    "fore": "Forearm",
+    "frame_parts": [
+      "Foot Bracket",
+      "Bracket Pivot",
+      "Cush Stop Holder"
+    ]
+  },
+  "built_from": "definition closer_351 v1",
   "job": {
     "family": "closer_351",
     "part_number": "351 CPS EN",

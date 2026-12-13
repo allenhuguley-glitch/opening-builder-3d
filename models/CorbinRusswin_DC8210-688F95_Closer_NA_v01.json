@@ -1,29 +1,85 @@
 {
   "family": "closer_dc8000",
+  "definition_version": 1,
   "part_number": "DC8210 688F95 689",
-  "mount": "parallel",
-  "model": "DC8210",
-  "arm": "688F95",
   "source": "surface-closer-creator skill (approved Dec 2026): Corbin Russwin DC8000 catalog 45528 06/26",
   "estimates": [
     "sizes the catalog does not give are estimated (no templates used)",
     "lettering on arms omitted",
     "visual model: do not take clearances or hole locations from it"
   ],
-  "motions": {
-    "door": {
-      "type": "pose",
-      "axis": [
-        0,
-        0,
-        1
-      ],
-      "range_deg": [
-        0,
-        180
-      ]
+  "published": [
+    {
+      "label": "Cover length (catalog: 12\" = 305 mm)",
+      "value": 12.0,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Cover",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Cover height",
+      "value": 4.4375,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Cover",
+        "axis": "z"
+      }
     }
-  },
+  ],
+  "values": [
+    {
+      "key": "H",
+      "label": "Cover height",
+      "unit": "in",
+      "required": true,
+      "value": 4.4375,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "cover_len",
+      "label": "Cover length",
+      "unit": "in",
+      "required": true,
+      "value": 12.0,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "LA",
+      "label": "Main arm (pinion to elbow)",
+      "unit": "in",
+      "required": true,
+      "value": 11.75,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "PIN_X",
+      "label": "Pinion from cover centre",
+      "unit": "in",
+      "required": true,
+      "value": 1.94,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "PIN_V",
+      "label": "Pinion from mounting face",
+      "unit": "in",
+      "required": true,
+      "value": 1.12,
+      "from": "default",
+      "where": "definition default"
+    }
+  ],
+  "mount": "parallel",
+  "model": "DC8210",
+  "arm": "688F95",
   "poses": {
     "deg": [
       0,
@@ -1411,28 +1467,21 @@
       ]
     }
   },
-  "published": [
-    {
-      "label": "Cover length (catalog: 12\" = 305 mm)",
-      "value": 12.0,
-      "tol": 0.03,
-      "measure": {
-        "kind": "size",
-        "node": "Cover",
-        "axis": "x"
-      }
-    },
-    {
-      "label": "Cover height",
-      "value": 4.4375,
-      "tol": 0.03,
-      "measure": {
-        "kind": "size",
-        "node": "Cover",
-        "axis": "z"
-      }
+  "motions": {
+    "door": {
+      "type": "pose",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "range_deg": [
+        0,
+        180
+      ]
     }
-  ],
+  },
+  "built_from": "definition closer_dc8000 v1",
   "job": {
     "family": "closer_dc8000",
     "mount": "parallel",
