@@ -105,3 +105,20 @@ Next families are converted only when they rebuild every existing model in the f
   strap_outline, elbow, bezier, circle, hull, prism_secs, swing_linkage, swing_pose; fixed materials that
   take the ordered finish (`recolor`); `poses` (part placements at door angles from a solver); cleanup
   `fill_holes`. Formulas are evaluated with their values as globals so list comprehensions see them.
+
+## Family editor (step 8)
+- Script tab > Part families (`src/family/editor.ts` logic, `src/family/panel.ts` screen). Open any definition
+  family, or New family (empty: one box, or a copy of an existing family). Sections: General (description,
+  source, file-name parts, estimates), Values, Products (one row per product, values from its documents),
+  Parts (name, component, item, material, moving, explode, and the shape as operations with Replace / Wrap
+  pickers), Materials, Derived values, Tables, Templates, Checks, Motions, and the whole definition as JSON.
+- Check: offline structure check (known operations and their fields, materials, template names, checks that
+  measure real parts, unknown names in formulas, products missing required values). FAIL blocks save and build.
+- Build (desktop): a product is built in Blender from the draft (the draft travels in the job; nothing saved).
+  Save makes version 1 of a new family (`new_family`) or the next version with every change listed
+  (`diffDefinitions`); restore and Dropbox sync work as for every family. "Build and add to Library" builds from
+  the saved version and lists the product in the Library (`obm.family.builds`, synced).
+- Names: MFR_Series-Product_Part_Hand_v01 from the family's naming fields. Skill-script family ids are reserved.
+- Tests: scripts/family-editor-test.ts (every bundled definition passes the check; a test family is made,
+  saved, versioned, restored, synced, named). CI then builds that family in Blender and measures its published
+  sizes (blender/check_family_job.py).

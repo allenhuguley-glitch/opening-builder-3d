@@ -33,6 +33,8 @@ import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, ty
 import { recipeFor, statusOf } from './research/recipes';
 import { resultFor, saveResult } from './research/results';
 import { openSearchInBrowser } from './research/search';
+import { familyEditor } from './family/panel';
+import { familyBuilds } from './family/editor';
 import { syncNow, startAutoSync, onSync, lastSync, conflicts, dismissConflict } from './sync/library';
 import { nums } from './research/read';
 const parseIn = (t: string) => nums(t)[0]?.v ?? NaN;
@@ -97,14 +99,14 @@ const CAT_ORDER = ['door', 'frame', 'hinge', 'lock', 'trim', 'strike', 'closer',
 function sideLibrary(s: HTMLElement) {
   s.append(h('h2', {}, 'Blender models'), h('div', { class: 'muted' }, 'Built in Blender to manufacturer data (your hinge, lever and closer skills). Every piece is separate: use Explode and the motion sliders. Exit devices and the DC8000 closer come from your exit device and surface closer skills.'));
   const ml = h('div', { class: 'list' });
-  const edited = Object.fromEntries(allEdits().map((e) => [e.name, e]));
+  const edited: Record<string, { job: ModelJob; kind?: string }> = Object.fromEntries([...familyBuilds().map((b) => [b.name, { job: b.job, kind: 'family' }]), ...allEdits().map((e) => [e.name, e])]);
   const names = [...new Set([...Object.keys(PREBUILT), ...Object.keys(generated), ...Object.keys(edited)])];
   for (const n of names) {
     const man = PREBUILT[n]?.manifest ?? generated[n]?.manifest;
     const e = edited[n];
     ml.append(h('div', { class: 'item' + (currentModel?.name === n && mode === 'model' ? ' on' : ''), onclick: async () => {
       try { showModel(generated[n] ?? await loadModel(n, e?.job)); } catch (er) { say(String(er), 6000); } renderSide();
-    } }, h('div', {}, (man?.part_number || e?.job.part_number || n) + (e ? (e.kind === 'alternate' ? ' (alternate)' : ' (edited)') : '')), h('div', { class: 'muted' }, n)));
+    } }, h('div', {}, (man?.part_number || e?.job.part_number || n) + (e ? (e.kind === 'alternate' ? ' (alternate)' : e.kind === 'family' ? ' (family editor)' : ' (edited)') : '')), h('div', { class: 'muted' }, n)));
   }
   s.append(ml);
   if (currentModel && mode === 'model') s.append(modelControls(currentModel));
@@ -457,7 +459,8 @@ function sideMfr(s: HTMLElement) {
 
 // ---------- Script ----------
 function sideScript(s: HTMLElement) {
-  s.append(h('h2', {}, 'Part scripts'), h('div', { class: 'muted' }, 'Write a new part in JavaScript. It runs on this computer, offline, and is added to the library. Saved scripts load each time the program starts.'));
+  familyEditor(s, { h, say, render: renderSide, build: async (job) => { const m = await buildFresh(job); generated[m.name] = m; return m; }, show: (m) => { showModel(m); } });
+  s.append(h('h2', { style: 'margin-top:22px' }, 'Quick parts (JavaScript, viewer only)'), h('div', { class: 'muted' }, 'Simple stand-in parts drawn in the viewer, not in Blender and not to manufacturer data. Use a part family above for real products.'));
   const ta = h('textarea', { spellcheck: 'false' }) as HTMLTextAreaElement;
   ta.value = localStorage.getItem('obm.script.draft') ?? EXAMPLE;
   ta.oninput = () => localStorage.setItem('obm.script.draft', ta.value);
@@ -481,7 +484,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.15.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.16.0</div>`;
 }
 
 // ---------- toolbar ----------

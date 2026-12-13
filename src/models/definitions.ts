@@ -18,6 +18,8 @@ export interface DefVersion {
   /** Sync (Dropbox): a version's id never changes; parent = the version it was made from ('bundled' for the first);
    *  machine = the computer that made it. Version numbers are recounted by date after a sync so every computer agrees. */
   id?: string; parent?: string; machine?: string;
+  /** The first version of a family made in the family editor (nothing bundled before it). */
+  new_family?: boolean;
 }
 export interface Proposal {
   id: string; family: string; part_number: string; date: string; status: 'pending' | 'approved' | 'rejected';
@@ -75,12 +77,25 @@ export function history(family: string): DefVersion[] {
   const b = BUNDLED[family];
   const first: DefVersion[] = b ? [{ id: 'bundled', version: b.version ?? 1, date: '', note: 'bundled with the program (proven against its script)', changes: [], definition: b }]
     : [{ id: 'bundled', version: 1, date: '', note: `family script bundled with the program (blender/families/${family}.py)`, changes: [] }];
-  return [...first, ...(versions()[family] ?? [])];
+  const mine = versions()[family] ?? [];
+  if (!b && mine[0]?.new_family) return mine;          // a family made in the family editor: its own versions only
+  return [...first, ...mine];
 }
 export const active = (family: string): Definition | undefined => history(family).at(-1)?.definition;
 export const hasApproved = (family: string) => (versions()[family]?.length ?? 0) > 0;
 /** Families with versions on this computer (definition families and script families fixed by Check this part). */
 export const versionedFamilies = () => [...new Set([...Object.keys(BUNDLED), ...Object.keys(versions())])].sort();
+
+/** Start a new family (family editor): version 1 is the definition as made. */
+export function createFamily(definition: Definition, note: string): DefVersion {
+  const family = definition.family;
+  if (BUNDLED[family] || versions()[family]?.length) throw new Error(`${family} already exists`);
+  const v: DefVersion = { id: `${new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15)}-${machineId()}-${rnd()}`, parent: 'none', machine: machineId(),
+    version: 1, date: new Date().toISOString(), note, changes: [{ kind: 'value', label: 'New family made in the family editor', where: 'person' }],
+    definition: { ...clone(definition), version: 1, status: 'active' }, new_family: true };
+  const all = versions(); all[family] = [v]; localStorage.setItem(VKEY, JSON.stringify(all));
+  return v;
+}
 
 /** Add a version (used by Check this part): a complete fixed definition or family script, with its changes. */
 export function addVersion(family: string, v: { note: string; changes: DefChange[]; definition?: Record<string, unknown>; script?: string }): DefVersion {

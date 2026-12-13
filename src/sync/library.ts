@@ -2,6 +2,7 @@ import { BUNDLED, localVersions, storeVersions, allProposals, storeProposals, ma
 import type { ModelEdit } from '../models/edits';
 import type { GenResult } from '../research/results';
 import type { Fix } from '../check/check';
+import type { FamilyBuild } from '../family/editor';
 import { isDesktop } from '../io/docs';
 
 /** Dropbox library sync.
@@ -19,9 +20,10 @@ import { isDesktop } from '../io/docs';
 export interface Snapshot {
   format: 'obm-library-1'; machine: string; label: string; date: string;
   defs: Record<string, DefVersion[]>; proposals: Proposal[]; fixes: Fix[]; edits: ModelEdit[]; results: Record<string, GenResult>;
+  builds?: FamilyBuild[];
 }
 export interface Conflict { kind: 'definition' | 'proposal' | 'fix' | 'edit'; key: string; text: string; date: string }
-export interface Merged { snap: Omit<Snapshot, 'format' | 'machine' | 'label' | 'date'>; conflicts: Conflict[]; added: number }
+export interface Merged { snap: Omit<Snapshot, 'format' | 'machine' | 'label' | 'date' | 'builds'> & { builds: FamilyBuild[] }; conflicts: Conflict[]; added: number }
 
 const rank = (s: string) => (s === 'pending' ? 0 : 1);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -33,7 +35,7 @@ export function mergeVersions(family: string, lists: DefVersion[][]): { versions
   const byId = new Map<string, DefVersion>();
   for (const l of lists) for (const v of l) if (v.id && !byId.has(v.id)) byId.set(v.id, JSON.parse(JSON.stringify(v)));
   const vs = [...byId.values()].sort((a, b) => a.date.localeCompare(b.date) || a.id!.localeCompare(b.id!));
-  const base = BUNDLED[family]?.version ?? 1;
+  const base = BUNDLED[family]?.version ?? (vs[0]?.new_family ? 0 : 1);   // a family made in the editor starts at 1
   const num = new Map<string, number>([['bundled', base]]);
   vs.forEach((v, i) => { v.version = base + i + 1; if (v.definition) v.definition.version = v.version; num.set(v.id!, v.version); });
   for (const v of vs) for (const c of v.changes) if (c.kind === 'rollback' && c.to && num.has(c.to)) {
@@ -101,9 +103,11 @@ export function mergeSnapshots(snaps: Snapshot[]): Merged {
   const f = mergeStatus(snaps.map((s) => s.fixes ?? []), (x) => x.request.id, 'fix', (x) => `Fix for ${x.request.model}`);
   const e = mergeEdits(snaps.map((s) => ({ machine: s.machine, edits: s.edits ?? [] })));
   conflicts.push(...p.conflicts, ...f.conflicts, ...e.conflicts);
-  const snap = { defs, proposals: p.items, fixes: f.items, edits: e.items, results: mergeResults(snaps.map((s) => s.results ?? {})) };
-  const count = (s: Merged['snap']) => Object.values(s.defs).reduce((n, v) => n + v.length, 0) + s.proposals.length + s.fixes.length + s.edits.length + Object.keys(s.results).length;
-  const mine = snaps[0] ? count({ defs: snaps[0].defs ?? {}, proposals: snaps[0].proposals ?? [], fixes: snaps[0].fixes ?? [], edits: snaps[0].edits ?? [], results: snaps[0].results ?? {} }) : 0;
+  const bm = new Map<string, FamilyBuild>();
+  for (const s of snaps) for (const b of s.builds ?? []) if (!bm.has(b.name) || b.date > bm.get(b.name)!.date) bm.set(b.name, b);
+  const snap = { defs, proposals: p.items, fixes: f.items, edits: e.items, results: mergeResults(snaps.map((s) => s.results ?? {})), builds: [...bm.values()] };
+  const count = (s: Merged['snap']) => Object.values(s.defs).reduce((n, v) => n + v.length, 0) + s.proposals.length + s.fixes.length + s.edits.length + Object.keys(s.results).length + s.builds.length;
+  const mine = snaps[0] ? count({ defs: snaps[0].defs ?? {}, proposals: snaps[0].proposals ?? [], fixes: snaps[0].fixes ?? [], edits: snaps[0].edits ?? [], results: snaps[0].results ?? {}, builds: snaps[0].builds ?? [] }) : 0;
   return { snap, conflicts, added: Math.max(0, count(snap) - mine) };
 }
 
@@ -114,7 +118,7 @@ export const machineLabel = () => localStorage.getItem('obm.machine.label') || m
 /** This computer's library as a snapshot. */
 export function localSnapshot(): Snapshot {
   return { format: 'obm-library-1', machine: machineId(), label: machineLabel(), date: new Date().toISOString(),
-    defs: localVersions(), proposals: allProposals(), fixes: get<Fix[]>('obm.fixes', []), edits: get<ModelEdit[]>('obm.edits', []), results: get<Record<string, GenResult>>('obm.results', {}) };
+    defs: localVersions(), proposals: allProposals(), fixes: get<Fix[]>('obm.fixes', []), edits: get<ModelEdit[]>('obm.edits', []), results: get<Record<string, GenResult>>('obm.results', {}), builds: get<FamilyBuild[]>('obm.family.builds', []) };
 }
 /** Store a merged library here. Conflicts already dismissed stay dismissed. */
 export function storeMerged(m: Merged) {
@@ -124,6 +128,7 @@ export function storeMerged(m: Merged) {
     localStorage.setItem('obm.fixes', JSON.stringify(m.snap.fixes));
     localStorage.setItem('obm.edits', JSON.stringify(m.snap.edits));
     localStorage.setItem('obm.results', JSON.stringify(m.snap.results));
+    localStorage.setItem('obm.family.builds', JSON.stringify(m.snap.builds));
     const dismissed = new Set(get<string[]>('obm.sync.dismissed', []));
     const known = new Map(conflicts().map((c) => [c.kind + c.key, c]));
     for (const c of m.conflicts) if (!dismissed.has(c.kind + c.key)) known.set(c.kind + c.key, c);
@@ -188,7 +193,7 @@ export function syncNow(): Promise<SyncStatus> {
 }
 
 // sync shortly after anything synced changes here (approvals, edits, fixes, Generate results)
-const SYNCED = new Set(['obm.defs', 'obm.proposals', 'obm.fixes', 'obm.edits', 'obm.results']);
+const SYNCED = new Set(['obm.defs', 'obm.proposals', 'obm.fixes', 'obm.edits', 'obm.results', 'obm.family.builds']);
 let quiet = false, timer: ReturnType<typeof setTimeout> | undefined;
 /** Desktop: sync at start, then a few seconds after each change. */
 export function startAutoSync(delayMs = 4000) {
