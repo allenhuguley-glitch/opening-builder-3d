@@ -175,9 +175,81 @@ const OTHERS: Series[] = [
 
   S('Sargent', '281', 'Closers', 'Surface closer, heavy duty', '281 {arm} {finish}', [
     opt('arm', 'Arm', [['O', 'Regular arm'], ['P10', 'Parallel arm'], ['PS', 'Parallel, spring cush'], ['CPS', 'Parallel, cush stop'], ['CPSH', 'Parallel, cush stop + hold open'], ['UO', 'Top jamb']]),
-    fin(['EN', 'BRZ', 'BLK', 'WHT'])], `Sargent 281 catalog. ${A}`),
+    fin(['EN', 'BRZ', 'BLK', 'WHT'])], 'Arm codes and finishes: Sargent 281 catalog 90119 and Closer Arms catalog (read 12/13). Model: closer_281 Blender script (parallel arms).'),
   S('Sargent', '1431', 'Closers', 'Surface closer', '1431 {arm} {finish}', [
     opt('arm', 'Arm', [['O', 'Regular arm'], ['P9', 'Parallel arm'], ['CPS', 'Parallel, cush stop'], ['UO', 'Top jamb']]), fin(['EN', 'BRZ', 'BLK'])], `Sargent 1431 catalog. ${A}`),
 ];
 
-export const MORE_SERIES: Series[] = [ML2000, CL3300, ED5000, PED5000, ED_TRIM, DC3000, DC6000, ...OTHERS];
+// ---------------------------------------------------------------- makers the Opening Builder schedules use (person, 12/13). All ASSUMPTION tables.
+const OB_MAKERS: Series[] = [
+  S('Von Duprin', '98/99', 'Exit devices', 'Exit device, wide stile', '{fire}{device}{fn} {size} {finish}', [
+    opt('fire', 'Fire rated', [['', 'No'], ['F-', 'Fire exit hardware']], true),
+    opt('device', 'Device', [['99', 'Rim'], ['9927', 'Surface vertical rod'], ['9947', 'Concealed vertical rod'], ['9975', 'Mortise'], ['98', 'Rim, less trim prep'], ['9827', 'SVR, less trim prep']]),
+    opt('fn', 'Function', [['EO', 'Exit only'], ['NL', 'Night latch'], ['L', 'Lever trim'], ['DT', 'Dummy trim'], ['TP', 'Thumbpiece trim']]), opt('size', 'Size', [['3', '36" door'], ['4', '48" door']]),
+    fin(['US26D', 'US32D', 'US10B', '626', '630', '613'])], `Von Duprin 98/99 catalog. ${A}`),
+  S('Von Duprin', '33/35', 'Exit devices', 'Exit device, narrow stile', '{device}{fn} {size} {finish}', [
+    opt('device', 'Device', [['35A', 'Rim'], ['3527A', 'Surface vertical rod'], ['3547A', 'Concealed vertical rod'], ['3575', 'Mortise'], ['33A', 'Rim, narrow']]),
+    opt('fn', 'Function', [['EO', 'Exit only'], ['NL', 'Night latch'], ['L', 'Lever trim']]), opt('size', 'Size', [['3', '36" door'], ['4', '48" door']]), fin(['US26D', 'US32D', 'US10B'])],
+    `Von Duprin 33A/35A catalog. ${A}`),
+  S('Schlage', 'L9000', 'Locks', 'Mortise lock', 'L9{fn} {lever}{rose} {finish}', [
+    opt('fn', 'Function', [['010', 'Passage'], ['040', 'Privacy'], ['050', 'Office'], ['060', 'Apartment'], ['070', 'Classroom'], ['071', 'Classroom security'], ['080', 'Storeroom'], ['082', 'Institution'], ['453', 'Entrance, deadbolt'], ['456', 'Dormitory']]),
+    opt('lever', 'Lever', [['03', '03 lever'], ['06', '06 lever'], ['07', '07 lever'], ['17', '17 lever'], ['93', '93 lever']]), opt('rose', 'Rose / escutcheon', [['A', 'A rose'], ['B', 'B rose'], ['L', 'L escutcheon'], ['N', 'N escutcheon']]),
+    fin(['605', '606', '612', '613', '619', '625', '626', '630'])], `Schlage L9000 catalog. ${A}`),
+  S('Schlage', 'ND', 'Locks', 'Cylindrical lock, Grade 1', 'ND{fn} {lever} {finish}', [
+    opt('fn', 'Function', [['10S', 'Passage'], ['40S', 'Privacy'], ['50PD', 'Entrance / office'], ['70PD', 'Classroom'], ['75PD', 'Classroom security'], ['80PD', 'Storeroom'], ['82PD', 'Institution'], ['94PD', 'Hospital privacy']]),
+    opt('lever', 'Lever', [['RHO', 'Rhodes'], ['SPA', 'Sparta'], ['TLR', 'Tubular'], ['ATH', 'Athens']]), fin(['605', '606', '612', '613', '619', '625', '626'])], `Schlage ND catalog. ${A}`),
+  S('Schlage', 'ALX', 'Locks', 'Cylindrical lock, Grade 1 (ALX)', 'ALX{fn} {lever} {finish}', [
+    opt('fn', 'Function', [['10', 'Passage'], ['40', 'Privacy'], ['50', 'Entrance'], ['70', 'Classroom'], ['80', 'Storeroom']]), opt('lever', 'Lever', [['SAT', 'Saturn'], ['LON', 'Longitude']]),
+    fin(['605', '613', '619', '625', '626'])], `Schlage ALX catalog. ${A}`),
+  S('Ives', 'Hinges', 'Hinges', 'Butt hinge, 5 knuckle', '{model} {size} {finish}', [
+    opt('model', 'Model', [['5BB1', 'Ball bearing, standard weight'], ['5BB1HW', 'Ball bearing, heavy weight'], ['5PB1', 'Plain bearing'], ['3CB1', 'Concealed bearing']]),
+    opt('size', 'Size', [['4.5 x 4.5'], ['4.5 x 4'], ['5 x 4.5']]), fin(['652', '630', '626', '613'])], `Ives hinge catalog. ${A}`),
+  S('Ives', 'Stops and holders', 'Stops and holders', 'Door stop', '{model} {finish}', [
+    opt('model', 'Model', [['WS406CCV', 'Wall stop, concave'], ['WS407CVX', 'Wall stop, convex'], ['FS436', 'Floor stop'], ['FS18L', 'Floor stop, high']]), fin(['US26D', 'US32D', 'US10B'])], `Ives catalog. ${A}`),
+  S('Ives', 'Flush bolts', 'Flush bolts', 'Flush bolt', '{model} {finish}', [
+    opt('model', 'Model', [['FB458', 'Manual, metal door'], ['FB358', 'Manual, wood door'], ['FB31P', 'Constant latching'], ['FB41P', 'Automatic']]), fin(['US26D', 'US32D', 'US10B'])], `Ives catalog. ${A}`),
+  S('Ives', 'Pulls and plates', 'Pulls and push plates', 'Pull / push plate', '{model} {finish}', [
+    opt('model', 'Model', [['8103-0', 'Pull 10" CTC'], ['8302-0', 'Push plate 4 x 16'], ['8400', 'Kick plate 10 x 34']]), fin(['US32D', 'US26D', 'US10B'])], `Ives catalog. ${A}`),
+  S('Rixson', 'Pivots and floor closers', 'Closers', 'Floor closer / pivot', '{model} {finish}', [
+    opt('model', 'Model', [['27', 'Floor closer, single acting'], ['28', 'Floor closer, double acting'], ['M19', 'Intermediate pivot'], ['117', 'Offset pivot set'], ['ML19', 'Lead-lined pivot']]),
+    fin(['US26D', 'US32D', 'US10B'])], `Rixson catalog. ${A}`),
+  S('Glynn-Johnson', '90', 'Stops and holders', 'Overhead stop / holder, heavy duty', '{model} {size} {finish}', [
+    opt('model', 'Model', [['90S', 'Stop'], ['90H', 'Hold open'], ['90F', 'Friction hold'], ['100S', 'Stop, concealed']]), opt('size', 'Size', [['3', 'up to 36"'], ['4', 'up to 42"'], ['5', 'up to 48"']]),
+    fin(['US26D', 'US32D', 'US10B'])], `Glynn-Johnson catalog. ${A}`),
+  S('Zero', 'Thresholds', 'Thresholds', 'Aluminum threshold', '{model} x {length}', [
+    opt('model', 'Model', [['655A', 'Saddle 5" x 1/2"'], ['545A', 'Saddle 4" x 1/2"'], ['8655', 'Thermal break']]), opt('length', 'Length', [['36'], ['42'], ['48'], ['72']])], `Zero International catalog. ${A}`),
+  S('Zero', 'Seals and sweeps', 'Weatherstrip', 'Gasketing / sweep / door bottom', '{model} x {length}', [
+    opt('model', 'Model', [['188S', 'Gasketing, silicone'], ['328', 'Gasketing, adhesive'], ['39A', 'Sweep, neoprene'], ['365A', 'Automatic door bottom']]), opt('length', 'Length', [['36'], ['84']])],
+    `Zero International catalog. ${A}`),
+  S('Trimco', 'Pulls and plates', 'Pulls and push plates', 'Pull / push plate / kick plate', '{model} {finish}', [
+    opt('model', 'Model', [['1191-3', 'Pull 10" CTC'], ['1001-3', 'Push plate 4 x 16'], ['K0050', 'Kick plate 10 x 34'], ['1270CV', 'Wall stop, concave']]), fin(['US32D', 'US26D', 'US10B'])],
+    `Trimco catalog. ${A}`),
+  S('Yale', '8800FL', 'Locks', 'Mortise lock (now Accentra 8800FL)', '{function} {lever} {finish}', [
+    opt('function', 'Function', [['8801FL', 'Passage'], ['8802FL', 'Privacy'], ['8805FL', 'Office'], ['8807FL', 'Storeroom'], ['8808FL', 'Classroom']]), opt('lever', 'Lever', [['AU', 'Augusta'], ['PB', 'Pacific Beach']]),
+    fin(['605', '613', '626', '630'])], `Yale 8800FL catalog (same as Accentra). ${A}`),
+  S('Yale', '7000', 'Exit devices', 'Exit device (now Accentra 7000)', '{device} {finish}', [
+    opt('device', 'Device', [['7100', 'Rim'], ['7150', 'Mortise'], ['7110', 'Surface vertical rod']]), fin(['613', '626', '630'])], `Yale 7000 catalog. ${A}`),
+  S('ABH', 'Continuous hinges', 'Hinges', 'Geared continuous hinge', '{model} {length}', [
+    opt('model', 'Model', [['A110HD', 'Full mortise'], ['A240HD', 'Full surface'], ['A170HD', 'Half surface']]), opt('length', 'Length', [['83'], ['85'], ['95']])], `ABH catalog. ${A}`),
+  S('ABH', 'Overhead stops', 'Stops and holders', 'Overhead stop / holder', '{model} {finish}', [
+    opt('model', 'Model', [['9000', 'Surface stop'], ['9000H', 'Surface hold open'], ['1000', 'Concealed stop']]), fin(['US26D', 'US32D'])], `ABH catalog. ${A}`),
+  S('Bommer', 'Hinges', 'Hinges', 'Butt / spring hinge', '{model} {size} {finish}', [
+    opt('model', 'Model', [['BB5000', 'Ball bearing, standard weight'], ['BB5002', 'Ball bearing, heavy weight'], ['LB4310', 'Spring hinge']]), opt('size', 'Size', [['4.5 x 4.5'], ['4.5 x 4']]),
+    fin(['US26D', 'US32D', 'US10B'])], `Bommer catalog. ${A}`),
+  S('Select', 'Continuous hinges', 'Hinges', 'Geared continuous hinge', '{model} {length}', [
+    opt('model', 'Model', [['SL11HD', 'Full mortise'], ['SL24HD', 'Full surface'], ['SL57HD', 'Half surface']]), opt('length', 'Length', [['83'], ['85'], ['95']])], `Select Hinges catalog. ${A}`),
+  S('Burns', 'Plates and stops', 'Protection plates', 'Kick plate / stop', '{model} {finish}', [
+    opt('model', 'Model', [['KP050', 'Kick plate .050 10 x 34'], ['MP050', 'Mop plate 4 x 34'], ['570', 'Wall stop']]), fin(['US32D', 'US26D', 'US10B'])], `Burns catalog. ${A}`),
+  S('Door Controls', 'Closers', 'Closers', 'Surface closer', '{model} {finish}', [
+    opt('model', 'Model', [['7200', 'Regular / parallel'], ['8200', 'Heavy duty']]), fin(['689', '690'])], `Door Controls International catalog. ${A}`),
+  S('Securitron', 'Magnetic locks and strikes', 'Electrified hardware', 'Electromagnetic lock / electric strike', '{model}', [
+    opt('model', 'Model', [['M62', 'Magnalock 1200 lb'], ['M32', 'Magnalock 600 lb'], ['M680', 'Double magnalock'], ['UNL', 'Electric strike'], ['EEB2', 'Exit button']])], `Securitron catalog. ${A}`),
+];
+
+// Sargent 281: the parallel arms are built by the closer_281 Blender script (catalog 90119, arms catalog, CPS template).
+const S281 = OTHERS.find((x) => x.id === 'Sargent_281')!;
+S281.model = (o) => ['P10', 'PS', 'CPS', 'CPSH'].includes(o.arm)
+  ? { family: 'closer_281', arm: o.arm, hold_open: o.arm === 'P10' ? 90 : 105, finish: o.finish, name: `Sargent_281-${o.arm}_Closer_NA_v01`, part_number: '' }
+  : `281 ${o.arm} arm is not built yet; the closer_281 script builds the parallel arms (P10, PS, CPS, CPSH).`;
+
+export const MORE_SERIES: Series[] = [ML2000, CL3300, ED5000, PED5000, ED_TRIM, DC3000, DC6000, ...OTHERS, ...OB_MAKERS];

@@ -102,6 +102,59 @@ fn run_blender(exe: &Path, script: &Path, job: &Path, out: &Path) -> Result<Stri
 #[derive(serde::Serialize)]
 struct LocalDoc { path: String, name: String, bytes: u64 }
 
+#[derive(serde::Serialize)]
+struct FoundDocs { index: Option<String>, local: Option<String>, looked: Vec<String> }
+
+/// Find the user's Master Document Index and saved-copies folder in their local Dropbox "Claude Master" folder.
+/// Dropbox roots come from Dropbox's own info.json (where Dropbox says it keeps files), then the usual places
+/// (~/Dropbox, ~/Library/CloudStorage/Dropbox*, ~/Dropbox (Personal)). Read only.
+#[tauri::command]
+fn find_documents() -> FoundDocs {
+  let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_default();
+  let h = PathBuf::from(&home);
+  let mut roots: Vec<PathBuf> = Vec::new();
+  let mut infos = vec![h.join(".dropbox").join("info.json")];
+  for v in ["APPDATA", "LOCALAPPDATA"] { if let Ok(d) = std::env::var(v) { infos.push(PathBuf::from(d).join("Dropbox").join("info.json")); } }
+  for f in infos {
+    if let Ok(t) = std::fs::read_to_string(&f) {
+      if let Ok(j) = serde_json::from_str::<serde_json::Value>(&t) {
+        if let Some(o) = j.as_object() { for v in o.values() { if let Some(p) = v.get("path").and_then(|p| p.as_str()) { roots.push(PathBuf::from(p)); } } }
+      }
+    }
+  }
+  roots.push(h.join("Dropbox"));
+  roots.push(h.join("Dropbox (Personal)"));
+  if let Ok(rd) = std::fs::read_dir(h.join("Library").join("CloudStorage")) {
+    for e in rd.flatten() { if e.file_name().to_string_lossy().starts_with("Dropbox") { roots.push(e.path()); } }
+  }
+  let mut out = FoundDocs { index: None, local: None, looked: Vec::new() };
+  for r in roots {
+    let cm = r.join("Claude Master");
+    out.looked.push(cm.display().to_string());
+    if !cm.is_dir() { continue; }
+    let exact = cm.join("Master Document Index.html");
+    if out.index.is_none() {
+      if exact.is_file() { out.index = Some(exact.display().to_string()); }
+      else if let Ok(rd) = std::fs::read_dir(&cm) {
+        for e in rd.flatten() {
+          let n = e.file_name().to_string_lossy().to_lowercase();
+          if n.contains("document index") && (n.ends_with(".html") || n.ends_with(".htm")) { out.index = Some(e.path().display().to_string()); break; }
+        }
+      }
+    }
+    if out.local.is_none() {
+      if let Ok(rd) = std::fs::read_dir(&cm) {
+        for e in rd.flatten() {
+          let n = e.file_name().to_string_lossy().to_lowercase();
+          if e.path().is_dir() && n.contains("mdi") && n.contains("cop") { out.local = Some(e.path().display().to_string()); break; }
+        }
+      }
+    }
+    if out.index.is_some() && out.local.is_some() { break; }
+  }
+  out
+}
+
 /// List PDFs under a folder the user chose (their saved copies, e.g. Dropbox "_MDI Local Copies"). Read only.
 #[tauri::command]
 fn scan_pdfs(dir: String) -> Result<Vec<LocalDoc>, String> {
@@ -140,7 +193,7 @@ pub fn run() {
     .plugin(tauri_plugin_http::init())
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_opener::init())
-    .invoke_handler(tauri::generate_handler![generate_model, find_blender, scan_pdfs, read_doc])
+    .invoke_handler(tauri::generate_handler![generate_model, find_blender, scan_pdfs, read_doc, find_documents])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

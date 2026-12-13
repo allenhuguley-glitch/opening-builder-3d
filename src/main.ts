@@ -24,7 +24,7 @@ import { search, addImported, importedItems, clearImported, seedItems } from './
 import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
 import type { ModelJob } from './models/types';
 import { buildFresh } from './models/library';
-import { research, refreshSources, settings, addHandedDoc, type Research, type Step } from './research/pipeline';
+import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, type Research, type Step } from './research/pipeline';
 import { recipeFor, statusOf } from './research/recipes';
 import { resultFor, saveResult } from './research/results';
 import { openSearchInBrowser } from './research/search';
@@ -425,7 +425,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.6.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.7.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -654,7 +654,15 @@ function documentSettings(s: HTMLElement) {
     h('div', { class: 'btns' }, h('button', { onclick: async () => {
       settings.indexFile = mi.value.trim(); settings.localFolder = lf.value.trim(); settings.webSearch = ws.checked;
       st.textContent = 'Reading…'; try { st.className = 'PASS'; st.textContent = await refreshSources(); } catch (e) { st.className = 'FAIL'; st.textContent = String(e); }
-    } }, 'Save and read')), st);
+    } }, 'Save and read'),
+    h('button', { onclick: async () => {
+      st.textContent = 'Looking in your Dropbox…';
+      try { const a = await autoFindDocuments(true); mi.value = settings.indexFile; lf.value = settings.localFolder;
+        st.className = a.found.length ? 'PASS' : 'WARN';
+        st.textContent = a.found.length ? `Found: ${a.found.join(' and ')}` : `Not found. Looked in: ${a.looked.join('; ')}`;
+      } catch (e) { st.className = 'FAIL'; st.textContent = String(e); }
+    } }, 'Find in Dropbox')), st,
+    h('div', { class: settings.indexFile ? 'PASS' : 'WARN' }, settings.indexFile ? `Using: ${settings.indexFile}` : 'No Master Document Index set. Generate 3D model will look for it in Dropbox/Claude Master the first time it runs.'));
 }
 
 async function loadSeedModels() {
