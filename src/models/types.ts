@@ -10,6 +10,10 @@ export interface Manifest {
   mounts?: Record<string, number[]>;
   geometry?: Record<string, { non_manifold: number; dims_in: number[]; component: string; item: string }>;
   job?: ModelJob;
+  /** Dimensions table: every value the model was built from and where it came from (part definitions). */
+  values?: { key: string; label: string; unit: string; required: boolean; value: unknown; from: string; where: string }[];
+  /** Set when a person edited the model: what it was made from and what changed. */
+  edit?: { of: string; kind: 'alternate' | 'version'; date: string; verified_original: boolean; changes: { key: string; label: string; old: unknown; new: unknown }[] };
   bevel_slope?: number;
   /** Part placements solved by the skill's own pose() at each door angle (Blender inches, rotation about Z). */
   poses?: { deg: number[]; parts: Record<string, number[][]> };

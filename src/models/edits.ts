@@ -1,0 +1,57 @@
+import type { LoadedModel, Manifest, ModelJob } from './types';
+import { allResults } from '../research/results';
+
+/** One value of a model's dimensions table (written by the Blender part builder). */
+export interface ModelValue { key: string; label: string; unit: string; required: boolean; value: unknown; from: string; where: string }
+export interface ValueChange { key: string; label: string; old: unknown; new: unknown }
+/** A person's edit of a model, kept on this computer. */
+export interface ModelEdit { name: string; of: string; kind: 'alternate' | 'version'; date: string; changes: ValueChange[]; job: ModelJob }
+
+const KEY = 'obm.edits';
+export const allEdits = (): ModelEdit[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
+function saveEdit(e: ModelEdit) { localStorage.setItem(KEY, JSON.stringify([...allEdits().filter((x) => x.name !== e.name), e])); }
+
+/** Verified = every required value from manufacturer documents and all checks pass (Generate 3D model's status). */
+export function isVerified(m: LoadedModel | { manifest: Manifest; name: string }): boolean {
+  if (m.manifest.edit) return false;                       // an edited model is never Verified
+  const fin = m.manifest.job?.finish;
+  return allResults().some((r) => r.name === m.name && r.status === 'Verified' && (!fin || r.job.finish === fin));
+}
+
+const baseName = (n: string) => n.replace(/-ALT\d+$/, '');
+/** The name an edit is saved under: Verified → <name>-ALT<n> (original untouched); otherwise the next version _v<nn>. */
+export function editName(m: LoadedModel, verified: boolean): { name: string; kind: ModelEdit['kind'] } {
+  const taken = new Set(allEdits().map((e) => e.name));
+  if (verified) {
+    const b = baseName(m.name);
+    let n = 1; while (taken.has(`${b}-ALT${n}`)) n++;
+    return { name: `${b}-ALT${n}`, kind: 'alternate' };
+  }
+  const mm = /^(.*)_v(\d+)(-ALT\d+)?$/.exec(m.name);
+  if (!mm) return { name: m.name + '_v02', kind: 'version' };
+  let v = Number(mm[2]) + 1;
+  const nm = (k: number) => `${mm[1]}_v${String(k).padStart(2, '0')}${mm[3] ?? ''}`;
+  while (taken.has(nm(v))) v++;
+  return { name: nm(v), kind: 'version' };
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The Blender job for an edited model: the original job, with the person's values on top and marked as theirs. */
+export function editJob(m: LoadedModel, newVals: Record<string, unknown>): { job: ModelJob; edit: ModelEdit } | null {
+  const vals = (m.manifest.values ?? []) as ModelValue[];
+  const changes: ValueChange[] = vals.filter((v) => k(newVals, v.key) && !same(newVals[v.key], v.value)).map((v) => ({ key: v.key, label: v.label, old: v.value, new: newVals[v.key] }));
+  if (!changes.length || !m.manifest.job) return null;
+  const verified = isVerified(m);
+  const { name, kind } = editName(m, verified);
+  const date = new Date().toISOString();
+  const src = { ...((m.manifest.job.param_sources as Record<string, unknown>) ?? {}) };
+  const params = { ...((m.manifest.job.params as Record<string, unknown>) ?? {}) };
+  for (const c of changes) { params[c.key] = c.new; src[c.key] = { from: 'person', where: `edited ${date.slice(0, 10)} (was ${JSON.stringify(c.old)})` }; }
+  const edit = { of: m.name, kind, changes, date, verified_original: verified };
+  const job: ModelJob = { ...m.manifest.job, name, params, param_sources: src, edit, doc_estimates: [...((m.manifest.job.doc_estimates as string[]) ?? []), ...changes.map((c) => `${c.label} set by a person: ${JSON.stringify(c.old)} → ${JSON.stringify(c.new)}`)] };
+  return { job, edit: { name, of: m.name, kind, date, changes, job } };
+}
+const k = (o: Record<string, unknown>, key: string) => Object.prototype.hasOwnProperty.call(o, key);
+
+export function recordEdit(e: ModelEdit) { saveEdit(e); }

@@ -157,6 +157,12 @@
     "tip shape and height",
     "countersink .44 / drill .255",
     "swage curve"
+   ],
+   "estimated_keys": [
+    "pin_r",
+    "csink",
+    "drill",
+    "gap"
    ]
   }
  },
