@@ -252,13 +252,15 @@ def shape(s, env, m, name):
         o = _join(objs, None if s.get("keep_materials") else mm)
     elif op == "loft":                      # closed sections (lists of 3D points, same count) joined in order, ends capped
         secs = [[tuple(p) for p in sec] for sec in ev(s["sections"], env)]
-        bm = bmesh.new(); rings = [[bm.verts.new(p) for p in sec] for sec in secs]
+        metres = s.get("metres")             # built in metres like the lock skills (exact booleans, remesh see the same numbers)
+        IN = obm_core.IN
+        bm = bmesh.new(); rings = [[bm.verts.new(tuple(c * IN for c in p) if metres else p) for p in sec] for sec in secs]
         k = len(rings[0])
         for A, B in zip(rings, rings[1:]):
             for i in range(k):
                 bm.faces.new((A[i], A[(i + 1) % k], B[(i + 1) % k], B[i]))
         bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
-        o = obj_from_bm(name, bm, mm)
+        o = _obj_m(name, bm, mm) if metres else obj_from_bm(name, bm, mm)
         if s.get("finish", True):
             _finish(o, ev(s.get("bevel", 0.0), env), ev(s.get("sharp", 35), env))
     elif op == "finish":                    # bevel edges sharper than 35 degrees, smooth shading, sharp edges by angle
@@ -305,11 +307,13 @@ def shape(s, env, m, name):
         _modifier(o, 'SMOOTH', factor=ev(s["factor"], env), iterations=int(ev(s["iterations"], env)), **({"vertex_group": "region"} if vg else {}))
     elif op == "decimate":                  # fewer triangles for the viewer (ratio 1 = unchanged)
         o = shape(s["shape"], env, mm, name)
-        r = float(ev(s["ratio"], env))
+        r = float(ev(s["ratio"], {**env, "faces": len(o.data.polygons)}))   # ratio may use faces (the count before)
         if r < 1:
             _modifier(o, 'DECIMATE', ratio=r)
     elif op == "helix":                     # coil spring: wire of radius `wire` wound `turns` times at radius r from p0 to p1
         o = _helix(name, ev(s["p0"], env), ev(s["p1"], env), ev(s["r"], env), ev(s["wire"], env), ev(s["turns"], env), mm)
+    elif op == "tube":                      # round wire along a 3D polyline (inches), e.g. a wound return spring
+        o = _tube(name, ev(s["points"], env), ev(s["wire"], env), s.get("resolution"), mm)
     elif op == "warp":                      # move every vertex by formulas of x, y, z (inches), e.g. a raked lock front
         o = shape(s["shape"], env, mm, name)
         cx_, cy_, cz_ = (_compile(s.get(k, k)) for k in ("x", "y", "z"))
@@ -356,6 +360,31 @@ def _helix(name, p0, p1, r, wire, turns, m):
     for i in range(n + 1):
         t = i / n; a = 2 * math.pi * turns * t; p = p0 + z * (L * t) + (x * math.cos(a) + y * math.sin(a)) * r * IN
         sp.points[i].co = (*p, 1)
+    c = bpy.data.objects.new(name + "_c", cu); bpy.context.scene.collection.objects.link(c)
+    me = bpy.data.meshes.new_from_object(c.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(c); bpy.data.curves.remove(cu)
+    me.materials.clear(); me.materials.append(m)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def _obj_m(name, bm, m):
+    import bpy
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(m)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def _tube(name, pts, wire, resolution, m):
+    import bpy
+    IN = obm_core.IN
+    cu = bpy.data.curves.new(name, "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = wire * IN; cu.use_fill_caps = True
+    if resolution is not None:
+        cu.bevel_resolution = int(resolution)
+    sp = cu.splines.new("POLY"); sp.points.add(len(pts) - 1)
+    for i, p in enumerate(pts):
+        sp.points[i].co = (p[0] * IN, p[1] * IN, p[2] * IN, 1)
     c = bpy.data.objects.new(name + "_c", cu); bpy.context.scene.collection.objects.link(c)
     me = bpy.data.meshes.new_from_object(c.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(c); bpy.data.curves.remove(cu)
@@ -461,7 +490,7 @@ def _as_list(o):
 
 SHAPES = ["prism", "box", "revolve", "cylinder", "union", "difference", "intersect", "each", "use", "rotate", "bevel",
           "sweep", "join", "remesh", "smooth", "decimate", "loft", "finish", "faces", "weighted_normal", "mirror_z",
-          "helix", "warp", "mirror"]
+          "helix", "warp", "mirror", "tube"]
 
 
 # ---------------------------------------------------------------- materials, definitions
@@ -587,6 +616,8 @@ def _tag_rules(defn, env):
             m = r["match"]
             if (o.name == m[1:]) if m.startswith("=") else o.name.startswith(m):
                 mpn, desc, src = r.get("part_number", ""), r["description"], srcs.get(r.get("source", ""), r.get("source", ""))
+                if "{" in mpn:                  # a part number that depends on the order, e.g. "{body_pn}"
+                    mpn = mpn.format_map(env)
                 comp = f"{desc} {mpn}".strip() if mpn and mpn[0].isdigit() else desc
                 tag(o, comp, r["item"], tuple(r.get("explode", (0, 0, 0))), r.get("moving", ""), env["part_number"])
                 o["obm_mfr_pn"] = mpn
@@ -600,11 +631,13 @@ def _tag_rules(defn, env):
             tag(o, o.name, "", (0, 0, 0), "", env["part_number"])
             missing.append(o.name)
     rows = []
-    for item, desc, mpn, qty, modeled in defn.get("manual_items", []):
+    mi = defn.get("manual_items", [])
+    mi = ev(mi, env) if isinstance(mi, str) else mi     # a formula when the list depends on the order (lock body or full set)
+    for item, desc, mpn, qty, modeled in mi:
         have = used.get(item)
         status = "in model" if have else ("not modeled: " + modeled if isinstance(modeled, str) else "MISSING from model")
         rows.append({"item": item, "description": desc, "part_number": mpn, "qty": qty, "status": status, "objects": have["objects"] if have else []})
-    manual = {m[0] for m in defn.get("manual_items", [])}
+    manual = {m[0] for m in mi}
     extra = [{"item": u["item"], "description": u["description"], "part_number": u["part_number"], "source": u["source"], "objects": u["objects"]}
              for k, u in used.items() if k not in manual]
     return {"manual": rows, "not_in_manual": extra, "untagged": missing}

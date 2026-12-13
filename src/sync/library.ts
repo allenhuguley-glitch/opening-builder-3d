@@ -34,7 +34,9 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function mergeVersions(family: string, lists: DefVersion[][]): { versions: DefVersion[]; conflicts: Conflict[] } {
   const byId = new Map<string, DefVersion>();
   for (const l of lists) for (const v of l) if (v.id && !byId.has(v.id)) byId.set(v.id, JSON.parse(JSON.stringify(v)));
-  const vs = [...byId.values()].sort((a, b) => a.date.localeCompare(b.date) || a.id!.localeCompare(b.id!));
+  // same date (two saves in one millisecond): a version made from the other comes after it, then its own number, then id
+  const vs = [...byId.values()].sort((a, b) => a.date.localeCompare(b.date) || (b.parent === a.id ? -1 : a.parent === b.id ? 1 : 0)
+    || (a.version ?? 0) - (b.version ?? 0) || a.id!.localeCompare(b.id!));
   const base = BUNDLED[family]?.version ?? (vs[0]?.new_family ? 0 : 1);   // a family made in the editor starts at 1
   const num = new Map<string, number>([['bundled', base]]);
   vs.forEach((v, i) => { v.version = base + i + 1; if (v.definition) v.definition.version = v.version; num.set(v.id!, v.version); });

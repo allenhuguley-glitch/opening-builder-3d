@@ -106,7 +106,11 @@ Next families are converted only when they rebuild every existing model in the f
   `warp` (the raked lock front), `mirror` (the 8238 inside cylinder), prism `axis` Y / X / Zm (built in
   metres like the skills, so exact booleans see the same numbers), formula `track_euler` (wire springs),
   cleanup `smooth_sharp` and `repair`, material `recolor.rename`, and published `if`.
-- Still scripts: lock_10x (cylindrical lock skill), exit_80 / exit_80_manual (exit device skill). New products in these families go
+- lock_10x (v0.19.0): the cylindrical-lockbody-creator skill script ported part by part; 4 reference jobs (body
+  and LL set, RH and LH, freewheel 2-1/4 door body), max deviation 0.00008" (the remeshed L lever), both seed
+  manifests unchanged. Adds `tube` (wound return springs), loft `metres`, decimate ratio by `faces`, manual
+  items as a formula and rule part numbers like "{body_pn}" (the lockbody number depends on the order).
+- Still scripts: exit_80 / exit_80_manual (exit device skill). Every lock family is now a definition., exit_80 / exit_80_manual (exit device skill). New products in these families go
   through Check this part, which can return a fixed family script for approval.
 - Builder vocabulary added for these: `data` tables, `reject` rules, `specs_by` (one spec table per ordered
   option, e.g. lever and rose), part `if`, `location`, `rotation`, `scale`, `internal`, `smooth_shade`;

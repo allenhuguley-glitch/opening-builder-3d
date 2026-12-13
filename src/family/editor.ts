@@ -30,6 +30,7 @@ export const OPS: OpInfo[] = [
   { op: 'decimate', label: 'Fewer triangles', needs: ['shape', 'ratio'], help: 'Lighter mesh for the viewer (ratio 1 = unchanged).', example: { op: 'decimate', ratio: 0.2, shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
   { op: 'faces', label: 'Materials by face', needs: ['shape', 'materials', 'index'], help: 'Pick a material per face by a rule of its centre (cx, cy, cz) and normal (nx, ny, nz).', example: { op: 'faces', materials: ['body', 'dark'], index: '1 if cz > H - 0.05 else 0', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 'H'] } } },
   { op: 'helix', label: 'Coil spring', needs: ['p0', 'p1', 'r', 'wire', 'turns'], help: 'A wire of radius "wire" wound "turns" times at radius r, from point p0 to point p1.', example: { op: 'helix', p0: [0, 0, 0], p1: [1, 0, 0], r: 0.15, wire: 0.02, turns: 8 } },
+  { op: 'tube', label: 'Wire along points', needs: ['points', 'wire'], help: 'A round wire of radius "wire" along a list of 3D points (a wound return spring).', example: { op: 'tube', points: '[(cos(t / 10), 0, sin(t / 10)) for t in range(60)]', wire: 0.016 } },
   { op: 'warp', label: 'Move points by a rule', needs: ['shape'], help: 'Each point moved by formulas of x, y, z (a raked lock front: x - (y - 0.875) * 0.0625).', example: { op: 'warp', x: 'x - (y - 0.875) * 0.0625', y: 'y', z: 'z', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
   { op: 'mirror', label: 'Mirror through a plane', needs: ['shape'], help: 'Flip the mesh through the plane axis = at (an inside copy of an outside part).', example: { op: 'mirror', axis: 'y', at: 'door / 2', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
   { op: 'weighted_normal', label: 'Crisp shading', needs: ['shape'], help: 'Weighted normals for hard-edged parts.', example: { op: 'weighted_normal', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
@@ -42,7 +43,7 @@ export const FUNCS = ['min', 'max', 'abs', 'round', 'int', 'float', 'len', 'sum'
 
 export const FAMILY_ID = /^[a-z][a-z0-9_]{2,40}$/;
 /** Families still built by their skill scripts (blender/families): an editor family cannot take their names. */
-export const SCRIPT_FAMILIES = ['lock_10x', 'exit_80', 'exit_80_manual', 'closer_lib', 'exit_lib', 'lockbody_common', 'trim_parts'];
+export const SCRIPT_FAMILIES = ['exit_80', 'exit_80_manual', 'closer_lib', 'exit_lib', 'lockbody_common', 'trim_parts'];
 
 /** A new family to start from: one value table, one part, one check. Every value is required, with no default:
  *  the product's documents give them (nothing is guessed). */
