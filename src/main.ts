@@ -24,6 +24,7 @@ import { search, addImported, importedItems, clearImported, seedItems } from './
 import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
 import type { ModelJob } from './models/types';
 import { buildFresh } from './models/library';
+import { Animator, actionsFor, CLOSER } from './models/animate';
 import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, type Research, type Step } from './research/pipeline';
 import { recipeFor, statusOf } from './research/recipes';
 import { resultFor, saveResult } from './research/results';
@@ -63,6 +64,10 @@ let asm: Assembly | null = null;
 let spec: OpeningSpec = loadSpec() ?? defaultSpec('Interior office');
 let building: THREE.Object3D | null = null;
 let lastResults: Result[] = [];
+type UiAnimator = Animator & { onUi?: () => void; model?: LoadedModel; sliders?: Record<string, HTMLInputElement> };
+let modelAnim: UiAnimator | null = null;
+const asmCycle = { on: false, phase: 0, t: 0 };
+let partCycle: ReturnType<typeof setInterval> | null = null;
 const anim = { door: 0, doorTarget: 0, lever: 0, leverTarget: 0, push: 0, pushTarget: 0, partAct: {} as Record<string, number> };
 
 function loadSpec(): OpeningSpec | null { try { return JSON.parse(localStorage.getItem('obm.spec') ?? 'null'); } catch { return null; } }
@@ -217,7 +222,8 @@ function sideAssembly(s: HTMLElement) {
   s.append(h('label', { class: 'row' }, 'Door angle', ang));
   s.append(h('div', { class: 'btns' },
     h('button', { onclick: () => toggleDoor() }, 'Open / close (O)'),
-    h('button', { onclick: () => pressLever() }, 'Operate lever / bar (L)')));
+    h('button', { onclick: () => pressLever() }, 'Operate lever / bar (L)'),
+    h('button', { onclick: () => animToggle() }, 'Animate cycle (N)')));
   s.append(h('h3', {}, 'Building'));
   s.append(h('div', { class: 'muted' }, 'Load a building model (.glb / .gltf), then click Place and click a spot on the building floor. The opening is exported in meters, Y up.'));
   s.append(h('div', { class: 'btns' },
@@ -236,7 +242,7 @@ function sideAssembly(s: HTMLElement) {
 }
 
 function rebuild(show = true) {
-  saveSpec();
+  saveSpec(); animStop();
   mode = 'assembly'; currentPart = null;
   asm = buildOpening(spec, MODELS);
   anim.door = anim.doorTarget = 0; asm.setAngle(0);
@@ -276,6 +282,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input,textarea,select')) return;
   const k = e.key.toLowerCase();
   if (k === 'o') toggleDoor();
+  if (k === 'n') animToggle();
   if (k === 'l' || k === 'p') pressLever();
   if (k === 'r' && asm) asm.root.rotation.y += Math.PI / 2;
 });
@@ -294,6 +301,46 @@ setInterval(() => {
   const nl = step(anim.lever, anim.leverTarget, 0.08);
   if (nl !== anim.lever) { anim.lever = nl; asm.actuate('lever', nl); asm.actuate('push', nl); }
 }, 16);
+
+// ---------- Animate (toolbar): plays the current view's hardware in a loop ----------
+// Model: the main action cycles (operate, hold, return). Assembly: lever/bar, door opens, holds, closes
+// and latches, like the Opening Builder's Open doors toggle. Placeholder part: its first action repeats.
+function animOn() { return mode === 'model' ? !!modelAnim?.loop : mode === 'assembly' ? asmCycle.on : !!partCycle; }
+function syncAnimBar() { const b = document.querySelector('#btnAnim'); if (b) { const on = animOn(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Stop' : 'Animate'; } }
+function animStop() {
+  if (modelAnim?.loop) modelAnim.stop();
+  if (asmCycle.on) { asmCycle.on = false; anim.doorTarget = 0; anim.leverTarget = anim.pushTarget = 0; }
+  if (partCycle) { clearInterval(partCycle); partCycle = null; }
+  syncAnimBar();
+}
+function animToggle() {
+  if (animOn()) { animStop(); if (mode === 'model' && tab === 'Library') renderSide(); return; }
+  if (mode === 'model' && currentModel) {
+    const A = modelAnimator(currentModel);
+    if (!A.actions.length) { say('This model has no moving parts.'); return; }
+    A.sync(modelState.motion); A.setLoop(true);
+  } else if (mode === 'assembly' && asm) { Object.assign(asmCycle, { on: true, phase: 0, t: 0 }); }
+  else if (currentPart?.built.actions?.length) { pressLever(); partCycle = setInterval(pressLever, 2600); }
+  else { say('Nothing to animate here.'); return; }
+  syncAnimBar();
+}
+let lastT = performance.now();
+function animFrame(now: number) {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  if (mode === 'model' && modelAnim && modelAnim.model === currentModel && modelAnim.busy) {
+    if (modelAnim.step(dt) && modelAnim.sliders) for (const [k, v] of Object.entries(modelState.motion)) { const el = modelAnim.sliders[k]; if (el && el.isConnected) el.value = String(v); }
+  }
+  if (mode === 'assembly' && asm && asmCycle.on) {
+    asmCycle.t += dt;
+    const P = asmCycle;
+    if (P.phase === 0) { anim.leverTarget = anim.pushTarget = 1; if (P.t > 0.45) { anim.doorTarget = 90; P.phase = 1; P.t = 0; } }
+    else if (P.phase === 1) { if (P.t > 0.3) anim.leverTarget = anim.pushTarget = 0; if (anim.door >= 89.9 && P.t > 1.2) { anim.doorTarget = 0; P.phase = 2; P.t = 0; } }
+    else if (P.phase === 2) { if (anim.door <= 0.01 && P.t > 1.0) { P.phase = 0; P.t = 0; } }
+  }
+  requestAnimationFrame(animFrame);
+}
+requestAnimationFrame(animFrame);
+$('#btnAnim').onclick = animToggle;
 
 // ---------- info panel ----------
 viewer.onSelect = (o, hit) => showInfo(o, hit);
@@ -439,30 +486,64 @@ $('#btnShot').onclick = () => { const a = document.createElement('a'); a.href = 
 // ---------- Blender models ----------
 function showModel(m: LoadedModel) {
   mode = 'model'; currentModel = m; asm = null; currentPart = null;
-  modelState.explode = 0; modelState.motion = {};
+  modelState.explode = 0; modelState.motion = {}; modelAnim = null; animStop();
   viewer.persp.position.copy(viewer.controls.target).add(new THREE.Vector3(1, 0.7, 1.3));
   const holder = new THREE.Group(); holder.add(m.scene);
   const bb = new THREE.Box3().setFromObject(m.scene); m.scene.position.y = -bb.min.y + inch(0.02);
   viewer.setContent(holder, true);
   showInfo(null);
 }
+/** Put every working part where modelState says (explode is reset: moving parts pose from their base). */
+function poseModel(m: LoadedModel) {
+  explode(m.scene, 0); modelState.explode = 0;
+  for (const [k, v] of Object.entries(modelState.motion)) {
+    if (k === CLOSER) poseCloser(m.scene, m.manifest, v); else applyMotion(m.scene, m.manifest, k, v);
+  }
+}
+function modelAnimator(m: LoadedModel): UiAnimator {
+  if (modelAnim?.model === m) return modelAnim;
+  const A: UiAnimator = new Animator(actionsFor(m.manifest), (vals) => { Object.assign(modelState.motion, vals); poseModel(m); }, () => { A.onUi?.(); syncAnimBar(); });
+  A.model = m; modelAnim = A; return A;
+}
+function syncAnimator(A: Animator) { A.sync(modelState.motion); }
+function stopLoop(A: Animator) { if (A.loop) { A.loop = false; (A as UiAnimator).onUi?.(); syncAnimBar(); } }
 function modelControls(m: LoadedModel) {
   const d = h('div');
   d.append(h('h3', {}, 'Dissect'));
   const ex = h('input', { type: 'range', min: 0, max: 1.5, step: 0.01, value: modelState.explode, oninput: (e: Event) => { modelState.explode = Number((e.target as HTMLInputElement).value); explode(m.scene, modelState.explode); } });
   d.append(h('label', { class: 'row' }, 'Exploded view', ex));
   const mot = m.manifest.motions ?? {};
+  const A = modelAnimator(m);
+  const sliders: Record<string, HTMLInputElement> = {}; A.sliders = sliders;
+  if (A.actions.length) {
+    d.append(h('h3', {}, 'Animate'));
+    const btns = h('div', { class: 'btns' });
+    const draw = () => {
+      btns.innerHTML = '';
+      for (const a of A.actions) {
+        const on = A.isOn(a.id);
+        btns.append(h('button', { class: a.id === 'main' ? 'primary' : '', 'aria-pressed': String(on), onclick: () => { stopLoop(A); syncAnimator(A); A.toggle(a.id); } }, on ? a.close : a.open));
+      }
+      btns.append(h('button', { class: A.loop ? 'on' : '', 'aria-pressed': String(A.loop), onclick: () => { syncAnimator(A); A.loop ? A.stop() : A.setLoop(true); syncAnimBar(); } }, A.loop ? 'Stop' : 'Play cycle'));
+    };
+    A.onUi = draw;
+    draw();
+    d.append(btns, h('div', { class: 'muted' }, 'Moves the working parts the way the hardware operates. Play cycle repeats it; the toolbar Animate button does the same.'));
+  } else d.append(h('h3', {}, 'Animate'), h('div', { class: 'muted' }, 'No moving parts in this model.'));
   if (Object.keys(mot).length || m.manifest.linkage) d.append(h('h3', {}, 'Working parts'));
   for (const [k, v] of Object.entries(mot)) {
     const tr = v.type === 'translate'; const rng = (tr ? v.range_in : v.range_deg) ?? [0, 90];
-    const label = k === 'door' ? 'Door angle (°)' : k === 'swing' ? 'Door leaf swing (°)' : k === 'lever' ? 'Lever turn (°)' : k === 'push' ? 'Push bar (in)' : k === 'latch' ? 'Latch retract (in)' : k + (tr ? ' (in)' : ' (°)');
-    d.append(h('label', { class: 'row' }, label, h('input', { type: 'range', min: rng[0], max: rng[1], step: tr ? 0.01 : 1, value: modelState.motion[k] ?? 0, oninput: (e: Event) => {
-      modelState.motion[k] = Number((e.target as HTMLInputElement).value); explode(m.scene, 0);
-      for (const [mk, mv] of Object.entries(modelState.motion)) applyMotion(m.scene, m.manifest, mk, mv);
-    } })));
+    const label = k === 'door' ? 'Door angle (°)' : k === 'swing' ? 'Door leaf swing (°)' : k === 'lever' ? 'Lever turn (°)' : k === 'push' ? 'Push bar (in)' : k === 'latch' ? 'Latch retract (in)' : k === 'turn' ? 'Thumbturn (°)' : k === 'key' ? 'Key turn (°)' : k === 'button' ? 'Push button (in)' : k + (tr ? ' (in)' : ' (°)');
+    const inp = h('input', { type: 'range', min: rng[0], max: rng[1], step: tr ? 0.01 : 1, value: modelState.motion[k] ?? 0, oninput: (e: Event) => {
+      stopLoop(A); modelState.motion[k] = Number((e.target as HTMLInputElement).value); poseModel(m);
+    } }) as HTMLInputElement;
+    sliders[k] = inp;
+    d.append(h('label', { class: 'row' }, label, inp));
   }
   if (m.manifest.linkage) {
-    d.append(h('label', { class: 'row' }, 'Door angle (°)', h('input', { type: 'range', min: 0, max: m.manifest.linkage.hold_open_deg, step: 0.5, value: 0, oninput: (e: Event) => poseCloser(m.scene, m.manifest, Number((e.target as HTMLInputElement).value)) })));
+    const inp = h('input', { type: 'range', min: 0, max: m.manifest.linkage.hold_open_deg, step: 0.5, value: modelState.motion[CLOSER] ?? 0, oninput: (e: Event) => { stopLoop(A); modelState.motion[CLOSER] = Number((e.target as HTMLInputElement).value); poseModel(m); } }) as HTMLInputElement;
+    sliders[CLOSER] = inp;
+    d.append(h('label', { class: 'row' }, 'Door angle (°)', inp));
     d.append(h('div', { class: 'muted' }, `Arms re-solved every step from the data-sheet linkage (hold-open ${m.manifest.linkage.hold_open_deg}°).`));
   }
   d.append(h('div', { class: 'btns' },
