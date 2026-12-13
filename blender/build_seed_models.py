@@ -11,6 +11,7 @@ JOBS = [
     {"family": "exit_80", "kind": "device", "model": "PE8800", "rail": "F", "hand": "RHR", "part_number": "PE8804F 32D", "finish": "US32D", "name": "Sargent_PE8800-F_ExitDevice_RHR_v01"},
     {"family": "exit_80", "kind": "trim", "lever": "LNL", "hand": "RHR", "part_number": "ETL P700 WEx 32D", "finish": "US32D", "name": "Sargent_P700WEx-LNL_Trim_RHR_v01"},
     {"family": "closer_281", "arm": "CPS", "hold_open": 105, "part_number": "281 CPS EN", "finish": "EN", "name": "Sargent_281-CPS_Closer_NA_v01"},
+    {"family": "lock_ml2000", "function": "ML2051", "hand": "RH", "part_number": "ML2051 (lock body) 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-ML2051_LockBody_RH_v01"},
     {"family": "closer_dc8000", "mount": "parallel", "arm": "688F95", "part_number": "DC8210 688F95 689", "finish": "689", "name": "CorbinRusswin_DC8210-688F95_Closer_NA_v01"},
     {"family": "lock_8200", "function": "8204", "hand": "RH", "part_number": "8204 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8204_LockBody_RH_v01"},
     {"family": "lock_8200", "function": "8205", "hand": "RH", "part_number": "8205 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8205_LockBody_RH_v01"},

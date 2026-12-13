@@ -1,4 +1,4 @@
-import type { Series, Option } from './series';
+import { blenderFinish, type Series, type Option } from './series';
 
 /**
  * How-to-order tables for the other manufacturers in scope (12/13).
@@ -251,5 +251,11 @@ const S281 = OTHERS.find((x) => x.id === 'Sargent_281')!;
 S281.model = (o) => ['P10', 'PS', 'CPS', 'CPSH'].includes(o.arm)
   ? { family: 'closer_281', arm: o.arm, hold_open: o.arm === 'P10' ? 90 : 105, finish: o.finish, name: `Sargent_281-${o.arm}_Closer_NA_v01`, part_number: '' }
   : `281 ${o.arm} arm is not built yet; the closer_281 script builds the parallel arms (P10, PS, CPS, CPSH).`;
+
+// ML2000: latchbolt-case functions are built by the lock_ml2000 Blender script (template T30600-11, parts manual ML2051 table).
+const ML2000_BUILT = ['ML2002', 'ML2003', 'ML2010', 'ML2020', 'ML2032', 'ML2042', 'ML2051', 'ML2052', 'ML2053', 'ML2054', 'ML2055', 'ML2056', 'ML2057', 'ML2058', 'ML2059', 'ML2060', 'ML2072', 'ML2073', 'ML2080', 'ML2090'];
+ML2000.model = (o) => ML2000_BUILT.includes(o.function)
+  ? { family: 'lock_ml2000', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `CorbinRusswin_ML2000-${o.function}_LockBody_RH_v01`, part_number: '' }
+  : `${o.function} has a deadbolt case, which the ML2000 script does not draw yet. Built: the latchbolt-case functions (${ML2000_BUILT.join(', ')}). The lever trim is its own part.`;
 
 export const MORE_SERIES: Series[] = [ML2000, CL3300, ED5000, PED5000, ED_TRIM, DC3000, DC6000, ...OTHERS, ...OB_MAKERS];
