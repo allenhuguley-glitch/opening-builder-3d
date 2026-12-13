@@ -30,6 +30,8 @@ export const OPS: OpInfo[] = [
   { op: 'decimate', label: 'Fewer triangles', needs: ['shape', 'ratio'], help: 'Lighter mesh for the viewer (ratio 1 = unchanged).', example: { op: 'decimate', ratio: 0.2, shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
   { op: 'faces', label: 'Materials by face', needs: ['shape', 'materials', 'index'], help: 'Pick a material per face by a rule of its centre (cx, cy, cz) and normal (nx, ny, nz).', example: { op: 'faces', materials: ['body', 'dark'], index: '1 if cz > H - 0.05 else 0', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 'H'] } } },
   { op: 'helix', label: 'Coil spring', needs: ['p0', 'p1', 'r', 'wire', 'turns'], help: 'A wire of radius "wire" wound "turns" times at radius r, from point p0 to point p1.', example: { op: 'helix', p0: [0, 0, 0], p1: [1, 0, 0], r: 0.15, wire: 0.02, turns: 8 } },
+  { op: 'move', label: 'Move', needs: ['shape', 'by'], help: 'Translate a shape by (x, y, z) inches.', example: { op: 'move', by: [0, 0.5, 0], shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
+  { op: 'family_part', label: 'Part of another family', needs: ['family', 'job', 'pick'], help: 'Build another family for a job and keep one part (e.g. the program\'s own lever on an exit trim).', example: { op: 'family_part', family: 'lever_trim', pick: 'Lever', job: { lever: "'L'", rose: "'LN'", hand: "'RH'", finish: 'finish' } } },
   { op: 'tube', label: 'Wire along points', needs: ['points', 'wire'], help: 'A round wire of radius "wire" along a list of 3D points (a wound return spring).', example: { op: 'tube', points: '[(cos(t / 10), 0, sin(t / 10)) for t in range(60)]', wire: 0.016 } },
   { op: 'warp', label: 'Move points by a rule', needs: ['shape'], help: 'Each point moved by formulas of x, y, z (a raked lock front: x - (y - 0.875) * 0.0625).', example: { op: 'warp', x: 'x - (y - 0.875) * 0.0625', y: 'y', z: 'z', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
   { op: 'mirror', label: 'Mirror through a plane', needs: ['shape'], help: 'Flip the mesh through the plane axis = at (an inside copy of an outside part).', example: { op: 'mirror', axis: 'y', at: 'door / 2', shape: { op: 'box', bounds: [0, 1, 0, 1, 0, 1] } } },
@@ -39,11 +41,11 @@ const OP_NAMES = new Set(OPS.map((o) => o.op));
 /** Functions formulas may call (must match FUNCS in blender/obm_define.py). */
 export const FUNCS = ['min', 'max', 'abs', 'round', 'int', 'float', 'len', 'sum', 'range', 'zip', 'list', 'tuple', 'enumerate', 'sqrt', 'sin', 'cos', 'tan', 'atan2',
   'radians', 'degrees', 'pi', 'floor', 'ceil', 'str', 'dict', 'set', 'sorted', 'hypot', 'asin', 'acos', 'atan', 'circle', 'hull', 'prism_secs', 'swing_linkage', 'swing_pose',
-  'rounded_rect', 'strap_outline', 'elbow', 'bezier', 'stack_down', 'True', 'False', 'None', 'and', 'or', 'not', 'in', 'if', 'else', 'for', 'is', 'lambda'];
+  'rounded_rect', 'strap_outline', 'elbow', 'bezier', 'stack_down', 'True', 'False', 'None', 'and', 'or', 'not', 'in', 'if', 'else', 'for', 'is', 'lambda', 'join', 'track_euler', 'interp', 'smooth_interp', 'xd_rings', 'cyl_rings', 'crowned_rings', 'narrow_rings', 'section', 'rod_case_rings', 'rod_guide_rings', 'rounded_pad_rings', 'escutcheon_rings', 'escutcheon_corners', 'faces', 'finish'];
 
 export const FAMILY_ID = /^[a-z][a-z0-9_]{2,40}$/;
 /** Families still built by their skill scripts (blender/families): an editor family cannot take their names. */
-export const SCRIPT_FAMILIES = ['exit_80', 'exit_80_manual', 'closer_lib', 'exit_lib', 'lockbody_common', 'trim_parts'];
+export const SCRIPT_FAMILIES = ['exit_80_manual', 'closer_lib', 'exit_lib', 'lockbody_common', 'trim_parts'];
 
 /** A new family to start from: one value table, one part, one check. Every value is required, with no default:
  *  the product's documents give them (nothing is guessed). */

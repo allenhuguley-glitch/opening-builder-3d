@@ -21,6 +21,7 @@ import ast, json, math, os
 import bmesh
 import obm_core
 from obm_core import mat, finish_mat, finish_variant, obj_from_bm, boolean, tag
+import obm_profiles
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEF_DIR = os.path.join(HERE, "definitions")
@@ -138,6 +139,7 @@ FUNCS = {
     "rounded_rect": rounded_rect, "strap_outline": strap_outline, "elbow": elbow, "bezier": bezier,
     "stack_down": stack_down, "True": True, "False": False, "None": None,
 }
+FUNCS.update(obm_profiles.FUNCS)      # profile shapes (covers, housings, escutcheons) as loft rings
 _ALLOWED = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp, ast.Call, ast.Name, ast.Load,
             ast.Store, ast.Constant, ast.List, ast.Tuple, ast.Subscript, ast.Slice, ast.ListComp, ast.GeneratorExp,
             ast.comprehension, ast.operator, ast.unaryop, ast.boolop, ast.cmpop, ast.Dict)
@@ -314,6 +316,12 @@ def shape(s, env, m, name):
         o = _helix(name, ev(s["p0"], env), ev(s["p1"], env), ev(s["r"], env), ev(s["wire"], env), ev(s["turns"], env), mm)
     elif op == "tube":                      # round wire along a 3D polyline (inches), e.g. a wound return spring
         o = _tube(name, ev(s["points"], env), ev(s["wire"], env), s.get("resolution"), mm)
+    elif op == "family_part":               # one part of another family's definition, built in place (e.g. the program's lever)
+        o = _family_part(s, env)
+    elif op == "move":                      # translate the mesh (inches)
+        from mathutils import Matrix
+        o = shape(s["shape"], env, mm, name)
+        o.data.transform(Matrix.Translation(tuple(c * obm_core.IN for c in ev(s["by"], env))))
     elif op == "warp":                      # move every vertex by formulas of x, y, z (inches), e.g. a raked lock front
         o = shape(s["shape"], env, mm, name)
         cx_, cy_, cz_ = (_compile(s.get(k, k)) for k in ("x", "y", "z"))
@@ -391,6 +399,35 @@ def _tube(name, pts, wire, resolution, m):
     me.materials.clear(); me.materials.append(m)
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     return o
+
+
+def _family_part(s, env):
+    """Build another family's definition for job s["job"] (formulas) and keep the first mesh whose name starts
+    with s["pick"]; the rest of that build is removed."""
+    import bpy
+    before = set(bpy.data.objects)
+    sub = load(s["family"])
+    build(ev(s["job"], env), sub)
+    new = [o for o in bpy.data.objects if o not in before]
+    out = next(o for o in new if o.name.startswith(s["pick"]))
+    for o in new:
+        if o is not out:
+            bpy.data.objects.remove(o, do_unlink=True)
+    return out
+
+
+def _skill_finish(o, bevel=0.0, angle=35):
+    """The exit-device skill's finish: smooth shading, sharp edges by angle, and a live (unapplied) bevel and
+    weighted-normal modifier, applied when the model is exported."""
+    me = o.data
+    for p in me.polygons:
+        p.material_index = 0
+        p.use_smooth = True
+    me.set_sharp_from_angle(angle=math.radians(angle))
+    if bevel:
+        b = o.modifiers.new("Bevel", 'BEVEL')
+        b.width = bevel * obm_core.IN; b.segments = 4; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(30); b.harden_normals = False
+    w = o.modifiers.new("WN", 'WEIGHTED_NORMAL'); w.keep_sharp = True
 
 
 def track_euler(dx, dy, dz):
@@ -490,7 +527,7 @@ def _as_list(o):
 
 SHAPES = ["prism", "box", "revolve", "cylinder", "union", "difference", "intersect", "each", "use", "rotate", "bevel",
           "sweep", "join", "remesh", "smooth", "decimate", "loft", "finish", "faces", "weighted_normal", "mirror_z",
-          "helix", "warp", "mirror", "tube"]
+          "helix", "warp", "mirror", "tube", "family_part", "move"]
 
 
 # ---------------------------------------------------------------- materials, definitions
@@ -504,6 +541,11 @@ def materials(defn, finish):
                                       md.get("rough_scale", 1.0), md.get("shade", 1.0))
         else:
             out[key] = mat(md.get("name", key), tuple(md["color"]), md.get("rough", 0.4), md.get("metal", 1.0))
+            sw = md.get("swap")             # a skill colour replaced by the ordered finish (unless the finish is the skill's own)
+            if sw and (finish or sw.get("default")) not in sw.get("skip", []):
+                code = finish or sw.get("default")
+                out[key] = finish_variant(code, sw["variant"], sw.get("rough_scale", 1.0), sw.get("shade", 1.0)) if sw.get("variant") else finish_mat(code)
+                continue
             rc = md.get("recolor")          # a fixed colour that takes the ordered finish when one is ordered
             skip = rc.get("skip") if rc else None
             if rc and finish and finish not in (skip if isinstance(skip, list) else [skip]):
@@ -557,6 +599,7 @@ def resolve(defn, job):
 def build(job, defn=None):
     defn = defn or load(job["family"])
     env = resolve(defn, job)
+    env.setdefault("finish", job.get("finish"))
     env["_mats"] = materials(defn, job.get("finish"))
     env["_templates"] = defn.get("templates", {})
     for part in defn["parts"]:
@@ -566,11 +609,25 @@ def build(job, defn=None):
             nm = part["name"].format(**e)
             o = shape(part["shape"], e, e["_mats"][part["material"]], nm)
             o.name = nm
+            if "skill_finish" in part:
+                _skill_finish(o, ev(part["skill_finish"].get("bevel", 0.0), e), ev(part["skill_finish"].get("angle", 35), e))
+            if "sharp_rings" in part:              # loft rings whose edges are drawn sharp (e.g. where an end face meets the front)
+                n = int(ev(part["ring_size"], e)); ring_edges = set()
+                for c in ev(part["sharp_rings"], e):
+                    ids = list(range(c * n, (c + 1) * n))
+                    ring_edges |= {tuple(sorted(p)) for p in zip(ids, ids[1:])}
+                for ed in o.data.edges:
+                    if tuple(sorted(ed.vertices)) in ring_edges:
+                        ed.use_edge_sharp = True
+            if part.get("keep_shading"):
+                o["obm_keep_shading"] = True
             if "tag_rules" not in defn:             # else tagged afterwards by the parts-manual rules
-                tag(o, part.get("component", nm).format(**e), str(part.get("item", "")),
+                tag(o, part.get("component", nm).format(**e), str(part.get("item", "")).format(**e),
                     tuple(ev(part.get("explode", [0, 0, 0]), e)), part.get("moving", "").format(**e), env["part_number"])
             if part.get("mfr_pn"):
-                o["obm_mfr_pn"] = part["mfr_pn"]
+                v = part["mfr_pn"].format(**e)
+                if v:
+                    o["obm_mfr_pn"] = v
             if part.get("internal"):
                 o["obm_internal"] = True
             if "location" in part:                  # object placement (inches), kept as a transform (moving parts)
@@ -727,7 +784,8 @@ def manifest(defn, env, job):
     src = defn.get("source", "")
     m = {"family": defn["family"], "definition_version": defn.get("version", 1), "part_number": env["part_number"],
          "source": env.get("source") or src, "estimates": list(env.get("estimates") or defn.get("estimates", [])),
-         "published": [{**{k: v for k, v in c.items() if k != "if"}, "value": ev(c["value"], env)} for c in defn.get("published", [])
+         "published": [{**{k: v for k, v in c.items() if k != "if"}, "value": ev(c["value"], env),
+                        "measure": {k: (v.format_map(env) if isinstance(v, str) and "{" in v else v) for k, v in c["measure"].items()}} for c in defn.get("published", [])
                        if ("if" not in c or ev(c["if"], env)) and _present(defn, c)]}
     if job.get("spec") is not None:
         m["spec"] = job["spec"]
@@ -737,6 +795,10 @@ def manifest(defn, env, job):
     for k in ("motions", "axes"):
         if k in defn:
             m[k] = defn[k]
+    if defn.get("motions_present_only") and "motions" in m:   # only the motions some part of this build has
+        import bpy
+        have = {o.get("obm_moving") for o in bpy.context.scene.objects if o.type == 'MESH'}
+        m["motions"] = {k: v for k, v in m["motions"].items() if k in have}
     for k, v in defn.get("extra", {}).items():
         m[k] = ev(v, env)
     return m

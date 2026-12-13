@@ -92,7 +92,7 @@ Next families are converted only when they rebuild every existing model in the f
 - Sync runs at start and a few seconds after any change; Changes > Dropbox library > Sync now.
 - Tests: scripts/sync-test.ts (two computers, 20 checks).
 
-## Converted families (step 7; stopped by choice 12/13, revisited 12/13 one family at a time)
+## Converted families (step 7; stopped by choice 12/13, revisited 12/13 one family at a time; complete in v0.20.0)
 - Now definitions (proven against their old scripts in CI): closer_351, closer_281, closer_dc8000, lever_trim
   (plus hinge_5k, plate, threshold from step 1). Max deviation 0.00004" (DC8000), the rest 0.000000".
 - lock_ml2000 (v0.17.0): 6 reference jobs (ML2051/52/53/20/10/60, RH and LH, three finishes), deviation 0.
@@ -110,7 +110,18 @@ Next families are converted only when they rebuild every existing model in the f
   and LL set, RH and LH, freewheel 2-1/4 door body), max deviation 0.00008" (the remeshed L lever), both seed
   manifests unchanged. Adds `tube` (wound return springs), loft `metres`, decimate ratio by `faces`, manual
   items as a formula and rule part numbers like "{body_pn}" (the lockbody number depends on the order).
-- Still scripts: exit_80 / exit_80_manual (exit device skill). Every lock family is now a definition., exit_80 / exit_80_manual (exit device skill). New products in these families go
+- exit_80 (v0.20.0): the exit-device-creator skill (exit_lib.py) plus the 80 Series parts-manual parts
+  (exit_80_manual.py) as one definition: 20 device models (rim, mortise, surface and concealed vertical rod;
+  80 and PE80; wide and narrow stile) in E/F/J/G rails, and the P700 WEx trim with the program's own lever.
+  11 reference jobs (both hands, three finishes, with and without bottom rods and trim cylinder), max deviation
+  0.000008", all 3 seed manifests unchanged. The device table, rail table and parts-manual part numbers are
+  data; the cover, rail, rod-case, guide, touch-pad and escutcheon profiles are generic loft-ring functions in
+  `blender/obm_profiles.py` (xd_rings, cyl_rings, crowned_rings, narrow_rings, section, rod_case_rings,
+  rod_guide_rings, rounded_pad_rings, escutcheon_rings). Also adds `family_part` (one part of another family,
+  e.g. the lever), `move`, part `skill_finish` (live bevel + weighted normals as the skill leaves them),
+  `sharp_rings`, formatted item / mfr_pn, material `swap` and `motions_present_only`.
+- Every family is now a definition (step 7 complete). families/*.py stay only as the proof reference:
+  prove_definitions.py rebuilds each old script and the definition and compares them in CI., exit_80 / exit_80_manual (exit device skill). New products in these families go
   through Check this part, which can return a fixed family script for approval.
 - Builder vocabulary added for these: `data` tables, `reject` rules, `specs_by` (one spec table per ordered
   option, e.g. lever and rose), part `if`, `location`, `rotation`, `scale`, `internal`, `smooth_shade`;

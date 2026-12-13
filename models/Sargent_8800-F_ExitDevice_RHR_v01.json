@@ -1,9 +1,7 @@
 {
   "family": "exit_80",
+  "definition_version": 1,
   "part_number": "8804F 32D",
-  "model": "8800",
-  "rail": "F",
-  "hand": "RHR",
   "source": "exit-device-creator skill (approved Dec 2026): SARGENT 80 Series and PE80 catalog (cover sizes, rail size page 73, trim p74); templates MEDT44_4, MEDT19, MEDT42, MEDT12_5, 1238379, 1238378; SARGENT 80 Series Parts Manual A8231:M 09/22: rail assembly 68-2695 (p.112-113), chassis 68-4261 (p.48)",
   "estimates": [
     "visual model: do not take clearances or hole locations from it",
@@ -12,32 +10,6 @@
     "inner parts from the parts manual: part numbers and counts from the manual, sizes and positions proportioned from its drawings (it gives no dimensions)",
     "80 Series push pad 45 degree ends and 1/8\" raised black pad estimated from photos"
   ],
-  "motions": {
-    "push": {
-      "type": "translate",
-      "axis": [
-        0,
-        1,
-        0
-      ],
-      "range_in": [
-        0,
-        0.5
-      ]
-    },
-    "latch": {
-      "type": "translate",
-      "axis": [
-        -1,
-        0,
-        0
-      ],
-      "range_in": [
-        0,
-        0.75
-      ]
-    }
-  },
   "published": [
     {
       "label": "Chassis cover height",
@@ -70,6 +42,47 @@
       }
     }
   ],
+  "values": [
+    {
+      "key": "cylinder",
+      "label": "Trim has a cylinder",
+      "unit": "bool",
+      "required": false,
+      "value": true,
+      "from": "default",
+      "where": "definition default"
+    }
+  ],
+  "motions": {
+    "push": {
+      "type": "translate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "range_in": [
+        0,
+        0.5
+      ]
+    },
+    "latch": {
+      "type": "translate",
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "range_in": [
+        0,
+        0.75
+      ]
+    }
+  },
+  "model": "8800",
+  "rail": "F",
+  "hand": "RHR",
+  "built_from": "definition exit_80 v1",
   "job": {
     "family": "exit_80",
     "kind": "device",

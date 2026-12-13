@@ -1,41 +1,13 @@
 {
   "family": "exit_80",
+  "definition_version": 1,
   "part_number": "PE8804F 32D",
-  "model": "PE8800",
-  "rail": "F",
-  "hand": "RHR",
   "source": "exit-device-creator skill (approved Dec 2026): SARGENT 80 Series and PE80 catalog (cover sizes, rail size page 73, trim p74); templates MEDT44_4, MEDT19, MEDT42, MEDT12_5, 1238379, 1238378",
   "estimates": [
     "visual model: do not take clearances or hole locations from it",
     "push pad stroke 1/2\" (not from a document)",
     "LH hand is a mirror (skill builds RHR)"
   ],
-  "motions": {
-    "push": {
-      "type": "translate",
-      "axis": [
-        0,
-        1,
-        0
-      ],
-      "range_in": [
-        0,
-        0.5
-      ]
-    },
-    "latch": {
-      "type": "translate",
-      "axis": [
-        -1,
-        0,
-        0
-      ],
-      "range_in": [
-        0,
-        0.75
-      ]
-    }
-  },
   "published": [
     {
       "label": "Chassis cover height",
@@ -68,6 +40,47 @@
       }
     }
   ],
+  "values": [
+    {
+      "key": "cylinder",
+      "label": "Trim has a cylinder",
+      "unit": "bool",
+      "required": false,
+      "value": true,
+      "from": "default",
+      "where": "definition default"
+    }
+  ],
+  "motions": {
+    "push": {
+      "type": "translate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "range_in": [
+        0,
+        0.5
+      ]
+    },
+    "latch": {
+      "type": "translate",
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "range_in": [
+        0,
+        0.75
+      ]
+    }
+  },
+  "model": "PE8800",
+  "rail": "F",
+  "hand": "RHR",
+  "built_from": "definition exit_80 v1",
   "job": {
     "family": "exit_80",
     "kind": "device",
