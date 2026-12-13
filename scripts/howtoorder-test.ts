@@ -1,4 +1,5 @@
 /** Part numbers decoded with the makers' How To Order pages (Sargent 8200 catalog p.51, Corbin Russwin ML2000 p.77-78). */
+export {};
 const _store: Record<string, string> = {};
 (globalThis as any).localStorage ??= { getItem: (k: string) => _store[k] ?? null, setItem: (k: string, v: string) => { _store[k] = v; }, removeItem: (k: string) => { delete _store[k]; } };
 const { SERIES, enumerate, decode, modelFor } = await import('../src/catalog/series');
