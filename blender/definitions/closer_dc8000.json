@@ -1,0 +1,952 @@
+{
+ "family": "closer_dc8000",
+ "version": 1,
+ "status": "active",
+ "converted_from": "blender/families/closer_dc8000.py + closer_lib.py (surface-closer-creator skill)",
+ "description": "Corbin Russwin DC8000 surface closer (DC8200 regular, DC8210 parallel, DC8220 top jamb) with 688F95 or 688F77 arm. Closer frame: X width, world y = -v (out from the mounting face), cover top z = 0. The arm is posed by the skill's solver at door angles (poses).",
+ "source": "surface-closer-creator skill (approved Dec 2026): Corbin Russwin DC8000 catalog 45528 06/26",
+ "estimates": [
+  "sizes the catalog does not give are estimated (no templates used)",
+  "lettering on arms omitted",
+  "visual model: do not take clearances or hole locations from it"
+ ],
+ "params": {
+  "mount": {
+   "label": "Mounting",
+   "unit": "code",
+   "default": "regular",
+   "find": [
+    "regular",
+    "parallel",
+    "top jamb"
+   ]
+  },
+  "arm": {
+   "label": "Arm",
+   "unit": "code",
+   "default": "688F95",
+   "find": [
+    "688F95",
+    "688F77"
+   ]
+  },
+  "H": {
+   "label": "Cover height",
+   "unit": "in",
+   "required": true,
+   "default": 4.4375,
+   "find": [
+    "4-7/16",
+    "height"
+   ]
+  },
+  "cover_len": {
+   "label": "Cover length",
+   "unit": "in",
+   "required": true,
+   "default": 12.0,
+   "find": [
+    "12\"",
+    "305 mm"
+   ]
+  },
+  "LA": {
+   "label": "Main arm (pinion to elbow)",
+   "unit": "in",
+   "required": true,
+   "default": 11.75
+  },
+  "PIN_X": {
+   "label": "Pinion from cover centre",
+   "unit": "in",
+   "required": true,
+   "default": 1.94
+  },
+  "PIN_V": {
+   "label": "Pinion from mounting face",
+   "unit": "in",
+   "required": true,
+   "default": 1.12
+  }
+ },
+ "data": {
+  "MOUNTS": {
+   "regular": {
+    "model": "DC8200",
+    "P": [
+     1.94,
+     1.12
+    ],
+    "S": [
+     -2.77,
+     1.0
+    ],
+    "E": [
+     0.88,
+     12.82
+    ],
+    "hinge": [
+     10.78,
+     0.25
+    ],
+    "door": "closer",
+    "flip": false,
+    "shoe_turn": 0.0
+   },
+   "parallel": {
+    "model": "DC8210",
+    "P": [
+     1.94,
+     1.12
+    ],
+    "S": [
+     1.0,
+     3.8
+    ],
+    "E": [
+     13.62,
+     2.4
+    ],
+    "hinge": [
+     -9.8,
+     -2.0
+    ],
+    "door": "closer",
+    "flip": false,
+    "shoe_turn": 3.141592653589793
+   },
+   "topjamb": {
+    "model": "DC8220",
+    "P": [
+     -1.94,
+     1.12
+    ],
+    "S": [
+     1.78,
+     -2.25
+    ],
+    "E": [
+     2.7,
+     11.91
+    ],
+    "hinge": [
+     -11.4,
+     -5.25
+    ],
+    "door": "shoe",
+    "flip": true,
+    "shoe_turn": 0.0
+   }
+  },
+  "ARMS": {
+   "688F95": {
+    "hold_open": false,
+    "pa_bracket": "188F41"
+   },
+   "688F77": {
+    "hold_open": true,
+    "pa_bracket": "509F49"
+   }
+  },
+  "ITEM_MOVING": {
+   "Cover": "",
+   "Pinion Neck": "",
+   "Main Arm": "door",
+   "Forearm": "door",
+   "Arm Shoe": "door",
+   "PA Bracket": "door"
+  }
+ },
+ "reject": [
+  {
+   "when": "mount not in MOUNTS",
+   "message": "'DC8000 mounting ' + mount + ' is not built yet (built: regular, parallel, topjamb)'"
+  },
+  {
+   "when": "arm not in ARMS",
+   "message": "'DC8000 arm ' + arm + ' is not built yet (built: 688F95, 688F77)'"
+  }
+ ],
+ "derived": {
+  "cfg": "MOUNTS[mount]",
+  "hold_open": "ARMS[arm]['hold_open']",
+  "flip": "cfg['flip']",
+  "door": "cfg['door']",
+  "cov_prof": "[(v * (2.25 / 2.135), d) for v, d in [(0, 0), (1.0, 0.04), (1.75, 0.1), (1.87, 0.16), (1.93, 0.25), (1.965, 0.36), (1.98, 0.45), (1.89, 0.47), (1.893, 0.59), (1.99, 0.61), (2.01, 0.67), (2.04, 0.85), (2.09, 1.25), (2.13, 1.8), (2.135, 2.25), (2.128, 2.65), (2.1, 3.1), (2.055, 3.55), (2.03, 3.8), (2.02, 3.855), (1.92, 3.875), (1.905, 3.995), (1.99, 4.015), (1.95, 4.17), (1.9, 4.27), (1.82, 4.34), (1.7, 4.375), (1.0, 4.41), (0, 4.4375)]]",
+  "cov_st": "[(-(6 - 0.30) - 0.30 * sin(radians(90 * (1 - i / 8))), 0.30 * (1 - cos(radians(90 * (1 - i / 8))))) for i in range(9)] + [(-(6 - 0.30) + i * 2 * (6 - 0.30) / 23, 0.0) for i in range(1, 23)] + [((6 - 0.30) + 0.30 * sin(radians(90 * i / 8)), 0.30 * (1 - cos(radians(90 * i / 8)))) for i in range(9)]",
+  "link": "swing_linkage(cfg['P'], cfg['S'], cfg['E'], LA)",
+  "E": "link[0]",
+  "LF": "link[1]",
+  "ho_t1": "max(LF - 5.6, 5.0)",
+  "thr_x0": "ho_t1 - 0.3",
+  "thr_n": "max(0, int(ceil((LF - 1.0 - thr_x0) / 0.095)))",
+  "thread_prof": "[q for k in range(thr_n) for q in ((thr_x0 + k * 0.095, 0.150), (thr_x0 + k * 0.095 + 0.045, 0.185), (thr_x0 + k * 0.095 + 0.09, 0.150))] + [(thr_x0 + thr_n * 0.095, 0.17), (LF - 0.3, 0.17)]",
+  "pose0": "swing_pose(cfg['P'], cfg['S'], E, LA, LF, cfg['hinge'], door, 0)",
+  "mv_Cover": "'door' if door == 'closer' else ITEM_MOVING['Cover']",
+  "mv_Pinion_Neck": "'door' if door == 'closer' else ITEM_MOVING['Pinion Neck']",
+  "mv_Main_Arm": "'door'",
+  "mv_Forearm": "'door'",
+  "mv_Arm_Shoe": "'door'",
+  "mv_PA_Bracket": "'door'",
+  "frame_parts": "[]",
+  "bracket_pn": "ARMS[arm]['pa_bracket']"
+ },
+ "materials": {
+  "cover": {
+   "name": "689 Aluminum",
+   "color": [
+    0.62,
+    0.63,
+    0.65
+   ],
+   "metal": 0.85,
+   "rough": 0.42,
+   "recolor": {
+    "skip": "689",
+    "part": "Cover"
+   }
+  },
+  "groove": {
+   "name": "689 Groove",
+   "color": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "metal": 0.85,
+   "rough": 0.45,
+   "recolor": {
+    "skip": "689",
+    "shade": 0.45,
+    "part": "Groove"
+   }
+  },
+  "arm": {
+   "name": "689 Aluminum Arm",
+   "color": [
+    0.58,
+    0.59,
+    0.61
+   ],
+   "metal": 0.9,
+   "rough": 0.36,
+   "recolor": {
+    "skip": "689",
+    "shade": 0.93,
+    "part": "Arm"
+   }
+  },
+  "dark": {
+   "name": "Recess",
+   "color": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "metal": 0.6,
+   "rough": 0.5
+  }
+ },
+ "parts": [
+  {
+   "name": "Cover",
+   "component": "Cover (887F30)",
+   "item": "1",
+   "explode": [
+    0,
+    0,
+    2.5
+   ],
+   "material": "arm",
+   "shape": {
+    "op": "mirror_z",
+    "when": "flip",
+    "shape": {
+     "op": "faces",
+     "materials": [
+      "cover",
+      "groove"
+     ],
+     "index": "1 if (-cy > 0.9 and (0.452 < -cz < 0.62 or 3.857 < -cz < 4.017)) else 0",
+     "smooth": "not abs(nx) > 0.995",
+     "sharp": 25,
+     "weighted_normal": true,
+     "shape": {
+      "op": "difference",
+      "base": {
+       "op": "loft",
+       "sections": "[[(x, -(v - 0.55 * ins * min(1.0, v / 0.5)), -(ins + d * (H - 2 * ins) / H)) for v, d in cov_prof] for x, ins in cov_st]",
+       "material": "cover",
+       "finish": false
+      },
+      "with": [
+       {
+        "op": "loft",
+        "sections": "prism_secs(circle(PIN_X, -PIN_V, 0.68, 64), -0.12, 0.5)",
+        "material": "cover"
+       },
+       {
+        "op": "loft",
+        "sections": "prism_secs(circle(-PIN_X, -PIN_V, 0.68, 64), -0.12, 0.5)",
+        "material": "cover"
+       },
+       {
+        "op": "loft",
+        "sections": "[[(x, y, z) for y, z in [(-0.92 + 0.15/2*cos(pi*i/12 - pi/2), (-(0.455 + 0.15 / 2)) + 0.15/2*sin(pi*i/12 - pi/2)) for i in range(13)] + [(-2.6, (-(0.455 + 0.15 / 2)) + 0.15/2), (-2.6, (-(0.455 + 0.15 / 2)) - 0.15/2)]] for x in (1*(6 - 0.07), 1*6.3)]",
+        "material": "cover"
+       },
+       {
+        "op": "loft",
+        "sections": "[[(x, y, z) for y, z in [(-0.92 + 0.15/2*cos(pi*i/12 - pi/2), (-(3.86 + 0.15 / 2)) + 0.15/2*sin(pi*i/12 - pi/2)) for i in range(13)] + [(-2.6, (-(3.86 + 0.15 / 2)) + 0.15/2), (-2.6, (-(3.86 + 0.15 / 2)) - 0.15/2)]] for x in (1*(6 - 0.07), 1*6.3)]",
+        "material": "cover"
+       },
+       {
+        "op": "loft",
+        "sections": "[[(x, -0.52 + a, -2.0 + b) for a, b in circle(0, 0, 0.075, 32)] for x in (1*(6 - 0.08), 1*6.3)]",
+        "material": "cover"
+       },
+       {
+        "op": "loft",
+        "sections": "[[(x, y, z) for y, z in [(-0.92 + 0.15/2*cos(pi*i/12 - pi/2), (-(0.455 + 0.15 / 2)) + 0.15/2*sin(pi*i/12 - pi/2)) for i in range(13)] + [(-2.6, (-(0.455 + 0.15 / 2)) + 0.15/2), (-2.6, (-(0.455 + 0.15 / 2)) - 0.15/2)]] for x in (-1*(6 - 0.07), -1*6.3)]",
+        "material": "cover"
+       },
+       {
+        "op": "loft",
+        "sections": "[[(x, y, z) for y, z in [(-0.92 + 0.15/2*cos(pi*i/12 - pi/2), (-(3.86 + 0.15 / 2)) + 0.15/2*sin(pi*i/12 - pi/2)) for i in range(13)] + [(-2.6, (-(3.86 + 0.15 / 2)) + 0.15/2), (-2.6, (-(3.86 + 0.15 / 2)) - 0.15/2)]] for x in (-1*(6 - 0.07), -1*6.3)]",
+        "material": "cover"
+       },
+       {
+        "op": "loft",
+        "sections": "[[(x, -0.52 + a, -2.0 + b) for a, b in circle(0, 0, 0.075, 32)] for x in (-1*(6 - 0.08), -1*6.3)]",
+        "material": "cover"
+       }
+      ]
+     }
+    }
+   },
+   "moving": "{mv_Cover}"
+  },
+  {
+   "name": "Pinion Neck",
+   "component": "Pinion",
+   "item": "2",
+   "explode": [
+    0,
+    0,
+    1.5
+   ],
+   "material": "arm",
+   "shape": {
+    "op": "mirror_z",
+    "when": "flip",
+    "shape": {
+     "op": "loft",
+     "sections": "prism_secs(circle(cfg['P'][0], -PIN_V, 0.52, 64), -0.14, 0.13)",
+     "material": "arm",
+     "bevel": 0.04
+    }
+   },
+   "moving": "{mv_Pinion_Neck}"
+  },
+  {
+   "name": "{arm} Main Arm",
+   "component": "Main arm {arm}",
+   "item": "3",
+   "explode": [
+    0,
+    -2.0,
+    -1.0
+   ],
+   "material": "arm",
+   "shape": {
+    "op": "mirror_z",
+    "when": "flip",
+    "shape": {
+     "op": "join",
+     "keep_materials": true,
+     "shapes": [
+      {
+       "op": "loft",
+       "sections": "prism_secs(circle(0, 0, 0.55, 64), 0.13, 0.39)",
+       "material": "arm",
+       "bevel": 0.04
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs([(0.1, -0.47), (LA, -0.31), (LA, 0.31), (0.1, 0.47)], 0.14, 0.385)",
+       "material": "arm",
+       "bevel": 0.05
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs(circle(LA, 0, 0.4, 64), 0.13, 0.39)",
+       "material": "arm",
+       "bevel": 0.04
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs(circle(0, 0, 0.4, 64), 0.39, 0.42)",
+       "material": "arm",
+       "bevel": 0.01
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs(circle(0, 0, 0.26, 64), 0.42, 0.42 + 0.06)",
+       "material": "arm",
+       "bevel": 0.035
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs([(0 + cos(radians(20))*i*(0.26 * 0.55) - sin(radians(20))*j*(0.26 * 0.12), 0 + sin(radians(20))*i*(0.26 * 0.55) + cos(radians(20))*j*(0.26 * 0.12)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0.42 + 0.06 - 0.004, 0.42 + 0.06 + 0.004)",
+       "material": "dark"
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs([(0 + cos(radians(110))*i*(0.26 * 0.55) - sin(radians(110))*j*(0.26 * 0.12), 0 + sin(radians(110))*i*(0.26 * 0.55) + cos(radians(110))*j*(0.26 * 0.12)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0.42 + 0.06 - 0.004, 0.42 + 0.06 + 0.004)",
+       "material": "dark"
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs(hull(circle(LA - 2.4, 0, 0.11, 24) + circle(LA - 1.0, 0, 0.11, 24)), 0.38, 0.4)",
+       "material": "arm",
+       "bevel": 0.008
+      }
+     ]
+    }
+   },
+   "moving": "{mv_Main_Arm}",
+   "location": "[pose0[0][0], -pose0[0][1], 0]",
+   "rotation": "[0, 0, atan2(-(pose0[2][1] - pose0[0][1]), pose0[2][0] - pose0[0][0])]"
+  },
+  {
+   "name": "{arm} Forearm",
+   "component": "Forearm {arm}",
+   "item": "4",
+   "explode": [
+    0,
+    -3.0,
+    -1.5
+   ],
+   "material": "arm",
+   "shape": {
+    "op": "mirror_z",
+    "when": "flip",
+    "shape": {
+     "op": "join",
+     "keep_materials": true,
+     "shapes": [
+      {
+       "op": "each",
+       "each": "[1] if not hold_open else []",
+       "as": "_k",
+       "shapes": [
+        {
+         "op": "difference",
+         "base": {
+          "op": "loft",
+          "sections": "prism_secs([(LF - 6.8, -0.37), (LF - 0.25, -0.37), (LF - 0.25, 0.37), (LF - 6.8, 0.37)], 0.54, 0.8)",
+          "material": "arm",
+          "bevel": 0.04
+         },
+         "with": [
+          {
+           "op": "loft",
+           "sections": "prism_secs(hull(circle(LF - 5.9, 0, 0.15, 24) + circle(LF - 1.4, 0, 0.15, 24)), 0.68, 0.9)",
+           "material": "arm"
+          }
+         ]
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(LF - 6.05, -0.15), (LF - 1.25, -0.15), (LF - 1.25, 0.15), (LF - 6.05, 0.15)], 0.66, 0.685)",
+         "material": "dark"
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(LF - 3.6, 0, 0.31, 64), 0.78, 0.82)",
+         "material": "arm",
+         "bevel": 0.012
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(LF - 3.6, 0, 0.22, 6), 0.82, 0.89)",
+         "material": "arm",
+         "bevel": 0.02
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(1.7, -0.28), (LF - 6.8 + 0.4, -0.28), (LF - 6.8 + 0.4, 0.28), (1.7, 0.28)], 0.575, 0.755)",
+         "material": "arm",
+         "bevel": 0.025
+        },
+        {
+         "op": "loft",
+         "sections": "[[(1.7 - 0.7 * (i / 16), (yy*cos(radians(90) * (i / 16)) - zz*sin(radians(90) * (i / 16))) * (1 - 0.30 * sin(pi * (i / 16) / 2)), 0.665 + (yy*sin(radians(90) * (i / 16)) + zz*cos(radians(90) * (i / 16))) * (1 - 0.30 * sin(pi * (i / 16) / 2))) for yy, zz in ((-0.28, -0.09), (0.28, -0.09), (0.28, 0.09), (-0.28, 0.09))] for i in range(17)]",
+         "material": "arm",
+         "bevel": 0.02
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(0.55, -0.09), (1.05, -0.09), (1.05, 0.09), (0.55, 0.09)], 0.5, 0.83)",
+         "material": "arm",
+         "bevel": 0.04
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(0.12, -0.2), (0.78, -0.2), (0.78, 0.2), (0.12, 0.2)], 0.57, 0.76)",
+         "material": "arm",
+         "bevel": 0.04
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(0, 0, 0.27, 64), 0.5, 0.93)",
+         "material": "arm",
+         "bevel": 0.03
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(0.68, 0, 0.12, 64), 0.74, 0.86)",
+         "material": "arm",
+         "bevel": 0.03
+        }
+       ]
+      },
+      {
+       "op": "each",
+       "each": "[1] if hold_open else []",
+       "as": "_k",
+       "shapes": [
+        {
+         "op": "loft",
+         "sections": "[[(px, a, 0.665 + b) for a, b in circle(0, 0, r, 24)] for px, r in thread_prof]",
+         "material": "arm"
+        },
+        {
+         "op": "loft",
+         "sections": "[[(x, 0 + a, 0.665 + b) for a, b in circle(0, 0, 0.27, 32)] for x in (1.45, ho_t1)]",
+         "material": "arm",
+         "bevel": 0.04
+        },
+        {
+         "op": "loft",
+         "sections": "[[(x, 0 + a, 0.665 + b) for a, b in circle(0, 0, 0.235, 32)] for x in (ho_t1 - 0.02, ho_t1 + 0.16)]",
+         "material": "arm",
+         "bevel": 0.02
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(LF - 1.0, -0.2), (LF - 0.25, -0.2), (LF - 0.25, 0.2), (LF - 1.0, 0.2)], 0.57, 0.76)",
+         "material": "arm",
+         "bevel": 0.06
+        },
+        {
+         "op": "loft",
+         "sections": "[[(x, 0 + a, 0.665 + b) for a, b in circle(0, 0, 0.2, 32)] for x in (1.45 - 0.28, 1.45 + 0.02)]",
+         "material": "arm",
+         "bevel": 0.02
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(0.62, -0.27), (1.22, -0.27), (1.22, 0.27), (0.62, 0.27)], 0.8, 0.9)",
+         "material": "arm",
+         "bevel": 0.03
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(0.62, -0.27), (1.22, -0.27), (1.22, 0.27), (0.62, 0.27)], 0.43, 0.53)",
+         "material": "arm",
+         "bevel": 0.03
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(0.98, 0, 0.11, 64), 0.4, 0.95)",
+         "material": "arm",
+         "bevel": 0.03
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(0.15, -0.22), (0.85, -0.22), (0.85, 0.22), (0.15, 0.22)], 0.55, 0.78)",
+         "material": "arm",
+         "bevel": 0.05
+        }
+       ]
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs(circle(LF, 0, 0.43, 64), 0.43, 0.79)",
+       "material": "arm",
+       "bevel": 0.05
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs(circle(LF, 0, 0.28, 64), 0.385, 0.435)",
+       "material": "arm",
+       "bevel": 0.008
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs(circle(LF, 0, 0.24, 64), 0.79, 0.79 + 0.06)",
+       "material": "arm",
+       "bevel": 0.035
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs([(LF + cos(radians(20))*i*(0.24 * 0.55) - sin(radians(20))*j*(0.24 * 0.12), 0 + sin(radians(20))*i*(0.24 * 0.55) + cos(radians(20))*j*(0.24 * 0.12)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0.79 + 0.06 - 0.004, 0.79 + 0.06 + 0.004)",
+       "material": "dark"
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs([(LF + cos(radians(110))*i*(0.24 * 0.55) - sin(radians(110))*j*(0.24 * 0.12), 0 + sin(radians(110))*i*(0.24 * 0.55) + cos(radians(110))*j*(0.24 * 0.12)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0.79 + 0.06 - 0.004, 0.79 + 0.06 + 0.004)",
+       "material": "dark"
+      }
+     ]
+    }
+   },
+   "moving": "{mv_Forearm}",
+   "location": "[pose0[1][0], -pose0[1][1], 0]",
+   "rotation": "[0, 0, atan2(-(pose0[2][1] - pose0[1][1]), pose0[2][0] - pose0[1][0])]"
+  },
+  {
+   "name": "{arm} Arm Shoe",
+   "component": "Arm shoe {arm}",
+   "item": "5",
+   "explode": [
+    0,
+    -4.0,
+    -2.0
+   ],
+   "material": "arm",
+   "shape": {
+    "op": "mirror_z",
+    "when": "flip",
+    "shape": {
+     "op": "join",
+     "keep_materials": true,
+     "shapes": [
+      {
+       "op": "weighted_normal",
+       "shape": {
+        "op": "finish",
+        "bevel": 0.04,
+        "shape": {
+         "op": "union",
+         "base": {
+          "op": "loft",
+          "sections": "prism_secs([(-1.425, 0.84), (1.425, 0.84), (1.425, 1.0), (-1.425, 1.0)], 0.33, 1.1)",
+          "material": "arm"
+         },
+         "with": [
+          {
+           "op": "each",
+           "each": "[(0.33, 0.50)] if hold_open else [(0.93, 1.10), (0.33, 0.50)]",
+           "as": [
+            "pz0",
+            "pz1"
+           ],
+           "shape": {
+            "op": "loft",
+            "sections": "prism_secs(hull([(-1.425, 1.0), (1.425, 1.0), (1.425, 0.7), (-1.425, 0.7)] + circle(0, 0, 0.80)), pz0, pz1)",
+            "material": "arm"
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "op": "loft",
+       "sections": "prism_secs(circle(0, 0, 0.49, 64), 0.09, 0.34)",
+       "material": "arm",
+       "bevel": 0.04
+      },
+      {
+       "op": "each",
+       "each": "[1] if not hold_open else []",
+       "as": "_k",
+       "shapes": [
+        {
+         "op": "loft",
+         "sections": "[[(x, y, zz) for x, y in circle(0, 0, r)] for r, zz in ((0.44, 1.09), (0.43, 1.15), (0.26, 1.295), (0.2, 1.30))]",
+         "material": "arm",
+         "bevel": 0.015
+        }
+       ]
+      },
+      {
+       "op": "each",
+       "each": "[1] if hold_open else []",
+       "as": "_k",
+       "shapes": [
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(0, 0, 0.74, 64), 0.49, 0.9)",
+         "material": "arm",
+         "bevel": 0.05
+        },
+        {
+         "op": "finish",
+         "bevel": 0.025,
+         "shape": {
+          "op": "difference",
+          "base": {
+           "op": "loft",
+           "sections": "prism_secs(circle(0, 0, 0.7, 64), 0.89, 1.02)",
+           "material": "arm"
+          },
+          "with": [
+           {
+            "op": "each",
+            "each": "[radians(45 * i + 22.5) for i in range(8)]",
+            "as": "na",
+            "shape": {
+             "op": "loft",
+             "sections": "prism_secs(circle(0.70 * cos(na), 0.70 * sin(na), 0.11, 24), 0.8, 1.2)",
+             "material": "arm"
+            }
+           }
+          ]
+         }
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(0, 0, 0.46, 64), 1.01, 1.06)",
+         "material": "arm",
+         "bevel": 0.012
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(0, 0, 0.37, 6), 1.05, 1.25)",
+         "material": "arm",
+         "bevel": 0.035
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(0, 0, 0.07, 64), 1.248, 1.27)",
+         "material": "arm",
+         "bevel": 0.008
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(0.62, 0.56, 0.17, 64), 0.48, 0.48 + 0.14)",
+         "material": "arm",
+         "bevel": 0.035
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(0.62 + cos(radians(20))*i*(0.17 * 0.55) - sin(radians(20))*j*(0.17 * 0.12), 0.56 + sin(radians(20))*i*(0.17 * 0.55) + cos(radians(20))*j*(0.17 * 0.12)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0.48 + 0.14 - 0.004, 0.48 + 0.14 + 0.004)",
+         "material": "dark"
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs([(0.62 + cos(radians(110))*i*(0.17 * 0.55) - sin(radians(110))*j*(0.17 * 0.12), 0.56 + sin(radians(110))*i*(0.17 * 0.55) + cos(radians(110))*j*(0.17 * 0.12)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0.48 + 0.14 - 0.004, 0.48 + 0.14 + 0.004)",
+         "material": "dark"
+        }
+       ]
+      },
+      {
+       "op": "each",
+       "each": "[(dx, r, y1, m) for dx in (-1.11, 1.11) for r, y1, m in ((0.20, 0.785, 'arm'), (0.115, 0.775, 'dark'), (0.075, 0.765, 'arm'))]",
+       "as": [
+        "dx",
+        "fr",
+        "fy1",
+        "fm"
+       ],
+       "shape": {
+        "op": "loft",
+        "sections": "[[(x, y, zz) for x, zz in circle(dx, 0.70, fr, 40)] for y in (0.85, fy1)]",
+        "material": "fm",
+        "bevel": 0.012
+       }
+      }
+     ]
+    }
+   },
+   "moving": "{mv_Arm_Shoe}",
+   "location": "[pose0[1][0], -pose0[1][1], 0]",
+   "rotation": "[0, 0, cfg['shoe_turn']]"
+  },
+  {
+   "name": "{bracket_pn} PA Bracket",
+   "component": "Parallel arm bracket",
+   "item": "6",
+   "explode": [
+    0,
+    -4.5,
+    -2.5
+   ],
+   "material": "arm",
+   "shape": {
+    "op": "join",
+    "keep_materials": true,
+    "shapes": [
+     {
+      "op": "finish",
+      "bevel": 0.025,
+      "shape": {
+       "op": "difference",
+       "base": {
+        "op": "union",
+        "base": {
+         "op": "loft",
+         "sections": "prism_secs([(x, -v) for x, v in [(-2.0, -3.8), (2.0, -3.8), (2.0, -3.8 + 0.85), (1.30, -3.8 + 1.35), (1.30, 1.0 + 0.17), (-1.30, 1.0 + 0.17), (-1.30, -3.8 + 1.35), (-2.0, -3.8 + 0.85)]], 1.43, 1.56)",
+         "material": "arm",
+         "bevel": 0.04
+        },
+        "with": [
+         {
+          "op": "loft",
+          "sections": "prism_secs([(-1.425, -(1.0 + 0.17)), (1.425, -(1.0 + 0.17)), (1.425, -1.0), (-1.425, -1.0)], 0.3, 1.56)",
+          "material": "arm"
+         }
+        ]
+       },
+       "with": [
+        {
+         "op": "each",
+         "each": "[-1.65, -1.05, 1.05, 1.65]",
+         "as": "hx",
+         "shape": {
+          "op": "loft",
+          "sections": "prism_secs(circle(hx, -(-3.8 + 0.42), 0.14, 32), 1.2, 1.8)",
+          "material": "arm"
+         }
+        },
+        {
+         "op": "loft",
+         "sections": "prism_secs(circle(0, -(-3.8 + 2.2), 0.14, 32), 1.2, 1.8)",
+         "material": "arm"
+        }
+       ]
+      }
+     },
+     {
+      "op": "each",
+      "each": "[-0.62, 0.62]",
+      "as": "rx",
+      "shape": {
+       "op": "loft",
+       "sections": "prism_secs(hull(circle(rx, -(-3.8 + 0.9), 0.14, 24) + circle(rx, -(1.0 - 0.55), 0.14, 24)), 1.37, 1.45)",
+       "material": "arm",
+       "bevel": 0.03
+      }
+     }
+    ]
+   },
+   "moving": "{mv_PA_Bracket}",
+   "if": "mount == 'parallel'",
+   "location": "[cfg['S'][0], -cfg['S'][1], 0]",
+   "rotation": "[0, 0, 0]"
+  }
+ ],
+ "poses": {
+  "deg": "list(range(0, 181, 5))",
+  "pivot": "[cfg['hinge'][0], -cfg['hinge'][1], 0]",
+  "pivot_rot": "radians(deg) if door == 'closer' else 0",
+  "on_pivot": "['Cover', 'Pinion Neck'] if door == 'closer' else []",
+  "let": {
+   "q": "swing_pose(cfg['P'], cfg['S'], E, LA, LF, cfg['hinge'], door, deg)"
+  },
+  "stop": "abs(hypot(q[2][0] - q[1][0], q[2][1] - q[1][1]) - LF) > 0.02",
+  "parts": {
+   "{arm} Main Arm": {
+    "location": "[q[0][0], -q[0][1], 0]",
+    "rotation": "atan2(-(q[2][1] - q[0][1]), q[2][0] - q[0][0])"
+   },
+   "{arm} Forearm": {
+    "location": "[q[1][0], -q[1][1], 0]",
+    "rotation": "atan2(-(q[2][1] - q[1][1]), q[2][0] - q[1][0])"
+   },
+   "{arm} Arm Shoe": {
+    "location": "[q[1][0], -q[1][1], 0]",
+    "rotation": "cfg['shoe_turn'] + (radians(deg) if door == 'shoe' else 0)"
+   },
+   "{bracket_pn} PA Bracket": {
+    "location": "[cfg['S'][0], -cfg['S'][1], 0]",
+    "rotation": "0"
+   }
+  }
+ },
+ "cleanup": [
+  "fill_holes"
+ ],
+ "extra": {
+  "mount": "mount",
+  "model": "cfg['model']",
+  "arm": "arm",
+  "poses": "poses",
+  "motions": "{'door': {'type': 'pose', 'axis': [0, 0, 1], 'range_deg': [0, max_deg]}}"
+ },
+ "published": [
+  {
+   "label": "Cover length (catalog: 12\" = 305 mm)",
+   "value": "cover_len",
+   "tol": 0.03,
+   "measure": {
+    "kind": "size",
+    "node": "Cover",
+    "axis": "x"
+   }
+  },
+  {
+   "label": "Cover height",
+   "value": "H",
+   "tol": 0.03,
+   "measure": {
+    "kind": "size",
+    "node": "Cover",
+    "axis": "z"
+   }
+  }
+ ],
+ "reference_jobs": [
+  {
+   "family": "closer_dc8000",
+   "mount": "parallel",
+   "arm": "688F95",
+   "part_number": "DC8000 parallel 688F95",
+   "finish": "689",
+   "name": "CorbinRusswin_DC8000-parallel-688F95_Closer_NA_v01"
+  },
+  {
+   "family": "closer_dc8000",
+   "mount": "regular",
+   "arm": "688F77",
+   "part_number": "DC8000 regular 688F77",
+   "finish": "689",
+   "name": "CorbinRusswin_DC8000-regular-688F77_Closer_NA_v01"
+  },
+  {
+   "family": "closer_dc8000",
+   "mount": "topjamb",
+   "arm": "688F95",
+   "part_number": "DC8000 topjamb 688F95",
+   "finish": "693",
+   "name": "CorbinRusswin_DC8000-topjamb-688F95_Closer_NA_v01"
+  },
+  {
+   "family": "closer_dc8000",
+   "mount": "parallel",
+   "arm": "688F77",
+   "part_number": "DC8000 parallel 688F77",
+   "finish": "696",
+   "name": "CorbinRusswin_DC8000-parallel-688F77_Closer_NA_v01"
+  },
+  {
+   "family": "closer_dc8000",
+   "mount": "regular",
+   "arm": "688F95",
+   "part_number": "DC8000 regular 688F95",
+   "finish": "690",
+   "name": "CorbinRusswin_DC8000-regular-688F95_Closer_NA_v01"
+  },
+  {
+   "family": "closer_dc8000",
+   "mount": "topjamb",
+   "arm": "688F77",
+   "part_number": "DC8000 topjamb 688F77",
+   "finish": "689",
+   "name": "CorbinRusswin_DC8000-topjamb-688F77_Closer_NA_v01"
+  }
+ ]
+}

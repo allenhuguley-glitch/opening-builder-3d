@@ -75,12 +75,66 @@ def bezier(p0, p1, p2, p3, n):
     return out
 
 
+def circle(cx, cy, r, n=64):
+    """n points on a circle (closed outline, first point at angle 0)."""
+    return [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def hull(pts):
+    """Convex hull of 2D points (outline, counter-clockwise)."""
+    pts = sorted(set(pts))
+    def cr(o, a, b): return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])
+    lo, up = [], []
+    for seq, out in ((pts, lo), (pts[::-1], up)):
+        for p in seq:
+            while len(out) > 1 and cr(out[-2], out[-1], p) <= 0:
+                out.pop()
+            out.append(p)
+    return lo[:-1] + up[:-1]
+
+
+def prism_secs(pts, z0, z1):
+    """Two loft sections: a plan outline at z0 and at z1."""
+    return [[(x, y, z) for x, y in pts] for z in (z0, z1)]
+
+
+def swing_linkage(P, S, E0, LA):
+    """Surface closer two-link arm: elbow on the line pinion P -> closed elbow E0 at main-arm length LA, and the
+    forearm length to the shoe/bracket pivot S. Returns (E, LF). (Blender vectors, as the closer skills solve it.)"""
+    from mathutils import Vector
+    P, S, E0 = Vector(P), Vector(S), Vector(E0)
+    E = P + (E0 - P).normalized() * LA
+    return (tuple(E), (E - S).length)
+
+
+def swing_pose(P, S, E, LA, LF, hinge, door, deg):
+    """Pinion p, pivot s and elbow at a door angle: the door side swings about the hinge; the elbow is re-solved
+    every 3 degrees on the branch nearest the last one (surface-closer-creator method)."""
+    from mathutils import Vector
+    P, S, prev = Vector(P), Vector(S), Vector(E)
+    hx, hv = hinge
+    def swing(pt, t):
+        dx, dv = pt.x - hx, pt.y - hv
+        return Vector((hx + dx * math.cos(t) + dv * math.sin(t), hv - dx * math.sin(t) + dv * math.cos(t)))
+    steps = max(1, int(deg // 3))
+    for i in range(0, steps + 1):
+        t = math.radians(deg * i / steps)
+        p = swing(P, t) if door == "closer" else P
+        s = swing(S, t) if door == "shoe" else S
+        u = s - p; D = u.length; u.normalize()
+        x = (LA * LA - LF * LF + D * D) / (2 * D); h = math.sqrt(max(LA * LA - x * x, 0))
+        n = Vector((-u.y, u.x))
+        prev = min((p + u * x + n * h, p + u * x - n * h), key=lambda q: (q - prev).length)
+    return (tuple(p), tuple(s), tuple(prev))
+
+
 FUNCS = {
     "min": min, "max": max, "abs": abs, "round": round, "int": int, "float": float, "len": len, "sum": sum,
     "range": range, "zip": zip, "list": list, "tuple": tuple, "enumerate": enumerate,
     "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "tan": math.tan, "atan2": math.atan2,
     "radians": math.radians, "degrees": math.degrees, "pi": math.pi, "floor": math.floor, "ceil": math.ceil,
     "str": str, "dict": dict, "set": set, "sorted": sorted, "hypot": math.hypot, "asin": math.asin, "acos": math.acos, "atan": math.atan,
+    "circle": circle, "hull": hull, "prism_secs": prism_secs, "swing_linkage": swing_linkage, "swing_pose": swing_pose,
     "rounded_rect": rounded_rect, "strap_outline": strap_outline, "elbow": elbow, "bezier": bezier,
     "stack_down": stack_down, "True": True, "False": False, "None": None,
 }
@@ -159,7 +213,7 @@ def _loop(spec, env):
 def shape(s, env, m, name):
     """Build one shape tree and return the Blender object (or a list for 'each')."""
     op = s["op"]
-    mm = env["_mats"][s["material"]] if "material" in s else m
+    mm = (env["_mats"][s["material"]] if s["material"] in env["_mats"] else env["_mats"][ev(s["material"], env)]) if "material" in s else m
     if op == "prism":                       # closed XY outline extruded between z[0] and z[1]
         pts = [tuple(p) for p in ev(s["outline"], env)]
         z0, z1 = ev(s["z"], env)
@@ -192,9 +246,49 @@ def shape(s, env, m, name):
         obm_core.bevel(o, ev(s["width"], env), int(s.get("segments", 3)), ev(s.get("angle", 40), env))
     elif op == "sweep":
         o = _sweep(s, env, mm, name)
-    elif op == "join":                      # several closed solids in one mesh (no boolean), one material
+    elif op == "join":                      # several closed solids in one mesh (no boolean); one material unless keep_materials
         objs = [y for t in s["shapes"] for y in _as_list(shape(t, env, mm, name))]
-        o = _join(objs, mm)
+        o = _join(objs, None if s.get("keep_materials") else mm)
+    elif op == "loft":                      # closed sections (lists of 3D points, same count) joined in order, ends capped
+        secs = [[tuple(p) for p in sec] for sec in ev(s["sections"], env)]
+        bm = bmesh.new(); rings = [[bm.verts.new(p) for p in sec] for sec in secs]
+        k = len(rings[0])
+        for A, B in zip(rings, rings[1:]):
+            for i in range(k):
+                bm.faces.new((A[i], A[(i + 1) % k], B[(i + 1) % k], B[i]))
+        bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+        o = obj_from_bm(name, bm, mm)
+        if s.get("finish", True):
+            _finish(o, ev(s.get("bevel", 0.0), env), ev(s.get("sharp", 35), env))
+    elif op == "finish":                    # bevel edges sharper than 35 degrees, smooth shading, sharp edges by angle
+        o = shape(s["shape"], env, mm, name)
+        _finish(o, ev(s.get("bevel", 0.0), env), ev(s.get("sharp", 35), env))
+    elif op == "faces":                     # per-face material and shading by rules (cx, cy, cz face centre; nx, ny, nz normal)
+        o = shape(s["shape"], env, mm, name)
+        o.data.materials.clear()
+        for k in s["materials"]:
+            o.data.materials.append(env["_mats"][k])
+        ci = _compile(s["index"]); cs = _compile(s["smooth"]) if "smooth" in s else None
+        g = {"__builtins__": {}, **FUNCS, **env}
+        for p in o.data.polygons:
+            c = p.center / obm_core.IN
+            g.update(cx=c.x, cy=c.y, cz=c.z, nx=p.normal.x, ny=p.normal.y, nz=p.normal.z)
+            p.material_index = int(eval(ci, g))
+            if cs:
+                p.use_smooth = bool(eval(cs, g))
+        if "sharp" in s:
+            o.data.set_sharp_from_angle(angle=math.radians(ev(s["sharp"], env)))
+        if s.get("weighted_normal"):
+            _weighted_normal(o)
+    elif op == "weighted_normal":
+        o = shape(s["shape"], env, mm, name)
+        _weighted_normal(o)
+    elif op == "mirror_z":                  # mirror the mesh top to bottom (e.g. a closer mounted pinion down)
+        o = shape(s["shape"], env, mm, name)
+        if ev(s.get("when", True), env):
+            for v in o.data.vertices:
+                v.co.z = -v.co.z
+            o.data.flip_normals()
     elif op == "remesh":                    # voxel remesh: fuses overlapping solids into one surface
         o = shape(s["shape"], env, mm, name)
         _modifier(o, 'REMESH', mode='VOXEL', voxel_size=ev(s["voxel"], env) * obm_core.IN, use_smooth_shade=True)
@@ -233,10 +327,26 @@ def _join(objs, m):
     if len(objs) > 1:
         with bpy.context.temp_override(active_object=g, selected_editable_objects=objs, object=g):
             bpy.ops.object.join()
-    g.data.materials.clear(); g.data.materials.append(m)
-    for p in g.data.polygons:
-        p.material_index = 0
+    if m is not None:
+        g.data.materials.clear(); g.data.materials.append(m)
+        for p in g.data.polygons:
+            p.material_index = 0
     return g
+
+
+def _finish(o, bevel, sharp):
+    if bevel > 0:
+        obm_core.bevel(o, bevel, 3, 35)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    o.data.set_sharp_from_angle(angle=math.radians(sharp))
+
+
+def _weighted_normal(o):
+    import bpy
+    md = o.modifiers.new("WN", 'WEIGHTED_NORMAL'); md.keep_sharp = True
+    with bpy.context.temp_override(object=o, active_object=o):
+        bpy.ops.object.modifier_apply(modifier=md.name)
 
 
 def _sweep(s, env, m, name):
@@ -292,7 +402,7 @@ def _as_list(o):
 
 
 SHAPES = ["prism", "box", "revolve", "cylinder", "union", "difference", "intersect", "each", "use", "rotate", "bevel",
-          "sweep", "join", "remesh", "smooth", "decimate"]
+          "sweep", "join", "remesh", "smooth", "decimate", "loft", "finish", "faces", "weighted_normal", "mirror_z"]
 
 
 # ---------------------------------------------------------------- materials, definitions
@@ -306,6 +416,9 @@ def materials(defn, finish):
                                       md.get("rough_scale", 1.0), md.get("shade", 1.0))
         else:
             out[key] = mat(md.get("name", key), tuple(md["color"]), md.get("rough", 0.4), md.get("metal", 1.0))
+            rc = md.get("recolor")          # a fixed colour that takes the ordered finish when one is ordered
+            if rc and finish and finish != rc.get("skip"):
+                obm_core.recolor(out[key].name, finish, rc.get("rough_scale", 1.0), rc.get("shade", 1.0), rc.get("part"))
     return out
 
 
@@ -363,7 +476,7 @@ def build(job, defn=None):
             o = shape(part["shape"], e, e["_mats"][part["material"]], nm)
             o.name = nm
             tag(o, part.get("component", nm).format(**e), str(part.get("item", "")),
-                tuple(ev(part.get("explode", [0, 0, 0]), e)), part.get("moving", ""), env["part_number"])
+                tuple(ev(part.get("explode", [0, 0, 0]), e)), part.get("moving", "").format(**e), env["part_number"])
             if part.get("mfr_pn"):
                 o["obm_mfr_pn"] = part["mfr_pn"]
             if part.get("internal"):
@@ -377,7 +490,67 @@ def build(job, defn=None):
             if part.get("smooth_shade"):
                 for p in o.data.polygons:
                     p.use_smooth = True
+    if "poses" in defn:
+        env["poses"], env["max_deg"] = _poses(defn["poses"], env)
+    if "fill_holes" in defn.get("cleanup", []):
+        _fill_holes()
     return manifest(defn, env, job)
+
+
+def _poses(spec, env):
+    """Each part's world placement at door angles (for parts moved by a solver, e.g. a closer arm).
+    spec: deg (list), pivot / pivot_rot / on_pivot (parts riding the door about the hinge), parts {name: {location,
+    rotation}} as formulas of deg (and pose = the let values), stop (formula: the arm can no longer reach)."""
+    import bpy
+    sc = bpy.context.scene
+    meshes = [o for o in sc.objects if o.type == 'MESH']
+    by = {o.name: o for o in meshes}
+    hinge = bpy.data.objects.new("_pivot", None); sc.collection.objects.link(hinge)
+    hinge.location = tuple(c * obm_core.IN for c in ev(spec["pivot"], env))
+    bpy.context.view_layer.update()
+    riders = [by[n] for n in ev(spec.get("on_pivot", "[]"), env)]
+    for o in riders:
+        o.parent = hinge; o.matrix_parent_inverse = hinge.matrix_world.inverted()
+
+    def place(deg):
+        e = _let(spec, {**env, "deg": deg})
+        hinge.rotation_euler = (0, 0, ev(spec.get("pivot_rot", 0), e))
+        for nm, pl in spec["parts"].items():
+            o = by.get(nm.format(**e))
+            if o is None:
+                continue
+            o.location = tuple(c * obm_core.IN for c in ev(pl["location"], e))
+            o.rotation_euler = (0, 0, ev(pl["rotation"], e))
+        bpy.context.view_layer.update()
+        return e
+
+    degs, table, max_deg = [], {o.name: [] for o in meshes}, 0
+    for deg in ev(spec["deg"], env):
+        e = place(deg)
+        if "stop" in spec and ev(spec["stop"], e):
+            break
+        max_deg = deg; degs.append(deg)
+        for o in meshes:
+            mw = o.matrix_world; loc = mw.translation / obm_core.IN
+            table[o.name].append([round(loc.x, 4), round(loc.y, 4), round(loc.z, 4), round(mw.to_euler().z, 5)])
+    place(0)
+    for o in riders:
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
+    bpy.data.objects.remove(hinge, do_unlink=True)
+    return {"deg": degs, "parts": table}, max_deg
+
+
+def _fill_holes():
+    """Close tiny openings left by booleans (shape unchanged)."""
+    import bpy
+    for o in [o for o in bpy.context.scene.objects if o.type == 'MESH']:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+        edges = [e for e in bm.edges if not e.is_manifold]
+        if edges:
+            bmesh.ops.holes_fill(bm, edges=edges, sides=0)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(o.data); bm.free()
 
 
 def manifest(defn, env, job):
