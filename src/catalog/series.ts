@@ -1,4 +1,5 @@
 import type { ModelJob } from '../models/library';
+import { MORE_SERIES } from './makers';
 
 /**
  * Part-number catalog. Each series is a "how to order" table: the program multiplies its option lists
@@ -148,6 +149,14 @@ export const SERIES: Series[] = [
   hingeSeries('Hager', 'BB1191', 'A5112', 'Stainless, 5 knuckle, ball bearing, standard weight', HINGE_SS_FIN),
   hingeSeries('Hager', '1191', 'A5133', 'Stainless, 5 knuckle, plain bearing, standard weight', HINGE_SS_FIN),
   hingeSeries('Hager', 'BB1199', 'A5111', 'Stainless, 5 knuckle, ball bearing, heavy weight', HINGE_SS_FIN),
+  // Stanley (Best Hinges) and McKinney MacPro: ASSUMPTION series numbers from general knowledge, confirm against their catalogs.
+  hingeSeries('Stanley', 'FBB179', 'A8112', 'Steel, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_STEEL_FIN, 'TA2714'),
+  hingeSeries('Stanley', 'FBB168', 'A8111', 'Steel, 5 knuckle, ball bearing, heavy weight (ASSUMPTION)', HINGE_STEEL_FIN),
+  hingeSeries('Stanley', 'FBB191', 'A5112', 'Stainless, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_SS_FIN),
+  hingeSeries('Stanley', 'FBB199', 'A5111', 'Stainless, 5 knuckle, ball bearing, heavy weight (ASSUMPTION)', HINGE_SS_FIN),
+  hingeSeries('McKinney', 'MPB79', 'A8112', 'MacPro, steel, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_STEEL_FIN, 'TA2714'),
+  hingeSeries('McKinney', 'MPB91', 'A5112', 'MacPro, stainless, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_SS_FIN),
+  hingeSeries('McKinney', 'MP79', 'A8133', 'MacPro, steel, 5 knuckle, plain bearing, standard weight (ASSUMPTION)', HINGE_STEEL_FIN),
   {
     id: 'Sargent_8200', manufacturer: 'Sargent', series: '8200', category: 'Locks', description: 'Mortise lock, lever trim with LN rose',
     format: '{function} LN{lever} {finish}',
@@ -199,7 +208,7 @@ export const SERIES: Series[] = [
     format: '171A x {length}', options: [{ key: 'length', label: 'Length', values: F(['36', '42', '48', '60', '72', '96']) }],
     source: 'Pemko catalog 171A', verified: false,
     model: (o) => ({ family: 'threshold', length: Number(o.length), finish: '689', name: `Pemko_171A-${o.length}_Threshold_NA_v01`, part_number: '' }),
-  },
+  },  ...MORE_SERIES,
 ];
 
 /** Every part number for every series (seed tables) — computed, not stored. */
