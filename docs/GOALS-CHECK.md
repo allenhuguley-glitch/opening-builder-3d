@@ -42,3 +42,11 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 ## Process rules
 - Pause after every step; the person decides whether to proceed (12/13).
 - Review this file at the end of each step and update it in the same commit.
+
+## v0.26.1 (12/14): Sargent 281 checked against its parts manual
+| Goal | Check | Result |
+|---|---|---|
+| Parts manual on every model | 281 vs parts manual 90902 p.3 (body) and p.9-12 (P10, CPS, CPSH, PS) | every item in the model with the manual's part number; mounting bracket 63-0555, pivot, pivot screw, spacer, bumper, CPSH insert, PS stop and hole plug were missing and are added |
+| True to the templates | 281 templates A7389 (CPS/CPSH), P10/PH10, PS/PSH | body was placed at Dim A + 11/16 (wrong): now at Dim B; per-arm A/B tables; mounting bracket 11-3/4; foot bracket detail; closed elbow at 14-3/4 beyond the Dim A hole |
+| Never estimate silently | remaining unpublished values | listed in the manifest: stop line 1/2" below top of door, cover centred on the holes, spindle depth, bracket thickness, bumper/spacer/stop placement |
+| Animation | levers turn down | the viewer picks the turn direction from the lever's own geometry (scripts/lever-motion-test.ts) |

@@ -200,7 +200,7 @@ const OTHERS: Series[] = [
 
   S('Sargent', '281', 'Closers', 'Surface closer, heavy duty', '281 {arm} {finish}', [
     opt('arm', 'Arm', [['O', 'Regular arm'], ['P10', 'Parallel arm'], ['PS', 'Parallel, spring cush'], ['CPS', 'Parallel, cush stop'], ['CPSH', 'Parallel, cush stop + hold open'], ['UO', 'Top jamb']]),
-    fin(['EN', 'BRZ', 'BLK', 'WHT'])], 'Arm codes and finishes: Sargent 281 catalog 90119 and Closer Arms catalog (read 12/13). Model: closer_281 Blender script (parallel arms).'),
+    fin(['EN', 'BRZ', 'BLK', 'WHT'])], 'Arm codes and finishes: Sargent 281 catalog 90119. Parts: Sargent parts manual 90902 (281/351/1431, AADSS1061306) p.3 body, p.9-12 P10/CPS/CPSH/PS arms. Placement: 281 templates A7389 (CPS/CPSH), P10/PH10 and PS/PSH. Model: closer_281 Blender script, checked against the parts manual 12/14.'),
   S('Sargent', '1431', 'Closers', 'Surface closer', '1431 {arm} {finish}', [
     opt('arm', 'Arm', [['O', 'Regular arm'], ['P9', 'Parallel arm'], ['CPS', 'Parallel, cush stop'], ['UO', 'Top jamb']]), fin(['EN', 'BRZ', 'BLK'])], `Sargent 1431 catalog. ${A}`),
 ];
@@ -271,10 +271,11 @@ const OB_MAKERS: Series[] = [
     opt('model', 'Model', [['M62', 'Magnalock 1200 lb'], ['M32', 'Magnalock 600 lb'], ['M680', 'Double magnalock'], ['UNL', 'Electric strike'], ['EEB2', 'Exit button']])], `Securitron catalog. ${A}`),
 ];
 
-// Sargent 281: the parallel arms are built by the closer_281 Blender script (catalog 90119, arms catalog, CPS template).
+// Sargent 281: the parallel arms are built by the closer_281 Blender script (parts manual 90902, templates A7389 / P10 / PS).
 const S281 = OTHERS.find((x) => x.id === 'Sargent_281')!;
+S281.verified = true;
 S281.model = (o) => ['P10', 'PS', 'CPS', 'CPSH'].includes(o.arm)
-  ? { family: 'closer_281', arm: o.arm, hold_open: o.arm === 'P10' ? 90 : 105, finish: o.finish, name: `Sargent_281-${o.arm}_Closer_NA_v01`, part_number: '' }
+  ? { family: 'closer_281', arm: o.arm, hold_open: o.arm === 'P10' ? 120 : 105, finish: o.finish, name: `Sargent_281-${o.arm}_Closer_NA_v01`, part_number: `281 ${o.arm} ${o.finish}` }
   : `281 ${o.arm} arm is not built yet; the closer_281 script builds the parallel arms (P10, PS, CPS, CPSH).`;
 
 // ML2000: latchbolt-case functions are built by the lock_ml2000 Blender script (template T30600-11, parts manual ML2051 table).

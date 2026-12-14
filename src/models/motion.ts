@@ -55,6 +55,7 @@ export function applyMotion(scene: THREE.Object3D, manifest: Manifest, motion: s
   const origin = b2t(m.origin ?? [0, 0, 0]);
   let sign = 1;
   if (motion === 'swing') sign = -1;
+  if (motion === 'lever') sign = leverSign(scene, origin, axis);   // levers always turn DOWN (person, 12/14)
   const q = new THREE.Quaternion().setFromAxisAngle(axis, THREE.MathUtils.degToRad(deg) * sign);
   scene.traverse((o) => {
     if (o.userData.obm_moving !== motion || !o.userData.basePos) return;
@@ -62,6 +63,30 @@ export function applyMotion(scene: THREE.Object3D, manifest: Manifest, motion: s
     o.position.copy(p);
     o.quaternion.copy(q).multiply(o.userData.baseQuat);
   });
+}
+
+const leverSigns = new WeakMap<THREE.Object3D, number>();
+/** +1 or -1 so a positive lever angle moves the lever's handle down, whichever hand it points to.
+ * Measured once per scene from the lever parts at rest (basePos/baseQuat). */
+export function leverSign(scene: THREE.Object3D, origin: THREE.Vector3, axis: THREE.Vector3): number {
+  const known = leverSigns.get(scene); if (known !== undefined) return known;
+  const c = new THREE.Vector3(); let n = 0;
+  scene.traverse((o) => {
+    if (o.userData.obm_moving !== 'lever' || !o.userData.basePos) return;
+    const mesh = o as THREE.Mesh; const pos = new THREE.Vector3();
+    if (mesh.geometry) {
+      mesh.geometry.computeBoundingBox();
+      mesh.geometry.boundingBox!.getCenter(pos);
+      pos.applyQuaternion(o.userData.baseQuat ?? new THREE.Quaternion()).add(o.userData.basePos);
+    } else pos.copy(o.userData.basePos);
+    c.add(pos); n++;
+  });
+  if (!n) return 1;
+  const tip = c.divideScalar(n).sub(origin);
+  const after = tip.clone().applyAxisAngle(axis, 0.1);
+  const s = after.y <= tip.y ? 1 : -1;            // three.js Y is up
+  leverSigns.set(scene, s);
+  return s;
 }
 
 /** Parallel-arm linkage (build-closer-model skill): solve the elbow by two-circle intersection in Blender XY. */

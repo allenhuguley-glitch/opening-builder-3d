@@ -1,40 +1,332 @@
 {
+  "values": [
+    {
+      "key": "hold_open",
+      "label": "Hold-open / max opening angle",
+      "unit": "deg",
+      "required": false,
+      "value": 105,
+      "from": "ordered",
+      "where": "281 CPS EN"
+    },
+    {
+      "key": "dim_A",
+      "label": "Dim A, hinge CL to foot bracket hole",
+      "unit": "in",
+      "required": true,
+      "value": 7.0625,
+      "from": "document",
+      "where": "A7389 table, 105 deg"
+    },
+    {
+      "key": "dim_B",
+      "label": "Dim B, hinge CL to first mounting hole",
+      "unit": "in",
+      "required": true,
+      "value": 2.1875,
+      "from": "document",
+      "where": "A7389 table, 105 deg"
+    },
+    {
+      "key": "cover_L",
+      "label": "Housing length",
+      "unit": "in",
+      "required": true,
+      "value": 11.8125,
+      "from": "document",
+      "where": "catalog 90119"
+    },
+    {
+      "key": "cover_H",
+      "label": "Housing height",
+      "unit": "in",
+      "required": true,
+      "value": 4.375,
+      "from": "document",
+      "where": "catalog 90119"
+    },
+    {
+      "key": "cover_P",
+      "label": "Projection",
+      "unit": "in",
+      "required": true,
+      "value": 2.1875,
+      "from": "document",
+      "where": "catalog 90119, A7389"
+    },
+    {
+      "key": "bracket_L",
+      "label": "Mounting bracket length",
+      "unit": "in",
+      "required": true,
+      "value": 11.75,
+      "from": "document",
+      "where": "A7389"
+    },
+    {
+      "key": "cols",
+      "label": "Hole pattern width",
+      "unit": "in",
+      "required": true,
+      "value": 10.375,
+      "from": "document",
+      "where": "A7389"
+    },
+    {
+      "key": "rows",
+      "label": "Hole pattern height",
+      "unit": "in",
+      "required": true,
+      "value": 1.0,
+      "from": "document",
+      "where": "A7389"
+    },
+    {
+      "key": "below_stop",
+      "label": "Top holes below the stop line",
+      "unit": "in",
+      "required": true,
+      "value": 3.0,
+      "from": "document",
+      "where": "A7389"
+    },
+    {
+      "key": "stop_below_top",
+      "label": "Stop line below top of door",
+      "unit": "in",
+      "required": false,
+      "value": 0.5,
+      "from": "estimate",
+      "where": "not on the template (5/8 stop lap less 1/8 clearance)"
+    },
+    {
+      "key": "foot_h",
+      "label": "Foot bracket overall height",
+      "unit": "in",
+      "required": true,
+      "value": 5.5,
+      "from": "document",
+      "where": "A7389 foot bracket detail"
+    },
+    {
+      "key": "elbow_reach",
+      "label": "Dim A hole to far side of elbow",
+      "unit": "in",
+      "required": true,
+      "value": 14.75,
+      "from": "document",
+      "where": "A7389"
+    },
+    {
+      "key": "L1",
+      "label": "Main arm 63-0641, pivot to pivot",
+      "unit": "in",
+      "required": true,
+      "value": 10.1,
+      "from": "document",
+      "where": "same part as the 351 (parts manual 90902 p.9-12); 351 linkage data"
+    },
+    {
+      "key": "L2",
+      "label": "Forearm, pivot to pivot",
+      "unit": "in",
+      "required": true,
+      "value": 12.2,
+      "from": "document",
+      "where": "same part as the 351 (parts manual 90902 p.9-12); 351 linkage data"
+    },
+    {
+      "key": "spindle_x",
+      "label": "Spindle from hinge CL",
+      "unit": "in",
+      "required": false,
+      "value": 11.5113,
+      "from": "document",
+      "where": "solved so the closed elbow lands at the template's 14-3/4"
+    }
+  ],
   "family": "closer_281",
   "part_number": "281 CPS EN",
   "hold_open": 105,
   "arm": "CPS",
-  "source": "Sargent 281 catalog 90119 05/23; Sargent Closer Arms catalog (arm part numbers); 281 CPS/CPSH installation instructions (hold-open template)",
+  "source": "Sargent parts manual 90902 (281/351/1431, AADSS1061306); 281 templates A7389 CPS/CPSH, P10/PH10, PS/PSH; Sargent 281 catalog 90119",
   "estimates": [
-    "arm linkage lengths and bracket shape from the 351 heavy-duty parallel arm (same arm family)",
-    "cover top 5/8\" below top of door (from the 5\" minimum top rail)",
-    "spindle 3-1/4\" from the first hole",
-    "body-to-bracket offset 11/16\" as on the 351 template",
+    "stop edge 1/2\" below the top of the door (template measures the holes from the stop)",
+    "cover centred on the mounting holes",
+    "spindle 1.2\" off the door face",
+    "mounting bracket thickness and height",
     "cover corner radius",
-    "bumper placement"
+    "bumper, spacer and stop placement (manual shows them, no dimensions)"
   ],
   "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
   "linkage": {
     "S": [
-      11.0,
+      11.511330186587976,
       1.2
     ],
     "F": [
       9.0,
-      4.59
+      4.765000000000001
     ],
     "L1": 10.1,
     "L2": 12.2,
-    "sign": 1,
+    "sign": -1,
     "hold_open_deg": 105,
     "A": 7.0625,
-    "B": 7.75,
+    "B": 2.1875,
     "main": "Main Arm",
     "fore": "Forearm",
     "frame_parts": [
       "Foot Bracket",
       "Bracket Pivot",
-      "Bumper Holder"
+      "Spacer",
+      "Bumper Holder",
+      "Bumper"
     ]
+  },
+  "parts_check": {
+    "manual": [
+      {
+        "item": "1",
+        "description": "Closer body",
+        "part_number": "281-CB",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Closer Body",
+          "Piston",
+          "Spindle"
+        ],
+        "page": "p.3 281 body"
+      },
+      {
+        "item": "2",
+        "description": "Mounting bracket pk",
+        "part_number": "63-0555",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Mounting Bracket"
+        ],
+        "page": "p.3 281 body"
+      },
+      {
+        "item": "3",
+        "description": "Plastic cover (non-handed)",
+        "part_number": "281-C",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Cover"
+        ],
+        "page": "p.3 281 body"
+      },
+      {
+        "item": "4",
+        "description": "Metal cover (LH or RH)",
+        "part_number": "281-CMC",
+        "qty": 1,
+        "status": "not modeled: alternate cover; job cover=metal builds it",
+        "objects": [],
+        "page": "p.3 281 body"
+      },
+      {
+        "item": "",
+        "description": "Screw pack",
+        "part_number": "63-3481",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Mounting Screw 1",
+          "Mounting Screw 2",
+          "Mounting Screw 3",
+          "Mounting Screw 4"
+        ],
+        "page": "p.3 281 body"
+      },
+      {
+        "item": "1",
+        "description": "Bracket assembly pk",
+        "part_number": "63-3830",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Forearm",
+          "Foot Bracket",
+          "Bracket Pivot"
+        ],
+        "page": "p.10 25-CPS"
+      },
+      {
+        "item": "2",
+        "description": "Main arm",
+        "part_number": "63-0641",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Main Arm"
+        ],
+        "page": "p.10 25-CPS"
+      },
+      {
+        "item": "3",
+        "description": "Pivot",
+        "part_number": "in 63-3482",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Elbow Pivot"
+        ],
+        "page": "p.10 25-CPS"
+      },
+      {
+        "item": "4",
+        "description": "Screw (pivot)",
+        "part_number": "in 63-3482",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Pivot Screw"
+        ],
+        "page": "p.10 25-CPS"
+      },
+      {
+        "item": "5",
+        "description": "Bumper holder",
+        "part_number": "in 63-3482",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Bumper Holder"
+        ],
+        "page": "p.10 25-CPS"
+      },
+      {
+        "item": "6",
+        "description": "Bumper",
+        "part_number": "in 63-3482",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Bumper"
+        ],
+        "page": "p.10 25-CPS"
+      },
+      {
+        "item": "7",
+        "description": "Spacer",
+        "part_number": "in 63-3482",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Spacer"
+        ],
+        "page": "p.10 25-CPS"
+      }
+    ],
+    "not_in_manual": [],
+    "untagged": [],
+    "missing": 0
   },
   "published": [
     {
@@ -58,7 +350,7 @@
       }
     },
     {
-      "label": "Projection (catalog 2-3/16)",
+      "label": "Projection (template 2-3/16)",
       "value": 2.1875,
       "tol": 0.03,
       "measure": {
@@ -68,7 +360,17 @@
       }
     },
     {
-      "label": "Hole pattern width (10-3/8)",
+      "label": "Mounting bracket length (template 11-3/4)",
+      "value": 11.75,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Mounting Bracket",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Hole pattern width (template 10-3/8)",
       "value": 10.375,
       "tol": 0.01,
       "measure": {
@@ -79,7 +381,7 @@
       }
     },
     {
-      "label": "Hole pattern height (1)",
+      "label": "Hole pattern height (template 1)",
       "value": 1.0,
       "tol": 0.01,
       "measure": {
@@ -88,101 +390,19 @@
         "b": "Mounting Screw 3",
         "axis": "z"
       }
+    },
+    {
+      "label": "Foot bracket height (template 5.5)",
+      "value": 5.5,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Foot Bracket",
+        "axis": "y"
+      }
     }
   ],
   "built_from": "skill script families/closer_281.py",
-  "values": [
-    {
-      "key": "hold_open",
-      "label": "Hold-open angle",
-      "unit": "deg",
-      "required": false,
-      "value": 105,
-      "from": "ordered",
-      "where": "281 CPS EN"
-    },
-    {
-      "key": "cover_L",
-      "label": "Housing length",
-      "unit": "in",
-      "required": true,
-      "value": 11.8125,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "cover_H",
-      "label": "Housing height",
-      "unit": "in",
-      "required": true,
-      "value": 4.375,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "cover_P",
-      "label": "Projection",
-      "unit": "in",
-      "required": true,
-      "value": 2.1875,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "top_below",
-      "label": "Cover top below top of door",
-      "unit": "in",
-      "required": true,
-      "value": 0.625,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "cols",
-      "label": "Hole pattern width",
-      "unit": "in",
-      "required": true,
-      "value": 10.375,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "rows",
-      "label": "Hole pattern height",
-      "unit": "in",
-      "required": true,
-      "value": 1.0,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "body_to_bracket",
-      "label": "Body hole to bracket offset",
-      "unit": "in",
-      "required": false,
-      "value": 0.6875,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "spindle_from_hole",
-      "label": "Spindle from first hole",
-      "unit": "in",
-      "required": false,
-      "value": 3.25,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "z_plate",
-      "label": "Foot bracket plate (below top of door)",
-      "unit": "in",
-      "required": false,
-      "value": -0.5,
-      "from": "default",
-      "where": "definition default"
-    }
-  ],
   "job": {
     "family": "closer_281",
     "arm": "CPS",
@@ -192,6 +412,16 @@
     "name": "Sargent_281-CPS_Closer_NA_v01"
   },
   "geometry": {
+    "Mounting Bracket": {
+      "non_manifold": 0,
+      "dims_in": [
+        11.75,
+        0.09,
+        3.975
+      ],
+      "component": "Mounting bracket 63-0555 (281 mounting bracket)",
+      "item": "2"
+    },
     "Cover": {
       "non_manifold": 0,
       "dims_in": [
@@ -199,8 +429,8 @@
         2.1875,
         4.375
       ],
-      "component": "Cover (281 plastic cover)",
-      "item": "1"
+      "component": "Plastic cover 281-C (non-handed)",
+      "item": "3"
     },
     "Closer Body": {
       "non_manifold": 0,
@@ -209,8 +439,8 @@
         1.8675,
         3.875
       ],
-      "component": "Closer body CB-281 (cast iron, internal)",
-      "item": "2"
+      "component": "Closer body 281-CB",
+      "item": "1"
     },
     "Piston": {
       "non_manifold": 0,
@@ -219,8 +449,8 @@
         1.5,
         1.5
       ],
-      "component": "Piston 1-1/2\" dia (internal)",
-      "item": "3"
+      "component": "Piston (inside closer body 281-CB)",
+      "item": "1"
     },
     "Mounting Screw 1": {
       "non_manifold": 0,
@@ -229,8 +459,8 @@
         0.35,
         0.32
       ],
-      "component": "Mounting screw (screw pack 63-3481)",
-      "item": "4"
+      "component": "#12-24 x 5/8 FHMS (screw pack 63-3481)",
+      "item": ""
     },
     "Mounting Screw 2": {
       "non_manifold": 0,
@@ -239,8 +469,8 @@
         0.35,
         0.32
       ],
-      "component": "Mounting screw (screw pack 63-3481)",
-      "item": "4"
+      "component": "#12-24 x 5/8 FHMS (screw pack 63-3481)",
+      "item": ""
     },
     "Mounting Screw 3": {
       "non_manifold": 0,
@@ -249,8 +479,8 @@
         0.35,
         0.32
       ],
-      "component": "Mounting screw (screw pack 63-3481)",
-      "item": "4"
+      "component": "#12-24 x 5/8 FHMS (screw pack 63-3481)",
+      "item": ""
     },
     "Mounting Screw 4": {
       "non_manifold": 0,
@@ -259,18 +489,18 @@
         0.35,
         0.32
       ],
-      "component": "Mounting screw (screw pack 63-3481)",
-      "item": "4"
+      "component": "#12-24 x 5/8 FHMS (screw pack 63-3481)",
+      "item": ""
     },
     "Spindle": {
       "non_manifold": 0,
       "dims_in": [
         0.6,
         0.6,
-        0.225
+        0.4625
       ],
-      "component": "Spindle, 7/16\" square end",
-      "item": "5"
+      "component": "Spindle, 7/16\" square end (part of closer body 281-CB)",
+      "item": "1"
     },
     "Main Arm": {
       "non_manifold": 0,
@@ -280,7 +510,7 @@
         0.2
       ],
       "component": "Main arm 63-0641",
-      "item": "6"
+      "item": "2"
     },
     "Forearm": {
       "non_manifold": 0,
@@ -289,18 +519,38 @@
         1.4,
         0.4
       ],
-      "component": "Forearm (arm and bracket assembly 63-3830)",
-      "item": "7"
+      "component": "Forearm (bracket assembly pk 63-3830)",
+      "item": "1"
+    },
+    "Elbow Pivot": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.84,
+        0.84,
+        0.14
+      ],
+      "component": "Pivot (screw pack 63-3482)",
+      "item": "3"
+    },
+    "Pivot Screw": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.6,
+        0.12
+      ],
+      "component": "Screw, pivot (screw pack 63-3482)",
+      "item": "4"
     },
     "Foot Bracket": {
       "non_manifold": 0,
       "dims_in": [
-        4.5625,
-        5.4875,
+        4.555,
+        5.5,
         0.25
       ],
-      "component": "Foot bracket (in 63-3830, frame mounted)",
-      "item": "8"
+      "component": "Foot bracket (in bracket assembly pk 63-3830, frame mounted)",
+      "item": "1"
     },
     "Bracket Pivot": {
       "non_manifold": 0,
@@ -309,8 +559,18 @@
         0.5,
         0.45
       ],
-      "component": "Bracket pivot stud",
-      "item": "9"
+      "component": "Bracket pivot hub (in 63-3830)",
+      "item": "1"
+    },
+    "Spacer": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.2,
+        0.8,
+        0.25
+      ],
+      "component": "Spacer, for narrow stops (screw pack 63-3482; placement estimated)",
+      "item": "7"
     },
     "Bumper Holder": {
       "non_manifold": 0,
@@ -319,8 +579,18 @@
         1.0,
         0.4
       ],
-      "component": "Bumper holder 63-0516 + bumper 63-3493 (placement estimated)",
-      "item": "10"
+      "component": "Bumper holder (screw pack 63-3482; placement estimated)",
+      "item": "5"
+    },
+    "Bumper": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.7,
+        0.25,
+        0.3
+      ],
+      "component": "Bumper (screw pack 63-3482)",
+      "item": "6"
     }
   }
 }
