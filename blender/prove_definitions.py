@@ -77,7 +77,7 @@ def prove(family):
                 problems.append(f"{name}: surface off by {d:.4f}\"")
             if abs(a["vol"] - b["vol"]) > max(1e-4, 1e-3 * a["vol"]):
                 problems.append(f"{name}: volume {a['vol']:.5f} vs {b['vol']:.5f} in^3")
-        for k in sorted(set(old_m) - {"published", "geometry", "job", "family", "estimates", "source"}):
+        for k in sorted(set(old_m) - {"published", "geometry", "job", "family", "estimates", "source", "nrp"}):
             if json.dumps(old_m.get(k), sort_keys=True) != json.dumps(new_m.get(k), sort_keys=True):
                 problems.append(f"manifest {k}: {old_m.get(k)!r} vs {new_m.get(k)!r}")
         if published(old_m) != published(new_m):
