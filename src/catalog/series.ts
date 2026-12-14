@@ -55,9 +55,11 @@ const MCK_SWING_CLEAR = /^(TA2895|T4A3795|T4A3789|T4A3796) /;
 function hingeSeries(mfr: string, series: string, ansi: string, desc: string, fins: { code: string }[], modelAs?: string): Series {
   return {
     id: `${mfr}_${series}`.replace(/\W+/g, '_'), manufacturer: mfr, series, category: 'Hinges', description: ansi ? `${desc} (ANSI ${ansi})` : desc,
-    format: `${series} {size} {finish}{nrp}`,
+    format: mfr === 'McKinney' ? `${series} {size}{qc} {finish}{nrp}` : `${series} {size} {finish}{nrp}`,
     options: [
       { key: 'size', label: 'Size (H x W)', values: HINGE_SIZES },
+      // McKinney electrified QC (Quick Connect) wires; placement after the size is an ASSUMPTION (McKinney Electrified Hinges catalog).
+      ...(mfr === 'McKinney' ? [{ key: 'qc', label: 'Electrified (QC wires)', values: [{ code: '', label: 'None' }, { code: ' QC4', label: 'QC4 (4 wires)' }, { code: ' QC8', label: 'QC8 (8 wires)' }, { code: ' QC12', label: 'QC12 (12 wires)' }] , optional: true }] : []),
       { key: 'finish', label: 'Finish', values: fins },
       { key: 'nrp', label: 'Non-removable pin', values: [{ code: '', label: 'No' }, { code: ' NRP', label: 'NRP' }], optional: true },
     ],
@@ -65,6 +67,12 @@ function hingeSeries(mfr: string, series: string, ansi: string, desc: string, fi
     verified: false,
     model: (o) => {
       const spec = `${modelAs ?? series} ${o.size}`;
+      if (o.qc) {
+        if (spec !== 'TA2714 4-1/2 x 4-1/2') return `Electrified QC is modeled only for TA2714 4-1/2 x 4-1/2 (the person's Dropbox QC models).`;
+        if (o.nrp) return 'QC with NRP is not modeled yet.';
+        const q = Number(o.qc.replace(/\D/g, ''));
+        return { family: 'hinge_qc', qc: q, finish: blenderFinish(o.finish), name: `${mfr}_${series}QC${q}-${sizeTag(o.size)}_Hinge_NA_v01`, part_number: '' };
+      }
       if (MCK_TYPE_SPECS.has(spec)) {
         if (o.nrp && !MCK_SWING_CLEAR.test(spec)) return `NRP is not modeled for ${series} (the person's Dropbox model has none).`;
         return { family: 'hinge_mck_types', spec, finish: blenderFinish(o.finish), name: `${mfr}_${series}-${sizeTag(o.size)}${o.nrp ? 'NRP' : ''}_Hinge_NA_v01`, part_number: '' };

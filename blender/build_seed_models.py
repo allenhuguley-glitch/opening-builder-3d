@@ -3,6 +3,9 @@
 import sys, os, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 JOBS = [
+    {"family": "hinge_qc", "qc": 4, "part_number": "TA2714 4-1/2 x 4-1/2 QC4 US26D", "finish": "US26D", "name": "McKinney_TA2714QC4-4.5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_qc", "qc": 8, "part_number": "TA2714 4-1/2 x 4-1/2 QC8 US26D", "finish": "US26D", "name": "McKinney_TA2714QC8-4.5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_qc", "qc": 12, "part_number": "TA2714 4-1/2 x 4-1/2 QC12 US26D", "finish": "US26D", "name": "McKinney_TA2714QC12-4.5x4.5_Hinge_NA_v01"},
     {"family": "hinge_5k", "spec": "TA2714 4-1/2 x 4-1/2", "part_number": "TA2714 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_TA2714-4.5x4.5_Hinge_NA_v01"},
     {"family": "hinge_5k", "spec": "TA2714 5 x 4-1/2", "part_number": "TA2714 5 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_TA2714-5x4.5_Hinge_NA_v01"},
     {"family": "hinge_5k", "spec": "TA2314 4-1/2 x 4-1/2", "part_number": "TA2314 4-1/2 x 4-1/2 US32D", "finish": "US32D", "name": "McKinney_TA2314-4.5x4.5_Hinge_NA_v01"},
