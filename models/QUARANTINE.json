@@ -146,51 +146,6 @@
         "Parts list check: MISSING N NRP set screw (pin held by an NRP set screw) McKinney catalog MDI 1010289 p.51 (8 holes)"
       ]
     },
-    "Pemko_FM107HD1_ContHinge_NA_v01": {
-      "date": "2026-12-14",
-      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
-      "reasons": [
-        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
-        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
-        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
-      ]
-    },
-    "Pemko_FM119HD1_ContHinge_NA_v01": {
-      "date": "2026-12-14",
-      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
-      "reasons": [
-        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
-        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
-        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
-      ]
-    },
-    "Pemko_FM83HD1_ContHinge_NA_v01": {
-      "date": "2026-12-14",
-      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
-      "reasons": [
-        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
-        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
-        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
-      ]
-    },
-    "Pemko_FM85HD1_ContHinge_NA_v01": {
-      "date": "2026-12-14",
-      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
-      "reasons": [
-        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
-        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
-        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
-      ]
-    },
-    "Pemko_FM95HD1_ContHinge_NA_v01": {
-      "date": "2026-12-14",
-      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
-      "reasons": [
-        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
-        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
-        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
-      ]
-    },
     "Sargent_LNL_Lever_RH_v01": {
       "date": "2026-12-14",
       "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",

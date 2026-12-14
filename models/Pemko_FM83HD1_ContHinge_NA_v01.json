@@ -1,18 +1,20 @@
 {
   "family": "hinge_pemko_fm",
   "length": 83,
-  "part_number": "FM83 HD1",
+  "part_number": "CFM83HD1",
   "source": "person's approved Dropbox model Pemko_FM_ContHinge83_NA_v01, built by hinge_pemko_fm_v01.py (unchanged copy)",
   "estimates": [
-    "cross section trace and screw sizes (script note)",
-    "bearings and FirePins not modeled (script note)",
-    "hinge screws #12 x 3/4 FH: size from the countersink, length ESTIMATE",
-    "leaf meshes have zero-length edges at the countersinks (from the script's booleans); watertight as built, not after merging"
+    "no document gives it: cross section inside the outline (gear teeth, sockets, cap journals) traced from drawing AADSS1051129, which dimensions only 25/32 wide, 23/32 cap, 1-7/8 leaf, 5/16 gap",
+    "no document gives it: polymer bearing shape, length (1\") and spacing (uniform, 6\" max, 2\" from the ends); catalog p.68 names them and says the spacing is uniform; placed in the cap journal / leaf socket fit shown on drawing AADSS1051129",
+    "note: FirePins (instructions p.3) are for 3-hour doors only and are not named in the part number",
+    "note: screws #12-24 x 7/16 per installation instructions 81139 p.2; the catalog p.68 says 11/16",
+    "note: leaf meshes have zero-length edges at the countersinks (from the script's booleans); watertight as built, not after merging"
   ],
   "screws": {
     "Frame": 20,
     "Door": 20
   },
+  "bearings": 28,
   "nonmanifold": {
     "Frame Leaf": 0,
     "Door Leaf": 0,
@@ -537,14 +539,24 @@
         "node": "Frame Leaf",
         "axis": "z"
       }
+    },
+    {
+      "label": "Width (drawing AADSS1051129: 25/32)",
+      "value": 0.78125,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Cap",
+        "axis": "x"
+      }
     }
   ],
   "built_from": "skill script families/hinge_pemko_fm.py",
   "job": {
     "family": "hinge_pemko_fm",
     "length": 83,
+    "part_number": "CFM83HD1",
     "finish": "628",
-    "part_number": "FM83 HD1",
     "name": "Pemko_FM83HD1_ContHinge_NA_v01"
   },
   "geometry": {
@@ -583,9 +595,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 2": {
@@ -593,9 +605,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 3": {
@@ -603,9 +615,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 4": {
@@ -613,9 +625,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 5": {
@@ -623,9 +635,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 6": {
@@ -633,9 +645,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 7": {
@@ -643,9 +655,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 8": {
@@ -653,9 +665,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 9": {
@@ -663,9 +675,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 10": {
@@ -673,9 +685,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 11": {
@@ -683,9 +695,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 12": {
@@ -693,9 +705,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 13": {
@@ -703,9 +715,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 14": {
@@ -713,9 +725,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 15": {
@@ -723,9 +735,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 16": {
@@ -733,9 +745,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 17": {
@@ -743,9 +755,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 18": {
@@ -753,9 +765,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 19": {
@@ -763,9 +775,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Frame Leaf Screw 20": {
@@ -773,9 +785,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, frame leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 1": {
@@ -783,9 +795,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 2": {
@@ -793,9 +805,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 3": {
@@ -803,9 +815,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 4": {
@@ -813,9 +825,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 5": {
@@ -823,9 +835,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 6": {
@@ -833,9 +845,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 7": {
@@ -843,9 +855,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 8": {
@@ -853,9 +865,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 9": {
@@ -863,9 +875,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 10": {
@@ -873,9 +885,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 11": {
@@ -883,9 +895,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 12": {
@@ -893,9 +905,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 13": {
@@ -903,9 +915,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 14": {
@@ -913,9 +925,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 15": {
@@ -923,9 +935,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 16": {
@@ -933,9 +945,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 17": {
@@ -943,9 +955,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 18": {
@@ -953,9 +965,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 19": {
@@ -963,9 +975,9 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
     },
     "Door Leaf Screw 20": {
@@ -973,10 +985,290 @@
       "dims_in": [
         0.4212,
         0.4212,
-        0.77
+        0.4575
       ],
-      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "component": "Hinge screw, door leaf (#12-24 x 7/16\" FH undercut, Type C thread-forming, #3 Phillips)",
       "item": "4"
+    },
+    "Frame Bearing 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 5": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 6": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 7": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 8": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 9": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 10": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 11": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 12": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 13": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Frame Bearing 14": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (frame leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 15": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 16": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 17": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 18": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 19": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 20": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 21": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 22": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 23": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 24": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 25": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 26": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 27": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
+    },
+    "Door Bearing 28": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1236,
+        0.1388,
+        1.0
+      ],
+      "component": "Polymer blended bearing (door leaf socket)",
+      "item": "5"
     }
   }
 }

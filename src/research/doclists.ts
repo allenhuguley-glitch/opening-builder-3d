@@ -116,7 +116,7 @@ export const DOC_LISTS: DocList[] = [
     { item: '2', description: 'Door leaf (geared)', qty: 1, match: /^Door leaf/, source: 'MDI 1051132 p.1' },
     { item: '3', description: 'Full-length channel cap', qty: 1, match: /cap/i, source: 'MDI 1015059 p.68 ("held together by a full-length channel cap")' },
     { item: '4', description: 'Polymer blended bearings', qty: 0, match: /bearing/i, source: 'MDI 1015059 p.68 ("riding on proprietary polymer blended bearings")' },
-    { item: '5', description: 'Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16)', qty: 0, match: /12-24/, source: 'MDI 1051132 p.2 step 5; MDI 1015059 p.68' },
+    { item: '5', description: 'Screws #12-24 x 7/16 FH undercut, Type C thread-forming, #3 Phillips (instructions; the catalog says 11/16)', qty: 0, match: /12-24/, source: 'MDI 1051132 p.2 step 5; MDI 1015059 p.68' },
     { item: '6', description: 'FirePins', qty: 0, match: /firepin/i, source: 'MDI 1051132 p.3', notModeled: 'optional: 3-hour doors only, ordered with the hinge (not named in the part number)' },
   ] },
   // ---- Pemko 171A saddle threshold ----
