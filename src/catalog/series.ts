@@ -40,7 +40,11 @@ export const blenderFinish = (f: string) => finMap[f] ?? 'US26D';
 const sizeTag = (s: string) => s.replace(/-1\/2/g, '.5').replace(/ /g, '');
 
 const HINGE_SIZES = F(['3-1/2 x 3-1/2', '4 x 4', '4-1/2 x 4', '4-1/2 x 4-1/2', '4-1/2 x 5', '5 x 4-1/2', '5 x 5', '6 x 4-1/2']);
-const MODELED_HINGE_SPECS = new Set(['TA2714 4-1/2 x 4-1/2']);
+// hinge_5k specs: TA2714 4-1/2 (hinge-creator) + the person's approved Dropbox models (brought in 12/14, each matched to its
+// Dropbox file within 0.0001")
+const MODELED_HINGE_SPECS = new Set(['TA2714 4-1/2 x 4-1/2', 'TA2714 5 x 4-1/2', 'TA2314 4-1/2 x 4-1/2', 'BB1279 4-1/2 x 4-1/2', 'MPB79 4-1/2 x 4-1/2',
+  'MPB68 5 x 4-1/2', 'MPB99 5 x 4-1/2', 'T4A3786 4-1/2 x 4-1/2', 'T4A3786 5 x 4-1/2']);
+const NRP_HINGE_SPECS = new Set(['MPB79 4-1/2 x 4-1/2', 'MPB68 5 x 4-1/2', 'MPB99 5 x 4-1/2']);
 
 function hingeSeries(mfr: string, series: string, ansi: string, desc: string, fins: { code: string }[], modelAs?: string): Series {
   return {
@@ -56,8 +60,8 @@ function hingeSeries(mfr: string, series: string, ansi: string, desc: string, fi
     model: (o) => {
       const spec = `${modelAs ?? series} ${o.size}`;
       if (!MODELED_HINGE_SPECS.has(spec)) return `No template data yet for ${spec}. Load the McKinney template for this size (hinge-creator skill) to enable the model.`;
-      if (o.nrp) return 'NRP set screw is not in the hinge script yet (hinge-creator: "Not yet in the script").';
-      return { family: 'hinge_5k', spec, finish: blenderFinish(o.finish), name: `${mfr}_${series}-${sizeTag(o.size)}_Hinge_NA_v01`, part_number: '' };
+      if (o.nrp && !NRP_HINGE_SPECS.has(spec)) return `NRP is modeled only for ${[...NRP_HINGE_SPECS].join(', ')} (hinge_mp5_v01.py).`;
+      return { family: 'hinge_5k', spec, ...(o.nrp ? { nrp: true } : {}), finish: blenderFinish(o.finish), name: `${mfr}_${series}-${sizeTag(o.size)}${o.nrp ? 'NRP' : ''}_Hinge_NA_v01`, part_number: '' };
     },
   };
 }
@@ -186,7 +190,7 @@ export const SERIES: Series[] = [
   hingeSeries('McKinney', 'TA2314', 'A5112', 'Stainless, 5 knuckle, 2 ball bearing, standard weight, full mortise', HINGE_SS_FIN),
   hingeSeries('McKinney', 'T2314', 'A5133', 'Stainless, 5 knuckle, plain bearing, standard weight, full mortise', HINGE_SS_FIN),
   hingeSeries('McKinney', 'T4A3386', 'A5111', 'Stainless, 5 knuckle, 4 ball bearing, heavy weight, full mortise', HINGE_SS_FIN),
-  hingeSeries('Hager', 'BB1279', 'A8112', 'Steel, 5 knuckle, ball bearing, standard weight', HINGE_STEEL_FIN, 'TA2714'),
+  hingeSeries('Hager', 'BB1279', 'A8112', 'Steel, 5 knuckle, ball bearing, standard weight', HINGE_STEEL_FIN),
   hingeSeries('Hager', '1279', 'A8133', 'Steel, 5 knuckle, plain bearing, standard weight', HINGE_STEEL_FIN),
   hingeSeries('Hager', 'BB1168', 'A8111', 'Steel, 5 knuckle, ball bearing, heavy weight', HINGE_STEEL_FIN),
   hingeSeries('Hager', 'BB1191', 'A5112', 'Stainless, 5 knuckle, ball bearing, standard weight', HINGE_SS_FIN),
@@ -197,7 +201,9 @@ export const SERIES: Series[] = [
   hingeSeries('Stanley', 'FBB168', 'A8111', 'Steel, 5 knuckle, ball bearing, heavy weight (ASSUMPTION)', HINGE_STEEL_FIN),
   hingeSeries('Stanley', 'FBB191', 'A5112', 'Stainless, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_SS_FIN),
   hingeSeries('Stanley', 'FBB199', 'A5111', 'Stainless, 5 knuckle, ball bearing, heavy weight (ASSUMPTION)', HINGE_SS_FIN),
-  hingeSeries('McKinney', 'MPB79', 'A8112', 'MacPro, steel, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_STEEL_FIN, 'TA2714'),
+  hingeSeries('McKinney', 'MPB79', 'A8112', 'MacPro, steel, 5 knuckle, ball bearing, standard weight (template 55432)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'MPB68', 'A8111', 'MacPro, steel, 5 knuckle, 4 ball bearing, heavy weight (template 55434)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'MPB99', 'A5111', 'MacPro, stainless, 5 knuckle, 4 ball bearing, heavy weight (template 55434)', HINGE_SS_FIN),
   hingeSeries('McKinney', 'MPB91', 'A5112', 'MacPro, stainless, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_SS_FIN),
   hingeSeries('McKinney', 'MP79', 'A8133', 'MacPro, steel, 5 knuckle, plain bearing, standard weight (ASSUMPTION)', HINGE_STEEL_FIN),
   {

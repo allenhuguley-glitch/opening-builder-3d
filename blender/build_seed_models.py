@@ -4,6 +4,14 @@ import sys, os, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 JOBS = [
     {"family": "hinge_5k", "spec": "TA2714 4-1/2 x 4-1/2", "part_number": "TA2714 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_TA2714-4.5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_5k", "spec": "TA2714 5 x 4-1/2", "part_number": "TA2714 5 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_TA2714-5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_5k", "spec": "TA2314 4-1/2 x 4-1/2", "part_number": "TA2314 4-1/2 x 4-1/2 US32D", "finish": "US32D", "name": "McKinney_TA2314-4.5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_5k", "spec": "BB1279 4-1/2 x 4-1/2", "part_number": "BB1279 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "Hager_BB1279-4.5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_5k", "spec": "MPB79 4-1/2 x 4-1/2", "part_number": "MPB79 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_MPB79-4.5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_5k", "spec": "MPB68 5 x 4-1/2", "part_number": "MPB68 5 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_MPB68-5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_5k", "spec": "MPB99 5 x 4-1/2", "part_number": "MPB99 5 x 4-1/2 US32D", "finish": "US32D", "name": "McKinney_MPB99-5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_5k", "spec": "T4A3786 4-1/2 x 4-1/2", "part_number": "T4A3786 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_T4A3786-4.5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_5k", "spec": "T4A3786 5 x 4-1/2", "part_number": "T4A3786 5 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_T4A3786-5x4.5_Hinge_NA_v01"},
     {"family": "lever_trim", "lever": "L", "rose": "LN", "hand": "RH", "part_number": "LNL 26D (trim)", "finish": "US26D", "name": "Sargent_LNL_Lever_RH_v01"},
     {"family": "closer_351", "arm": "CPS", "part_number": "351 CPS EN", "finish": "EN", "hold_open": 105, "name": "Sargent_351-CPS_Closer_NA_v01"},
     {"family": "plate", "height": 10, "width": 34, "part_number": "K1050 10 x 34 US32D", "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v01"},
