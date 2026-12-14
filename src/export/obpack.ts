@@ -125,7 +125,13 @@ export function encode(ps: Piece[], scale: number): ClassSet {
 
 function bbox(ps: Piece[]) {
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  ps.forEach((p) => { for (let i = 0; i < p.pos.length; i++) { const k = i % 3; min[k] = Math.min(min[k], p.pos[i]); max[k] = Math.max(max[k], p.pos[i]); } });
+  // fastener shanks run into the door (z < 0, behind the mounting face); they do not move the anchor box
+  ps.forEach((p) => {
+    for (let i = 0; i + 2 < p.pos.length; i += 3) {
+      if (p.pos[i + 2] < -0.001) continue;
+      for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p.pos[i + k]); max[k] = Math.max(max[k], p.pos[i + k]); }
+    }
+  });
   const r = (v: number) => Math.round(v * 10000) / 10000;
   return { min: min.map(r), max: max.map(r) };
 }
