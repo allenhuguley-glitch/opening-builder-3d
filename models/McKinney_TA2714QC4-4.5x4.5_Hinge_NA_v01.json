@@ -2,7 +2,7 @@
   "family": "hinge_qc",
   "spec": "TA2714 4-1/2 x 4-1/2",
   "nrp": false,
-  "part_number": "TA2714 QC4 4-1/2 x 4-1/2 US26D",
+  "part_number": "TA2714 4-1/2 x 4-1/2 QC4 US26D",
   "source": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43; hinge_ta2714_qc_v01.py (person's approved Dropbox model)",
   "estimates": [
     "knuckle and bearing heights scaled from catalog photo",
@@ -74,8 +74,8 @@
   "job": {
     "family": "hinge_qc",
     "qc": 4,
+    "part_number": "TA2714 4-1/2 x 4-1/2 QC4 US26D",
     "finish": "US26D",
-    "part_number": "TA2714 QC4 4-1/2 x 4-1/2 US26D",
     "name": "McKinney_TA2714QC4-4.5x4.5_Hinge_NA_v01"
   },
   "geometry": {
@@ -106,7 +106,7 @@
         0.595,
         0.298
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Ball Bearing Lower": {
@@ -116,7 +116,7 @@
         0.595,
         0.298
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Pin": {

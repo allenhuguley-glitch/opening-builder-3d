@@ -6,7 +6,7 @@
   "source": "person's approved Dropbox model McKinney_TA2895_Hinge5x4.5_NA_v02, built by hinge_swingclear_v02.py (unchanged copy)",
   "estimates": [
     "Axes as v01. Bend radius, neck shape, set screw, knuckles, bearings and pin are estimates.",
-    "hinge screws #12-24 x 1/2 FH (standard furnished; catalog check pending)"
+    "note: fasteners per McKinney catalog MDI 1010289 p.27 fastener chart and the template"
   ],
   "nonmanifold": {
     "Frame Leaf": 0,
@@ -88,7 +88,7 @@
         0.64,
         0.3324
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Bearing 2": {
@@ -98,7 +98,7 @@
         0.64,
         0.3324
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Pin": {

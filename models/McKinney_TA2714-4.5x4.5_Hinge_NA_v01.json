@@ -1,6 +1,7 @@
 {
   "family": "hinge_5k",
   "spec": "TA2714 4-1/2 x 4-1/2",
+  "nrp": false,
   "part_number": "TA2714 4-1/2 x 4-1/2 US26D",
   "source": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43",
   "estimates": [
@@ -68,6 +69,124 @@
     }
   ],
   "built_from": "skill script families/hinge_5k.py",
+  "values": [
+    {
+      "key": "H",
+      "label": "Leaf height",
+      "unit": "in",
+      "required": true,
+      "value": 4.5,
+      "from": "document",
+      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
+    },
+    {
+      "key": "W",
+      "label": "Open width",
+      "unit": "in",
+      "required": true,
+      "value": 4.5,
+      "from": "document",
+      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
+    },
+    {
+      "key": "T",
+      "label": "Leaf thickness (gauge)",
+      "unit": "in",
+      "required": true,
+      "value": 0.134,
+      "from": "document",
+      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
+    },
+    {
+      "key": "D",
+      "label": "Barrel diameter D",
+      "unit": "in",
+      "required": true,
+      "value": 0.603,
+      "from": "document",
+      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
+    },
+    {
+      "key": "S",
+      "label": "Backset to barrel center S",
+      "unit": "in",
+      "required": true,
+      "value": 1.90625,
+      "from": "document",
+      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
+    },
+    {
+      "key": "gap",
+      "label": "Leaf clearance from pin axis plane",
+      "unit": "in",
+      "required": false,
+      "value": 0.03125,
+      "from": "estimate",
+      "where": "estimate kept with this spec, not on the document"
+    },
+    {
+      "key": "pin_r",
+      "label": "Pin radius",
+      "unit": "in",
+      "required": false,
+      "value": 0.165,
+      "from": "estimate",
+      "where": "estimate kept with this spec, not on the document"
+    },
+    {
+      "key": "bearings",
+      "label": "Ball bearings",
+      "unit": "bool",
+      "required": false,
+      "value": true,
+      "from": "document",
+      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
+    },
+    {
+      "key": "holes",
+      "label": "Screw holes [from top, from leaf edge]",
+      "unit": "in",
+      "required": true,
+      "value": [
+        [
+          0.508,
+          1.0
+        ],
+        [
+          1.633,
+          0.375
+        ],
+        [
+          2.867,
+          0.375
+        ],
+        [
+          3.992,
+          1.0
+        ]
+      ],
+      "from": "document",
+      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
+    },
+    {
+      "key": "csink",
+      "label": "Countersink diameter",
+      "unit": "in",
+      "required": false,
+      "value": 0.44,
+      "from": "estimate",
+      "where": "estimate kept with this spec, not on the document"
+    },
+    {
+      "key": "drill",
+      "label": "Drill diameter",
+      "unit": "in",
+      "required": false,
+      "value": 0.255,
+      "from": "estimate",
+      "where": "estimate kept with this spec, not on the document"
+    }
+  ],
   "job": {
     "family": "hinge_5k",
     "spec": "TA2714 4-1/2 x 4-1/2",
@@ -103,7 +222,7 @@
         0.595,
         0.298
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Ball Bearing Lower": {
@@ -113,7 +232,7 @@
         0.595,
         0.298
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Pin": {

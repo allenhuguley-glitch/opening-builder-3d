@@ -411,7 +411,7 @@
   },
   {
    "name": "Ball Bearing {pos}",
-   "component": "Ball bearing",
+   "component": "{bname}",
    "item": "3",
    "material": "bearing",
    "each": "list(enumerate(bsegs))",
@@ -422,7 +422,8 @@
    "let": {
     "pos": "'Upper' if n == 0 else 'Lower'",
     "a": "q[1] + kgap",
-    "b": "q[2] - kgap"
+    "b": "q[2] - kgap",
+    "bname": "'Oil-impregnated bearing' if str(spec)[:2] == 'TA' or str(spec)[:3] in ('T4A', 'T2A') else ('Ball bearing' if str(spec)[:2] in ('TB', 'BB') or str(spec)[:3] == 'T4B' else 'Bearing')"
    },
    "explode": [
     0,

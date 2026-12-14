@@ -79,6 +79,17 @@ def stack(s):
     return seg
 
 
+def bearing_name(spec):
+    """Bearing named as the maker furnishes it: McKinney catalog MDI 1010289 p.10 (TA/T4A = oil-impregnated,
+    TB/T4B = ball bearing), p.45-46 (MacPro MPB: "bearing", type not stated); Hager BB = ball bearing (catalog p.17)."""
+    spec = (spec or "").upper()
+    if spec.startswith(("TA", "T4A", "T2A")):
+        return "Oil-impregnated bearing"
+    if spec.startswith(("TB", "T4B", "BB")):
+        return "Ball bearing"
+    return "Bearing"
+
+
 def build(job):
     # A spec found by the program's document reader arrives in job["params"]; otherwise use the approved table.
     s = dict(SPECS.get(job.get("spec"), {}))
@@ -132,7 +143,7 @@ def build(job):
                      (ro, a + 0.066), (ro, b - 0.066), (ro - 0.012, b - 0.058), (ro, b - 0.05),
                      (ro, b - 0.012), (ro - 0.012, b), (RI, b)],
                     "Ball Bearing " + (("Upper" if n == 0 else "Lower") if len(bsegs) == 2 else str(n + 1)), brg)
-        tag(o, "Ball bearing", "3", (0, -1.0, (0.6 if n == 0 else -0.6) if len(bsegs) == 2 else (z0 + z1) / 2 * 0.3), "", pn)
+        tag(o, bearing_name(job.get("spec")), "3", (0, -1.0, (0.6 if n == 0 else -0.6) if len(bsegs) == 2 else (z0 + z1) / 2 * 0.3), "", pn)
     h = H / 2; rh = R - 0.008; rs = R - 0.034
     pin = revolve([(0.0005, -h + 0.02), (RP, -h + 0.02), (RP, h), (rs, h), (rs, h + 0.022), (rh, h + 0.028),
                    (rh, h + 0.12), (R - 0.04, h + 0.14), (0.0005, h + 0.14)], "Pin", steel)
