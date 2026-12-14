@@ -46,5 +46,21 @@ ok(nf.pendingNewFamilies().length === 1, 'kept until approved');
 const ver = nf.approveNewFamily(res, item);
 ok(ver.version === 1 && history('best_45h').at(-1)?.new_family === true, 'approve saves the new family, version 1');
 nf.dropPending(item.pn);
+// the documents themselves go beside the request: the PDF (Claude Code's Read tool shows the drawings) and its text
+const pdf = new TextEncoder().encode('%PDF-1.4 test').buffer as ArrayBuffer;
+const req2 = nf.buildNewFamilyRequest(item, [doc], [{ doc, pages: [{ n: 1, lines: ['line one'] }], bytes: pdf }]);
+const f2 = nf.requestFiles(req2);
+const pdfName = Object.keys(f2).find((n) => n.endsWith('.pdf.b64'));
+ok(!!pdfName && atob(f2[pdfName!]).startsWith('%PDF') && req2.documents[0].file === pdfName!.replace(/\.b64$/, ''), 'the PDF is written beside the request: ' + pdfName);
+ok(Object.keys(f2).some((n) => n.endsWith('.txt') && /=== page 1 ===/.test(f2[n])) && !!req2.documents[0].text_file, 'its text is written beside it, page by page');
+ok(!JSON.stringify(req2).includes(f2[pdfName!]), 'request.json (and the pending list) does not carry the PDF bytes');
+ok(/no parts manual/i.test(nf.NEW_FAMILY_INSTRUCTIONS) && /Securitron/.test(nf.NEW_FAMILY_INSTRUCTIONS), 'instructions: installation-instruction parts list when no parts manual; Securitron templates in the installation instructions');
+const { seriesTerms } = await import('../src/research/pipeline');
+const { rank } = await import('../src/research/docindex');
+const m32 = enumerate(SERIES.find((s) => s.manufacturer === 'Securitron')!).find((i) => i.options.model === 'M32')!;
+const sdoc = (title: string, kind: 'template' | 'install') => ({ mfr: 'Securitron', title, url: 'https://www.securitron.com/x/' + title.length + '.pdf', kind, from: 'your index' as const });
+const got = rank([sdoc('Securitron M62 Electromagnetic Locks Split Strike Template', 'template'), sdoc('Securitron UNL Electric Strike Installation Instructions', 'install'),
+  sdoc('Securitron M32,M62,M82B Electromagnetic Locks Operating Manual', 'install'), sdoc('Securitron M32 Electromagnetic Locks Standard Mount Template', 'template')], 'Securitron', seriesTerms(m32), ['parts', 'install', 'template']);
+ok(got.length === 2 && got.every((d) => d.title.includes('M32')), 'Securitron M32 finds the M32 documents only (not M62/UNL strike documents): ' + got.map((d) => d.title).join(' | '));
 console.log(`new family (Claude builds, program checks): ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

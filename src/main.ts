@@ -486,7 +486,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.24.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.25.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -834,7 +834,9 @@ function sideCatalog(s: HTMLElement) {
     if (pages > 1) list.append(h('div', { class: 'btns' }, h('button', { onclick: () => { catPage = Math.max(0, catPage - 1); draw(); } }, '◀'), `page ${catPage + 1} of ${pages}`, h('button', { onclick: () => { catPage = Math.min(pages - 1, catPage + 1); draw(); } }, '▶')));
   };
   q.oninput = () => { catPage = 0; draw(); }; mf.onchange = () => { catPage = 0; draw(); }; ct.onchange = () => { catPage = 0; draw(); };
-  s.append(q, h('div', { class: 'btns' }, mf, ct));
+  // Reset: clears the search text, both filters, the page and the picked part number
+  const reset = h('button', { title: 'Clear the search, filters and selection', onclick: () => { catQuery = ''; catMfr = ''; catCat = ''; catSel = null; catPage = 0; renderSide(); } }, 'Reset');
+  s.append(q, h('div', { class: 'btns' }, mf, ct, reset));
   if (catSel) s.append(catalogDetail(catSel));
   s.append(list); draw();
   s.append(h('h3', {}, 'Import part numbers'), h('div', { class: 'muted' }, 'Pick a manufacturer catalog (PDF) or price book (CSV). Part numbers are read on this computer and saved with the file name and page they came from.'));

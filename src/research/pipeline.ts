@@ -17,7 +17,7 @@ export interface Research { item: CatalogItem; recipe: Recipe | null; docs: DocR
   /** No family builds this product: the new family Generate drafted from the documents (shown for approval). */
   draft?: Draft | null;
   /** The documents' text as read (sent along when Claude builds a new family). */
-  texts?: { doc: DocRef; pages: Page[] }[] }
+  texts?: { doc: DocRef; pages: Page[]; bytes?: ArrayBuffer }[] }
 
 // ---- user settings: their Master Document Index file and saved-copies folder (desktop)
 export const settings = {
@@ -91,6 +91,9 @@ async function pagesOf(buf: ArrayBuffer): Promise<Page[]> {
   return head === '%PDF-' ? readPdf(buf) : readHtml(new TextDecoder().decode(buf));
 }
 
+/** Makers whose templates are printed inside their installation instructions (person 12/13: typical for Securitron). */
+export const TEMPLATE_IN_INSTALL = ['Securitron'];
+
 export async function research(item: CatalogItem, onStep: (steps: Step[]) => void): Promise<Research> {
   const recipe = recipeFor(item);
   const steps: Step[] = [
@@ -114,7 +117,7 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
     ? ' · Master Document Index NOT SET and not found in Dropbox/Claude Master. Set it under Manufacturers > Where to find documents'
     : ' · the browser version cannot read your Master Document Index; use the desktop app';
   const terms = recipe?.terms(item) ?? seriesTerms(item);
-  const kinds = recipe?.kinds ?? ['parts', 'template', 'install', 'cutsheet', 'catalog'];
+  const kinds = recipe?.kinds ?? (TEMPLATE_IN_INSTALL.includes(item.manufacturer) ? ['parts', 'install', 'template', 'cutsheet', 'catalog'] : ['parts', 'template', 'install', 'cutsheet', 'catalog']);
   const pool = [...BUILTIN, ...(await loadIndex()), ...handed.filter((x) => x.doc.mfr === item.manufacturer).map((x) => x.doc)];
   let docs = rank(pool, item.manufacturer, terms, kinds).filter((d) => !recipe?.accept || recipe.accept(d, item));
   handed.forEach((x) => { if (!docs.some((d) => d.url === x.doc.url)) docs.unshift(x.doc); });
@@ -123,7 +126,7 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
   steps[0].note = `${docs.length} found` + (docs.length ? '' : ` (your index has ${inIndex.toLocaleString()} ${item.manufacturer} documents; none name ${terms[0]})`) + mdiNote;
   steps[1].state = 'run'; tick();
 
-  const haveTemplate = docs.some((d) => d.kind === kinds[0]);
+  const haveTemplate = docs.some((d) => d.kind === kinds[0] || (TEMPLATE_IN_INSTALL.includes(item.manufacturer) && d.kind === 'install'));
   if (!haveTemplate && settings.webSearch && isDesktop()) {
     const qs = recipe?.queries(item) ?? [`${item.manufacturer} ${terms[0]} parts manual pdf`, `${item.manufacturer} ${terms[0]} template pdf`];
     for (const q of qs) {
@@ -140,11 +143,12 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
 
   const vals = recipe?.start(item) ?? [];
   const read: Research['read'] = [];
-  const texts: { doc: DocRef; pages: Page[] }[] = [];
+  const texts: { doc: DocRef; pages: Page[]; bytes?: ArrayBuffer }[] = [];
   for (const d of docs) {
     try {
-      const pages = await pagesOf(await bytesOf(d));
-      read.push({ doc: d, pages: pages.length }); texts.push({ doc: d, pages });
+      const bytes = await bytesOf(d);
+      const pages = await pagesOf(bytes.slice(0));
+      read.push({ doc: d, pages: pages.length }); texts.push({ doc: d, pages, bytes });
       recipe?.read(vals, pages, d, item);
     } catch (e) { read.push({ doc: d, pages: 0, error: String(e) }); }
   }
@@ -167,11 +171,15 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
 /** Words a series' documents use: the series ("45H"), its family ("40H series" covers 45H and 47H), and the
  *  kind of product ("mortise"). */
 export function seriesTerms(item: CatalogItem): string[] {
-  const s = item.series || item.pn.split(' ')[0];
+  // the series name leads when it is a code (45H, ML2000); a descriptive series ("Magnetic locks and strikes") is no
+  // search word, the product's own code from the part number is (M32), or every M62/UNL/SAM document ranks the same
+  const head = item.pn.split(' ')[0];
+  const s = item.series && (/\d/.test(item.series) || !/\s/.test(item.series)) ? item.series : head;
   const t = [s];
+  if (s !== head && head && /\d/.test(head) && !head.startsWith(s)) t.push(head);
   const fam = /^(\d)\d([A-Z]+)$/.exec(s);
   if (fam) t.push(`${fam[1]}0${fam[2]}`);
-  const kind = /mortise|cylindrical|exit|closer|hinge|threshold|pivot|strike|stop|holder|pull|plate/i.exec(item.description)?.[0];
+  const kind = /electromagnetic|mortise|cylindrical|exit|closer|hinge|threshold|pivot|strike|stop|holder|pull|plate/i.exec(item.description)?.[0];
   if (kind) t.push(kind.toLowerCase());
   return t;
 }

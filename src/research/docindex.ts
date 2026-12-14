@@ -211,7 +211,7 @@ export async function addToIndex(refs: DocRef[], replaceFrom?: DocFrom) {
 const parentOf = (m: string) => MANUFACTURERS.find((x) => x.name.replace(/\s*\(.*\)/, '').toLowerCase() === m.toLowerCase())?.parent ?? '';
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** A term must stand on its own: "45H" matches "45H and 47H" and "45H7", not "145H". */
-const hasTerm = (hay: string, w: string) => new RegExp(`(^|[^a-z0-9])${esc(w)}`).test(hay);
+export const hasTerm = (hay: string, w: string) => new RegExp(`(^|[^a-z0-9])${esc(w)}`).test(hay);
 /** ...and not as the start of a longer name ("45H" in "45HZ" is another product). */
 const exact = (hay: string, w: string) => new RegExp(`(^|[^a-z0-9])${esc(w)}($|[^a-z])`).test(hay);
 
@@ -229,7 +229,12 @@ export function rank(docs: DocRef[], mfr: string, terms: string[], kinds: DocKin
     if (/\.pdf(\?|#|$)/i.test(d.url) || d.local) s += 1;
     return { ...d, score: s };
   });
-  return scored.filter((d) => d.score! >= 7).sort((a, b) => b.score! - a.score!);
+  const ranked = scored.filter((d) => d.score! >= 7).sort((a, b) => b.score! - a.score!);
+  // documents that name the product (or its series or family) beat documents that only share the kind word: once any
+  // names it, the rest (other models' strike templates, ...) are not this product's documents
+  const product = t.filter((w) => /\d/.test(w));
+  const names = (d: DocRef) => product.some((w) => hasTerm((d.title + ' ' + d.url).toLowerCase(), w));
+  return product.length && ranked.some(names) ? ranked.filter(names) : ranked;
 }
 
 /** How many documents the index holds for a maker (shown when nothing matched, so the reason is visible). */
