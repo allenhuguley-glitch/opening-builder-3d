@@ -39,7 +39,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest
+          # macos-latest (Apple silicon) queues have been timing out on GitHub capacity (12/14: "job was not
+          # acquired by Runner"); the Intel image builds the same universal .dmg (both targets are cross-compiled).
+          - platform: macos-15-intel
             args: --target universal-apple-darwin
             name: mac
           - platform: windows-latest
@@ -52,7 +54,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ startsWith(matrix.platform, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: swatinem/rust-cache@v2
         with: { workspaces: './src-tauri -> target' }
       - run: npm ci
