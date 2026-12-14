@@ -3,7 +3,7 @@ import { Viewer } from './ui/viewer';
 import { registerBuiltins } from './parts/index';
 import { allParts, getPart, defaults, onRegistryChange } from './core/registry';
 import type { PartDef, Params, BuiltPart } from './core/types';
-import { buildOpening, defaultSpec, PRESETS, RULES, type Assembly, type OpeningSpec, type OpeningType } from './assembly/opening';
+import { buildOpening, defaultSpec, PRESETS, RULES, ASSEMBLY_CLOSERS, type Assembly, type OpeningSpec, type OpeningType } from './assembly/opening';
 import { validatePartScale, measure } from './validate/scale';
 import { validatePartMesh } from './validate/mesh';
 import { codeCheck } from './validate/code';
@@ -188,7 +188,8 @@ function showPart(def: PartDef, params?: Params, frame = true) {
 
 // ---------- Assembly ----------
 function sideAssembly(s: HTMLElement) {
-  s.append(h('h2', {}, 'Opening assembly'), h('div', { class: 'muted' }, 'Door, frame and hardware placed by the installation rules below. Change anything and press Build.'));
+  s.append(h('h2', {}, 'Opening assembly'), h('div', { class: 'muted' }, 'Door, frame and hardware placed by the installation rules below. Change anything and press Build. Hardware is shown only from Blender models; anything without one yet is a translucent, labelled PLACEHOLDER.'));
+  if (asm?.placeholders.length) s.append(h('div', { class: 'WARN' }, `Placeholders (no Blender model yet): ${asm.placeholders.join(', ')}`));
   const num = (label: string, get: () => number, set: (v: number) => void, step = 0.0625) =>
     h('label', { class: 'row' }, label, h('input', { type: 'number', value: get(), step, onchange: (e: Event) => { set(Number((e.target as HTMLInputElement).value)); } }));
   const chk = (label: string, get: () => boolean, set: (v: boolean) => void) =>
@@ -217,7 +218,7 @@ function sideAssembly(s: HTMLElement) {
   }));
   const exitOpts = ['None', '8804 Night latch', '8810 Exit only', '8813 Key retracts', '8815 Passage'];
   s.append(sel('Exit device (Sargent 80)', exitOpts, () => (spec.exit ? String(spec.exit.params.function) : 'None'), (v) => { spec.exit = v === 'None' ? null : { id: 'SAR_80_8800_RimExit', params: { function: v } }; if (spec.exit) { spec.lock = null; renderSide(); } }));
-  s.append(chk('Closer (Sargent 351 parallel arm)', () => spec.closer, (v) => (spec.closer = v)));
+  s.append(sel('Closer (Blender model)', ['None', ...ASSEMBLY_CLOSERS.map((c) => `Sargent ${c}`)], () => (spec.closer ? `Sargent ${spec.closerModel ?? '351 CPS'}` : 'None'), (v) => { spec.closer = v !== 'None'; if (spec.closer) spec.closerModel = v.replace('Sargent ', ''); }));
   s.append(chk('Kick plate (Rockwood K1050)', () => spec.kickPlate, (v) => (spec.kickPlate = v)));
   s.append(chk('Threshold (Pemko 171A)', () => spec.threshold, (v) => (spec.threshold = v)));
   s.append(sel('Finish', FINISH_NAMES, () => spec.finish, (v) => (spec.finish = v)));
@@ -506,7 +507,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.28.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.29.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -1044,6 +1045,8 @@ async function loadSeedModels() {
     if (f) { try { locks[f] = await loadModel(n); } catch { /* fall back to the placeholder lock */ } }
   }
   MODELS.locks = locks;
+  MODELS.closers = { '351 CPS': MODELS.closer!, '281 CPS': (await get(/^Sargent_281-CPS/))! };
+  for (const k of Object.keys(MODELS.closers)) if (!MODELS.closers[k]) delete MODELS.closers[k];
 }
 
 renderTabs();

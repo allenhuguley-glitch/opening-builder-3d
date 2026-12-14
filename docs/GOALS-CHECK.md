@@ -71,3 +71,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 - Fasteners from the installation instructions and screw chart (A6770P p.2): chassis mounting #10-24 x 3/4 FH (template 4415H holes 1.530 x 6.690), rail #8-32 x 3/8 truss, end cap mounting plate (1.125 x 2.438) with #10-24 x 3/4 round head screws (3 on 8900), #8-32 x 5/16 oval head cover and end cap screws, SVR case and guide screws, CVR top chassis, inner chassis and bottom plate screws, mortise case and front screws. The skill's head-only screw discs were replaced by whole screws (new shared library blender/fasteners.py).
 - Manifest parts_check lists manual items, fastener count and what is still missing.
 - NOT done / gaps: strike packs (649, 657, 646, 624/655, 650, 652, 908/815) are listed as missing; inner part sizes are proportioned from the manual drawings (ESTIMATE); narrow chassis hole spacing ESTIMATE; PE80 devices and P700 trim still need the PE80 parts manual pass.
+
+## v0.29.0 (12/14): Assembly tab uses Blender models only (person 12/13 10:55 PM)
+- Every hardware product in the Assembly tab comes from its Blender model: hinge (TA2714 4-1/2 x 4-1/2), 8200 lock bodies + L lever/LN rose, 10XG05 lockset, 8800 exit device + P700 trim, closer (351 CPS or 281 CPS, new selector), K1050 kick plate, 171A threshold (now cut to any opening width instead of only 36").
+- Anything without a Blender model is a PLACEHOLDER: translucent material, a floating label, a warning in the side panel and the notes. Today: door, frame (no door/frame skill yet), the 80 Series strike (strike packs not modeled), locks 8265 / 10U15 / 10U65, and hinge sizes other than 4-1/2 x 4-1/2.
+- 8810 exit only: no outside trim placed.
+- Real finding: 281 CPS on a 7'-0" frame bottoms at 77-11/16" AFF (fails ADA 78"); 351 CPS passes.
+- Goals check: on track (true-to-source parts only, nothing generic posing as real). Gap: door + frame need their own skill (new kind, needs the person's approval).

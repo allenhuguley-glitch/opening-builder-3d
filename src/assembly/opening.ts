@@ -13,8 +13,31 @@ import { b2t, poseCloser, nn, applyMotion } from '../models/motion';
 export type ModelSet = Partial<Record<'hinge' | 'lever' | 'closer' | 'kick' | 'threshold' | 'exit' | 'exitTrim', LoadedModel>> & {
   /** Blender lock models by function code ('8205', '10G05', ...): lock-body skills, placed in place of the placeholder lock. */
   locks?: Record<string, LoadedModel>;
+  /** Blender closer models by catalog choice ('351 CPS', '281 CPS'); `closer` is the 351 CPS fallback. */
+  closers?: Record<string, LoadedModel>;
 };
-const cl = (m: LoadedModel) => { const c = m.scene.clone(true); c.getObjectByName('__showcase')?.removeFromParent(); c.position.set(0, 0, 0); c.traverse((o) => { o.userData = { ...o.userData, basePos: o.position.clone(), baseQuat: o.quaternion.clone() }; }); return c; };
+/** Closers the assembly can place (Blender models with the parallel-arm linkage in their manifest). */
+export const ASSEMBLY_CLOSERS = ['351 CPS', '281 CPS'] as const;
+// every node of a Blender model is flagged, so anything left without the flag is a placeholder
+const cl = (m: LoadedModel) => { const c = m.scene.clone(true); c.getObjectByName('__showcase')?.removeFromParent(); c.position.set(0, 0, 0); c.traverse((o) => { o.userData = { ...o.userData, basePos: o.position.clone(), baseQuat: o.quaternion.clone(), blender: true }; }); return c; };
+
+/** Look of a product that has no Blender model yet: translucent, so it never reads as a real part. */
+const PLACEHOLDER_MAT = new THREE.MeshStandardMaterial({ color: 0x8fb3d9, roughness: 0.7, metalness: 0, transparent: true, opacity: 0.35, depthWrite: false });
+PLACEHOLDER_MAT.name = 'PLACEHOLDER (no Blender model)';
+const ROLE_NAMES: Record<string, string> = { frame: 'Frame', door: 'Door', lock: 'Lock', strike: 'Strike', exit: 'Exit device', 'exit trim': 'Exit trim', 'rim strike': 'Exit device strike', closer: 'Closer', 'kick plate': 'Kick plate', threshold: 'Threshold' };
+const roleName = (r: string) => (r.startsWith('hinge') ? 'Hinges' : ROLE_NAMES[r] ?? r);
+function placeholderLabel(text: string): THREE.Object3D | null {
+  if (typeof document === 'undefined') return null;   // headless checks: no canvas
+  const c = document.createElement('canvas');
+  let x = c.getContext('2d'); if (!x) return null;
+  const font = 'bold 28px sans-serif'; x.font = font;
+  c.width = Math.ceil(x.measureText(text).width) + 32; c.height = 64; x = c.getContext('2d')!;
+  x.fillStyle = 'rgba(18,28,44,0.85)'; x.fillRect(0, 0, c.width, 64);
+  x.fillStyle = '#ffd27a'; x.font = font; x.textBaseline = 'middle'; x.fillText(text, 16, 33);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+  sp.scale.set(0.05 * c.width / 64, 0.05, 1); sp.renderOrder = 999; sp.name = `label ${text}`; sp.userData.placeholderLabel = true; sp.raycast = () => {};
+  return sp;
+}
 function tagPart(o: THREE.Object3D, id: string, role: string) { o.userData.partId = id; o.userData.role = role; o.traverse((c) => { c.userData.partId ??= id; }); }
 
 export type OpeningType = 'Exterior' | 'Interior office' | 'Stairwell' | 'Restroom' | 'Passage' | 'Storefront';
@@ -36,6 +59,8 @@ export interface OpeningSpec {
   kickPlate: boolean;
   threshold: boolean;
   finish: string;
+  /** Which Blender closer to place (ASSEMBLY_CLOSERS); default 351 CPS. */
+  closerModel?: string;
   occupancy: { panicRequired: boolean; fireRated: boolean; accessibleRoute: boolean };
 }
 
@@ -93,6 +118,8 @@ export interface Assembly {
   angle: number;
   actuate: (action: 'lever' | 'push' | 'deadbolt', t: number) => void;
   notes: string[];
+  /** Products shown as placeholders because no Blender model exists for them yet. */
+  placeholders: string[];
 }
 
 function build(id: string, over: Params) {
@@ -209,7 +236,9 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
       const em = models.exit.manifest;
       parts[parts.length - 1].built = { root: m, anchors: {}, actuate: (a: string, t: number) => { if (a === 'push') { applyMotion(m, em, 'push', t * 0.5); applyMotion(m, em, 'latch', t * 0.75); } } } as BuiltPart;
       notes.push(`Exit device shown from the Blender ${model} model (exit-device-creator), mirrored for this hand. Latch centreline ${latchAFF}" AFF (${model.startsWith('PE') ? 'skill' : 'ASSUMPTION for 80 Series rim'}).`);
-      if (models.exitTrim) {
+      const fnCode = String(spec.exit.params.function ?? '');
+      if (models.exitTrim && /^\d{2}10\b/.test(fnCode)) notes.push(`${fnCode.split(' ')[0]} is exit only: no outside trim.`);
+      if (models.exitTrim && !/^\d{2}10\b/.test(fnCode)) {
         const t = cl(models.exitTrim); tagPart(t, 'SAR_P700_WEx', 'exit trim'); t.userData.manifest = models.exitTrim.manifest; t.userData.noClash = true;
         t.scale.z = -1; t.position.set(inch(W - backset), inch(latchAFF - undercut), inch(T / 2));
         doorLocal.add(t);
@@ -242,21 +271,28 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
     const tr = add('PEM_171A_Threshold', { length: Wo }, 'threshold');
     tr.built.root.position.set(inch(Wo / 2), 0, inch(T / 2));
     root.add(tr.built.root);
-    if (models.threshold && Number(models.threshold.manifest.job?.length) === Wo) {
+    if (models.threshold) {
+      // the threshold is a straight extrusion: the Blender model is cut to this opening's length
       const m = cl(models.threshold); tagPart(m, 'PEM_171A_Threshold', 'threshold');
+      const l0 = Number(models.threshold.manifest.job?.length ?? Wo);
+      m.scale.x = Wo / l0;
       m.userData.bevelSlope = models.threshold.manifest.bevel_slope ?? 0.5;
       m.position.copy(tr.built.root.position); root.remove(tr.built.root); root.add(m); parts[parts.length - 1].built = { root: m, anchors: {} };
+      if (l0 !== Wo) notes.push(`Threshold shown from the Blender ${models.threshold.manifest.part_number} model, cut to ${fmt(Wo)}.`);
     }
   }
   // closer (parallel arm on push side, top rail)
   let solveCloser: ((a: number) => void) | null = null;
-  if (spec.closer && models.closer) {
-    // Blender 351 CPS (build-closer-model skill). Origin = hinge centerline, top of door, push face.
-    const man = models.closer.manifest;
-    const door = cl(models.closer); door.name = 'closer_door'; tagPart(door, 'SAR_351_Closer_PA', 'closer');
+  const closerPick = spec.closerModel ?? '351 CPS';
+  const closerModel = models.closers?.[closerPick] ?? (closerPick === '351 CPS' ? models.closer : undefined);
+  if (spec.closer && closerModel) {
+    // Blender closer (351 / 281 CPS, closer skills). Origin = hinge centerline, top of door, push face.
+    const man = closerModel.manifest;
+    const door = cl(closerModel); door.name = 'closer_door'; tagPart(door, 'SAR_351_Closer_PA', 'closer');
+    notes.push(`Closer shown from the Blender ${man.part_number || closerModel.name} model.`);
     door.position.set(inch(pinX - g), inch(H), inch(-T / 2));
     doorLocal.add(door);
-    const frameSide = cl(models.closer); frameSide.name = 'closer_linkage'; tagPart(frameSide, 'SAR_351_Closer_PA', 'closer');
+    const frameSide = cl(closerModel); frameSide.name = 'closer_linkage'; tagPart(frameSide, 'SAR_351_Closer_PA', 'closer');
     const L = man.linkage!;
     const keep = new Set([L.main, L.fore, ...L.frame_parts].map(nn));
     for (const o of [...door.children]) if (keep.has(o.name)) door.remove(o);
@@ -326,8 +362,12 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
     root.add(wall);
   }
 
+  // Blender models only: anything that is not from a Blender model is a placeholder (translucent + labelled)
+  const placeholders = markPlaceholders(root);
+  if (placeholders.length) notes.unshift(`PLACEHOLDER (no Blender model yet): ${placeholders.join(', ')}. Shown translucent; not built to manufacturer data.`);
+
   const asm: Assembly = {
-    spec, root, frame, doorPivot, doorSlab: dr.built.root.getObjectByName('slab')!, parts,
+    spec, root, frame, doorPivot, doorSlab: dr.built.root.getObjectByName('slab')!, parts, placeholders,
     dims: { Wo, Ho, W, H, T, undercut, pinX, pinZ, strikeCL }, angle: 0, notes,
     setAngle: (deg) => {
       asm.angle = deg;
@@ -349,6 +389,29 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
 }
 
 export const inchesOf = toInch;
+
+/** Every mesh not from a Blender model gets the placeholder look; one label per product. Returns the products. */
+function markPlaceholders(root: THREE.Object3D): string[] {
+  root.updateMatrixWorld(true);
+  const byRole = new Map<string, { top: THREE.Object3D; box: THREE.Box3 }>();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || m.userData.blender || m.userData.partition) return;
+    let top: THREE.Object3D | null = null; let x: THREE.Object3D | null = m;
+    while (x) { if (x.userData.role) { top = x; break; } x = x.parent; }
+    const role = String(top?.userData.role ?? 'part');
+    m.material = PLACEHOLDER_MAT; m.userData.placeholder = true;
+    const key = roleName(role);
+    const e = byRole.get(key) ?? { top: top ?? root, box: new THREE.Box3() };
+    e.box.expandByObject(m); byRole.set(key, e);
+  });
+  for (const [name, e] of byRole) {
+    const lb = placeholderLabel(`PLACEHOLDER: ${name} (no Blender model)`); if (!lb) continue;
+    const c = e.box.getCenter(new THREE.Vector3()); if (name !== 'Door') c.y = e.box.max.y + 0.03;   // door label mid-door, clear of the frame's
+    e.top.add(lb); lb.position.copy(e.top.worldToLocal(c));
+  }
+  return [...byRole.keys()];
+}
 
 const fmt = (v: number) => `${Math.round(v * 1000) / 1000}"`;
 /** Placeholder lock pieces that the Blender lock model replaces (the trim stays unless the model has its own). */
