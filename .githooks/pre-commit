@@ -1,0 +1,8 @@
+#!/bin/sh
+# Release gate, local layer (installed by `npm install` via core.hooksPath): when a commit touches models,
+# builder scripts or the Inspector, run the Inspector before the commit is saved.
+changed=$(git diff --cached --name-only)
+echo "$changed" | grep -qE '^(models/|blender/|src/inspect/|src/validate/)' || exit 0
+echo "pre-commit: running the Inspector"
+npx tsx scripts/inspector-test.ts >/dev/null || { echo "pre-commit: Inspector self-test failed"; exit 1; }
+npx tsx scripts/inspect-models.ts || { echo "pre-commit: release gate failed, commit stopped"; exit 1; }

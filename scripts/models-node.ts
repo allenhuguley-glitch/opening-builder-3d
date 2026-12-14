@@ -16,7 +16,7 @@ export async function loadNode(name: string, dir = DIR): Promise<LoadedModel> {
   scene.traverse((o) => { o.userData.basePos = o.position.clone(); o.userData.baseQuat = o.quaternion.clone(); if (o.userData.obm_internal) o.userData.internal = true; });
   return { name, scene, manifest, origin: 'prebuilt' };
 }
-export const allModelNames = () => fs.readdirSync(DIR).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4));
+export const allModelNames = (dir = DIR) => fs.readdirSync(dir).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4));
 export async function seedModelSet(): Promise<ModelSet> {
   return {
     hinge: await loadNode('McKinney_TA2714-4.5x4.5_Hinge_NA_v01'),

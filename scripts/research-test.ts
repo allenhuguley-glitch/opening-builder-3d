@@ -2,7 +2,12 @@
 import { parseIndex, rank, BUILTIN } from '../src/research/docindex';
 import { parseBingRss, parseDuck, filterHits } from '../src/research/search';
 import { nums } from '../src/research/read';
-import { hinge, get, statusOf } from '../src/research/recipes';
+import { hinge, get } from '../src/research/recipes';
+import { inspect } from '../src/inspect/inspector';
+// the Verified test lives in the Inspector; a hinge is checked against its catalog/template parts list (doc_check)
+const docCheck = { sources: ['template'], rows: [{ item: '1', description: 'Leaf', part_number: '', qty: 2, status: 'in model', objects: ['Leaf 1', 'Leaf 2'] }], untagged: [] };
+const statusOf = (vals: { label: string; required: boolean; from: string }[], pass: boolean) =>
+  inspect({ name: 't', manifest: { family: 'hinge_5k', doc_check: docCheck } as never, validators: [{ suite: 'Model', subject: 't', check: 'v', status: pass ? 'PASS' : 'FAIL' }], values: vals }).status;
 import type { CatalogItem } from '../src/catalog/series';
 import { registerBundled } from '../src/models/definitions';
 import { readFileSync, readdirSync } from 'node:fs';

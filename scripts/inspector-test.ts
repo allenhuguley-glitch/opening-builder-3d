@@ -1,0 +1,35 @@
+// The Inspector is the only place that decides Verified / Modeled / Rejected.
+import { inspect, estimateKind } from '../src/inspect/inspector';
+let fail = 0;
+const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fail++; };
+const row = (o: Partial<{ item: string; description: string; part_number: string; qty: number; status: string; objects: string[] }>) =>
+  ({ item: '1', description: 'Case', part_number: '68-1', qty: 1, status: 'in model', objects: ['Case'], ...o });
+const pc = (manual: ReturnType<typeof row>[], untagged: string[] = []) => ({ manual, not_in_manual: [], untagged });
+const pass = [{ suite: 'Model', subject: 'x', check: 'Height', status: 'PASS' as const }];
+const docVal = [{ label: 'Height', required: true, from: 'document' }];
+const base = { family: 'exit_80', published: [{ label: 'h', value: 1, tol: 0.01, measure: {} }] };
+const run = (man: object, o: object = {}) => inspect({ name: 'x', manifest: man as never, validators: pass, values: docVal, ...o });
+
+ok(run({ ...base, parts_check: pc([row({})]) }).status === 'Verified', 'parts check passes + document values + validators -> Verified');
+ok(run({ ...base }).status === 'Modeled' && run({ ...base }).reasons.includes('parts manual check not run'), 'no parts check -> Modeled, reason given (check 5)');
+ok(run({ ...base, family: 'hinge_5k' }).reasons.includes('catalog/template parts check not run'), 'hinge (no parts manual) asks for a catalog/template check');
+ok(run({ ...base, family: 'hinge_5k', doc_check: { sources: ['t'], rows: [row({})], untagged: [] } }).status === 'Verified', 'hinge passes on its catalog/template check');
+ok(run({ ...base, parts_check: pc([row({ status: 'MISSING' })]) }).status === 'Rejected', 'a MISSING manual row -> Rejected (check 1, 11)');
+ok(run({ ...base, parts_check: pc([row({ status: 'not modeled: too hard' })]) }).status === 'Rejected', 'not modeled without an allowed reason -> Rejected');
+ok(run({ ...base, parts_check: pc([row({ status: 'not modeled: grease, not a solid part', objects: [] })]) }).status === 'Verified', 'allowed reason passes');
+ok(run({ ...base, parts_check: pc([row({})], ['Mystery Block']) }).status === 'Rejected', 'a part not matched to the manual -> Rejected');
+ok(run({ ...base, parts_check: pc([row({ description: 'Machine screw #10-24', qty: 4, objects: ['S1', 'S2'] })]) }).status === 'Rejected', 'fastener row 2 of 4 -> Rejected (check 2)');
+ok(run({ ...base, parts_check: pc([row({ description: 'Screw pack', qty: 1, objects: ['S1', 'S2', 'S3', 'S4'] })]) }).status === 'Verified', 'a screw pack counts as one row');
+ok(run({ ...base, parts_check: pc([row({ description: 'Guard Bolt Assembly', qty: 1, objects: ['a', 'b'] })]) }).status === 'Verified', 'an assembly is not a single fastener');
+ok(run({ ...base, parts_check: pc([row({})]), estimates: ['spring wire .040'] }).status === 'Modeled', 'unlabeled estimate blocks Verified (check 10)');
+ok(run({ ...base, parts_check: pc([row({})]), estimates: ['not read yet: cover length'] }).status === 'Modeled', '"not read yet" estimate blocks Verified');
+ok(run({ ...base, parts_check: pc([row({})]), estimates: ['no document gives it: spring wire, scaled from the manual drawing'] }).status === 'Verified', '"no document gives it" estimate is allowed on Verified');
+ok(run({ ...base, parts_check: pc([row({})]) }, { values: [{ label: 'Height', required: true, from: 'estimate' }] }).status === 'Modeled', 'a required value not from a document -> Modeled');
+ok(run({ ...base, parts_check: pc([row({})]) }, { validators: [{ suite: 'Model', subject: 'x', check: 'Height', status: 'FAIL', measured: '2' }] }).status === 'Rejected', 'a validator failure -> Rejected');
+ok(run({ ...base, parts_check: pc([row({})]) }, { validators: undefined }).status === 'Modeled', 'validators not run -> never Verified');
+ok(run({ ...base, parts_check: pc([row({})]), status: 'Verified' }).status === 'Rejected', 'a builder that writes its own status is Rejected');
+ok(run({ ...base, parts_check: pc([row({})]), verified: true }).status === 'Rejected', '... also as "verified: true"');
+ok(run({ ...base, parts_check: pc([row({})]), edit: { kind: 'alternate', of: 'y', date: '', changes: [] } }).status === 'Modeled', 'an edited copy is never Verified (D15)');
+ok(estimateKind('No document gives it: x') === 'no document gives it' && estimateKind('[not read yet] y') === 'not read yet' && estimateKind('z') === 'unlabeled', 'estimate kinds');
+if (fail) { console.log(`${fail} inspector checks failed`); process.exit(1); }
+console.log('all inspector checks pass');

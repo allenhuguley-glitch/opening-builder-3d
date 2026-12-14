@@ -1,5 +1,6 @@
 import type { LoadedModel, Manifest, ModelJob } from './types';
 import { allResults } from '../research/results';
+import { inspect } from '../inspect/inspector';
 
 /** One value of a model's dimensions table (written by the Blender part builder). */
 export interface ModelValue { key: string; label: string; unit: string; required: boolean; value: unknown; from: string; where: string }
@@ -11,11 +12,17 @@ const KEY = 'obm.edits';
 export const allEdits = (): ModelEdit[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
 function saveEdit(e: ModelEdit) { localStorage.setItem(KEY, JSON.stringify([...allEdits().filter((x) => x.name !== e.name), e])); }
 
-/** Verified = every required value from manufacturer documents and all checks pass (Generate 3D model's status). */
-export function isVerified(m: LoadedModel | { manifest: Manifest; name: string }): boolean {
-  if (m.manifest.edit) return false;                       // an edited model is never Verified
+/** Verified is decided only by the Inspector (src/inspect). A stored Generate result supplies the values it read
+ *  and its validator counts; its own status is never trusted. Prebuilt models passed the validators at the release gate. */
+export function isVerified(m: LoadedModel | { manifest: Manifest; name: string; origin?: string }): boolean {
+  return inspectLoaded(m).status === 'Verified';
+}
+export function inspectLoaded(m: LoadedModel | { manifest: Manifest; name: string; origin?: string }) {
   const fin = m.manifest.job?.finish;
-  return allResults().some((r) => r.name === m.name && r.status === 'Verified' && (!fin || r.job.finish === fin));
+  const r = allResults().find((x) => x.name === m.name && (!fin || x.job.finish === fin));
+  const validators = r ? [{ suite: 'Model', subject: m.name, check: 'Validators at Generate', status: r.checks.fail ? 'FAIL' as const : 'PASS' as const, measured: `${r.checks.pass} pass, ${r.checks.fail} fail` }]
+    : (m as { origin?: string }).origin === 'prebuilt' ? 'release-gate' as const : undefined;
+  return inspect({ name: m.name, manifest: m.manifest, validators, values: r?.vals.map((v) => ({ label: v.label, required: v.required, from: v.from, where: v.where })) });
 }
 
 const baseName = (n: string) => n.replace(/-ALT\d+$/, '');

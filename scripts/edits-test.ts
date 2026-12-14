@@ -19,8 +19,10 @@ ok(m.manifest.job.name.endsWith('_v01') && !(m.manifest.job as any).params, 'ori
 recordEdit(r.edit);
 ok(editJob(m, { T: 0.16 })!.job.name.endsWith('_v03'), 'next version skips one already saved');
 
-saveResult({ pn: job.part_number, manufacturer: 'McKinney', name: job.name, status: 'Verified', date: '', job, docs: [], vals: [], checks: { pass: 3, fail: 0, warn: 0 } });
-ok(isVerified(m), 'Generate result Verified → model is Verified');
+saveResult({ pn: job.part_number, manufacturer: 'McKinney', name: job.name, status: 'Verified', date: '', job, docs: [], vals: [{ key: 'T', label: 'Leaf thickness', required: true, value: 0.134, from: 'document', where: 'template' }], checks: { pass: 3, fail: 0, warn: 0 } });
+ok(!isVerified(m), 'a Generate result alone does not make it Verified (Inspector: no parts check)');
+m.manifest.doc_check = { sources: ['McKinney template 55319'], rows: [{ item: '1', description: 'Leaf', part_number: '', qty: 2, status: 'in model', objects: ['Leaf 1', 'Leaf 2'] }], untagged: [] };
+ok(isVerified(m), 'with its catalog/template parts check, the Inspector marks it Verified');
 r = editJob(m, { holes: [[0.5, 1], [1.633, 0.375]] })!;
 ok(r.edit.kind === 'alternate' && r.job.name === 'McKinney_TA2714-4.5x4.5_Hinge_NA_v01-ALT1', 'Verified model: edit is an alternate (-ALT1)');
 recordEdit(r.edit);

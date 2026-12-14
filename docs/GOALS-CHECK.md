@@ -121,3 +121,16 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 - Removed from the program (copies in models/_rejected, not loaded): Sargent PE8800-F device and P700 WEx LNL trim (need the PE80 parts manual AADSS1234154), Corbin Russwin Dirke, Essex, Princeton levers (shapes do not match Design Lab).
 - Catalog: PE8800 numbers, P700 trim and ML2000 DS/ES/PS trim now read "not modeled" with the reason; Opening Builder asset pack drops SAR-PE8800; the Assembly shows no outside exit trim and says why.
 - Rule (person 12/14): products with no parts manual (flat goods, extrusions such as thresholds and weatherstripping, most hinges) are checked against cut sheet, template, catalog and installation instructions instead.
+
+## v0.36.0 (12/14): the Inspector and the release gate (person: "Proceed with the inspector")
+
+* Goal point 1 (accuracy) and 3 (a design that catches errors): status is now computed only in src/inspect/
+  from evidence (parts list, document values, validators, estimate kinds). The old Verified test in
+  src/research/recipes.ts is gone; isVerified() asks the Inspector.
+* Point 2 (reject what falls short): hard failures make a model Rejected, hidden from Catalog, Assembly and
+  the asset pack, and listed for the person's Rebuild/Remove decision.
+* Release gate: CI runs the Inspector on the shipped models and the fresh rebuild; any Rejected model or a status
+  set outside the Inspector blocks the installers. Git pre-commit runs the same gate.
+* Honest result: 0 Verified, 54 Modeled, 0 Rejected. Nothing was Verified before either (no shipped model had a
+  Generate result); now the reasons are listed per model (docs/INSPECTOR.md).
+* Paused before checking the 40 models without a parts check (person's instruction).

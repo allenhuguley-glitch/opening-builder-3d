@@ -1,9 +1,10 @@
 import type { ModelJob } from '../models/types';
 import type { Val } from './recipes';
 
-/** What "Generate 3D model" produced for each part number, kept on this computer. */
+/** What "Generate 3D model" produced for each part number, kept on this computer. status is the Inspector's
+ *  verdict at build time, for display only; isVerified() always asks the Inspector again. */
 export interface GenResult {
-  pn: string; manufacturer: string; name: string; status: 'Verified' | 'Modeled'; date: string;
+  pn: string; manufacturer: string; name: string; status: 'Verified' | 'Modeled' | 'Rejected'; date: string;
   job: ModelJob; docs: { title: string; url: string; from: string }[]; vals: Val[]; checks: { pass: number; fail: number; warn: number };
 }
 const KEY = 'obm.results';

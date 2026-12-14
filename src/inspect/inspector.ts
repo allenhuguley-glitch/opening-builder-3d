@@ -1,0 +1,164 @@
+import type { Manifest } from '../models/types';
+import type { Result } from '../validate/types';
+
+/**
+ * THE INSPECTOR (box 4 of "Opening Builder 3D: goal and rules").
+ *
+ * This is the only code in the program that decides a model's status: Verified, Modeled or Rejected.
+ * Builders (blender/, the family editor, Build with Claude, Check this part) only make models; nothing a
+ * builder writes into a manifest can set the status, and a manifest that tries ("status"/"verified" keys)
+ * is Rejected. The status is always computed here from evidence, never stored and trusted.
+ *
+ * Checks (numbers from the hooks draft):
+ *  1  full parts list: every row of the parts manual page (or, for products with no parts manual, the
+ *     catalog/template/installation-instruction list) is in the model or "not modeled" with an allowed reason
+ *  2  fasteners: every in-model screw/bolt/nut/washer/pin/rivet row has at least its quantity of parts
+ *  5  Verified gate (rule D14): parts check passed + every required value from a document + no "not read yet"
+ *     estimate + all validators pass + not an edited copy
+ *  7  every cited document names its MDI id or says "not in MDI" (WARN only while the 40 models are checked)
+ * 10  every estimate is labeled "no document gives it" or "not read yet"; unlabeled counts as "not read yet"
+ * 11  quarantine: any hard failure makes the model Rejected (hidden from Catalog and Assembly, listed for review)
+ *
+ * Builders must not edit this folder; CI (scripts/inspect-models.ts, the release gate) fails a release that
+ * has a Rejected model or any status set outside src/inspect/.
+ */
+
+export type ModelStatus = 'Verified' | 'Modeled' | 'Rejected';
+export type FindingStatus = 'PASS' | 'FAIL' | 'WARN' | 'INFO';
+export interface Finding { check: number; name: string; status: FindingStatus; note: string }
+export interface Inspection {
+  name: string; status: ModelStatus;
+  /** Rejected: what failed. Modeled: what stands between this model and Verified. Verified: empty. */
+  reasons: string[];
+  findings: Finding[];
+  /** What the parts list was checked against. */
+  basis: 'parts manual' | 'catalog/template/instructions' | 'none';
+}
+/** A required value as Generate 3D model read it (src/research/recipes.ts Val) or a manifest values row. */
+export interface ValueSource { label: string; required: boolean; from: string; where?: string }
+export interface InspectInput {
+  name: string;
+  manifest: Manifest;
+  /** Results of the independent validators (src/validate). 'release-gate' = a prebuilt model shipped with the
+   *  program, whose validators passed in CI (the release fails otherwise). Omitted = not run: never Verified. */
+  validators?: Result[] | 'release-gate';
+  /** Values read by Generate 3D model; when omitted the manifest's own values table is used. */
+  values?: ValueSource[];
+}
+
+/** Families whose products have no parts manual: checked against cut sheet, template, catalog and install
+ *  instructions instead (person 12/14: flat goods, extrusions, hinges). */
+export const NO_MANUAL_FAMILIES = new Set(['hinge_5k', 'plate', 'threshold', 'cont_hinge', 'pemko_fm', 'weatherstrip', 'sweep']);
+const noManual = (m: Manifest) => NO_MANUAL_FAMILIES.has(m.family) || /hinge|plate|threshold|weatherstrip|sweep/i.test(m.family);
+
+/** Reasons a manual row may be left out of a model. Anything else fails check 1. */
+export const ALLOWED_NOT_MODELED: { label: string; re: RegExp }[] = [
+  { label: 'not in this part number', re: /not in this part number|not named in the part number|option not named/i },
+  { label: 'optional item', re: /optional/i },
+  { label: 'alternate of a modeled item', re: /alternate/i },
+  { label: 'not a solid part (grease, adhesive)', re: /not a solid part/i },
+  { label: 'inside a modeled sub-assembly', re: /part of .*sub-assembly/i },
+  { label: 'ships separately / separate file', re: /ships separately|separate file|in the lock set file/i },
+  { label: 'needs a manual not yet in the MDI', re: /manual not yet in (the )?MDI|needs .*manual/i },
+];
+const FASTENER = /\b(screws?|bolts?|nuts?|washers?|pins?|rivets?)\b/i;
+const NOT_SINGLE = /assembly|sub-assembly|\bpack\b|\bkit\b/i;
+const OK_FROM = new Set(['document', 'you', 'part number', 'ordered']);
+
+export type EstimateKind = 'no document gives it' | 'not read yet' | 'unlabeled';
+/** Rule A4 / check 10. An estimate is labeled by starting with its kind, e.g.
+ *  "no document gives it: spring wire .040, scaled from the manual drawing". */
+export function estimateKind(e: string): EstimateKind {
+  const s = e.trim().toLowerCase();
+  if (s.startsWith('no document gives it') || s.startsWith('[no document]')) return 'no document gives it';
+  if (s.startsWith('not read yet') || s.startsWith('[not read yet]')) return 'not read yet';
+  return 'unlabeled';
+}
+
+type Row = { item: string; description: string; part_number: string; qty: number; status: string; objects: string[]; contents?: string[] };
+
+export function inspect(input: InspectInput): Inspection {
+  const { name, manifest: m } = input;
+  const F: Finding[] = [];
+  const fail = (check: number, n: string, note: string) => F.push({ check, name: n, status: 'FAIL', note });
+  const block: string[] = [];   // keeps the model from Verified (Modeled)
+
+  // builders cannot mark their own work
+  const raw = m as unknown as Record<string, unknown>;
+  for (const k of ['status', 'verified', 'Verified']) if (k in raw) fail(5, 'Status set by a builder', `manifest has "${k}"; only the Inspector decides status`);
+
+  // ---- check 1 + 2: parts list ----
+  const nm = noManual(m);
+  const pc = m.parts_check as (Manifest['parts_check'] & { basis?: string }) | undefined;
+  const dc = (raw.doc_check as { sources?: string[]; rows: Row[]; untagged?: string[] } | undefined);
+  let basis: Inspection['basis'] = 'none';
+  let rows: Row[] = [];
+  if (pc) { basis = 'parts manual'; rows = pc.manual as Row[]; }
+  else if (dc) { basis = 'catalog/template/instructions'; rows = dc.rows; }
+  if (basis === 'none') {
+    F.push({ check: 1, name: 'Parts list check', status: 'WARN', note: nm ? 'no catalog/template/instructions parts check yet (no parts manual for this kind of product)' : 'no parts manual check yet' });
+    block.push(nm ? 'catalog/template parts check not run' : 'parts manual check not run');
+  } else {
+    if (pc && nm) F.push({ check: 1, name: 'Parts list basis', status: 'INFO', note: 'checked against a parts manual' });
+    const miss = rows.filter((r) => /^MISSING/i.test(r.status));
+    for (const r of miss) fail(1, 'Parts list check', `MISSING ${r.item} ${r.description} ${r.part_number}`);
+    for (const r of rows) {
+      const out = r.status !== 'in model' && !/^MISSING/i.test(r.status);
+      if (out && !ALLOWED_NOT_MODELED.some((a) => a.re.test(r.status))) fail(1, 'Parts list check', `${r.item} ${r.description}: "${r.status}" is not an allowed reason`);
+      if (r.status === 'in model' && !r.objects?.length) fail(1, 'Parts list check', `${r.item} ${r.description}: marked in model but no part carries it`);
+    }
+    const untagged = (pc?.untagged ?? dc?.untagged ?? []);
+    if (untagged.length) fail(1, 'Parts list check', 'parts not matched to the list: ' + untagged.join(', '));
+    for (const r of (pc?.not_in_manual ?? [])) if (!r.source?.trim()) fail(1, 'Parts not in the manual', `${r.description}: no source document`);
+    if (!miss.length && !untagged.length) F.push({ check: 1, name: 'Parts list check', status: F.some((f) => f.check === 1 && f.status === 'FAIL') ? 'FAIL' : 'PASS', note: `${rows.filter((r) => r.status === 'in model').length} of ${rows.length} rows in model (${basis})` });
+    // check 2: fasteners by count
+    let fasteners = 0;
+    for (const r of rows) {
+      if (r.status !== 'in model') continue;
+      const text = r.description + ' ' + (r.contents ?? []).join(' ');
+      if (!FASTENER.test(text)) continue;
+      fasteners++;
+      if (!NOT_SINGLE.test(r.description) && r.objects.length < r.qty) fail(2, 'Fastener count', `${r.item} ${r.description}: ${r.objects.length} of ${r.qty}`);
+    }
+    if (!F.some((f) => f.check === 2)) F.push({ check: 2, name: 'Fastener count', status: 'PASS', note: `${fasteners} fastener rows, counts match` });
+  }
+
+  // ---- validators ----
+  const v = input.validators;
+  if (v === undefined) block.push('validators not run');
+  else if (v !== 'release-gate') {
+    const bad = v.filter((r) => r.status === 'FAIL' && !/^Parts manual check/.test(r.check));
+    for (const r of bad) fail(5, 'Validator', `${r.check}: ${r.measured ?? ''}`.trim());
+    if (!bad.length) F.push({ check: 5, name: 'Validators', status: 'PASS', note: `${v.filter((r) => r.status === 'PASS').length} pass` });
+  } else F.push({ check: 5, name: 'Validators', status: 'PASS', note: 'passed at the release gate' });
+
+  // ---- required values from documents (D14) ----
+  const vals: ValueSource[] = input.values ?? (m.values ?? []).map((x) => ({ label: x.label, required: x.required, from: x.from, where: x.where }));
+  const notDoc = vals.filter((x) => x.required && !OK_FROM.has(x.from));
+  if (notDoc.length) block.push(`${notDoc.length} required value${notDoc.length > 1 ? 's' : ''} not from a document (${notDoc.slice(0, 4).map((x) => x.label).join(', ')}${notDoc.length > 4 ? ', …' : ''})`);
+  if (!vals.some((x) => x.required) && !(m.published ?? []).length) block.push('no required values or published dimensions to check');
+
+  // ---- check 10: estimates ----
+  const est = m.estimates ?? [];
+  const kinds = est.map(estimateKind);
+  const unl = kinds.filter((k) => k === 'unlabeled').length, nry = kinds.filter((k) => k === 'not read yet').length;
+  if (unl) F.push({ check: 10, name: 'Estimates labeled', status: 'WARN', note: `${unl} of ${est.length} estimates not labeled "no document gives it" or "not read yet" (counted as not read yet)` });
+  else F.push({ check: 10, name: 'Estimates labeled', status: 'PASS', note: `${est.length} estimates labeled` });
+  if (unl + nry) block.push(`${unl + nry} estimate${unl + nry > 1 ? 's' : ''} not read from a document yet${unl ? ' or not labeled' : ''}`);
+
+  // ---- check 7: MDI ids on cited documents (warning during rollout) ----
+  const src = m.source ?? '';
+  if (src && !/AADSS\d+|not in MDI|\b(template|manual|catalog|instructions?)\s+[A-Z]?\d{4,}/i.test(src)) F.push({ check: 7, name: 'MDI id on cited documents', status: 'WARN', note: 'source names no MDI id or "not in MDI"' });
+  else if (src) F.push({ check: 7, name: 'MDI id on cited documents', status: 'PASS', note: 'document ids given' });
+
+  // ---- an edited copy is never Verified (D15) ----
+  if (m.edit) block.push(`edited copy (${m.edit.kind}) of ${m.edit.of}`);
+
+  const hard = F.filter((f) => f.status === 'FAIL');
+  const status: ModelStatus = hard.length ? 'Rejected' : block.length ? 'Modeled' : 'Verified';
+  F.push({ check: 5, name: 'Verified gate', status: status === 'Verified' ? 'PASS' : status === 'Rejected' ? 'FAIL' : 'INFO', note: status === 'Verified' ? 'all conditions met' : (status === 'Rejected' ? hard.map((f) => f.note) : block).join('; ') });
+  return { name, status, reasons: status === 'Rejected' ? hard.map((f) => `${f.name}: ${f.note}`) : block, findings: F, basis };
+}
+
+/** Rejected models are kept out of the Catalog, the Assembly and the asset pack (check 11). */
+export const quarantined = (i: Inspection) => i.status === 'Rejected';

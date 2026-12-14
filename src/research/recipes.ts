@@ -6,7 +6,7 @@ import { linesWith, near, nums, type Page } from './read';
 /**
  * A recipe says, for one kind of part: what to search for, which documents give which dimensions,
  * how to read each dimension out of the document text, and which Blender family script builds it.
- * Every value keeps where it came from. A model is "Verified" only when every required value came
+ * Every value keeps where it came from. The Inspector (src/inspect) marks a model Verified only when every required value came
  * from a manufacturer document (or the user typed it from one) and the validators pass.
  */
 export type From = 'document' | 'part number' | 'approved model' | 'you' | 'metered' | 'estimate';
@@ -170,7 +170,4 @@ export const threshold: Recipe = {
 export const RECIPES: Recipe[] = [hinge, plate, threshold];
 export const recipeFor = (it: CatalogItem) => RECIPES.find((r) => r.applies(it)) ?? null;
 
-/** Status the person uses in the parts catalog: Verified = all required values from documents, validators pass. */
-export function statusOf(vals: Val[], validatorsPass: boolean): 'Verified' | 'Modeled' {
-  return validatorsPass && vals.filter((v) => v.required).every((v) => v.from === 'document' || v.from === 'you' || v.from === 'part number') ? 'Verified' : 'Modeled';
-}
+// The Verified test moved to the Inspector (src/inspect/inspector.ts): it is the only code that decides status.

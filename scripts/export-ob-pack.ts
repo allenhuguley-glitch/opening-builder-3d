@@ -8,6 +8,7 @@ import * as fs from 'node:fs';
 import * as zlib from 'node:zlib';
 import { loadNode } from './models-node';
 import { RULES, buildPack, scheduleLines } from '../src/export/obpack';
+import { inspect } from '../src/inspect/inspector';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const schedFile = arg('--schedule');
@@ -16,7 +17,13 @@ const D = sched && (sched.Project ?? sched);
 const project = arg('--project') || (sched && (sched.name || [D.ProjectCode, D.Description].filter(Boolean).join(' ') || sched.job)) || 'project';
 const out = arg('--out') || `${String(project).replace(/[^\w.-]+/g, '_')}.hwpack`;
 const models: Record<string, Awaited<ReturnType<typeof loadNode>>> = {};
-for (const r of RULES) if (!models[r.model]) models[r.model] = await loadNode(r.model);
+for (const r of RULES) {
+  if (models[r.model]) continue;
+  const m = await loadNode(r.model);
+  // box 7: export only Verified or Modeled models, never Rejected (release-gate = validators passed in CI)
+  if (inspect({ name: r.model, manifest: m.manifest, validators: 'release-gate' }).status === 'Rejected') { console.warn(`skipped (Rejected by the Inspector): ${r.model}`); continue; }
+  models[r.model] = m;
+}
 const lines = sched ? scheduleLines(sched) : [];
 const { pack, report } = buildPack({ project, models, schedule: lines });
 const json = JSON.stringify(pack);

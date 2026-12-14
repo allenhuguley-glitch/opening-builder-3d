@@ -28,6 +28,13 @@ jobs:
           python blender/check_key_order.py
           python blender/build_seed_models.py /tmp/models-check
           ls -la /tmp/models-check
+      # RELEASE GATE (box 8): the Inspector runs on the shipped models and on the fresh rebuild. Any Rejected
+      # model, or a status set anywhere but src/inspect/, fails the build, so the desktop installers never build.
+      - name: Release gate - Inspector on shipped models and on the rebuild
+        run: |
+          npx tsx scripts/inspector-test.ts
+          npx tsx scripts/inspect-models.ts -v
+          npx tsx scripts/inspect-models.ts --dir=/tmp/models-check
       - name: Offline single-file web build
         run: npm run build:web
       - uses: actions/upload-artifact@v4

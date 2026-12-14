@@ -45,8 +45,11 @@ ok(a.kind === 'version' && a.version === 2 && D.withDefinition({ family: 'hinge_
 ok(C.allFixes()[0].status === 'approved', 'fix marked approved');
 
 // Verified model -> alternate, family untouched
-saveResult({ pn: job.part_number, manufacturer: 'McKinney', name: job.name, status: 'Verified', date: '', job, docs: [], vals: [], checks: { pass: 3, fail: 0, warn: 0 } });
-const req2 = C.buildRequest(m, 'pin', 'Pin', []);
+saveResult({ pn: job.part_number, manufacturer: 'McKinney', name: job.name, status: 'Verified', date: '', job, docs: [], vals: [{ key: 'T', label: 'Leaf thickness', required: true, value: 0.134, from: 'document', where: 'template' }], checks: { pass: 3, fail: 0, warn: 0 } });
+// Verified needs the Inspector's evidence: a catalog/template parts check and only labeled estimates
+const mv: any = { ...m, manifest: { ...m.manifest, estimates: ['no document gives it: tip shape and height'],
+  doc_check: { sources: ['McKinney template 55319'], rows: [{ item: '1', description: 'Leaf', part_number: '', qty: 2, status: 'in model', objects: ['Leaf 1', 'Leaf 2'] }], untagged: [] } } };
+const req2 = C.buildRequest(mv, 'pin', 'Pin', []);
 ok(req2.verified, 'Verified model is marked in the request');
 const fx2 = C.storeFix(req2, res);
 const a2 = C.approveFix(fx2);

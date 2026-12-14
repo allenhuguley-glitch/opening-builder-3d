@@ -25,12 +25,13 @@ import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
 import type { ModelJob } from './models/types';
 import { buildFresh, clearModelCache } from './models/library';
 import { rollback, history, versionedFamilies, BUNDLED } from './models/definitions';
-import { allEdits, editJob, isVerified, recordEdit } from './models/edits';
+import { allEdits, editJob, isVerified, inspectLoaded, recordEdit } from './models/edits';
 import { offlineCheck, buildRequest, pickRoute, sendClaudeCode, sendDropbox, readDropboxResult, storeFix, allFixes, approveFix, rejectFix, fixedJob, waitingChecks, setWaiting, type Fix, type Finding } from './check/check';
 import { apiKey, setApiKey, askClaudeApi } from './check/claude-api';
 import { Animator, actionsFor, CLOSER } from './models/animate';
 import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, notBuilt, type Research, type Step } from './research/pipeline';
-import { recipeFor, statusOf } from './research/recipes';
+import { recipeFor } from './research/recipes';
+import { inspect, type Inspection } from './inspect/inspector';
 import { skillFor, buildNewFamilyRequest, sendNewFamilyClaudeCode, askNewFamilyApi, verifyBuilt, newFamilyJob, approveNewFamily, keepPending, pendingNewFamilies, dropPending, type NewFamilyResult, type Verdict } from './check/newfamily';
 import { resultFor, saveResult } from './research/results';
 import { openSearchInBrowser } from './research/search';
@@ -101,14 +102,21 @@ function sideLibrary(s: HTMLElement) {
   const ml = h('div', { class: 'list' });
   const edited: Record<string, { job: ModelJob; kind?: string }> = Object.fromEntries([...familyBuilds().map((b) => [b.name, { job: b.job, kind: 'family' }]), ...allEdits().map((e) => [e.name, e])]);
   const names = [...new Set([...Object.keys(PREBUILT), ...Object.keys(generated), ...Object.keys(edited)])];
+  const rejected: [string, Inspection][] = [];
   for (const n of names) {
     const man = PREBUILT[n]?.manifest ?? generated[n]?.manifest;
     const e = edited[n];
+    const ins = man ? inspectLoaded({ name: n, manifest: man, origin: PREBUILT[n] ? 'prebuilt' : 'generated' }) : null;
+    if (ins?.status === 'Rejected') { rejected.push([n, ins]); continue; }   // check 11: quarantined, listed below
     ml.append(h('div', { class: 'item' + (currentModel?.name === n && mode === 'model' ? ' on' : ''), onclick: async () => {
       try { showModel(generated[n] ?? await loadModel(n, e?.job)); } catch (er) { say(String(er), 6000); } renderSide();
-    } }, h('div', {}, (man?.part_number || e?.job.part_number || n) + (e ? (e.kind === 'alternate' ? ' (alternate)' : e.kind === 'family' ? ' (family editor)' : ' (edited)') : '')), h('div', { class: 'muted' }, n)));
+    } }, h('div', {}, (man?.part_number || e?.job.part_number || n) + (e ? (e.kind === 'alternate' ? ' (alternate)' : e.kind === 'family' ? ' (family editor)' : ' (edited)') : ''), ins ? h('span', { class: 'badge ' + (ins.status === 'Verified' ? 'PASS' : 'WARN'), style: 'margin-left:6px', title: ins.reasons.join('; ') }, ins.status) : ''), h('div', { class: 'muted' }, n)));
   }
   s.append(ml);
+  if (rejected.length) {
+    s.append(h('h3', { class: 'FAIL' }, `Rejected (${rejected.length})`), h('div', { class: 'muted' }, 'Failed the Inspector. Hidden from the Catalog and Assembly until rebuilt or removed (your decision).'));
+    for (const [n, i] of rejected) s.append(h('div', { class: 'item' }, h('div', {}, n), h('div', { class: 'muted' }, i.reasons.join('; '))));
+  }
   if (currentModel && mode === 'model') s.append(modelControls(currentModel));
   s.append(h('h2', { style: 'margin-top:18px' }, 'Placeholder parts'), h('div', { class: 'muted' }, 'Simple stand-ins used where no Blender model exists yet (door, frame, lock case). Not built to manufacturer spec.'));
   const byCat = new Map<string, PartDef[]>();
@@ -504,10 +512,10 @@ function sideHelp(s: HTMLElement) {
   s.innerHTML = `<h2>How to use</h2>
   <h3>Mouse</h3><div>Left-drag orbit · right-drag pan · wheel zoom · click to select · double-click to operate (door swings, lever turns, bar pushes)</div>
   <h3>Keyboard</h3><div>W A S D move · Q / E down / up · arrows orbit · + / − zoom · Shift = faster<br>I isometric · X x-ray (see inside door and lock case) · M measure two points · F frame selection<br>O open/close door · L operate lever or exit bar · R rotate placed opening · 1–6 front, back, left, right, top, iso · Esc clear</div>
-  <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
+  <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> is decided only by the Inspector: the parts check (parts manual, or catalog/template for products with none) passes, every required dimension came from a document, no estimate is waiting to be read, and all checks pass. <b>Rejected</b> models are hidden and listed for your decision. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.35.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.36.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -611,6 +619,7 @@ function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
   const t = h('table', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'Component'), h('th', {}, 'Qty')));
   for (const r of components(m.scene)) t.append(h('tr', {}, h('td', {}, r.item), h('td', {}, r.component), h('td', {}, String(r.names.length))));
   p.append(t);
+  inspectorPanel(p, m);
   dimensionsTable(p, m);
   const pc = m.manifest.parts_check;
   if (pc) {
@@ -643,6 +652,14 @@ function parseVal(t: string, like: unknown): unknown {
   if (typeof like === 'boolean') return /^(y|yes|true|1)$/i.test(t.trim());
   if (Array.isArray(like)) return t.split(';').map((pr) => pr.split(',').map((n) => parseIn(n.trim()))).filter((pr) => pr.every(Number.isFinite));
   return parseIn(t);
+}
+function inspectorPanel(p: HTMLElement, m: LoadedModel) {
+  const i = inspectLoaded(m);
+  p.append(h('h3', {}, 'Inspector'), h('div', { class: i.status === 'Verified' ? 'PASS' : i.status === 'Rejected' ? 'FAIL' : 'WARN' },
+    `${i.status}${i.basis !== 'none' ? ` (checked against the ${i.basis})` : ''}${i.reasons.length ? ': ' + i.reasons.join('; ') : ''}`));
+  const t = h('table', {}, h('tr', {}, h('th', {}, 'Check'), h('th', {}, ''), h('th', {}, 'Note')));
+  for (const f of i.findings) t.append(h('tr', {}, h('td', {}, `${f.check}. ${f.name}`), h('td', { class: f.status }, f.status), h('td', { style: 'font-size:11px' }, f.note)));
+  p.append(t);
 }
 function dimensionsTable(p: HTMLElement, m: LoadedModel) {
   const vals = m.manifest.values;
@@ -816,7 +833,7 @@ function sideChanges(s: HTMLElement) {
 // ---------- Catalog (part numbers) ----------
 function badgeFor(it: CatalogItem, j: ModelJob | string) {
   const r = resultFor(it.manufacturer, it.pn);
-  if (r) return h('span', { class: 'badge ' + (r.status === 'Verified' ? 'PASS' : 'WARN') }, '3D');
+  if (r) return h('span', { class: 'badge ' + (r.status === 'Verified' ? 'PASS' : r.status === 'Rejected' ? 'FAIL' : 'WARN') }, r.status === 'Rejected' ? 'Rejected' : '3D');
   if (typeof j !== 'string') return h('span', { class: 'badge ' + (j.family === 'set' && (j.components as { missing?: string }[]).some((c) => c.missing) ? 'WARN' : 'PASS') }, '3D');
   if (recipeFor(it)) return h('span', { class: 'badge INFO' }, 'can build');
   return null;
@@ -960,7 +977,7 @@ function researchPanel(it: CatalogItem) {
       const m = await buildFresh(job); generated[job.name] = m;
       const checks = validateModel(m);
       const c = { pass: checks.filter((x) => x.status === 'PASS').length, fail: checks.filter((x) => x.status === 'FAIL').length, warn: checks.filter((x) => x.status === 'WARN').length };
-      const status = statusOf(r.vals, c.fail === 0);
+      const status = inspect({ name: job.name, manifest: m.manifest, validators: checks, values: r.vals }).status as 'Verified' | 'Modeled' | 'Rejected';
       saveResult({ pn: it.pn, manufacturer: it.manufacturer, name: job.name, status, date: new Date().toISOString(), job, docs: r.read.filter((x) => x.pages).map((x) => ({ title: x.doc.title, url: x.doc.url, from: x.doc.from })), vals: r.vals, checks: c });
       lastResults = checks; rs = null; showModel(m); tab = 'Library'; renderTabs(); renderSide();
       say(`${status}: ${c.pass} checks pass, ${c.fail} fail`, 8000);
@@ -1047,14 +1064,16 @@ function documentSettings(s: HTMLElement) {
     h('div', { class: settings.indexFile ? 'PASS' : 'WARN' }, settings.indexFile ? `Using: ${settings.indexFile}` : 'No Master Document Index set. Generate 3D model will look for it in Dropbox/Claude Master the first time it runs.'));
 }
 
+// check 11: a model the Inspector rejects never goes into an opening or an asset pack
+const usable = (n: string) => !!PREBUILT[n] && inspectLoaded({ name: n, manifest: PREBUILT[n].manifest, origin: 'prebuilt' }).status !== 'Rejected';
 async function loadSeedModels() {
-  const pick = (re: RegExp) => Object.keys(PREBUILT).find((n) => re.test(n));
+  const pick = (re: RegExp) => Object.keys(PREBUILT).find((n) => re.test(n) && usable(n));
   const get = async (re: RegExp) => { const n = pick(re); return n ? loadModel(n) : undefined; };
   MODELS = { hinge: await get(/TA2714-4\.5x4\.5/), lever: await get(/LNL_Lever_RH/), closer: await get(/351-CPS/), kick: await get(/K1050/), threshold: await get(/171A-36/), exit: await get(/^Sargent_8800-F_ExitDevice/) };
   const locks: Record<string, LoadedModel> = {};
   for (const n of Object.keys(PREBUILT)) {
     const f = /^Sargent_8200-(\d{4})_LockBody_RH/.exec(n)?.[1] ?? (/^Sargent_10XG05-LL_Lockset_RH/.test(n) ? '10G05' : '');
-    if (f) { try { locks[f] = await loadModel(n); } catch { /* fall back to the placeholder lock */ } }
+    if (f && usable(n)) { try { locks[f] = await loadModel(n); } catch { /* fall back to the placeholder lock */ } }
   }
   MODELS.locks = locks;
   MODELS.closers = { '351 CPS': MODELS.closer!, '281 CPS': (await get(/^Sargent_281-CPS/))! };
@@ -1076,7 +1095,7 @@ async function exportObPack() {
     const sched = JSON.parse(await f.text()), D = sched.Project ?? sched;
     const project = String(sched.name || [D.ProjectCode, D.Description].filter(Boolean).join(' ') || f.name.replace(/\.json$/i, ''));
     const models: Record<string, LoadedModel> = {};
-    for (const r of PACK_RULES) if (!models[r.model] && PREBUILT[r.model]) models[r.model] = await loadModel(r.model);
+    for (const r of PACK_RULES) if (!models[r.model] && usable(r.model)) models[r.model] = await loadModel(r.model);
     const lines = scheduleLines(sched), { pack } = buildPack({ project, models, schedule: lines });
     const gz = await new Response(new Blob([JSON.stringify(pack)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
     download(`${project.replace(/[^\w.-]+/g, '_')}.hwpack`, gz, 'application/gzip');
