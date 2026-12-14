@@ -238,9 +238,9 @@ export const SERIES: Series[] = [
       { key: 'arm', label: 'Arm', values: [['O', 'Regular arm'], ['P9', 'Parallel arm'], ['P10', 'Parallel arm, heavy'], ['CPS', 'Parallel arm, cush stop'], ['CPSH', 'Parallel arm, cush stop + hold open'], ['UO', 'Top jamb']].map(([code, label]) => ({ code, label })) },
       { key: 'finish', label: 'Finish', values: F(['EN', 'BRZ', 'BLK', 'WHT']) },
     ],
-    source: 'Sargent 351 data sheet A7379 — seed list, confirm', verified: false,
+    source: 'Arm codes and finishes: Sargent 351 catalog (seed list). Parts: Sargent parts manual 90902 (AADSS1061306) p.4 body, p.10-11 CPS/CPSH arms. Placement: 351 CPS/CPSH template A7379 (AADSS1055752). Model: closer_351 Blender script, checked against the parts manual 12/14.', verified: false,
     model: (o) => (o.arm === 'CPS' || o.arm === 'CPSH')
-      ? { family: 'closer_351', hold_open: 105, finish: o.finish === 'EN' ? 'EN' : 'BLK', name: `Sargent_351-${o.arm}_Closer_NA_v01`, part_number: '' }
+      ? { family: 'closer_351', arm: o.arm, hold_open: 105, finish: o.finish, name: `Sargent_351-${o.arm}_Closer_NA_v01`, part_number: `351 ${o.arm} ${o.finish}` }
       : `Arm ${o.arm} is not in the closer builder yet (build-closer-model covers CPS / CPSH).`,
   },
   {

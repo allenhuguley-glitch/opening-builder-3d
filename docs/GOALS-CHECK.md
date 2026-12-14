@@ -56,3 +56,12 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 |---|---|---|
 | Showcase the closer (person 12/14) | Library view of any parallel-arm closer (281, 351) | generic 36" door (top 30") and frame added only in the viewer; never listed, exploded, exported or put in assemblies; door and closer body swing, frame and foot bracket stay |
 | Real closer motion (Sargent videos) | scripts/closer-anim-test.ts | opening free to 70°, back check after 70°; closing sweep to 10°, latch last 10°; 6.97 s from 90° |
+
+## v0.27.0 (12/14): closer corrections (person's list, phase 1 of 3)
+| Goal | Check | Result |
+|---|---|---|
+| Arms/brackets in the ordered finish | materials of Main Arm, Forearm, Foot Bracket, Bumper Holder | "<finish> arm" material (was black); 351 catalog no longer turns BRZ/WHT into black |
+| Correct closed start | elbow toward the latch, both arms near parallel to the door (DC8210, Sargent templates 14-3/4") | 281 and 351 share closer_parts.closed_start; 351 was on the wrong branch |
+| Real body under the cover | 281-CB / 351-CB | cast body: bore housing, end caps, pinion boss, flange, ribs; pinion, piston, spring (internal), three valves, power adjust nut; 281 mounting bracket 63-0555 with flanges |
+| Every fastener | templates + parts manual | door screws (#12-24 x 5/8 on 281 bracket, x 2-1/4 through 351 body), body-to-bracket screws (281, ESTIMATE), foot bracket #12-24 x 5/8 (4), bumper #12-24 x 1-3/4 (2) + x 1 (1), pivot screw, arm screw |
+| Code check | 351 on a 7'-0" frame | now 78-3/16" AFF (PASS) because the 351 holes are placed from the template (top row 2-5/8"); depends on the ESTIMATE that the cover is centred on the holes |

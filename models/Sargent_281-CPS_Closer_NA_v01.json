@@ -16,7 +16,7 @@
       "required": true,
       "value": 7.0625,
       "from": "document",
-      "where": "A7389 table, 105 deg"
+      "where": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH) table, 105 deg"
     },
     {
       "key": "dim_B",
@@ -25,11 +25,11 @@
       "required": true,
       "value": 2.1875,
       "from": "document",
-      "where": "A7389 table, 105 deg"
+      "where": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH) table, 105 deg"
     },
     {
       "key": "cover_L",
-      "label": "Housing length",
+      "label": "Cover length",
       "unit": "in",
       "required": true,
       "value": 11.8125,
@@ -38,7 +38,7 @@
     },
     {
       "key": "cover_H",
-      "label": "Housing height",
+      "label": "Cover height",
       "unit": "in",
       "required": true,
       "value": 4.375,
@@ -52,16 +52,7 @@
       "required": true,
       "value": 2.1875,
       "from": "document",
-      "where": "catalog 90119, A7389"
-    },
-    {
-      "key": "bracket_L",
-      "label": "Mounting bracket length",
-      "unit": "in",
-      "required": true,
-      "value": 11.75,
-      "from": "document",
-      "where": "A7389"
+      "where": "catalog 90119"
     },
     {
       "key": "cols",
@@ -70,7 +61,16 @@
       "required": true,
       "value": 10.375,
       "from": "document",
-      "where": "A7389"
+      "where": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH)"
+    },
+    {
+      "key": "bracket_L",
+      "label": "Mounting bracket length",
+      "unit": "in",
+      "required": true,
+      "value": 11.75,
+      "from": "document",
+      "where": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH)"
     },
     {
       "key": "rows",
@@ -79,20 +79,20 @@
       "required": true,
       "value": 1.0,
       "from": "document",
-      "where": "A7389"
+      "where": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH)"
     },
     {
-      "key": "below_stop",
-      "label": "Top holes below the stop line",
+      "key": "top_row_below",
+      "label": "Top holes below top of door",
       "unit": "in",
-      "required": true,
-      "value": 3.0,
-      "from": "document",
-      "where": "A7389"
+      "required": false,
+      "value": 3.5,
+      "from": "estimate",
+      "where": "template: 3\" below the stop edge; stop edge 1/2\" below top of door is an estimate"
     },
     {
       "key": "stop_below_top",
-      "label": "Stop line below top of door",
+      "label": "Stop edge below top of door",
       "unit": "in",
       "required": false,
       "value": 0.5,
@@ -106,7 +106,7 @@
       "required": true,
       "value": 5.5,
       "from": "document",
-      "where": "A7389 foot bracket detail"
+      "where": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH) foot bracket detail"
     },
     {
       "key": "elbow_reach",
@@ -115,7 +115,7 @@
       "required": true,
       "value": 14.75,
       "from": "document",
-      "where": "A7389"
+      "where": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH)"
     },
     {
       "key": "L1",
@@ -124,7 +124,7 @@
       "required": true,
       "value": 10.1,
       "from": "document",
-      "where": "same part as the 351 (parts manual 90902 p.9-12); 351 linkage data"
+      "where": "build-closer-model linkage data (same arm on 281/351, manual 90902 p.9-12)"
     },
     {
       "key": "L2",
@@ -133,7 +133,7 @@
       "required": true,
       "value": 12.2,
       "from": "document",
-      "where": "same part as the 351 (parts manual 90902 p.9-12); 351 linkage data"
+      "where": "build-closer-model linkage data"
     },
     {
       "key": "spindle_x",
@@ -151,12 +151,13 @@
   "arm": "CPS",
   "source": "Sargent parts manual 90902 (281/351/1431, AADSS1061306); 281 templates A7389 CPS/CPSH, P10/PH10, PS/PSH; Sargent 281 catalog 90119",
   "estimates": [
-    "stop edge 1/2\" below the top of the door (template measures the holes from the stop)",
+    "closer body casting inside the cover (Sargent publishes the cover only)",
+    "stop edge 1/2\" below the top of the door",
     "cover centred on the mounting holes",
     "spindle 1.2\" off the door face",
-    "mounting bracket thickness and height",
-    "cover corner radius",
-    "bumper, spacer and stop placement (manual shows them, no dimensions)"
+    "bumper, spacer and stop placement (manual shows them, no dimensions)",
+    "which bracket holes the bumper screws use",
+    "mounting bracket thickness and body-to-bracket screws"
   ],
   "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
   "linkage": {
@@ -180,8 +181,15 @@
       "Foot Bracket",
       "Bracket Pivot",
       "Spacer",
+      "Bracket Screw 1",
+      "Bracket Screw 2",
+      "Bracket Screw 3",
+      "Bracket Screw 4",
       "Bumper Holder",
-      "Bumper"
+      "Bumper",
+      "Bumper Screw 1",
+      "Bumper Screw 2",
+      "Bumper Screw 3"
     ]
   },
   "parts_check": {
@@ -191,137 +199,201 @@
         "description": "Closer body",
         "part_number": "281-CB",
         "qty": 1,
+        "page": "p.3 281 body",
         "status": "in model",
         "objects": [
           "Closer Body",
+          "Pinion",
           "Piston",
+          "Spring",
+          "Back check valve",
+          "Sweep valve",
+          "Latch valve",
+          "Spring Adjust Nut",
           "Spindle"
-        ],
-        "page": "p.3 281 body"
+        ]
       },
       {
         "item": "2",
         "description": "Mounting bracket pk",
         "part_number": "63-0555",
         "qty": 1,
+        "page": "p.3 281 body",
         "status": "in model",
         "objects": [
           "Mounting Bracket"
-        ],
-        "page": "p.3 281 body"
+        ]
       },
       {
         "item": "3",
         "description": "Plastic cover (non-handed)",
         "part_number": "281-C",
         "qty": 1,
+        "page": "p.3 281 body",
         "status": "in model",
         "objects": [
           "Cover"
-        ],
-        "page": "p.3 281 body"
+        ]
       },
       {
         "item": "4",
         "description": "Metal cover (LH or RH)",
         "part_number": "281-CMC",
         "qty": 1,
+        "page": "p.3 281 body",
         "status": "not modeled: alternate cover; job cover=metal builds it",
-        "objects": [],
-        "page": "p.3 281 body"
+        "objects": []
       },
       {
         "item": "",
         "description": "Screw pack",
         "part_number": "63-3481",
-        "qty": 1,
+        "qty": 4,
+        "page": "p.3 281 body",
         "status": "in model",
         "objects": [
           "Mounting Screw 1",
           "Mounting Screw 2",
           "Mounting Screw 3",
           "Mounting Screw 4"
-        ],
-        "page": "p.3 281 body"
+        ]
       },
       {
         "item": "1",
         "description": "Bracket assembly pk",
         "part_number": "63-3830",
         "qty": 1,
+        "page": "p.10 25-CPS",
         "status": "in model",
         "objects": [
           "Forearm",
           "Foot Bracket",
           "Bracket Pivot"
-        ],
-        "page": "p.10 25-CPS"
+        ]
       },
       {
         "item": "2",
         "description": "Main arm",
         "part_number": "63-0641",
         "qty": 1,
+        "page": "p.10 25-CPS",
         "status": "in model",
         "objects": [
-          "Main Arm"
-        ],
-        "page": "p.10 25-CPS"
+          "Main Arm",
+          "Arm Screw"
+        ]
       },
       {
         "item": "3",
         "description": "Pivot",
         "part_number": "in 63-3482",
         "qty": 1,
+        "page": "p.10 25-CPS",
         "status": "in model",
         "objects": [
           "Elbow Pivot"
-        ],
-        "page": "p.10 25-CPS"
+        ]
       },
       {
         "item": "4",
         "description": "Screw (pivot)",
         "part_number": "in 63-3482",
         "qty": 1,
+        "page": "p.10 25-CPS",
         "status": "in model",
         "objects": [
           "Pivot Screw"
-        ],
-        "page": "p.10 25-CPS"
+        ]
       },
       {
         "item": "5",
         "description": "Bumper holder",
         "part_number": "in 63-3482",
         "qty": 1,
+        "page": "p.10 25-CPS",
         "status": "in model",
         "objects": [
           "Bumper Holder"
-        ],
-        "page": "p.10 25-CPS"
+        ]
       },
       {
         "item": "6",
         "description": "Bumper",
         "part_number": "in 63-3482",
         "qty": 1,
+        "page": "p.10 25-CPS",
         "status": "in model",
         "objects": [
           "Bumper"
-        ],
-        "page": "p.10 25-CPS"
+        ]
       },
       {
         "item": "7",
         "description": "Spacer",
         "part_number": "in 63-3482",
         "qty": 1,
+        "page": "p.10 25-CPS",
         "status": "in model",
         "objects": [
           "Spacer"
-        ],
-        "page": "p.10 25-CPS"
+        ]
+      }
+    ],
+    "fasteners": [
+      {
+        "item": "",
+        "description": "#12-24 x 5/8 flat head machine screw, mounting bracket to door (template)",
+        "part_number": "63-3481",
+        "qty": 4,
+        "page": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH)",
+        "status": "in model",
+        "objects": [
+          "Mounting Screw 1",
+          "Mounting Screw 2",
+          "Mounting Screw 3",
+          "Mounting Screw 4"
+        ]
+      },
+      {
+        "item": "",
+        "description": "Body to mounting bracket screws",
+        "part_number": "63-3481",
+        "qty": 4,
+        "page": "p.3 281 body",
+        "status": "in model",
+        "objects": [
+          "Body Screw 1",
+          "Body Screw 2",
+          "Body Screw 3",
+          "Body Screw 4"
+        ]
+      },
+      {
+        "item": "",
+        "description": "#12-24 x 5/8 FHMS, foot bracket to frame",
+        "part_number": "63-3482",
+        "qty": 4,
+        "page": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH)",
+        "status": "in model",
+        "objects": [
+          "Bracket Screw 1",
+          "Bracket Screw 2",
+          "Bracket Screw 3",
+          "Bracket Screw 4"
+        ]
+      },
+      {
+        "item": "",
+        "description": "#12-24 x 1-3/4 (2) and x 1 (1), bumper",
+        "part_number": "63-3482",
+        "qty": 3,
+        "page": "281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH)",
+        "status": "in model",
+        "objects": [
+          "Bumper Screw 1",
+          "Bumper Screw 2",
+          "Bumper Screw 3"
+        ]
       }
     ],
     "not_in_manual": [],
@@ -330,7 +402,7 @@
   },
   "published": [
     {
-      "label": "Housing length (catalog 11-13/16)",
+      "label": "Cover length (catalog 90119)",
       "value": 11.8125,
       "tol": 0.03,
       "measure": {
@@ -340,7 +412,7 @@
       }
     },
     {
-      "label": "Housing height (catalog 4-3/8)",
+      "label": "Cover height (catalog 90119)",
       "value": 4.375,
       "tol": 0.03,
       "measure": {
@@ -350,7 +422,7 @@
       }
     },
     {
-      "label": "Projection (template 2-3/16)",
+      "label": "Projection (catalog 90119)",
       "value": 2.1875,
       "tol": 0.03,
       "measure": {
@@ -360,17 +432,7 @@
       }
     },
     {
-      "label": "Mounting bracket length (template 11-3/4)",
-      "value": 11.75,
-      "tol": 0.01,
-      "measure": {
-        "kind": "size",
-        "node": "Mounting Bracket",
-        "axis": "x"
-      }
-    },
-    {
-      "label": "Hole pattern width (template 10-3/8)",
+      "label": "Hole pattern width (281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH))",
       "value": 10.375,
       "tol": 0.01,
       "measure": {
@@ -381,7 +443,7 @@
       }
     },
     {
-      "label": "Hole pattern height (template 1)",
+      "label": "Hole pattern height (281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH))",
       "value": 1.0,
       "tol": 0.01,
       "measure": {
@@ -392,13 +454,23 @@
       }
     },
     {
-      "label": "Foot bracket height (template 5.5)",
+      "label": "Foot bracket height (281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH))",
       "value": 5.5,
       "tol": 0.03,
       "measure": {
         "kind": "size",
         "node": "Foot Bracket",
         "axis": "y"
+      }
+    },
+    {
+      "label": "Mounting bracket length (281 template (A7389 CPS/CPSH, P10/PH10, PS/PSH))",
+      "value": 11.75,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Mounting Bracket",
+        "axis": "x"
       }
     }
   ],
@@ -416,11 +488,91 @@
       "non_manifold": 0,
       "dims_in": [
         11.75,
-        0.09,
-        3.975
+        0.55,
+        3.675
       ],
-      "component": "Mounting bracket 63-0555 (281 mounting bracket)",
+      "component": "Mounting bracket 63-0555",
       "item": "2"
+    },
+    "Closer Body": {
+      "non_manifold": 0,
+      "dims_in": [
+        10.9125,
+        2.0175,
+        3.775
+      ],
+      "component": "Closer body 281-CB (cast iron, rack-and-pinion)",
+      "item": "1"
+    },
+    "Pinion": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.68,
+        0.68,
+        3.5275
+      ],
+      "component": "Pinion (in closer body 281-CB)",
+      "item": "1"
+    },
+    "Piston": {
+      "non_manifold": 0,
+      "dims_in": [
+        3.2,
+        1.5775,
+        1.5775
+      ],
+      "component": "Piston with rack (inside closer body 281-CB)",
+      "item": "1"
+    },
+    "Spring": {
+      "non_manifold": 0,
+      "dims_in": [
+        7.5466,
+        1.6775,
+        1.6775
+      ],
+      "component": "Closing spring (inside closer body 281-CB)",
+      "item": "1"
+    },
+    "Back check valve": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.12,
+        0.18,
+        0.18
+      ],
+      "component": "Back check valve screw (in closer body 281-CB)",
+      "item": "1"
+    },
+    "Sweep valve": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.12,
+        0.18,
+        0.18
+      ],
+      "component": "Sweep valve screw (in closer body 281-CB)",
+      "item": "1"
+    },
+    "Latch valve": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.12,
+        0.18,
+        0.18
+      ],
+      "component": "Latch valve screw (in closer body 281-CB)",
+      "item": "1"
+    },
+    "Spring Adjust Nut": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.18,
+        0.56,
+        0.485
+      ],
+      "component": "Spring power adjust nut, size 1-6 (in closer body 281-CB)",
+      "item": "1"
     },
     "Cover": {
       "non_manifold": 0,
@@ -432,64 +584,84 @@
       "component": "Plastic cover 281-C (non-handed)",
       "item": "3"
     },
-    "Closer Body": {
-      "non_manifold": 0,
-      "dims_in": [
-        11.1125,
-        1.8675,
-        3.875
-      ],
-      "component": "Closer body 281-CB",
-      "item": "1"
-    },
-    "Piston": {
-      "non_manifold": 0,
-      "dims_in": [
-        9.8125,
-        1.5,
-        1.5
-      ],
-      "component": "Piston (inside closer body 281-CB)",
-      "item": "1"
-    },
     "Mounting Screw 1": {
       "non_manifold": 0,
       "dims_in": [
-        0.32,
-        0.35,
-        0.32
+        0.432,
+        0.432,
+        0.645
       ],
-      "component": "#12-24 x 5/8 FHMS (screw pack 63-3481)",
+      "component": "#12-24 x 5/8 flat head machine screw, mounting bracket to door (template) (63-3481)",
       "item": ""
     },
     "Mounting Screw 2": {
       "non_manifold": 0,
       "dims_in": [
-        0.32,
-        0.35,
-        0.32
+        0.432,
+        0.432,
+        0.645
       ],
-      "component": "#12-24 x 5/8 FHMS (screw pack 63-3481)",
+      "component": "#12-24 x 5/8 flat head machine screw, mounting bracket to door (template) (63-3481)",
       "item": ""
     },
     "Mounting Screw 3": {
       "non_manifold": 0,
       "dims_in": [
-        0.32,
-        0.35,
-        0.32
+        0.432,
+        0.432,
+        0.645
       ],
-      "component": "#12-24 x 5/8 FHMS (screw pack 63-3481)",
+      "component": "#12-24 x 5/8 flat head machine screw, mounting bracket to door (template) (63-3481)",
       "item": ""
     },
     "Mounting Screw 4": {
       "non_manifold": 0,
       "dims_in": [
-        0.32,
-        0.35,
-        0.32
+        0.432,
+        0.432,
+        0.645
       ],
-      "component": "#12-24 x 5/8 FHMS (screw pack 63-3481)",
+      "component": "#12-24 x 5/8 flat head machine screw, mounting bracket to door (template) (63-3481)",
+      "item": ""
+    },
+    "Body Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.342,
+        0.342,
+        0.4045
+      ],
+      "component": "Body to bracket screw, #10-24 (screw pack 63-3481; count and place ESTIMATE)",
+      "item": ""
+    },
+    "Body Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.342,
+        0.342,
+        0.4045
+      ],
+      "component": "Body to bracket screw, #10-24 (screw pack 63-3481; count and place ESTIMATE)",
+      "item": ""
+    },
+    "Body Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.342,
+        0.342,
+        0.4045
+      ],
+      "component": "Body to bracket screw, #10-24 (screw pack 63-3481; count and place ESTIMATE)",
+      "item": ""
+    },
+    "Body Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.342,
+        0.342,
+        0.4045
+      ],
+      "component": "Body to bracket screw, #10-24 (screw pack 63-3481; count and place ESTIMATE)",
       "item": ""
     },
     "Spindle": {
@@ -497,9 +669,9 @@
       "dims_in": [
         0.6,
         0.6,
-        0.4625
+        0.7625
       ],
-      "component": "Spindle, 7/16\" square end (part of closer body 281-CB)",
+      "component": "Spindle, square end (part of closer body 281-CB)",
       "item": "1"
     },
     "Main Arm": {
@@ -535,12 +707,22 @@
     "Pivot Screw": {
       "non_manifold": 0,
       "dims_in": [
-        0.6,
-        0.6,
-        0.12
+        0.45,
+        0.45,
+        0.4875
       ],
       "component": "Screw, pivot (screw pack 63-3482)",
       "item": "4"
+    },
+    "Arm Screw": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.45,
+        0.45,
+        0.6375
+      ],
+      "component": "Arm screw and washer on the spindle (with main arm 63-0641; ESTIMATE, not itemised)",
+      "item": "2"
     },
     "Foot Bracket": {
       "non_manifold": 0,
@@ -569,8 +751,48 @@
         0.8,
         0.25
       ],
-      "component": "Spacer, for narrow stops (screw pack 63-3482; placement estimated)",
+      "component": "Spacer, for narrow stops (screw pack 63-3482; placement ESTIMATE)",
       "item": "7"
+    },
+    "Bracket Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.432,
+        0.432,
+        0.645
+      ],
+      "component": "#12-24 x 5/8 flat head machine screw, foot bracket to frame (template; screw pack 63-3482)",
+      "item": ""
+    },
+    "Bracket Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.432,
+        0.432,
+        0.645
+      ],
+      "component": "#12-24 x 5/8 flat head machine screw, foot bracket to frame (template; screw pack 63-3482)",
+      "item": ""
+    },
+    "Bracket Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.432,
+        0.432,
+        0.645
+      ],
+      "component": "#12-24 x 5/8 flat head machine screw, foot bracket to frame (template; screw pack 63-3482)",
+      "item": ""
+    },
+    "Bracket Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.432,
+        0.432,
+        0.645
+      ],
+      "component": "#12-24 x 5/8 flat head machine screw, foot bracket to frame (template; screw pack 63-3482)",
+      "item": ""
     },
     "Bumper Holder": {
       "non_manifold": 0,
@@ -579,7 +801,7 @@
         1.0,
         0.4
       ],
-      "component": "Bumper holder (screw pack 63-3482; placement estimated)",
+      "component": "Bumper holder (screw pack 63-3482; placement ESTIMATE)",
       "item": "5"
     },
     "Bumper": {
@@ -591,6 +813,36 @@
       ],
       "component": "Bumper (screw pack 63-3482)",
       "item": "6"
+    },
+    "Bumper Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.432,
+        0.432,
+        1.77
+      ],
+      "component": "#12-24 x 1-3/4 machine screw, bumper (template; holes ESTIMATE)",
+      "item": ""
+    },
+    "Bumper Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.432,
+        0.432,
+        1.77
+      ],
+      "component": "#12-24 x 1-3/4 machine screw, bumper (template; holes ESTIMATE)",
+      "item": ""
+    },
+    "Bumper Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.432,
+        0.432,
+        1.02
+      ],
+      "component": "#12-24 x 1 machine screw, bumper (template; holes ESTIMATE)",
+      "item": ""
     }
   }
 }

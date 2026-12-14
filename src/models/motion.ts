@@ -9,6 +9,7 @@ const IN = 0.0254;
 export const b2t = (v: number[]) => new THREE.Vector3(v[0] * IN, v[2] * IN, -v[1] * IN);
 
 export function explode(scene: THREE.Object3D, t: number) {
+  const show = scene.getObjectByName('__showcase'); if (show) show.visible = t <= 0.001;   // exploded: hardware only
   scene.traverse((o) => {
     const e = o.userData.obm_explode as number[] | undefined;
     if (!e || !o.userData.basePos) return;
