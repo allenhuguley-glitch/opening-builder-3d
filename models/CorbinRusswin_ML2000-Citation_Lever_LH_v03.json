@@ -3,10 +3,11 @@
   "finish": "US26D",
   "design": "Citation",
   "hand": "LH",
-  "part_number": "CSA",
-  "source": "person's approved Dropbox model CorbinRusswin_ML2000_CitationLever_LH_v02, built by corbin_russwin_levers_v02.py + v01 (unchanged copies); catalog 45300",
+  "part_number": "CSA 626",
+  "source": "v03: blade outline re-traced from ASSA ABLOY Design Lab (cr_levers_v03.py) on the person's Dropbox scripts v01/v02, built by corbin_russwin_levers_v02.py + v01 (unchanged copies); catalog 45300",
   "estimates": [
     "blade depth, shank and tube diameter, radii and rose profile (script note)",
+    "blade outline from Design Lab's front close-up (visualization tool, perspective camera); sizes from catalog 45300",
     "rose mounting (rose liner, screws) per the ML2000 installation instructions: not modeled yet"
   ],
   "build": {
@@ -14,7 +15,7 @@
     "hand": "LH",
     "length": 4.375,
     "projection": 2.625,
-    "faces": 236186
+    "faces": 240253
   },
   "axes": {
     "up": "Z (Blender) = Y (program)",
@@ -57,9 +58,9 @@
     "family": "lever_cr_ml2000",
     "design": "Citation",
     "hand": "LH",
+    "part_number": "CSA 626",
     "finish": "US26D",
-    "part_number": "CSA",
-    "name": "CorbinRusswin_ML2000-Citation_Lever_LH_v01"
+    "name": "CorbinRusswin_ML2000-Citation_Lever_LH_v03"
   },
   "geometry": {
     "Rose": {
@@ -77,7 +78,7 @@
       "dims_in": [
         4.3749,
         2.345,
-        1.0686
+        1.5257
       ],
       "component": "Lever, Citation (cast)",
       "item": "1"

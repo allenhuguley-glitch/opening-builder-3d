@@ -290,9 +290,11 @@ ML2000.model = (o) => ML2000_BUILT.includes(o.function)
 /** ML2000 trim built from the person's Dropbox lever models (lever_cr_ml2000, matched within 0.0005" 12/14): cast levers
  *  with the A rose. Set trim files point the lever -X, which is the scripts' LH build. */
 const ML2000_TRIM_DESIGNS: Record<string, string> = { AS: 'Armstrong', CS: 'Citation', DS: 'Dirke', ES: 'Essex', LS: 'Lustra', NS: 'Newport', PS: 'Princeton', RS: 'Regis' };
+/** v03 (12/14, person approved): blade outline re-traced from ASSA ABLOY Design Lab's front view (cr_levers_v03.py). */
+const ML2000_V03 = new Set(['Armstrong', 'Citation', 'Newport']);
 function ml2000Trim(o: Record<string, string>): ModelJob | null {
   const design = ML2000_TRIM_DESIGNS[o.lever];
   if (!design || o.trim !== 'A') return null;
-  return { family: 'lever_cr_ml2000', design, hand: 'LH', finish: blenderFinish(o.finish), name: `CorbinRusswin_ML2000-${design}_Lever_LH_v01`, part_number: `${o.lever}${o.trim} ${o.finish}` };
+  return { family: 'lever_cr_ml2000', design, hand: 'LH', finish: blenderFinish(o.finish), name: `CorbinRusswin_ML2000-${design}_Lever_LH_${ML2000_V03.has(design) ? 'v03' : 'v01'}`, part_number: `${o.lever}${o.trim} ${o.finish}` };
 }
 export const MORE_SERIES: Series[] = [ML2000, CL3300, ED5000, PED5000, ED_TRIM, DC3000, DC6000, ...OTHERS, ...OB_MAKERS];

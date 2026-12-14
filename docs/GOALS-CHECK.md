@@ -109,3 +109,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 - Not shown packs now modeled: 68-2143 screw pack = (4) #10-24 x 3/4 PH FL HD chassis screws (the 2012 instructions call this pack 68-3922); 649 strike pack from template 4004K (3.764 x 1.184 x 0.233 base, 0.744 projection, outer slots 3.000 c-c with (2) #10-24 x 3/4 OV HD + (2) star washers; fire 12- adds (2) inner RD HD on 1.565 c-c).
 - Fixed labels: cover screws = item 20 screw pack 68-3905 (one pack); end cap screws = end cap mounting pack 68-3367 (were labelled 68-3905).
 - Gaps: 53- switch kit geometry; strike engagement with the latch not checked (skill latch tip stops 3/16 short of the door edge); frame/stop geometry belongs to the Assembly; the other 80 chassis pages (8300/8500/8700/8400/8600/8900) still need the same table treatment.
+
+## v0.34.0 (12/14): Corbin Russwin levers v03 (Design Lab outlines)
+- Person: ASA, CSA, NSA, LSA looked wrong from the front. Finding: the program matched the person's Dropbox v02 files (0.0014" max), but v01 traced the blade edges from angled catalog photos, so Armstrong, Citation and Newport came out tapered and centred on the hub.
+- Fix (person said Proceed): blender/families/cr_levers_v03.py re-traces the top and bottom edges from ASSA ABLOY Design Lab's front close-up (ML2053, A rose), scaled to the catalog lengths; the round hub end is centred on the blade. v01/v02 untouched. Models renamed _v03; catalog ASA/CSA/NSA use them. Overlay check vs Design Lab: within the trace.
+- Lustra and Regis (tube levers) match Design Lab; no change.
+- Still off vs Design Lab, NOT changed yet: Dirke (real: straight teardrop taper; ours hooks), Essex (real: round disc at the hub + straight blade with angled tip), Princeton (real: thick curved blade narrowing at the tip; ours gets taller toward the tip). Their darker shading needs a better trace.
+- ESTIMATE: Design Lab is a visualization tool with a perspective camera; dark undersides may read about 0.04" high.
