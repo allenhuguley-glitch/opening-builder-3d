@@ -1,6 +1,6 @@
 [package]
 name = "opening-builder"
-version = "0.25.0"
+version = "0.25.1"
 description = "Opening Builder 3D"
 authors = ["Opening Builder"]
 license = ""
@@ -18,7 +18,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2.8.0" }
 
 [dependencies]
-serde_json = "1.0"
+serde_json = { version = "1.0", features = ["preserve_order"] }
 serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
 tauri = { version = "2.13.0" }

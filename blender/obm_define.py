@@ -591,8 +591,20 @@ def resolve(defn, job):
     for r in defn.get("reject", []):            # products the family cannot build yet: a clear message, no model
         if ev(r["when"], env):
             raise ValueError(ev(r["message"], env))
-    for k, f in defn.get("derived", {}).items():
-        env[k] = ev(f, env)
+    # derived values are worked out in the order written; if the definition reached here with its keys reordered
+    # (e.g. sorted by a JSON tool), a formula that names a value not worked out yet waits for it instead of failing
+    pending = list(defn.get("derived", {}).items())
+    while pending:
+        later, first_err = [], None
+        for k, f in pending:
+            try:
+                env[k] = ev(f, env)
+            except NameError as e:
+                later.append((k, f))
+                first_err = first_err or e
+        if len(later) == len(pending):
+            raise first_err
+        pending = later
     return env
 
 
