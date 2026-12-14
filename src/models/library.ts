@@ -11,6 +11,7 @@ import { isDesktop } from '../io/docs';
 import type { ModelJob, Manifest, LoadedModel } from './types';
 export type { ModelJob, Manifest, LoadedModel } from './types';
 import { hasApproved, withDefinition } from './definitions';
+import { tagXray } from './xray';
 const glbs = import.meta.glob('../../models/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const mans = import.meta.glob('../../models/*.json', { import: 'default', eager: true }) as Record<string, Manifest>;
 const base = (p: string) => p.split('/').pop()!.replace(/\.(glb|json)$/, '');
@@ -22,7 +23,8 @@ const cache = new Map<string, LoadedModel>();
 export const clearModelCache = () => cache.clear();
 const loader = new GLTFLoader();
 
-function prepare(scene: THREE.Group) {
+function prepare(scene: THREE.Group, family?: string) {
+  tagXray(scene, family);
   scene.traverse((o) => {
     const ud = o.userData;
     if (ud.obm_component) ud.component = ud.obm_component;
@@ -89,12 +91,12 @@ export async function loadModel(name: string, job?: ModelJob): Promise<LoadedMod
   let lm: LoadedModel;
   if (prebuiltFits(name, job)) {
     const g = await loader.loadAsync(PREBUILT[name].url);
-    lm = { name, scene: prepare(g.scene as THREE.Group), manifest: PREBUILT[name].manifest, origin: 'prebuilt' };
+    lm = { name, scene: prepare(g.scene as THREE.Group, PREBUILT[name].manifest.family), manifest: PREBUILT[name].manifest, origin: 'prebuilt' };
   } else {
     if (!job) throw new Error(`No prebuilt model ${name} and no build job`);
     const { glb, manifest } = await generate(job);
     const g = await loader.parseAsync(glb, '');
-    lm = { name, scene: prepare(g.scene as THREE.Group), manifest, origin: 'generated' };
+    lm = { name, scene: prepare(g.scene as THREE.Group, manifest.family), manifest, origin: 'generated' };
   }
   cache.set(key, lm);
   return { ...lm, scene: cloneModel(lm.scene) };
@@ -132,7 +134,7 @@ export { b2t, explode, components, applyMotion, elbow, poseCloser, addShowcase }
 export async function buildFresh(job: ModelJob): Promise<LoadedModel> {
   const { glb, manifest } = await generate(job, true);
   const g = await loader.parseAsync(glb, '');
-  const lm: LoadedModel = { name: job.name, scene: prepare(g.scene as THREE.Group), manifest, origin: 'generated' };
+  const lm: LoadedModel = { name: job.name, scene: prepare(g.scene as THREE.Group, manifest.family), manifest, origin: 'generated' };
   cache.set(job.finish ? `${job.name}@${job.finish}` : job.name, lm);
   return { ...lm, scene: cloneModel(lm.scene) };
 }

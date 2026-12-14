@@ -88,3 +88,11 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 - Validators: a part's own size no longer includes the parts it carries; kick plate screw heads are door surface for ADA 404.2.3; threshold height measured above the floor.
 - prove_definitions builds the scripts without the shared-library fasteners (definitions describe the product body). Gap: a dimension edit built from a definition has no fasteners.
 - Open: P700 exit trim mounting (needs PE80 manual AADSS1234154).
+
+## v0.31.0 (12/14): Dropbox hinge check (batches 1-3) and x-ray views
+- Dropbox models brought in (each rebuilt from the person's own scripts and matched to the Dropbox file within 0.0001" both ways): TA2314, TA2714 5x4.5, BB1279, MPB79/68/99 with NRP, T4A3786 4.5/5 (hinge_5k); 14 swing clear, half mortise, half surface and spring hinges (hinge_mck_types); TA2714 QC4/QC8/QC12 electrified (hinge_qc, catalog QC option). Still to bring in: Pemko FM continuous hinges, Corbin Russwin ML2000 levers.
+- X-ray (person 12/13 11:20 PM): src/models/xray.ts names each family's enclosing parts (hinge leaves, rose, closer cover + body, lock case + cap + front, 10X body/cover/housings/roses, 80 Series rail, push pad, chassis cover, end cap). Covers go nearly clear, a body inside a cover half clear, everything else stays solid. Toolbar X-ray, the X key and a new X-ray button on the Animate panel share one state; works in the Library and the Assembly tab.
+- Closers: the hidden body parts now move with the door: spindle and pinion turn with the main arm, piston slides toward the spring end, spring shortens. Pinion pitch radius 0.3" ASSUMPTION (Sargent publishes the cover, not the casting).
+- scripts/xray-test.ts (in npm test): every seed model with something inside has see-through parts with solid parts inside them; closer piston, spring and spindle move and return.
+- Not covered: P700 trim (no inner parts until the PE80 manual), DC8000 (no body under the cover yet), 80 Series lift levers do not move with the push bar yet.
+- Goals check: on track. X-ray rules are by part name, so models built later in a family get x-ray without a rebuild.

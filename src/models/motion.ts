@@ -116,6 +116,31 @@ export function poseCloser(scene: THREE.Object3D, man: Manifest, deg: number, H:
   const qDoor = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -th);
   const Ht = b2t([H[0], H[1], 0]);
   const arms = new Set([nn(L.main), nn(L.fore)]);
+  // Hidden parts of the closer body (x-ray): the spindle and pinion turn with the main arm relative to the body,
+  // the piston (rack) slides toward the spring end by pitch radius x spindle turn and the spring shortens by the
+  // same amount. Pitch radius 0.3": ASSUMPTION (Sargent does not publish the casting; the pinion is modeled 0.34").
+  const E0 = elbow(L.S, Fp, L.L1, L.L2, L.sign);
+  const rel0 = Math.atan2(E0[1] - L.S[1], E0[0] - L.S[0]);
+  const turn = Math.atan2(E[1] - S[1], E[0] - S[0]) + th - rel0;
+  const wrap = Math.atan2(Math.sin(turn), Math.cos(turn));
+  const travel = PINION_PITCH_R * Math.abs(wrap) * IN;
+  const S0 = b2t([L.S[0], L.S[1], 0]);
+  const qTurn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), wrap);
+  const inner = (o: THREE.Object3D): boolean => {        // door-local pose of the hidden body parts
+    const base = o.userData.basePos as THREE.Vector3, bq = (o.userData.baseQuat as THREE.Quaternion) ?? new THREE.Quaternion();
+    if (CLOSER_TURNS.has(o.name)) {
+      o.position.copy(base).sub(S0).applyQuaternion(qTurn).add(S0).setY(base.y);
+      o.quaternion.copy(qTurn).multiply(bq);
+    } else if (o.name === 'Piston') {
+      o.position.copy(base); o.position.x -= travel; o.quaternion.copy(bq);
+    } else if (o.name === 'Spring' && (o as THREE.Mesh).isMesh) {
+      const g = (o as THREE.Mesh).geometry; if (!g.boundingBox) g.computeBoundingBox();
+      const len = g.boundingBox!.max.x - g.boundingBox!.min.x;
+      const sc = len > 0 ? Math.max(0.3, (len - travel) / len) : 1;
+      o.scale.set(sc, 1, 1); o.position.copy(base); o.position.x += g.boundingBox!.min.x * (1 - sc); o.quaternion.copy(bq);
+    } else return false;
+    return true;
+  };
   scene.traverse((o) => {
     if (!o.userData.basePos) return;
     const mv = o.userData.obm_moving;
@@ -125,12 +150,18 @@ export function poseCloser(scene: THREE.Object3D, man: Manifest, deg: number, H:
     } else if (o.name === nn(L.fore)) {
       o.position.copy(b2t([E[0], E[1], 0])).setY(o.userData.basePos.y);
       o.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(Fp[1] - E[1], Fp[0] - E[0]));
+    } else if (inner(o)) {
+      if (!sOverride) { o.position.sub(Ht).applyQuaternion(qDoor).add(Ht); o.quaternion.premultiply(qDoor); }
     } else if (!sOverride && mv !== 'frame' && (o.userData.obm_showcase === 'door' || (o.userData.obm_component && !o.parent?.userData.obm_component && !arms.has(o.name)))) {
       o.position.copy((o.userData.basePos as THREE.Vector3).clone().sub(Ht).applyQuaternion(qDoor).add(Ht));
       o.quaternion.copy(qDoor).multiply(o.userData.baseQuat ?? new THREE.Quaternion());
     }
   });
 }
+/** Pitch radius of the closer pinion (inches): ASSUMPTION, see poseCloser. */
+export const PINION_PITCH_R = 0.3;
+/** Closer body parts that turn with the spindle (names as loaded). */
+const CLOSER_TURNS = new Set(['Spindle', 'Pinion', 'Arm_Screw', 'Pinion_Neck']);
 
 /** Hinge pin of the showcase door: on the hinge centerline, behind the pull face (Blender inches). */
 export const SHOWCASE_PIN: [number, number] = [0, -2.5];

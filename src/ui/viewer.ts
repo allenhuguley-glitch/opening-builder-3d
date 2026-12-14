@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { xrayMaterial } from '../models/xray';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { inch, toInch, fmtIn } from '../core/units';
@@ -109,20 +110,30 @@ export class Viewer {
     if (on) { this.view('iso'); this.camera = this.ortho; } else this.camera = this.persp;
   }
 
-  setXray(on: boolean) { this.xray = on; this.applyXray(); }
+  onXray?: (on: boolean) => void;
+  setXray(on: boolean) { this.xray = on; this.applyXray(); this.onXray?.(on); }
+  /** Re-apply after the scene content changes (a model loaded while x-ray is on). */
+  refreshXray() { this.applyXray(); }
   private applyXray() {
     this.content.traverse((c) => {
       const m = c as THREE.Mesh; if (!m.isMesh) return;
-      const isShell = this.isShell(m);
-      if (!m.userData.__mat) m.userData.__mat = m.material;
-      if (this.xray && isShell) {
-        const base = m.userData.__mat as THREE.MeshStandardMaterial;
-        const x = base.clone(); x.transparent = true; x.opacity = 0.18; x.depthWrite = false;
-        m.material = x;
-      } else m.material = m.userData.__mat;
+      const kind = this.xrayKind(m);
+      if (!m.userData.__mat) { m.userData.__mat = m.material; m.userData.__cast = m.castShadow; }
+      if (this.xray && kind) {
+        const base = m.userData.__mat as THREE.Material;
+        const key = `__x_${kind}`;
+        m.material = (m.userData[key] ??= xrayMaterial(base, kind));
+        m.castShadow = false;
+      } else { m.material = m.userData.__mat; m.castShadow = !!m.userData.__cast; }
     });
   }
+  /** shell: Blender model covers/cases/leaves (src/models/xray.ts) and the door, frame and walls; casing: a body inside a cover. */
+  private xrayKind(m: THREE.Object3D): 'shell' | 'casing' | '' {
+    if (m.userData.xray) return m.userData.xray;
+    return this.isShell(m) ? 'shell' : '';
+  }
   private isShell(m: THREE.Object3D) {
+    if (m.userData.xray === 'shell' || m.userData.xray === 'casing') return true;
     let x: THREE.Object3D | null = m;
     while (x) { if (x.userData.role === 'door' || x.userData.role === 'frame' || x.userData.partition || x.name === 'case' || x.name === 'mech_case' || x.name === 'rail') return true; x = x.parent; }
     return false;

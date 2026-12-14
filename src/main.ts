@@ -507,13 +507,23 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.30.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.31.0</div>`;
 }
 
 // ---------- toolbar ----------
 const tog = (id: string, f: () => boolean) => { const b = $(`#${id}`); b.onclick = () => { b.classList.toggle('on', f()); }; };
 tog('btnIso', () => { viewer.setIso(!viewer.iso); return viewer.iso; });
-tog('btnXray', () => { viewer.setXray(!viewer.xray); return viewer.xray; });
+tog('btnXray', () => { setXray(!viewer.xray); return viewer.xray; });
+/** One x-ray state for the toolbar button, the X key and the Animate panel's button. */
+function setXray(on: boolean) { viewer.setXray(on); }
+viewer.onXray = (on) => {
+  $('#btnXray').classList.toggle('on', on);
+  document.querySelectorAll<HTMLButtonElement>('button.xray').forEach((b) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+}
+function xrayButton() {
+  return h('button', { class: `xray${viewer.xray ? ' on' : ''}`, 'aria-pressed': String(viewer.xray), title: 'See inside: covers, cases and hinge leaves turn see-through (X)', onclick: () => setXray(!viewer.xray) }, 'X-ray');
+}
+const hasXray = (o: THREE.Object3D) => { let f = false; o.traverse((c) => { if (c.userData.xray) f = true; }); return f; };
 tog('btnMeasure', () => { viewer.measuring = !viewer.measuring; say(viewer.measuring ? 'Measure: click two points' : '', viewer.measuring ? 0 : 1); return viewer.measuring; });
 $('#btnFrame').onclick = () => viewer.frame(viewer.selected ?? viewer.content);
 $('#btnShot').onclick = () => { const a = document.createElement('a'); a.href = viewer.screenshot(); a.download = 'opening-builder.png'; a.click(); };
@@ -565,7 +575,9 @@ function modelControls(m: LoadedModel) {
     };
     A.onUi = draw;
     draw();
-    d.append(btns, h('div', { class: 'muted' }, 'Moves the working parts the way the hardware operates. Play cycle repeats it; the toolbar Animate button does the same.'));
+    const hasX = hasXray(m.scene);
+    if (hasX) btns.append(xrayButton());
+    d.append(btns, h('div', { class: 'muted' }, 'Moves the working parts the way the hardware operates. Play cycle repeats it; the toolbar Animate button does the same.' + (hasX ? ' X-ray (X) makes the covers, cases and leaves see-through so the parts inside can be watched while it moves.' : '')));
   } else d.append(h('h3', {}, 'Animate'), h('div', { class: 'muted' }, 'No moving parts in this model.'));
   if (Object.keys(mot).length || m.manifest.linkage) d.append(h('h3', {}, 'Working parts'));
   for (const [k, v] of Object.entries(mot)) {
