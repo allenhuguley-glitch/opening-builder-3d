@@ -9,15 +9,15 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 job = json.load(open(argv[0]))
 outdir = argv[1]
 obm_core.reset()
-# A family with an active part definition is built from that data by the one builder (obm_define);
-# the rest still use their family script until their definition is proven (prove_definitions.py).
-# An approved newer version travels inside the job ("definition"); otherwise the bundled file is used.
-defn = job.get("definition") or obm_define.load(job["family"])
-if defn and defn.get("status") == "active":
-    manifest = obm_define.build(job, defn)
-    manifest["built_from"] = f"definition {job['family']} v{defn.get('version', 1)}"
-elif job.get("family_script"):
-    # an approved fix from Check this part: the complete family script, kept with the program's versions
+# The skill scripts are the source of truth (person 12/14, rollback): every product is built by its family's skill
+# script (families/<family>.py, from the hinge/lever/closer/exit/lock skills and the parts manuals).
+#  - job.family_script: a script Claude wrote or extended for this family (Build with Claude / Check this part),
+#    approved by the person and kept with the program's versions.
+#  - job.edit: a person's own dimension edit (saved as -ALTn or a new _vNN, never Verified). The skill scripts take
+#    no dimension overrides, so the edited values are built from the family's data transcription, which
+#    prove_definitions.py holds equal to the script (deviation 0) for the unedited product.
+defn = obm_define.load(job["family"])
+if job.get("family_script"):
     import importlib.util
     path = os.path.join(outdir, "_family_" + job["family"] + ".py")
     os.makedirs(outdir, exist_ok=True)
@@ -25,10 +25,18 @@ elif job.get("family_script"):
     spec = importlib.util.spec_from_file_location("families._fixed_" + job["family"], path)
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     manifest = mod.build(job)
-    manifest["built_from"] = f"fixed script families/{job['family']}.py (Check this part)"
+    manifest["built_from"] = f"approved script for {job['family']} (Claude, person's approval)"
+elif job.get("edit") and job.get("params") and defn:
+    manifest = obm_define.build(job, defn)
+    manifest["built_from"] = f"person's edit of {job['family']}: edited values on the family's data transcription (proven equal to the skill script)"
 else:
     manifest = importlib.import_module("families." + job["family"]).build(job)
-    manifest["built_from"] = f"script families/{job['family']}.py"
+    manifest["built_from"] = f"skill script families/{job['family']}.py"
+    if defn and "values" not in manifest:     # the dimensions table, shown read-only (values the script was written from)
+        try:
+            manifest["values"] = obm_define.values(defn, obm_define.resolve(defn, job), job)
+        except Exception as e:  # the table is information only; the model stands
+            manifest["values_note"] = f"dimensions table not available: {e}"
 if job.get("doc_source"):
     manifest["source"] = job["doc_source"]
 if job.get("doc_estimates") is not None:

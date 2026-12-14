@@ -5,7 +5,6 @@ import { nums } from '../src/research/read';
 import { hinge, get, statusOf } from '../src/research/recipes';
 import type { CatalogItem } from '../src/catalog/series';
 import { registerBundled } from '../src/models/definitions';
-import { meter, meterMissing, references } from '../src/research/meter';
 import { readFileSync, readdirSync } from 'node:fs';
 const _store: Record<string, string> = {};
 (globalThis as any).localStorage ??= { getItem: (k: string) => _store[k] ?? null, setItem: (k: string, v: string) => { _store[k] = v; }, removeItem: (k: string) => { delete _store[k]; } };
@@ -61,24 +60,11 @@ ok(statusOf(vals, true) === 'Verified', 'all from documents -> Verified');
 const job = hinge.job(vals, it);
 ok(job.name === 'McKinney_TA2714-4x4_Hinge_NA_v01' && (job.params as Record<string, unknown>).H === 4, 'job name and params');
 
-// nothing read -> metered from the nearest documented hinge (TA2714 4-1/2 spec), never Verified
+// nothing read -> no metering (rollback 12/14): document values stay empty, the review asks; never Verified
 const v2 = hinge.start(it); hinge.finish(v2, it);
-ok(get(v2, 'D').from === 'metered' && statusOf(v2, true) === 'Modeled', 'metered values stay Modeled');
-ok(close(get(v2, 'D').value, +(0.603 * 4 / 4.5).toFixed(4)), 'barrel metered by height ratio');
-ok(close(get(v2, 'T').value, 0.134), 'gauge: nearest documented hinge, unscaled');
-ok(close(get(v2, 'S').value, 1.90625 + (4 - 4.5) / 2), 'S metered by width offset');
-const h2 = get(v2, 'holes').value as number[][];
-ok(close(h2[0][0], +(0.508 * 4 / 4.5).toFixed(4)) && h2[0][1] === 1.0 && h2[1][1] === 0.375, 'holes: heights scaled, edge distances kept');
-ok(String(get(v2, 'D').where).includes('TA2714 4-1/2 x 4-1/2') && String(get(v2, 'D').where).includes('4 / 4.5'), 'metered value names its reference and ratio');
+ok(get(v2, 'D').value === null && get(v2, 'T').value === null && get(v2, 'S').value === null, 'unread values stay empty (nothing metered or scaled)');
+ok(statusOf(v2, true) !== 'Verified', 'not Verified without documents');
 ok(get(v2, 'H').from === 'part number' && close(get(v2, 'H').value, 4), 'ordered size untouched');
-ok(get(v2, 'pin_r').from === 'estimate' && close(get(v2, 'pin_r').value, 0.165), 'optional value without meter rule keeps its default, marked estimate');
-// a reference must be documented: an estimated spec value is never used to meter
-ok(!references('hinge_5k')[0].documented.has('pin_r'), 'estimated spec values are not references');
-// no documented part in the family -> stays empty, review asks
-const v3 = [{ key: 'width', label: 'Width', required: true, value: null, from: 'estimate' as const }, { key: 'length', label: 'Length', required: true, value: 36, from: 'part number' as const }];
-ok(meterMissing('threshold', v3 as any).length === 0, 'no meter rule: nothing metered');
-ok(meter('hinge_5k', 'D', {}) === null, 'no target dimension: no estimate');
-ok(meter('hinge_5k', 'D', { H: 4 }, []) === null, 'no documented reference part: no estimate (value stays empty, review asks)');
 
 console.log(`research: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);
@@ -93,7 +79,8 @@ if (fail) process.exit(1);
 // ---- Master Document Index records (v0.21): most records have no url; the page builds the link from brand + id.
 {
   const { readIndexFile } = await import('../src/research/docindex');
-  const { draftFamily, baseFamilyFor, noBaseReason } = await import('../src/research/draftfamily');
+  const { skillFor } = await import('../src/check/newfamily');
+  const { notBuilt } = await import('../src/research/pipeline');
   const { seriesTerms } = await import('../src/research/pipeline');
   const { SERIES, enumerate } = await import('../src/catalog/series');
   // a cut-down copy of the index's layout (made-up ids)
@@ -119,27 +106,11 @@ var LOCAL = {"PRC|PH-1": "_MDI%20Local%20Copies/Precision/PH-1%20Catalog.pdf"};<
   ok(found.findIndex((d) => d.title.includes('45HZ')) > found.findIndex((d) => d.title.startsWith('T81166')), '45HZ (another product) ranks below 45H');
   ok(!found.some((d) => d.mfr === 'Sargent'), 'no other maker');
 
-  // ---- no family builds Best 45H: Generate drafts one (shapes from lock_ml2000, values from the documents)
-  ok(baseFamilyFor(best45) === 'lock_ml2000', 'mortise lock starts from lock_ml2000');
-  const pages = [{ doc: t81166!, pages: [{ n: 1, lines: ['TEST TEXT (not the real template):', 'Backset 2-3/4"', 'Armored front height 8"', 'Armored front width 1-1/4"'] }] }];
-  const dr = draftFamily(best45, pages)!;
-  ok(dr.family === 'best_45h' && dr.base === 'lock_ml2000', 'draft family id best_45h from lock_ml2000');
-  const bs = dr.vals.find((v) => v.key === 'backset');
-  ok(bs?.from === 'document' && bs.value === 2.75 && /template p\.1/.test(bs.where ?? ''), 'backset read from the template with page: ' + JSON.stringify(bs));
-  ok(dr.vals.find((v) => v.key === 'front_h')?.value === 8 && dr.vals.find((v) => v.key === 'front_w')?.value === 1.25, 'front height/width read');
-  ok(dr.vals.filter((v) => v.from === 'metered').every((v) => /lock_ml2000/.test(v.where ?? '')), 'every unread value says where it came from');
-  ok(dr.codes.function === 'ML2010', 'Best N Passage drawn as ML2010 Passage or Closet: ' + dr.codes.function);
-  ok(!JSON.stringify(dr.definition.tag_rules).match(/"part_number":"\d/) && (dr.definition.manual_items as unknown[]).length === 0, 'Corbin Russwin part numbers removed');
-  ok(dr.job.family === 'best_45h' && !!dr.job.definition && dr.job.part_number === best45.pn, 'draft job carries the draft definition');
-  ok(/^Best_45H-N_LockBody_RH_v01$/.test(dr.job.name), 'file name MFR_Series-Product_Part_Hand_v01: ' + dr.job.name);
+  // ---- no skill script builds Best 45H: nothing is drafted; Claude builds it with the mortise lock skill (rollback 12/14)
+  ok(skillFor(best45)?.skill === 'mortise-lockbody-creator', 'Best 45H is built with the mortise-lockbody-creator skill');
+  ok(/Build with Claude/.test(notBuilt(best45)), 'Best 45H: not built, Build with Claude named: ' + notBuilt(best45));
   const fb = enumerate(SERIES.find((s) => s.category === 'Flush bolts')!)[0];
-  ok(baseFamilyFor(fb) === null && /Build with Claude/.test(noBaseReason(fb)), 'flush bolt: no family to start from, said plainly');
-  const { checkDefinition, saveFamily } = await import('../src/family/editor');
-  const notes = checkDefinition(dr.job.definition as any).filter((n) => n.level === 'FAIL');
-  ok(!notes.length, 'draft passes the family editor checks: ' + JSON.stringify(notes));
-  const v = saveFamily({ ...(dr.job.definition as any), status: 'active' }, 'approved in test');
-  ok(v.new_family === true && v.version === 1, 'approving saves best_45h as a new family, version 1');
-  (await import('node:fs')).writeFileSync('/tmp/obm-draft-job.json', JSON.stringify(dr.job));   // built in Blender by CI (check_family_job.py)
-  console.log(`research (MDI + draft family): ${pass} pass, ${fail} fail`);
+  ok(skillFor(fb) === null, 'flush bolt: no skill yet (Claude writes a new skill for review)');
+  console.log(`research (MDI): ${pass} pass, ${fail} fail`);
   if (fail) process.exit(1);
 }

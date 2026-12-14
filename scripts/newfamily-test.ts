@@ -13,25 +13,31 @@ const ok = (c: boolean, m: string) => { if (c) pass++; else { fail++; console.lo
 const item = enumerate(SERIES.find((s) => s.id === 'Best_45H')!).find((x) => x.options.function === 'N')!;
 const doc = { mfr: 'Best', title: 'T81166 - 45H and 47H mortise locks dimensional template', url: 'https://dhwsupport.dormakaba.com/hc/article_attachments/111', kind: 'template' as const, from: 'your index' as const };
 const req = nf.buildNewFamilyRequest(item, [doc], [{ doc, pages: [{ n: 1, lines: ['line one', 'line two'] }] }], '/Applications/Blender.app/Contents/MacOS/Blender');
-ok(req.family === 'best_45h' && req.example_family === 'lock_ml2000', 'request: family id and the same-kind example');
+ok(req.family === 'best_45h' && req.skill === 'mortise-lockbody-creator' && req.example_script === 'blender/families/lock_ml2000.py', 'request: family id, the matching skill and its script');
 ok(req.documents[0].url.includes('111') && req.document_text[0].pages[0].lines.length === 2, 'request carries the MDI documents and their text');
 const files = nf.requestFiles(req);
-ok(!!files['example_definition.json'] && /PARTS MANUAL/.test(files['README.md']) && /build_part\.py/.test(files['README.md']), 'work folder: instructions (parts manual rule, Blender build) and example definition');
+ok(/PARTS MANUAL/.test(files['README.md']) && /build_part\.py/.test(files['README.md']) && /family_script/.test(files['README.md']) && !files['example_definition.json'], 'work folder: skill-script instructions (parts manual rule, Blender build), no definition example');
+ok(/no copying another maker/i.test(nf.NEW_FAMILY_INSTRUCTIONS) && /new_skill/.test(nf.NEW_FAMILY_INSTRUCTIONS), 'instructions: skill scripts only, new skill for a new kind');
 
-// a simulated answer: a complete definition for best_45h (here the ML2000 definition under the new id)
-const ml = JSON.parse(readFileSync(new URL('lock_ml2000.json', _dir), 'utf8'));
-const good = { ...ml, family: 'best_45h', source: 'Best T81166; Best T81602 40H service manual', reference_jobs: [{ family: 'best_45h', function: 'ML2010', hand: 'RH', part_number: '45H7N14H 625', name: 'Best_45H-7N_LockBody_RH_v01' }] };
-const res = nf.parseNewFamily({ summary: 's', verdict: 'built', definition_json: JSON.stringify(good), sources: ['T81166'] }, req, 'Claude Code');
-ok(res.definition?.family === 'best_45h' && res.definition.status === 'active', 'a complete definition is accepted');
-const bad = (o: Record<string, unknown>, why: string) => { try { nf.parseNewFamily(o, req, 'x'); ok(false, 'should refuse: ' + why); } catch { ok(true, why); } };
-bad({ summary: 's', verdict: 'built', definition_json: JSON.stringify({ ...good, family: 'other' }), sources: [] }, 'wrong family id refused');
-bad({ summary: 's', verdict: 'built', definition_json: JSON.stringify({ ...good, published: [] }), sources: [] }, 'no documented checks refused');
-bad({ summary: 's', verdict: 'built', definition_json: JSON.stringify({ ...good, source: '' }), sources: [] }, 'no source documents refused');
-bad({ summary: 's', verdict: 'built', definition_json: JSON.stringify({ ...good, parts: [{ name: 'X', material: 'fin', shape: { op: 'nope' } }] }), sources: [] }, 'unknown shape operation refused');
-ok(nf.parseNewFamily({ summary: 'need T81602', verdict: 'need_documents', definition_json: '', sources: [] }, req, 'x').verdict === 'need_documents', 'need_documents accepted');
+// a simulated answer: a family script written with the skill
+const script = 'from obm_core import tag\n\ndef build(job):\n    return {"family": "best_45h", "published": [], "parts_check": {}}\n';
+const refJob = { function: 'N', hand: 'RH', name: 'Best_45H-N_LockBody_RH_v01' };
+const res = nf.parseNewFamily({ summary: 's', verdict: 'built', script, reference_job: refJob, sources: ['T81166'] }, req, 'Claude Code');
+ok(res.family === 'best_45h' && res.script === script && res.skill === 'mortise-lockbody-creator', 'a skill script is accepted');
+const bad = (o: Record<string, unknown>, why: string, r = req) => { try { nf.parseNewFamily(o, r, 'x'); ok(false, 'should refuse: ' + why); } catch { ok(true, why); } };
+bad({ summary: 's', verdict: 'built', definition_json: '{}', sources: [] }, 'a definition (no script) is refused');
+bad({ summary: 's', verdict: 'built', script: 'print(1)', reference_job: refJob, sources: [] }, 'a script without build(job) is refused');
+bad({ summary: 's', verdict: 'built', script: 'def build(job):\n    return {}', reference_job: refJob, sources: [] }, 'a script without published checks and parts_check is refused');
+bad({ summary: 's', verdict: 'built', script, sources: [] }, 'no reference job refused');
+const fbItem = enumerate(SERIES.find((s) => s.category === 'Flush bolts')!)[0];
+const fbReq = nf.buildNewFamilyRequest(fbItem, [], []);
+ok(fbReq.skill === null, 'a kind with no skill: request says so');
+bad({ summary: 's', verdict: 'built', script, reference_job: refJob, sources: [] }, 'no skill for the kind: the new skill text is required', fbReq);
+ok(!!nf.parseNewFamily({ summary: 's', verdict: 'built', script, reference_job: refJob, new_skill: '# flush bolt skill', sources: [] }, fbReq, 'x').new_skill, 'new skill kept for review');
+ok(nf.parseNewFamily({ summary: 'need T81602', verdict: 'need_documents', sources: [] }, req, 'x').verdict === 'need_documents', 'need_documents accepted');
 
 const job = nf.newFamilyJob(res, item);
-ok(job.family === 'best_45h' && job.name === 'Best_45H-7N_LockBody_RH_v01' && (job as any).function === 'ML2010' && !!job.definition, 'preview job from the reference job: ' + job.name);
+ok(job.family === 'best_45h' && job.name === 'Best_45H-N_LockBody_RH_v01' && (job as any).function === 'N' && job.family_script === script && !job.definition, 'preview job runs the script: ' + job.name);
 // the program's check on a built model
 const m = { name: job.name, manifest: { family: 'best_45h', geometry: { 'Armor Front': { dims_in: [0.11, 1.25, 8.0] } },
   published: [{ label: 'Front height (T81166: 8)', value: 8, tol: 0.02, measure: { kind: 'size', node: 'Armor Front', axis: 'z' } }, { label: 'Front width', value: 1.25, tol: 0.02, measure: { kind: 'size', node: 'Armor Front', axis: 'y' } }],
@@ -44,7 +50,10 @@ ok(v2.lines.some((l) => l.level === 'FAIL' && /parts manual/i.test(l.text)), 'no
 nf.keepPending(item, res);
 ok(nf.pendingNewFamilies().length === 1, 'kept until approved');
 const ver = nf.approveNewFamily(res, item);
-ok(ver.version === 1 && history('best_45h').at(-1)?.new_family === true, 'approve saves the new family, version 1');
+ok(ver.version === 1 && history('best_45h').at(-1)?.new_family === true && history('best_45h').at(-1)?.script === script, 'approve saves the new family script, version 1');
+const { withDefinition } = await import('../src/models/definitions');
+ok(withDefinition({ family: 'best_45h', name: 'x' } as any).family_script === script, 'later products of the family build from the approved script');
+ok(!withDefinition({ family: 'lock_8200', name: 'x' } as any).definition, 'bundled families build from their skill script (no definition sent)');
 nf.dropPending(item.pn);
 // the documents themselves go beside the request: the PDF (Claude Code's Read tool shows the drawings) and its text
 const pdf = new TextEncoder().encode('%PDF-1.4 test').buffer as ArrayBuffer;

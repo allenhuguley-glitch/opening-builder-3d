@@ -24,19 +24,17 @@ import { search, addImported, importedItems, clearImported, seedItems } from './
 import { PATTERNS, pdfText, extract, extractCSV } from './catalog/importer';
 import type { ModelJob } from './models/types';
 import { buildFresh, clearModelCache } from './models/library';
-import { allProposals, approve, reject, rollback, history, versionedFamilies, propose, type Definition } from './models/definitions';
+import { rollback, history, versionedFamilies, BUNDLED } from './models/definitions';
 import { allEdits, editJob, isVerified, recordEdit } from './models/edits';
 import { offlineCheck, buildRequest, pickRoute, sendClaudeCode, sendDropbox, readDropboxResult, storeFix, allFixes, approveFix, rejectFix, fixedJob, waitingChecks, setWaiting, type Fix, type Finding } from './check/check';
 import { apiKey, setApiKey, askClaudeApi } from './check/claude-api';
 import { Animator, actionsFor, CLOSER } from './models/animate';
 import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, notBuilt, type Research, type Step } from './research/pipeline';
 import { recipeFor, statusOf } from './research/recipes';
-import { draftJob, familyFree } from './research/draftfamily';
-import { buildNewFamilyRequest, sendNewFamilyClaudeCode, askNewFamilyApi, verifyBuilt, newFamilyJob, approveNewFamily, keepPending, pendingNewFamilies, dropPending, type NewFamilyResult, type Verdict } from './check/newfamily';
+import { skillFor, buildNewFamilyRequest, sendNewFamilyClaudeCode, askNewFamilyApi, verifyBuilt, newFamilyJob, approveNewFamily, keepPending, pendingNewFamilies, dropPending, type NewFamilyResult, type Verdict } from './check/newfamily';
 import { resultFor, saveResult } from './research/results';
 import { openSearchInBrowser } from './research/search';
-import { familyEditor } from './family/panel';
-import { familyBuilds, recordBuild, saveFamily } from './family/editor';
+import { familyBuilds } from './family/editor';
 import { syncNow, startAutoSync, onSync, lastSync, conflicts, dismissConflict } from './sync/library';
 import { nums } from './research/read';
 const parseIn = (t: string) => nums(t)[0]?.v ?? NaN;
@@ -460,8 +458,30 @@ function sideMfr(s: HTMLElement) {
 }
 
 // ---------- Script ----------
+/** Part families, view only (rollback 12/14): each family is built by its skill script; nothing is edited here.
+ *  A new product is built with Claude and the matching skill (Catalog > Generate), a fix through Check this part. */
+const SKILL_OF: Record<string, string> = { hinge_5k: 'hinge-creator', lever_trim: 'lever-creator', closer_351: 'build-closer-model', closer_281: 'build-closer-model',
+  closer_dc8000: 'surface-closer-creator', exit_80: 'exit-device-creator', lock_8200: 'mortise-lockbody-creator', lock_ml2000: 'mortise-lockbody-creator',
+  lock_10x: 'cylindrical-lockbody-creator', plate: '(catalog sizes)', threshold: '(catalog sizes)' };
+let viewFam = '';
+function familyViewer(s: HTMLElement) {
+  s.append(h('h2', {}, 'Part families (view only)'), h('div', { class: 'muted' }, 'Every product is built by its skill script from the manufacturer documents and parts manual. Nothing is edited here: a new product is built with Claude and the matching skill (Catalog > Generate 3D model), a correction goes through Check this part, and your own dimension changes are saved as an alternate or a new version from the model\'s Dimensions table.'));
+  const fams = versionedFamilies();
+  const pick = h('select', { onchange: (e: Event) => { viewFam = (e.target as HTMLSelectElement).value; renderSide(); } }, h('option', { value: '' }, 'Pick a family'), ...fams.map((f) => h('option', { selected: f === viewFam, value: f }, f))) as HTMLSelectElement;
+  s.append(h('div', { class: 'btns' }, pick));
+  if (!viewFam) return;
+  const hv = history(viewFam), cur = hv.at(-1)!;
+  const script = [...hv].reverse().find((v) => v.script);
+  s.append(h('div', {}, h('strong', {}, 'Built by: '), script ? `approved script version ${script.version} (${script.note})` : `skill script blender/families/${viewFam}.py`),
+    h('div', { class: 'muted' }, `Skill: ${SKILL_OF[viewFam] ?? (cur.skill ? cur.skill.name : 'written by Claude for this family')}`));
+  if (cur.skill) s.append(h('h3', {}, 'New skill (for your review)'), h('pre', { style: 'white-space:pre-wrap;font-size:11px;max-height:300px;overflow:auto' }, cur.skill.text));
+  if (script?.script) s.append(h('h3', {}, 'Script'), h('pre', { style: 'white-space:pre-wrap;font-size:11px;max-height:400px;overflow:auto' }, script.script));
+  const d = BUNDLED[viewFam];
+  if (d) s.append(h('h3', {}, 'Dimensions the script was written from'), h('div', { class: 'muted' }, `Source: ${d.source ?? '—'}`),
+    h('pre', { style: 'white-space:pre-wrap;font-size:11px;max-height:300px;overflow:auto' }, Object.entries(d.params).filter(([, p]) => p.unit === 'in').map(([k, p]) => `${p.label} (${k}): ${JSON.stringify(p.default)}`).join('\n') || '—'));
+}
 function sideScript(s: HTMLElement) {
-  familyEditor(s, { h, say, render: renderSide, build: async (job) => { const m = await buildFresh(job); generated[m.name] = m; return m; }, show: (m) => { showModel(m); } });
+  familyViewer(s);
   s.append(h('h2', { style: 'margin-top:22px' }, 'Quick parts (JavaScript, viewer only)'), h('div', { class: 'muted' }, 'Simple stand-in parts drawn in the viewer, not in Blender and not to manufacturer data. Use a part family above for real products.'));
   const ta = h('textarea', { spellcheck: 'false' }) as HTMLTextAreaElement;
   ta.value = localStorage.getItem('obm.script.draft') ?? EXAMPLE;
@@ -486,7 +506,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.25.1</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.26.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -597,7 +617,7 @@ function modelInfo(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) {
 
 // ---------- Dimensions table and user edits ----------
 const VAL_CLASS: Record<string, string> = { document: 'PASS', ordered: 'PASS', approved: 'PASS', person: 'INFO', metered: 'WARN', estimate: 'WARN', default: 'WARN' };
-const VAL_FROM: Record<string, string> = { document: 'manufacturer document', ordered: 'ordered size', approved: 'approved change', person: 'edited by a person', metered: 'metered estimate', estimate: 'estimate', default: 'definition default' };
+const VAL_FROM: Record<string, string> = { document: 'manufacturer document', ordered: 'ordered size', approved: 'approved change', person: 'edited by a person', estimate: 'estimate in the skill script', default: 'skill script value' };
 function fmtVal(v: unknown): string {
   if (typeof v === 'boolean') return v ? 'yes' : 'no';
   if (typeof v === 'number') return String(+v.toFixed(5));
@@ -612,7 +632,7 @@ function parseVal(t: string, like: unknown): unknown {
 function dimensionsTable(p: HTMLElement, m: LoadedModel) {
   const vals = m.manifest.values;
   p.append(h('h3', {}, 'Dimensions'));
-  if (!vals?.length) { p.append(h('div', { class: 'muted' }, `${m.manifest.built_from ?? 'This model'} has no dimensions table yet. It is added when its family is converted to a part definition.`)); return; }
+  if (!vals?.length) { p.append(h('div', { class: 'muted' }, `${m.manifest.built_from ?? 'This model'} has no dimensions table.`)); return; }
   const verified = isVerified(m);
   if (m.manifest.edit) p.append(h('div', { class: 'INFO' }, `${m.manifest.edit.kind === 'alternate' ? 'Alternate' : 'New version'} of ${m.manifest.edit.of}, edited ${m.manifest.edit.date.slice(0, 10)}: ` + m.manifest.edit.changes.map((c) => `${c.label} ${fmtVal(c.old)} → ${fmtVal(c.new)}`).join('; ')));
   const edits: Record<string, unknown> = {};
@@ -728,7 +748,7 @@ function fixPanel(p: HTMLElement, fix: Fix) {
 // ---------- Changes: proposals from documents, approval, versions, rollback ----------
 const changePick = new Set<string>();
 function sideSync(s: HTMLElement) {
-  s.append(h('h2', {}, 'Dropbox library'), h('div', { class: 'muted' }, 'Approved definition versions, proposals, fixes, edits, Generate results and built models are shared through Dropbox (Claude Master/Opening Builder Models/_library). Each computer writes only its own file there; nothing from another computer overwrites anything. Sync runs when the program starts and a few seconds after each change.'));
+  s.append(h('h2', {}, 'Dropbox library'), h('div', { class: 'muted' }, 'Approved script versions, new families, fixes, edits, Generate results and built models are shared through Dropbox (Claude Master/Opening Builder Models/_library). Each computer writes only its own file there; nothing from another computer overwrites anything. Sync runs when the program starts and a few seconds after each change.'));
   const st = lastSync();
   s.append(h('div', { class: st && !st.ok ? 'FAIL' : 'muted', style: 'margin:6px 0;font-size:12px' },
     !isDesktop() ? 'Sync works in the desktop app (it uses the Dropbox folder on this computer).' : st ? `${st.date.slice(0, 16).replace('T', ' ')} · ${st.text}${st.computers?.length ? ' Computers: ' + st.computers.join(', ') + '.' : ''}` : 'Not synced yet.'));
@@ -742,34 +762,16 @@ function sideSync(s: HTMLElement) {
 
 function sideChanges(s: HTMLElement) {
   sideSync(s);
-  s.append(h('h2', { style: 'margin-top:18px' }, 'Proposed changes'), h('div', { class: 'muted' }, 'When Generate 3D model reads a document that gives a different value, or a product a part definition does not have yet, the change waits here. Nothing is used until you approve it. Approving makes a new version of the definition; older versions stay and can be restored.'));
-  const pend = allProposals().filter((p) => p.status === 'pending');
-  const pick = changePick;
-  for (const id of [...pick]) if (!pend.some((p) => p.id === id)) pick.delete(id);
-  if (!pend.length) s.append(h('div', { class: 'muted', style: 'margin:8px 0' }, 'No changes waiting.'));
-  else {
-    const t = h('table', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Change'), h('th', {}, 'From the document')));
-    for (const p of pend) {
-      const cb = h('input', { type: 'checkbox', checked: pick.has(p.id), onchange: (e: Event) => { (e.target as HTMLInputElement).checked ? pick.add(p.id) : pick.delete(p.id); } }) as HTMLInputElement;
-      const what = p.kind === 'new_spec'
-        ? h('div', {}, h('strong', {}, `${p.family}: add ${p.spec}`), h('div', { class: 'muted', style: 'font-size:11px' }, Object.entries(p.values ?? {}).filter(([k]) => !['source', 'estimates'].includes(k)).map(([k, v]) => `${k} ${fmtVal(v)}${p.estimated_keys?.includes(k) ? ' (estimate)' : ''}`).join(' · ')))
-        : h('div', {}, h('strong', {}, `${p.family}${p.spec ? ' ' + p.spec : ''}: ${p.label}`), h('div', {}, `${fmtVal(p.old)} → ${fmtVal(p.new)}`));
-      t.append(h('tr', {}, h('td', {}, cb), h('td', {}, what, h('div', { class: 'muted', style: 'font-size:11px' }, `${p.part_number} · ${p.date.slice(0, 10)}`)), h('td', { style: 'font-size:11px' }, p.where || '—')));
-    }
-    s.append(t, h('div', { class: 'btns' },
-      h('button', { onclick: () => { for (const p of pend) pick.add(p.id); renderSide(); } }, 'Select all'),
-      h('button', { class: 'primary', onclick: () => { if (!pick.size) return say('Tick the changes to approve'); const v = approve([...pick]); clearModelCache(); say(v.map((x) => `${x.definition?.family ?? ""} is now version ${x.version}`).join('; '), 6000); renderSide(); } }, 'Approve selected'),
-      h('button', { onclick: () => { if (!pick.size) return say('Tick the changes to reject'); reject([...pick]); renderSide(); } }, 'Reject selected')));
-  }
-  s.append(h('h2', { style: 'margin-top:18px' }, 'Part definitions'));
-  for (const fam of versionedFamilies()) {
-    const hv = history(fam);
+  s.append(h('h2', { style: 'margin-top:18px' }, 'Approved script versions'));
+  const fams = versionedFamilies().filter((f) => history(f).some((v) => v.script));
+  if (!fams.length) s.append(h('div', { class: 'muted' }, 'None yet: every family is built by the skill script bundled with the program.'));
+  for (const fam of fams) {
+    const hv = history(fam).filter((v) => v.script || v.id === 'bundled');
     const cur = hv.at(-1)!;
     s.append(h('h3', {}, `${fam} · version ${cur.version}`));
     const l = h('div', { class: 'list' });
     for (const v of [...hv].reverse()) {
       const box = h('div', { class: 'item' + (v === cur ? ' on' : '') }, h('div', {}, `Version ${v.version}${v === cur ? ' (in use)' : ''}${v.date ? ' · ' + v.date.slice(0, 10) : ''}`), h('div', { class: 'muted' }, v.note));
-      for (const c of v.changes) box.append(h('div', { class: 'muted', style: 'font-size:11px' }, `• ${c.label}${c.old !== undefined ? `: ${fmtVal(c.old)} → ${fmtVal(c.new)}` : ''}${c.where ? ' (' + c.where + ')' : ''}`));
       if (v !== cur) box.append(h('div', { class: 'btns' }, h('button', { onclick: (e: Event) => { e.stopPropagation(); const r = rollback(fam, v.version); clearModelCache(); say(`${fam} is now version ${r.version}, the same as version ${v.version}`, 6000); renderSide(); } }, `Restore version ${v.version}`)));
       l.append(box);
     }
@@ -794,11 +796,6 @@ function sideChanges(s: HTMLElement) {
   s.append(key, h('div', { class: 'btns' }, h('button', { onclick: () => { setApiKey(key.value); say(key.value ? 'Key saved on this computer' : 'Key removed'); renderSide(); } }, key.value || !apiKey() ? 'Save key' : 'Remove key')));
   const rt = h('div', { class: 'muted' }, '…'); s.append(rt);
   pickRoute(!!apiKey()).then((r) => { rt.textContent = `Now: ${r.name === 'claude_code' ? 'Claude Code at ' + r.detail : r.name === 'api' ? r.detail : r.name === 'dropbox' ? 'Dropbox ' + r.detail : r.detail}`; });
-  const done = allProposals().filter((p) => p.status !== 'pending').slice(-20).reverse();
-  if (done.length) {
-    s.append(h('h3', {}, 'Decided'));
-    done.forEach((p) => s.append(h('div', { class: p.status === 'approved' ? 'PASS' : 'muted', style: 'font-size:11px' }, `${p.status}: ${p.family} ${p.kind === 'new_spec' ? 'add ' + p.spec : `${p.label} ${fmtVal(p.old)} → ${fmtVal(p.new)}`}`)));
-  }
 }
 
 // ---------- Catalog (part numbers) ----------
@@ -812,9 +809,9 @@ function badgeFor(it: CatalogItem, j: ModelJob | string) {
 let catQuery = '', catMfr = '', catCat = '', catSel: CatalogItem | null = null, catPage = 0;
 function sideCatalog(s: HTMLElement) {
   const all = seedItems().length + importedItems().length;
-  s.append(h('h2', {}, 'Part numbers'), h('div', { class: 'muted' }, `${all.toLocaleString()} part numbers from ${SERIES.length} series plus anything imported. Pick one, then Generate 3D model. Nothing is modeled until you ask.`));
-  const mfrs = [...new Set([...SERIES.map((x) => x.manufacturer), ...importedItems().map((i) => i.manufacturer)])].sort();
-  const cats = [...new Set([...SERIES.map((x) => x.category), ...importedItems().map((i) => i.category)])].sort();
+  s.append(h('h2', {}, 'Part numbers'), h('div', { class: 'muted' }, `${all.toLocaleString()} part numbers that build a complete model (from the skill scripts), plus anything imported. Type any other number to decode it: it shows what it is and that it is not modeled yet, and Generate 3D model can build it with Claude and the matching skill.`));
+  const mfrs = [...new Set([...seedItems().map((x) => x.manufacturer), ...importedItems().map((i) => i.manufacturer)])].sort();
+  const cats = [...new Set([...seedItems().map((x) => x.category), ...importedItems().map((i) => i.category)])].sort();
   const q = h('input', { placeholder: 'Search, e.g. 8205 LNL 26D', value: catQuery, style: 'width:100%;margin:6px 0' }) as HTMLInputElement;
   const mf = h('select', {}, h('option', { value: '' }, 'All manufacturers'), ...mfrs.map((m) => h('option', { selected: m === catMfr }, m))) as HTMLSelectElement;
   const ct = h('select', {}, h('option', { value: '' }, 'All categories'), ...cats.map((m) => h('option', { selected: m === catCat }, m))) as HTMLSelectElement;
@@ -918,11 +915,8 @@ function researchPanel(it: CatalogItem) {
     h('button', { onclick: async () => { const f = await pickFile('.pdf,.html,.htm'); if (!f) return; addHandedDoc(it, f.name, await f.arrayBuffer()); startResearch(it); } }, 'Add a document'),
     h('button', { onclick: () => openSearchInBrowser(q) }, 'Search in browser')));
   if (!r.recipe) p.append(claudeBuildPanel(it, r));
-  if (!r.recipe && !r.draft) { p.append(h('div', { class: 'WARN' }, notBuilt(it))); return p; }
-  if (r.draft) p.append(h('h3', {}, `Rough draft (not true to the documents): ${r.draft.family}`), h('div', { class: 'muted' },
-    `For a quick look only. No family built ${it.manufacturer} ${it.series} yet, so Generate drafted one: the parts and shape operations of ${r.draft.base} (the same kind of product), with every dimension it could read from the ${it.manufacturer} documents. Part numbers from ${r.draft.base} were removed; the ${it.manufacturer} parts manual has to give them. Nothing is saved until you approve it.`),
-    ...r.draft.codeNotes.map((n) => h('div', { class: 'WARN', style: 'font-size:12px' }, 'Drawn as: ' + n)));
-  p.append(h('h3', {}, 'Dimensions'), h('div', { class: 'muted' }, 'Green came from a document or the part number. Orange is a metered estimate, scaled from the nearest documented part of the same family (the reference and ratio are shown). Red is empty: no document gives it and no documented part can be scaled, so type it from a document. A model is Verified only when every required value comes from a document.'));
+  if (!r.recipe) { p.append(h('div', { class: 'WARN' }, notBuilt(it))); return p; }
+  p.append(h('h3', {}, 'Dimensions'), h('div', { class: 'muted' }, 'Green came from a document or the part number. Orange is the value the skill script was written from (its approved table), not read from this product\'s document. Red is empty: no document gives it, so type it from a document. Nothing is estimated or scaled. A model is Verified only when every required value comes from a document.'));
   const t = h('div', {});
   for (const v of r.vals) {
     if (typeof v.value === 'boolean') { t.append(h('div', { style: 'margin:4px 0' }, h('strong', {}, v.label + ': '), v.value ? 'yes' : 'no', h('div', { class: 'muted', style: 'font-size:11px' }, v.where ?? v.from))); continue; }
@@ -940,32 +934,7 @@ function researchPanel(it: CatalogItem) {
   p.append(t);
   const out = h('div', {});
   const empty = r.vals.filter((v) => v.required && v.value === null);
-  if (empty.length) p.append(h('div', { class: 'FAIL' }, `Cannot build yet: ${empty.map((v) => v.label).join(', ')} ${empty.length === 1 ? 'has' : 'have'} no document value and no documented part to scale from.`));
-  if (r.draft) {
-    const dr = r.draft;
-    p.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs!.busy || empty.length > 0, onclick: async (e: Event) => {
-      const b = e.target as HTMLButtonElement; b.disabled = true; b.textContent = 'Blender is building…';
-      try {
-        const job = draftJob(dr, it);
-        const m = await buildFresh(job); generated[job.name] = m;
-        const checks = validateModel(m);
-        lastResults = checks; showModel(m);
-        out.className = 'INFO'; out.textContent = `Preview built (${checks.filter((x) => x.status === 'PASS').length} checks pass, ${checks.filter((x) => x.status === 'FAIL').length} fail). Draft family, not approved: approve it below to keep it.`;
-        b.disabled = false; b.textContent = 'Build preview again';
-      } catch (er) { out.className = 'FAIL'; out.textContent = String(er); b.disabled = false; b.textContent = 'Build preview in Blender'; }
-    } }, 'Build preview in Blender'),
-    h('button', { disabled: !familyFree(dr.family), onclick: () => {
-      try {
-        const def = (draftJob(dr, it).definition ?? dr.definition) as Definition;
-        def.status = 'active';
-        saveFamily(def, `New family drafted by Generate from ${it.manufacturer} documents (shapes from ${dr.base}); approved`);
-        recordBuild(draftJob(dr, it));
-        say(`${dr.family} saved as a new family (version 1). Edit it any time in Script > Part families.`, 8000); rs = null; renderSide();
-      } catch (er) { say(String(er), 8000); }
-    } }, familyFree(dr.family) ? 'Approve: save as a new family' : `${dr.family} already exists`),
-    h('button', { onclick: () => { localStorage.setItem('obm.family.draft', JSON.stringify(draftJob(dr, it).definition)); tab = 'Script'; renderTabs(); renderSide(); } }, 'Open in Part families'), out));
-    return p;
-  }
+  if (empty.length) p.append(h('div', { class: 'FAIL' }, `Cannot build yet: ${empty.map((v) => v.label).join(', ')} ${empty.length === 1 ? 'has' : 'have'} no document value. Add the document or type the value from it.`));
   p.append(h('div', { class: 'btns' }, h('button', { class: 'primary', disabled: rs!.busy || empty.length > 0, onclick: async (e: Event) => {
     const b = e.target as HTMLButtonElement; b.disabled = true; b.textContent = 'Blender is building…';
     try {
@@ -978,9 +947,8 @@ function researchPanel(it: CatalogItem) {
       const c = { pass: checks.filter((x) => x.status === 'PASS').length, fail: checks.filter((x) => x.status === 'FAIL').length, warn: checks.filter((x) => x.status === 'WARN').length };
       const status = statusOf(r.vals, c.fail === 0);
       saveResult({ pn: it.pn, manufacturer: it.manufacturer, name: job.name, status, date: new Date().toISOString(), job, docs: r.read.filter((x) => x.pages).map((x) => ({ title: x.doc.title, url: x.doc.url, from: x.doc.from })), vals: r.vals, checks: c });
-      const props = propose(job, r.vals);
       lastResults = checks; rs = null; showModel(m); tab = 'Library'; renderTabs(); renderSide();
-      say(`${status}: ${c.pass} checks pass, ${c.fail} fail` + (props.length ? `. ${props.length} change${props.length === 1 ? '' : 's'} to the ${job.family} definition proposed from the documents: see Changes` : ''), 8000);
+      say(`${status}: ${c.pass} checks pass, ${c.fail} fail`, 8000);
     } catch (er) { out.className = 'FAIL'; out.textContent = String(er); b.disabled = false; b.textContent = 'Build in Blender'; }
   } }, 'Build in Blender'), out));
   return p;
@@ -990,7 +958,7 @@ let nf: { pn: string; busy: boolean; note: string; result?: NewFamilyResult; ver
 function claudeBuildPanel(it: CatalogItem, r: Research) {
   const box = h('div', { class: 'item', style: 'margin:8px 0' });
   box.append(h('h3', {}, 'Build this design with Claude'), h('div', { class: 'muted' },
-    `No family builds ${it.manufacturer} ${it.series} yet. Claude builds it once from the documents above (template, parts manual: every item, part number and moving part; installation instructions), the program builds it in Blender and checks every documented dimension and the parts manual list, and you approve. After that every product of the family builds here without Claude.`));
+    `No skill script builds ${it.manufacturer} ${it.pn.split(' ')[0]} yet. Claude writes it once with the matching skill (${skillFor(it)?.skill ?? 'none exists for this kind yet: Claude writes a new skill for your review'}) from the documents above (template, parts manual: every item, part number and moving part; installation instructions). The program builds it in Blender and checks every documented dimension and the parts manual list, and you approve. After that every product of the family builds from that script here without Claude.`));
   const pend = pendingNewFamilies().find((x) => x.item.pn === it.pn);
   if (pend && !(nf && nf.pn === it.pn)) nf = { pn: it.pn, busy: false, note: `Waiting for your approval (from ${new Date(pend.date).toLocaleString()})`, result: pend.result };
   const st = nf && nf.pn === it.pn ? nf : null;
@@ -1004,7 +972,7 @@ function claudeBuildPanel(it: CatalogItem, r: Research) {
       const req = buildNewFamilyRequest(it, r.docs, r.texts ?? [], blender);
       const res = via === 'code' ? await sendNewFamilyClaudeCode(req) : await askNewFamilyApi(req);
       keepPending(it, res);
-      nf = { pn: it.pn, busy: false, note: res.verdict === 'built' ? `${res.via} returned family ${res.definition!.family}. Building it to check…` : `${res.via}: documents needed. ${res.summary}`, result: res };
+      nf = { pn: it.pn, busy: false, note: res.verdict === 'built' ? `${res.via} returned the ${res.family} script. Building it to check…` : `${res.via}: documents needed. ${res.summary}`, result: res };
       renderSide();
       if (res.verdict === 'built') await checkNewFamily(it);
     } catch (e) { nf = { pn: it.pn, busy: false, note: 'Claude could not build it:', error: String(e) }; renderSide(); }
@@ -1014,6 +982,8 @@ function claudeBuildPanel(it: CatalogItem, r: Research) {
     h('button', { disabled: !!st?.busy || !isDesktop() || !apiKey(), onclick: () => run('api') }, apiKey() ? 'Build with the Claude API' : 'Claude API (set a key in Changes)')));
   if (st?.result?.verdict === 'built') {
     box.append(h('div', {}, h('strong', {}, 'What Claude did: '), st.result.summary), h('div', { class: 'muted', style: 'font-size:12px' }, 'Sources: ' + st.result.sources.join('; ')));
+    if (st.result.new_skill) box.append(h('h3', {}, 'New skill written for this kind (review it)'), h('pre', { style: 'white-space:pre-wrap;font-size:11px;max-height:260px;overflow:auto' }, st.result.new_skill));
+    if (st.result.script) box.append(h('details', {}, h('summary', {}, 'Script'), h('pre', { style: 'white-space:pre-wrap;font-size:11px;max-height:300px;overflow:auto' }, st.result.script)));
     if (st.verdict) {
       box.append(h('div', { class: st.verdict.fail ? 'FAIL' : 'PASS' }, `Program check: ${st.verdict.pass} pass, ${st.verdict.fail} fail`));
       for (const l of st.verdict.lines) box.append(h('div', { class: l.level, style: 'font-size:12px' }, l.text));
@@ -1021,22 +991,21 @@ function claudeBuildPanel(it: CatalogItem, r: Research) {
     box.append(h('div', { class: 'btns' },
       h('button', { disabled: st.busy, onclick: () => checkNewFamily(it) }, st.verdict ? 'Build and check again' : 'Build and check'),
       h('button', { class: 'primary', disabled: st.busy || !st.verdict || st.verdict.fail > 0, onclick: () => {
-        try { const v = approveNewFamily(st.result!, it); dropPending(it.pn); nf = null; say(`${st.result!.definition!.family} saved as a new family (version ${v.version}). Every product of it now builds offline.`, 9000); renderSide(); }
+        try { const v = approveNewFamily(st.result!, it); dropPending(it.pn); nf = null; say(`${st.result!.family} saved as a new family (version ${v.version}). Every product of it now builds from this script offline.`, 9000); renderSide(); }
         catch (e) { say(String(e), 9000); }
       } }, st.verdict?.fail ? 'Approve (fix the failed checks first)' : 'Approve: save the family'),
-      h('button', { onclick: () => { dropPending(it.pn); nf = null; renderSide(); } }, 'Reject'),
-      h('button', { onclick: () => { localStorage.setItem('obm.family.draft', JSON.stringify(st.result!.definition)); tab = 'Script'; renderTabs(); renderSide(); } }, 'Open in Part families')));
+      h('button', { onclick: () => { dropPending(it.pn); nf = null; renderSide(); } }, 'Reject')));
   }
   return box;
 }
 async function checkNewFamily(it: CatalogItem) {
-  const res = nf?.result; if (!res?.definition) return;
+  const res = nf?.result; if (!res?.script) return;
   nf = { ...nf!, busy: true, note: 'Blender is building Claude\'s family…', error: undefined }; renderSide();
   try {
     const job = newFamilyJob(res, it);
     const m = await buildFresh(job); generated[job.name] = m;
     const verdict = verifyBuilt(m);
-    nf = { pn: it.pn, busy: false, result: res, verdict, model: job.name, note: `Built ${job.name}${verdict.fail ? '. Some checks failed: Build with Claude again or fix in Part families.' : '. Every documented dimension and parts manual item checks out. Approve to keep it.'}` };
+    nf = { pn: it.pn, busy: false, result: res, verdict, model: job.name, note: `Built ${job.name}${verdict.fail ? '. Some checks failed: Build with Claude again.' : '. Every documented dimension and parts manual item checks out. Approve to keep it.'}` };
     showModel(m);
   } catch (e) { nf = { pn: it.pn, busy: false, result: res, note: 'The build failed:', error: String(e) }; }
   renderSide();

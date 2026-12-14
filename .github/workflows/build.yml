@@ -21,13 +21,11 @@ jobs:
         run: npm test
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
-      - name: Prove part definitions match their scripts, then rebuild the Blender models
+      - name: Prove the dimension tables match the skill scripts, then rebuild the Blender models from the skill scripts
         run: |
           pip install bpy
           python blender/prove_definitions.py
           python blender/check_key_order.py
-          python blender/check_family_job.py /tmp/obm-family-job.json
-          python blender/check_family_job.py /tmp/obm-draft-job.json
           python blender/build_seed_models.py /tmp/models-check
           ls -la /tmp/models-check
       - name: Offline single-file web build

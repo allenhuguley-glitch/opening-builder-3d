@@ -38,5 +38,11 @@ ok(one('ML2055 LW 626', 'Corbin_Russwin_ML2000').length === 0, 'a lever without 
 const n = SERIES.flatMap(enumerate).length;
 ok(n > 30000 && n < 80000, 'listed part numbers stay a usable size: ' + n);
 ok(search('8205 LE1MD 26D').some((i) => i.pn === '8205 LE1MD 26D'), 'search finds a typed, unlisted order number');
+const { seedItems } = await import('../src/catalog/store');
+const { isComplete } = await import('../src/catalog/series');
+const listed = seedItems();
+ok(listed.length > 1000 && listed.every(isComplete), 'only part numbers that build a complete model are listed: ' + listed.length);
+ok(!listed.some((i) => i.pn === '8204 LNA 3') && listed.some((i) => i.pn === '8205 LNL 26D') && listed.some((i) => i.pn === '8205 26D'), '8204 LNA (A lever not modeled) not listed; 8205 LNL and the 8205 body are');
+ok(!listed.some((i) => i.manufacturer === 'Securitron'), 'makers with nothing modeled are not listed');
 console.log(`how-to-order: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

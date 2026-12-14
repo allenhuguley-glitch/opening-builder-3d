@@ -27,33 +27,30 @@ const f2 = C.offlineCheck({ ...m, manifest: { ...m.manifest, values: [], estimat
 ok(f2.some((f) => f.text.includes('Nothing the program can prove wrong offline')), 'nothing provable offline says to send it to Claude');
 
 const req = C.buildRequest(m, 'the pin looks too thin', 'Pin', f1);
-ok(req.family === 'hinge_5k' && !!req.definition && !req.script_family && !req.verified, 'request carries the definition in use');
-ok(!('reference_jobs' in (req.definition as object)), 'request leaves out the proof jobs');
-const def = JSON.parse(JSON.stringify(D.active('hinge_5k')));
-def.params.pin_r.default = 0.17;
-ok(throws(() => C.parseResult({ summary: 'x', verdict: 'maybe', changes: [] }, req)), 'unknown verdict refused');
-ok(throws(() => C.parseResult({ summary: 'x', verdict: 'fixed', changes: [{ key: 'pin_r', label: 'Pin', old: '.165', new: '.17', where: '' }], definition_json: JSON.stringify(def), script: '', sources: [] }, req)), 'a change without its document is refused');
-ok(throws(() => C.parseResult({ summary: 'x', verdict: 'fixed', changes: [], definition_json: '', script: '', sources: [] }, req)), 'fixed without a fix is refused');
-ok(throws(() => C.parseResult({ summary: 'x', verdict: 'fixed', changes: [], definition_json: JSON.stringify({ family: 'plate', params: {}, parts: [] }), script: '', sources: [] }, req)), 'a definition for another family is refused');
-ok(throws(() => C.parseResult({ summary: 'x', verdict: 'fixed', changes: [], definition_json: '', script: 'print(1)', sources: [] }, req)), 'a script without build(job) is refused');
-const res = C.parseResult({ summary: 'Pin is .34 per template', verdict: 'fixed', changes: [{ key: 'pin_r', label: 'Pin radius', old: '0.165', new: '0.17', where: 'McKinney template p.1 https://example' }], definition_json: JSON.stringify(def), script: '', sources: ['https://example'] }, req, 'Claude Code');
-ok(res.definition?.family === 'hinge_5k' && res.via === 'Claude Code', 'a good result is accepted');
+ok(req.family === 'hinge_5k' && req.script_family === 'hinge_5k' && !req.definition && !req.verified, 'request names the skill script in use (no definition)');
+const fixedScript = 'def build(job):\n    return {"family": "hinge_5k"}\n';
+ok(throws(() => C.parseResult({ summary: 'x', verdict: 'fixed', changes: [{ key: 'pin_r', label: 'Pin', old: '.165', new: '.17', where: '' }], script: fixedScript, sources: [] }, req)), 'a change without its document is refused');
+ok(throws(() => C.parseResult({ summary: 'x', verdict: 'fixed', changes: [], script: '', sources: [] }, req)), 'fixed without a fix is refused');
+ok(throws(() => C.parseResult({ summary: 'x', verdict: 'fixed', changes: [], definition_json: JSON.stringify({ family: 'hinge_5k', params: {}, parts: [] }), script: '', sources: [] }, req)), 'a definition instead of the script is refused');
+ok(throws(() => C.parseResult({ summary: 'x', verdict: 'fixed', changes: [], script: 'print(1)', sources: [] }, req)), 'a script without build(job) is refused');
+const res = C.parseResult({ summary: 'Pin is .34 per template', verdict: 'fixed', changes: [{ key: 'pin_r', label: 'Pin radius', old: '0.165', new: '0.17', where: 'McKinney template p.1 https://example' }], script: fixedScript, sources: ['https://example'] }, req, 'Claude Code');
+ok(res.script === fixedScript && !res.definition && res.via === 'Claude Code', 'a good result (fixed skill script) is accepted');
 
 const fx = C.storeFix(req, res);
 const pj = C.fixedJob(fx, job.name + '-CHECK');
-ok((pj.definition as any)?.params.pin_r.default === 0.17 && pj.name.endsWith('-CHECK'), 'preview job carries the fixed definition');
-ok(D.active('hinge_5k')!.version === 1, 'nothing changes before approval');
+ok(pj.family_script === fixedScript && !pj.definition && pj.name.endsWith('-CHECK'), 'preview job runs the fixed script');
+ok(!D.withDefinition({ family: 'hinge_5k', name: 'x' } as any).family_script, 'nothing changes before approval');
 const a = C.approveFix(fx);
-ok(a.kind === 'version' && a.version === 2 && (D.active('hinge_5k') as any).params.pin_r.default === 0.17, 'approve (not Verified): definition version 2');
+ok(a.kind === 'version' && a.version === 2 && D.withDefinition({ family: 'hinge_5k', name: 'x' } as any).family_script === fixedScript, 'approve (not Verified): script version 2 builds');
 ok(C.allFixes()[0].status === 'approved', 'fix marked approved');
 
-// Verified model -> alternate, definition untouched
+// Verified model -> alternate, family untouched
 saveResult({ pn: job.part_number, manufacturer: 'McKinney', name: job.name, status: 'Verified', date: '', job, docs: [], vals: [], checks: { pass: 3, fail: 0, warn: 0 } });
 const req2 = C.buildRequest(m, 'pin', 'Pin', []);
 ok(req2.verified, 'Verified model is marked in the request');
 const fx2 = C.storeFix(req2, res);
 const a2 = C.approveFix(fx2);
-ok(a2.kind === 'alternate' && a2.job!.name.endsWith('-ALT1') && !!a2.job!.definition && D.active('hinge_5k')!.version === 2, 'approve (Verified): alternate model, definition unchanged');
+ok(a2.kind === 'alternate' && a2.job!.name.endsWith('-ALT1') && a2.job!.family_script === fixedScript && D.history('hinge_5k').length === 2, 'approve (Verified): alternate model, family unchanged');
 
 // a family still built by a script (none of the bundled ones are now; an approved script fix creates one) -> script version carried to Blender
 const m3: any = { name: 'Maker_Custom_Part_NA_v01', manifest: { family: 'custom_script', job: { family: 'custom_script', name: 'Maker_Custom_Part_NA_v01' } } };

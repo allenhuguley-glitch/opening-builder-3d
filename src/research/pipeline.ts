@@ -1,11 +1,9 @@
-import { meterMissing } from './meter';
 import { modelFor, type CatalogItem } from '../catalog/series';
 import { fetchDoc, isDesktop } from '../io/docs';
 import { BUILTIN, INDEX_READER_VERSION, addToIndex, countFor, fromLocal, loadIndex, rank, type DocRef } from './docindex';
 import { readHtml, readPdf, type Page } from './read';
 import { recipeFor, type Recipe, type Val } from './recipes';
 import { filterHits, webSearch } from './search';
-import { draftFamily, noBaseReason, type Draft } from './draftfamily';
 
 /**
  * "Generate 3D model" for a part that has no model yet:
@@ -14,8 +12,6 @@ import { draftFamily, noBaseReason, type Draft } from './draftfamily';
  */
 export interface Step { name: string; state: 'wait' | 'run' | 'ok' | 'warn' | 'fail'; note?: string }
 export interface Research { item: CatalogItem; recipe: Recipe | null; docs: DocRef[]; read: { doc: DocRef; pages: number; error?: string }[]; vals: Val[]; log: string[];
-  /** No family builds this product: the new family Generate drafted from the documents (shown for approval). */
-  draft?: Draft | null;
   /** The documents' text as read (sent along when Claude builds a new family). */
   texts?: { doc: DocRef; pages: Page[]; bytes?: ArrayBuffer }[] }
 
@@ -156,16 +152,11 @@ export async function research(item: CatalogItem, onStep: (steps: Step[]) => voi
   steps[2].note = `${read.filter((r) => r.pages).length} of ${read.length} read`;
   steps[3].state = 'run'; tick();
   recipe?.finish(vals, item);
-  // no family builds this product: draft one from the documents (the family of the same kind gives the shapes)
-  const draft = recipe ? null : draftFamily(item, texts);
-  if (draft) vals.push(...draft.vals);
-  if (recipe) meterMissing(recipe.family, vals);        // any value still empty: metered from a documented part, or left empty
   const missing = vals.filter((v) => v.required && v.value === null);
-  const metered = vals.filter((v) => v.from === 'metered');
-  steps[3].state = !recipe ? (draft ? 'warn' : 'fail') : missing.length || metered.length ? 'warn' : 'ok';
-  steps[3].note = !recipe ? (draft ? `new family ${draft.family} drafted from ${draft.base}: ${draft.vals.filter((v) => v.from === 'document').length} of ${draft.vals.length} dimensions read from ${item.manufacturer} documents, the rest estimates (shown below)` : notBuilt(item)) : missing.length ? `${missing.length} value(s) have no document and no documented part to scale from: enter them to build` : metered.length ? `${metered.length} value(s) metered from a documented part (not Verified)` : 'all found';
+  steps[3].state = !recipe ? 'fail' : missing.length ? 'warn' : 'ok';
+  steps[3].note = !recipe ? notBuilt(item) : missing.length ? `${missing.length} value(s) have no document value: add the document or type them from it` : 'all found';
   tick();
-  return { item, recipe, docs, read, vals, log, draft, texts };
+  return { item, recipe, docs, read, vals, log, texts };
 }
 
 /** Words a series' documents use: the series ("45H"), its family ("40H series" covers 45H and 47H), and the
@@ -189,5 +180,5 @@ export function seriesTerms(item: CatalogItem): string[] {
 export function notBuilt(item: CatalogItem): string {
   const j = modelFor(item);
   if (typeof j === 'string' && j !== 'No 3D builder for this series yet.' && !/has no family yet/.test(j)) return j + ' The documents found are saved for that work.';
-  return noBaseReason(item);
+  return `No skill script builds ${item.manufacturer} ${item.pn.split(' ')[0]} yet. Use "Build with Claude" above: Claude writes it once with the matching skill from these documents, the program checks it, and after your approval every product of it builds offline.`;
 }

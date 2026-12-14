@@ -1,7 +1,9 @@
 {
   "family": "lock_ml2000",
-  "definition_version": 1,
   "part_number": "ML2051 (lock body) 626",
+  "function": "ML2051",
+  "hand": "RH",
+  "required_holes": "A",
   "source": "Corbin Russwin template T30600-11 (ML2000 Series Mortise Lock, 12-18); parts: Corbin Russwin ML2000 Mortise Lock Parts Manual, ML2051 parts table p.25",
   "estimates": [
     "internal part shapes and places: from the parts manual exploded view, sizes estimated (the manual gives none)",
@@ -133,137 +135,54 @@
       }
     }
   ],
-  "values": [
-    {
-      "key": "backset",
-      "label": "Backset",
-      "unit": "in",
-      "required": true,
-      "value": 2.75,
-      "from": "default",
-      "where": "definition default"
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        30
+      ]
     },
-    {
-      "key": "throw",
-      "label": "Latch throw",
-      "unit": "in",
-      "required": true,
-      "value": 0.75,
-      "from": "default",
-      "where": "definition default"
+    "latch": {
+      "type": "translate",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "range_in": [
+        0,
+        0.75
+      ]
     },
-    {
-      "key": "front_h",
-      "label": "Front height",
-      "unit": "in",
-      "required": true,
-      "value": 8.0,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "front_w",
-      "label": "Front width",
-      "unit": "in",
-      "required": true,
-      "value": 1.25,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "front_screws",
-      "label": "Front screws apart",
-      "unit": "in",
-      "required": true,
-      "value": 7.25,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "lock_cl",
-      "label": "Lock centerline above lever",
-      "unit": "in",
-      "required": true,
-      "value": 1.5,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "latch_below",
-      "label": "Latchbolt centerline below lock centerline",
-      "unit": "in",
-      "required": true,
-      "value": 0.21875,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "cyl_above",
-      "label": "Cylinder above lever",
-      "unit": "in",
-      "required": true,
-      "value": 3.625,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "turn_below_cyl",
-      "label": "Turnpiece below cylinder",
-      "unit": "in",
-      "required": true,
-      "value": 1.1875,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "mortise_d",
-      "label": "Mortise depth",
-      "unit": "in",
-      "required": true,
-      "value": 4.5,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "mortise_h",
-      "label": "Mortise height",
-      "unit": "in",
-      "required": true,
-      "value": 5.625,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "mortise_w",
-      "label": "Mortise width",
-      "unit": "in",
-      "required": true,
-      "value": 1.0625,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "strike_h",
-      "label": "Strike height",
-      "unit": "in",
-      "required": true,
-      "value": 4.875,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "strike_screws",
-      "label": "Strike screws apart",
-      "unit": "in",
-      "required": true,
-      "value": 4.125,
-      "from": "default",
-      "where": "definition default"
+    "key": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        3.625
+      ],
+      "range_deg": [
+        0,
+        100
+      ]
     }
-  ],
-  "function": "ML2051",
-  "hand": "RH",
-  "required_holes": "A",
+  },
   "parts_check": {
     "manual": [
       {
@@ -631,55 +550,135 @@
     ],
     "untagged": []
   },
-  "motions": {
-    "lever": {
-      "type": "rotate",
-      "axis": [
-        0,
-        1,
-        0
-      ],
-      "origin": [
-        0,
-        0,
-        0
-      ],
-      "range_deg": [
-        0,
-        30
-      ]
+  "built_from": "skill script families/lock_ml2000.py",
+  "values": [
+    {
+      "key": "backset",
+      "label": "Backset",
+      "unit": "in",
+      "required": true,
+      "value": 2.75,
+      "from": "default",
+      "where": "definition default"
     },
-    "latch": {
-      "type": "translate",
-      "axis": [
-        1,
-        0,
-        0
-      ],
-      "range_in": [
-        0,
-        0.75
-      ]
+    {
+      "key": "throw",
+      "label": "Latch throw",
+      "unit": "in",
+      "required": true,
+      "value": 0.75,
+      "from": "default",
+      "where": "definition default"
     },
-    "key": {
-      "type": "rotate",
-      "axis": [
-        0,
-        1,
-        0
-      ],
-      "origin": [
-        0,
-        0,
-        3.625
-      ],
-      "range_deg": [
-        0,
-        100
-      ]
+    {
+      "key": "front_h",
+      "label": "Front height",
+      "unit": "in",
+      "required": true,
+      "value": 8.0,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "front_w",
+      "label": "Front width",
+      "unit": "in",
+      "required": true,
+      "value": 1.25,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "front_screws",
+      "label": "Front screws apart",
+      "unit": "in",
+      "required": true,
+      "value": 7.25,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "lock_cl",
+      "label": "Lock centerline above lever",
+      "unit": "in",
+      "required": true,
+      "value": 1.5,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "latch_below",
+      "label": "Latchbolt centerline below lock centerline",
+      "unit": "in",
+      "required": true,
+      "value": 0.21875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "cyl_above",
+      "label": "Cylinder above lever",
+      "unit": "in",
+      "required": true,
+      "value": 3.625,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "turn_below_cyl",
+      "label": "Turnpiece below cylinder",
+      "unit": "in",
+      "required": true,
+      "value": 1.1875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "mortise_d",
+      "label": "Mortise depth",
+      "unit": "in",
+      "required": true,
+      "value": 4.5,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "mortise_h",
+      "label": "Mortise height",
+      "unit": "in",
+      "required": true,
+      "value": 5.625,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "mortise_w",
+      "label": "Mortise width",
+      "unit": "in",
+      "required": true,
+      "value": 1.0625,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "strike_h",
+      "label": "Strike height",
+      "unit": "in",
+      "required": true,
+      "value": 4.875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "strike_screws",
+      "label": "Strike screws apart",
+      "unit": "in",
+      "required": true,
+      "value": 4.125,
+      "from": "default",
+      "where": "definition default"
     }
-  },
-  "built_from": "definition lock_ml2000 v1",
+  ],
   "job": {
     "family": "lock_ml2000",
     "function": "ML2051",

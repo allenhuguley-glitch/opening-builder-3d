@@ -22,7 +22,7 @@ export async function askClaudeApi(req: CheckRequest, screenshotPng?: string): P
   let lastError = '';
   const submit = betaTool({
     name: 'submit_fix',
-    description: 'Return the checked part: what was wrong, every changed value with the document and page it came from, and the complete fixed part definition (or family script). Call exactly once when done.',
+    description: 'Return the checked part: what was wrong, every changed value with the document and page it came from, and the complete fixed skill script. Call exactly once when done.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -36,11 +36,10 @@ export async function askClaudeApi(req: CheckRequest, screenshotPng?: string): P
             required: ['key', 'label', 'old', 'new', 'where'], additionalProperties: false,
           },
         },
-        definition_json: { type: 'string', description: 'The complete fixed part definition as JSON text (definition families). Empty if not changed.' },
         script: { type: 'string', description: 'The complete fixed family script (script families only). Empty if not changed.' },
         sources: { type: 'array', items: { type: 'string' } },
       },
-      required: ['summary', 'verdict', 'changes', 'definition_json', 'script', 'sources'],
+      required: ['summary', 'verdict', 'changes', 'script', 'sources'],
       additionalProperties: false,
     },
     run: async (input) => {

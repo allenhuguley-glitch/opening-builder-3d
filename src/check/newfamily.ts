@@ -1,82 +1,101 @@
 import type { CatalogItem } from '../catalog/series';
 import { blenderFinish } from '../catalog/series';
-import { BUNDLED, active, type Definition } from '../models/definitions';
+import { BUNDLED, createScriptFamily, history } from '../models/definitions';
 import type { LoadedModel, ModelJob } from '../models/types';
-import { checkDefinition, productJob, saveFamily, recordBuild, OPS, FUNCS } from '../family/editor';
+import { recordBuild } from '../family/editor';
 import { isDesktop } from '../io/docs';
 import type { DocRef } from '../research/docindex';
 import type { Page } from '../research/read';
-import { baseFamilyFor, draftId } from '../research/draftfamily';
 
 /**
- * A new design (no family builds it): Claude builds the family from the manufacturer documents, the program
- * checks what Claude wrote, the person approves, and from then on every product of the family builds offline.
- * (Person's choice 12/13: "Claude builds, program reuses".)
- *   1. Generate gathers the documents (Master Document Index first) and their text, and sends them with the
- *      family format to Claude Code on this computer, or to the Claude API with the user's key.
- *   2. Claude writes one part definition (the same format as every family), from the template, the parts
- *      manual (every item, part number, which parts move) and the installation instructions.
- *   3. The program checks it: the family editor checks, a Blender build, every published dimension measured
- *      on the model, and the parts manual list against the model's parts.
- *   4. Approve saves it as a new family (version 1). Nothing is saved before.
+ * A new product no family builds (person's choices 12/13 and 12/14): Claude builds it ONCE with the matching
+ * SKILL (mortise-lockbody-creator, cylindrical-lockbody-creator, exit-device-creator, surface-closer-creator,
+ * build-closer-model, hinge-creator, lever-creator): it writes or extends that skill's Blender script from the
+ * manufacturer documents and the parts manual. A kind with no skill yet gets a new skill, written for the
+ * person's review. The program builds the script in Blender, checks every documented dimension and the parts
+ * manual list, the person approves, and every product of the family then builds from that script offline.
+ * No drafting, no shapes copied from another maker, no metered estimates (rollback 12/14).
  */
-export const NEW_FAMILY_INSTRUCTIONS = `You are building a NEW part family for Opening Builder 3D, a desktop program that builds true-to-scale
-manufacturer door-hardware models in Blender from part definitions (JSON data, one builder: blender/obm_define.py).
-No family builds this product yet. Write ONE complete part definition for it, at the standard of the program's
-existing families (blender/definitions/*.json, e.g. lock_8200, lock_ml2000, exit_80, closer_dc8000).
+/** Which skill (and which bundled script of it) a kind of product is built with; first match wins. */
+const SKILLS: [RegExp, RegExp, string, string][] = [
+  [/^Locks$/, /mortise/i, 'mortise-lockbody-creator', 'lock_ml2000'],
+  [/^Locks$/, /cylindrical|bored|tubular/i, 'cylindrical-lockbody-creator', 'lock_10x'],
+  [/^Exit devices$/, /trim/i, 'lever-creator', 'lever_trim'],
+  [/^Exit devices$/, /./, 'exit-device-creator', 'exit_80'],
+  [/^Closers$/, /surface|parallel|closer/i, 'surface-closer-creator', 'closer_dc8000'],
+  [/^Hinges$/, /butt|5 knuckle|knuckle/i, 'hinge-creator', 'hinge_5k'],
+  [/^(Trim|Levers?)$/, /./, 'lever-creator', 'lever_trim'],
+];
+export function skillFor(item: CatalogItem): { skill: string; example: string } | null {
+  for (const [cat, desc, skill, example] of SKILLS) if (cat.test(item.category) && desc.test(item.description)) return { skill, example };
+  return null;
+}
+const slugId = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+export const familyId = (item: CatalogItem) => {
+  const id = slugId(`${item.manufacturer}_${item.series && /\d/.test(item.series) ? item.series : item.pn.split(' ')[0]}`);
+  return /^[a-z]/.test(id) ? id.slice(0, 40) : ('f_' + id).slice(0, 40);
+};
+
+// the skills and their scripts travel with the program (blender/skills, blender/families)
+let SKILL_TEXT: Record<string, string> = {}, SCRIPT_TEXT: Record<string, string> = {};
+try {
+  SKILL_TEXT = import.meta.glob('../../blender/skills/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  SCRIPT_TEXT = import.meta.glob('../../blender/families/*.py', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+} catch { /* outside Vite (tests) */ }
+const fileText = (all: Record<string, string>, name: string) => Object.entries(all).find(([k]) => k.endsWith('/' + name))?.[1];
+
+export const NEW_FAMILY_INSTRUCTIONS = `You are building a NEW product family for Opening Builder 3D, a desktop program that builds true-to-scale
+manufacturer door-hardware models in Blender. Every product is built by a SKILL's Blender script (blender/families/*.py,
+one build(job) function returning the manifest, using blender/obm_core.py), written from the manufacturer's documents
+and parts manual. The skill scripts are the only source of truth: no copying another maker's shapes, no generic
+templates, no estimates passed off as dimensions.
+
+What to do:
+- request.json names the skill for this kind ("skill") and the program's existing script of that skill ("example_script",
+  in the blender/families folder you were given, with its helpers). Read the skill (skill-<name>.md here) and follow it
+  exactly, at the standard of the existing script. Write ONE new family script for this product (and the rest of its
+  family: every function, hand and option the documents give), as family_script.py in this folder.
+- If request.json "skill" is null, no skill exists for this kind: write the new skill first (new_skill.md, in the same
+  form as the other skills: when to use, sources, method, parts and dimensions, checks), then the script that follows it.
+  The person reviews the new skill before anything is kept.
 
 Sources (real products, real sources only):
-- Use the documents listed in request.json first (they come from the person's Master Document Index). Each one is
-  in this folder twice: the PDF itself ("file", read it with the Read tool, which shows the drawings page by
-  page) and its text as the program read it ("text_file", page by page). Do not fetch these PDFs from the web:
-  web fetch returns raw PDF streams. Search the manufacturer's own site only for what is still missing, and
-  name it in result.json if you cannot read it. Never invent a dimension.
-- Some makers print the template inside the installation instructions (Securitron does this as a rule): read
-  installation instructions as template drawings for those.
-- STANDING RULE: use the manufacturer's PARTS MANUAL for a full breakdown. Every item in it is either a part of
-  the model (tagged with its item number, description and part number through tag_rules) or listed in
-  manual_items as not modeled with the reason. Parts that move in the manual move in the model (extra.motions),
-  exploded positions follow the manual's exploded view (explode vectors), internal parts are marked internal.
-- If the maker publishes no parts manual with item numbers (common for electrified hardware such as Securitron),
-  the parts list printed in the installation instructions (kit contents, "parts supplied", exploded views, with
-  part numbers where shown) is the parts breakdown: use it the same way, and say in "source" that it is the
-  installation instructions' parts list because no parts manual exists. Do not answer need_documents only
-  because there is no separate parts manual.
-- A value no document gives may only be a metered estimate: scaled from a documented part, saying which part,
-  which dimension and the ratio. List every estimate in "estimates".
+- The documents in request.json come from the person's Master Document Index. Each is in this folder as the PDF
+  ("file", read it with the Read tool: it shows the drawings) and as page-by-page text ("text_file"). Do not fetch
+  these PDFs from the web (raw streams). Search the manufacturer's own site only for what is still missing. Never
+  invent a dimension: a value no document gives means verdict need_documents, naming the document needed.
+- Some makers print the template inside the installation instructions (Securitron as a rule): read those as templates.
+- STANDING RULE: the manufacturer's PARTS MANUAL gives the full breakdown. Every item is a separate part of the model
+  (named, tagged with item number, description and part number) or listed in parts_check as not modeled with the
+  reason. Parts that move in the manual move in the model (manifest motions); exploded positions follow the manual.
+  If the maker publishes no parts manual (common for electrified hardware such as Securitron), the parts list in the
+  installation instructions is the breakdown; say so in the manifest source.
 
-The definition:
-- "family": the id in request.json; "status": "active"; "version": 1; "source": every document used (title, id).
-- "params": every ordering option of the product (function, hand, lever, ...) and every dimension, each with
-  label, unit, default and required. Dimensions are inches.
-- "parts": every part, built only from the builder's shape operations (see OPS in request.json, and
-  blender/obm_define.py). Separate objects per manufacturer part, true to the drawings.
-- "published": checks the program measures on the built model, one per documented dimension, labelled with the
-  document and value (e.g. "Front height (T81166: 8)").
-- "naming": {"manufacturer", "series", "part"}; file names are MFR_Series-Product_Part_Hand_v01.
-- "reference_jobs": at least the product in request.json, plus one per other function or hand you built.
-- Left hand is the mirror of right hand (mirror_x) unless the manual shows different parts.
+The script's manifest must carry, like the existing scripts: "family", "part_number", "source" (every document used),
+"published" (one check per documented dimension, labelled with the document and value), "parts_check" (manual items
+vs model parts), "motions". File names: MFR_Series-Product_Part_Hand_v01.
 
-Before you finish, if you can run Blender (the command is in request.json "blender"), build your definition with
-blender/build_part.py and fix it until every published check passes. Then write result.json (format in README.md).
-If the documents needed are not available, verdict "need_documents" and name them.`;
+If you can run Blender (request.json "blender"), build your script for the requested product and fix it until every
+published check passes and parts_check has no MISSING item. Then write result.json (format in README.md).`;
 
 export interface NewFamilyRequest {
   id: string; date: string; family: string;
   product: { pn: string; manufacturer: string; series: string; category: string; description: string; options: Record<string, string> };
-  example_family: string | null;      // the existing family of the same kind (format and standard to match)
+  skill: string | null;               // the skill this kind is built with (null: none yet, Claude writes one)
+  example_script: string | null;      // the program's script of that skill (blender/families/<name>.py)
   documents: { title: string; url: string; kind: string; local?: string; from: string; file?: string; text_file?: string }[];
   document_text: { title: string; pages: { n: number; lines: string[] }[] }[];
-  attachments?: string[];             // names of the files written beside request.json (the PDFs and their text)
-  ops: string[]; funcs: string[]; blender?: string;
+  attachments?: string[];
+  blender?: string;
 }
-export interface NewFamilyResult { id: string; summary: string; verdict: 'built' | 'need_documents'; definition?: Definition; sources: string[]; via: string }
+export interface NewFamilyResult {
+  id: string; family: string; summary: string; verdict: 'built' | 'need_documents'; via: string; sources: string[];
+  script?: string; reference_job?: Record<string, unknown>; skill?: string | null; new_skill?: string;
+}
 
 const newId = () => 'new-' + new Date().toISOString().slice(0, 10) + '-' + Math.random().toString(36).slice(2, 8);
-const MAX_TEXT = 400_000;     // characters of document text sent along (the rest Claude fetches itself)
-
-const MAX_PDF = 40 * 1024 * 1024;   // bytes of PDFs written beside the request
-/** The documents' own files, kept beside the request (not in request.json, not in localStorage). */
+const MAX_TEXT = 400_000;
+const MAX_PDF = 40 * 1024 * 1024;
 const ATTACH = new Map<string, Record<string, string>>();
 const slug = (t: string) => t.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 function b64(buf: ArrayBuffer): string {
@@ -102,14 +121,19 @@ export function buildNewFamilyRequest(item: CatalogItem, docs: DocRef[], texts: 
     for (const p of pages) { const n = p.lines.join('\n').length; if (n > left) break; left -= n; ps.push(p); }
     return { title: doc.title, pages: ps };
   });
+  const sk = skillFor(item);
   const id = newId();
+  const skillText = sk && fileText(SKILL_TEXT, sk.skill + '.md');
+  if (skillText) files[`skill-${sk!.skill}.md`] = skillText;
+  const scriptText = sk && fileText(SCRIPT_TEXT, sk.example + '.py');
+  if (scriptText) files[`example_script-${sk!.example}.py`] = scriptText;
   ATTACH.set(id, files);
   return {
-    id, date: new Date().toISOString(), family: draftId(item), attachments: Object.keys(files).map((f) => f.replace(/\.b64$/, '')),
+    id, date: new Date().toISOString(), family: familyId(item), attachments: Object.keys(files).map((f) => f.replace(/\.b64$/, '')),
     product: { pn: item.pn, manufacturer: item.manufacturer, series: item.series, category: item.category, description: item.description, options: item.options },
-    example_family: baseFamilyFor(item),
+    skill: sk?.skill ?? null, example_script: sk ? `blender/families/${sk.example}.py` : null,
     documents: docs.map((d) => ({ title: d.title, url: d.url, kind: d.kind, from: d.from, ...(d.local ? { local: d.local } : {}), ...(names.get(d.url) ?? {}) })),
-    document_text, ops: OPS.map((o) => `${o.op}: ${o.help}`), funcs: [...FUNCS], ...(blender ? { blender } : {}),
+    document_text, ...(blender ? { blender } : {}),
   };
 }
 
@@ -117,40 +141,37 @@ export function buildNewFamilyRequest(item: CatalogItem, docs: DocRef[], texts: 
 export function parseNewFamily(input: unknown, req: NewFamilyRequest, via: string): NewFamilyResult {
   const o = input as Record<string, unknown>;
   if (!o || typeof o.summary !== 'string' || !['built', 'need_documents'].includes(String(o.verdict))) throw new Error('summary and verdict (built | need_documents) are required');
-  let definition: Definition | undefined;
-  const dj = o.definition_json ?? o.definition;
+  const res: NewFamilyResult = { id: req.id, family: req.family, summary: o.summary, verdict: o.verdict as NewFamilyResult['verdict'], via, skill: req.skill,
+    sources: Array.isArray(o.sources) ? o.sources.map(String) : [] };
   if (o.verdict === 'built') {
-    if (!dj) throw new Error('verdict built needs definition_json');
-    definition = (typeof dj === 'string' ? JSON.parse(dj) : dj) as Definition;
-    if (definition.family !== req.family) throw new Error(`definition family must be ${req.family}`);
-    if (!Array.isArray(definition.parts) || !definition.parts.length || typeof definition.params !== 'object') throw new Error('definition needs params and parts');
-    if (!Array.isArray(definition.published) || !definition.published.length) throw new Error('definition needs published checks (the documented dimensions)');
-    if (!definition.source) throw new Error('definition needs its source documents');
-    const bad = checkDefinition(definition).filter((n) => n.level === 'FAIL');
-    if (bad.length) throw new Error('family editor check: ' + bad.map((n) => `${n.where}: ${n.text}`).join(' | '));
-    definition.status = 'active'; definition.version = 1;
+    const script = String(o.script ?? '');
+    if (!/^def build\(job/m.test(script)) throw new Error('verdict built needs the family script (a build(job) function, like the skill scripts)');
+    if (!/published/.test(script) || !/parts_check/.test(script)) throw new Error('the script must return published checks (documented dimensions) and parts_check (parts manual list)');
+    const ref = o.reference_job;
+    if (!ref || typeof ref !== 'object') throw new Error('reference_job is required: the job (codes, hand, name) for the requested product');
+    if (!req.skill && typeof o.new_skill !== 'string') throw new Error('no skill exists for this kind: new_skill (the skill text) is required for review');
+    res.script = script; res.reference_job = ref as Record<string, unknown>;
+    if (typeof o.new_skill === 'string' && o.new_skill.trim()) res.new_skill = o.new_skill;
   }
-  return { id: req.id, summary: o.summary, verdict: o.verdict as NewFamilyResult['verdict'], definition, sources: Array.isArray(o.sources) ? o.sources.map(String) : [], via };
+  return res;
 }
 
 export function requestFiles(req: NewFamilyRequest): Record<string, string> {
-  const ex = req.example_family ? (active(req.example_family) ?? BUNDLED[req.example_family]) : null;
   const f: Record<string, string> = {
     'request.json': JSON.stringify(req, null, 1),
     'README.md': `# New family: ${req.family} (${req.product.manufacturer} ${req.product.pn})\n\n${NEW_FAMILY_INSTRUCTIONS}\n\n` +
-      `To build and measure (if Blender is available): write job.json = {"family": "${req.family}", "name": "test", "part_number": "${req.product.pn}", "definition": <your definition>, ...product codes}, then\n` +
+      `To build and measure (if Blender is available): write job.json = {"family": "${req.family}", "name": "test", "part_number": "${req.product.pn}", "family_script": <the text of family_script.py>, ...product codes}, then\n` +
       `  "${req.blender ?? 'blender'}" -b --factory-startup -P <program folder>/blender/build_part.py -- job.json out\n` +
-      `out/test.json lists every part's size and each published check.\n\n` +
-      `Write result.json in this folder:\n{"summary": "...", "verdict": "built|need_documents", "definition_json": "<the complete definition JSON text>", "sources": ["document title, id, URL", ...]}\n`,
+      `out/test.json is the manifest: every part's size, each published check and the parts check.\n\n` +
+      `Write result.json in this folder:\n{"summary": "...", "verdict": "built|need_documents", "script": "<the complete text of family_script.py>", "reference_job": {"name": "MFR_Series-Product_Part_Hand_v01", "hand": "RH", ...codes}, "new_skill": "<only when request.json skill is null>", "sources": ["document title, id, URL", ...]}\n`,
   };
   Object.assign(f, ATTACH.get(req.id) ?? {});
-  if (ex) f['example_definition.json'] = JSON.stringify({ ...ex, reference_jobs: (ex.reference_jobs as unknown[] | undefined)?.slice(0, 2) }, null, 1);
   return f;
 }
 
 export async function sendNewFamilyClaudeCode(req: NewFamilyRequest): Promise<NewFamilyResult> {
   const { invoke } = await import('@tauri-apps/api/core');
-  const prompt = `Read README.md, request.json and example_definition.json in this folder, the manufacturer documents beside them (doc-*.pdf with the Read tool, doc-*.txt), and the program's builder and families in the blender folder you were given (obm_define.py, definitions/*.json). Build the new family as README.md says and write result.json. Do not change any other file.`;
+  const prompt = `Read README.md, request.json, the skill (skill-*.md) and the example script (example_script-*.py) in this folder, the manufacturer documents beside them (doc-*.pdf with the Read tool, doc-*.txt), and the program's scripts in the blender folder you were given (obm_core.py, families/). Build the new family as README.md says and write result.json. Do not change any other file.`;
   const out = await invoke<string>('run_claude_code', { id: req.id, files: requestFiles(req), prompt, allowBlender: true });
   return parseNewFamily(JSON.parse(out), req, 'Claude Code');
 }
@@ -177,23 +198,26 @@ export async function askNewFamilyApi(req: NewFamilyRequest): Promise<NewFamilyR
   let result: NewFamilyResult | null = null, lastError = '';
   const submit = betaTool({
     name: 'submit_family',
-    description: 'Return the new part family: the complete definition JSON, built from the manufacturer documents and the parts manual. Call once when done; if it is not accepted, fix what the message says and call again.',
+    description: 'Return the new family: the complete Blender script written with the matching skill from the manufacturer documents and the parts manual. Call once when done; if it is not accepted, fix what the message says and call again.',
     inputSchema: {
       type: 'object',
       properties: {
         summary: { type: 'string', description: 'What was built, from which documents, and every estimate.' },
         verdict: { type: 'string', enum: ['built', 'need_documents'] },
-        definition_json: { type: 'string', description: 'The complete definition JSON text (empty for need_documents).' },
+        script: { type: 'string', description: 'The complete family script (build(job) returning the manifest); empty for need_documents.' },
+        reference_job: { type: 'object', description: 'The job for the requested product: name, hand and codes.' },
+        new_skill: { type: 'string', description: 'Only when no skill exists for this kind: the new skill text for the person to review.' },
         sources: { type: 'array', items: { type: 'string' } },
       },
-      required: ['summary', 'verdict', 'definition_json', 'sources'], additionalProperties: false,
+      required: ['summary', 'verdict', 'script', 'reference_job', 'sources'],
     },
     run: async (input) => {
       try { result = parseNewFamily(input, req, 'Claude API'); return 'Received.'; } catch (e) { lastError = String(e); return [{ type: 'text', text: `Not accepted: ${lastError}. Fix it and call submit_family again.` }]; }
     },
   });
   const files = requestFiles(req);
-  const text = `${files['README.md']}\n\nrequest.json:\n${files['request.json']}\n\n${files['example_definition.json'] ? `example_definition.json (an existing family of the same kind: format and standard to match, not its dimensions):\n${files['example_definition.json']}` : ''}\n\nWhen done, call submit_family.`;
+  const extra = Object.entries(files).filter(([n]) => n.endsWith('.md') && n.startsWith('skill-') || n.startsWith('example_script-')).map(([n, t]) => `${n}:\n${t}`).join('\n\n');
+  const text = `${files['README.md']}\n\nrequest.json:\n${files['request.json']}\n\n${extra}\n\nThe documents are attached above. When done, call submit_family.`;
   const runner = client.beta.messages.toolRunner({
     model: 'claude-opus-5-5', max_tokens: 128000, stream: true, max_iterations: 40,
     thinking: { type: 'adaptive' }, output_config: { effort: 'high' },
@@ -233,20 +257,22 @@ export function verifyBuilt(m: LoadedModel): Verdict {
   return { pass: lines.filter((l) => l.level === 'PASS').length, fail: lines.filter((l) => l.level === 'FAIL').length, lines };
 }
 
-/** The job for the requested product with Claude's definition (preview before approval). */
+/** The job for the requested product with Claude's script (preview before approval). */
 export function newFamilyJob(res: NewFamilyResult, item: CatalogItem): ModelJob {
-  const d = res.definition!;
-  const ref = ((d.reference_jobs as Record<string, unknown>[] | undefined) ?? []).find((j) => String(j.part_number ?? '').startsWith(item.pn.split(' ')[0])) ?? {};
-  const job = productJob(d, { part_number: item.pn, hand: String(ref.hand ?? 'RH'), finish: blenderFinish(item.options.finish ?? '') });
-  for (const [k, v] of Object.entries(ref)) if (!['family', 'name', 'part_number', 'finish', 'definition'].includes(k)) (job as Record<string, unknown>)[k] = v;
-  if (typeof ref.name === 'string') job.name = ref.name;
+  const ref = res.reference_job ?? {};
+  const job: ModelJob = { ...ref, family: res.family, family_script: res.script, part_number: item.pn, finish: blenderFinish(item.options.finish ?? ''),
+    name: typeof ref.name === 'string' ? ref.name : `${item.manufacturer.replace(/\W+/g, '')}_${item.pn.split(' ')[0]}_Part_RH_v01` } as ModelJob;
   return job;
 }
 
-/** Approve: the family is saved (version 1) and this product is listed in the Library; later products build offline. */
+/** Approve: the script is saved as the family's version 1 (with its new skill, if one was written); later products
+ *  of the family build from it offline. */
 export function approveNewFamily(res: NewFamilyResult, item: CatalogItem) {
-  const v = saveFamily(res.definition!, `New family built by ${res.via} from ${res.sources.slice(0, 3).join('; ') || 'the manufacturer documents'}; checked by the program; approved`);
-  recordBuild(newFamilyJob(res, item));
+  if (BUNDLED[res.family] || history(res.family).some((v) => v.date)) throw new Error(`${res.family} already exists`);
+  const v = createScriptFamily(res.family, res.script!, `New family written by ${res.via} with the ${res.skill ?? 'new'} skill from ${res.sources.slice(0, 3).join('; ') || 'the manufacturer documents'}; checked by the program; approved`,
+    res.new_skill ? { name: `${res.family} (new skill)`, text: res.new_skill } : undefined);
+  const j = newFamilyJob(res, item); delete j.family_script;
+  recordBuild(j);
   return v;
 }
 

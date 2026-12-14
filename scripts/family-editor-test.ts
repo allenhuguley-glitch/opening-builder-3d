@@ -72,7 +72,7 @@ ok(D.history('test_wall_stop').map((v) => v.version).join() === '1,2,3', 'anothe
 const job = F.productJob(d, { spec: 'TS-1', finish: 'US26D' });
 ok(job.name === 'TestMaker_testwallstop-TS-1_WallStop_NA_v01' && (job.definition as any).family === 'test_wall_stop', 'product job: MFR_Series-Product_Part_Hand_v01 name; preview carries the draft definition');
 const saved = F.productJob(d, { spec: 'TS-1' }, false);
-ok(!saved.definition && D.withDefinition(saved).definition !== undefined, 'a saved build gets the saved version from the program');
+ok(!saved.definition && !D.withDefinition(saved).definition, 'a definition family no longer builds (family editor is view only; skill scripts build, 12/14)');
 F.recordBuild(job);
 ok(F.familyBuilds()[0].name === job.name && !F.familyBuilds()[0].job.definition, 'built product listed for the Library (without the draft)');
 

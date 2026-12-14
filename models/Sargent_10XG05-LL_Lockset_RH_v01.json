@@ -1,7 +1,9 @@
 {
   "family": "lock_10x",
-  "definition_version": 1,
   "part_number": "10XG05 LL 26D",
+  "function": "10XG05",
+  "kind": "set",
+  "hand": "RH",
   "source": "cylindrical-lockbody-creator skill, script lockbody_sargent_10x_v02.py; parts: SARGENT 10X Line Parts Manual A8287 02/26 (AADSS1182311): exploded view p.3, lockbodies p.4, spring housings p.6, roses p.7, latches p.8, strikes p.9, cylinders p.10, spacer p.13, levers p.14; dimensions: SARGENT template A8294 (10X Line bored lock, rel. 12/22); SARGENT 10X Line catalog (AADSS1182289) p.5-6",
   "estimates": [
     "internal shapes, lock body size and lever cross-section have no published sizes (skill)",
@@ -149,92 +151,6 @@
       }
     }
   ],
-  "values": [
-    {
-      "key": "freewheel",
-      "label": "Freewheeling lever lockbody",
-      "unit": "bool",
-      "required": false,
-      "value": false,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "door",
-      "label": "Door thickness (picks the lockbody part number; drawn at 1-3/4)",
-      "unit": "in",
-      "required": false,
-      "value": 1.75,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "thru_bolts",
-      "label": "Through-bolts apart",
-      "unit": "in",
-      "required": false,
-      "value": 2.75,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "latch_screws",
-      "label": "Latch front screws apart",
-      "unit": "in",
-      "required": false,
-      "value": 1.625,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "strike_h",
-      "label": "Strike height",
-      "unit": "in",
-      "required": false,
-      "value": 4.875,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "strike_screws",
-      "label": "Strike screws apart",
-      "unit": "in",
-      "required": false,
-      "value": 4.125,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "lip_len",
-      "label": "Strike lip length",
-      "unit": "in",
-      "required": false,
-      "value": 3.375,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "throw",
-      "label": "Latchbolt throw",
-      "unit": "in",
-      "required": false,
-      "value": 0.5,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "plunger_held",
-      "label": "Deadlock plunger held in by the strike",
-      "unit": "in",
-      "required": false,
-      "value": 0.325,
-      "from": "default",
-      "where": "definition default"
-    }
-  ],
-  "function": "10XG05",
-  "kind": "set",
-  "hand": "RH",
   "motions": {
     "lever": {
       "type": "rotate",
@@ -487,7 +403,90 @@
     "not_in_manual": [],
     "untagged": []
   },
-  "built_from": "definition lock_10x v1",
+  "built_from": "skill script families/lock_10x.py",
+  "values": [
+    {
+      "key": "freewheel",
+      "label": "Freewheeling lever lockbody",
+      "unit": "bool",
+      "required": false,
+      "value": false,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "door",
+      "label": "Door thickness (picks the lockbody part number; drawn at 1-3/4)",
+      "unit": "in",
+      "required": false,
+      "value": 1.75,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "thru_bolts",
+      "label": "Through-bolts apart",
+      "unit": "in",
+      "required": false,
+      "value": 2.75,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "latch_screws",
+      "label": "Latch front screws apart",
+      "unit": "in",
+      "required": false,
+      "value": 1.625,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "strike_h",
+      "label": "Strike height",
+      "unit": "in",
+      "required": false,
+      "value": 4.875,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "strike_screws",
+      "label": "Strike screws apart",
+      "unit": "in",
+      "required": false,
+      "value": 4.125,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "lip_len",
+      "label": "Strike lip length",
+      "unit": "in",
+      "required": false,
+      "value": 3.375,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "throw",
+      "label": "Latchbolt throw",
+      "unit": "in",
+      "required": false,
+      "value": 0.5,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "plunger_held",
+      "label": "Deadlock plunger held in by the strike",
+      "unit": "in",
+      "required": false,
+      "value": 0.325,
+      "from": "default",
+      "where": "definition default"
+    }
+  ],
   "job": {
     "family": "lock_10x",
     "kind": "set",

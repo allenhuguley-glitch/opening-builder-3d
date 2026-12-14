@@ -2,7 +2,6 @@ import type { CatalogItem } from '../catalog/series';
 import type { ModelJob } from '../models/types';
 import type { DocKind, DocRef } from './docindex';
 import { linesWith, near, nums, type Page } from './read';
-import { meterMissing } from './meter';
 
 /**
  * A recipe says, for one kind of part: what to search for, which documents give which dimensions,
@@ -111,9 +110,7 @@ export const hinge: Recipe = {
     }
   },
   finish(vals) {
-    // T, D, S and the holes not found in a document are metered from the nearest documented hinge in the
-    // hinge_5k definition (scaling rules in its params.<key>.meter); none found -> left empty, review asks.
-    meterMissing('hinge_5k', vals);
+    // T, D, S and the holes not found in a document stay empty (no metering, rollback 12/14): the review asks.
   },
   job(vals, it) {
     const p: Record<string, unknown> = {};

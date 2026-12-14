@@ -21,7 +21,7 @@ ok(D.active('hinge_5k')!.specs![spec].D === 0.603, 'nothing changes before appro
 const v2 = D.approve([p1[0].id]);
 ok(v2.length === 1 && v2[0].version === 2 && D.active('hinge_5k')!.specs![spec].D === 0.605, 'approve: version 2 has the new value');
 ok(D.history('hinge_5k')[0].definition!.specs![spec].D === 0.603, 'version 1 untouched');
-ok((D.withDefinition(job).definition as any)?.version === 2 && !(D.withDefinition(job).definition as any).reference_jobs, 'builds send version 2 to Blender');
+ok(!D.withDefinition(job).definition, 'builds send no definition to Blender (skill scripts are the source, 12/14)');
 ok(D.allProposals()[0].status === 'approved', 'proposal marked approved');
 
 const p2 = D.propose({ ...job, spec: 'TA2714 5 x 4-1/2', part_number: 'TA2714 5 x 4-1/2 US26D' }, [

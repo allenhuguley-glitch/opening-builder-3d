@@ -332,6 +332,14 @@ export function decode(pn: string, list: Series[] = SERIES): CatalogItem[] {
   return out.filter((i) => !seen.has(i.seriesId + '|' + i.pn) && !!seen.add(i.seriesId + '|' + i.pn));
 }
 
+/** A part number the program builds completely today (rollback 12/14): its skill script builds it, and every component
+ *  its number names (lock body + trim) is modeled. Only these are listed; any other valid number still decodes when typed. */
+export function isComplete(item: CatalogItem): boolean {
+  const j = modelFor(item);
+  if (typeof j === 'string') return false;
+  return !(j.family === 'set' && (j.components as { missing?: string }[] | undefined)?.some((c) => c.missing));
+}
+
 export function modelFor(item: CatalogItem): ModelJob | string {
   const s = SERIES.find((x) => x.id === item.seriesId);
   if (!s?.model) return 'No 3D builder for this series yet.';

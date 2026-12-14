@@ -1,6 +1,5 @@
 {
   "family": "plate",
-  "definition_version": 1,
   "part_number": "K1050 10 x 34 US32D",
   "source": "Rockwood protection plate catalog (ordered size)",
   "estimates": [
@@ -38,6 +37,7 @@
       }
     }
   ],
+  "built_from": "skill script families/plate.py",
   "values": [
     {
       "key": "height",
@@ -67,7 +67,6 @@
       "where": "definition default"
     }
   ],
-  "built_from": "definition plate v1",
   "job": {
     "family": "plate",
     "height": 10,

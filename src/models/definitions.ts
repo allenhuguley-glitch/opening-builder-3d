@@ -20,6 +20,8 @@ export interface DefVersion {
   id?: string; parent?: string; machine?: string;
   /** The first version of a family made in the family editor (nothing bundled before it). */
   new_family?: boolean;
+  /** A new kind's skill, written by Claude for the person's review (kept with the family's first version). */
+  skill?: { name: string; text: string };
 }
 export interface Proposal {
   id: string; family: string; part_number: string; date: string; status: 'pending' | 'approved' | 'rejected';
@@ -110,15 +112,23 @@ export function addVersion(family: string, v: { note: string; changes: DefChange
   return nv;
 }
 
-/** The job Blender gets: the newest approved definition goes with it (bundled ones are already in Blender's folder). */
+/** The job Blender gets. The skill scripts are the source (person 12/14): the bundled script builds it, or the
+ *  newest approved script version of the family (a fix from Check this part, or a family Claude wrote with the
+ *  matching skill and the person approved). Definition versions are no longer used to build. */
 export function withDefinition(job: ModelJob): ModelJob {
-  if (!hasApproved(job.family) || job.definition || job.family_script) return job;   // a job that carries its own (preview, alternate) keeps it
-  const last = history(job.family).at(-1)!;
-  if (last.script) return { ...job, family_script: last.script };
-  if (!last.definition) return job;                       // rolled back to the bundled script
-  const d = clone(last.definition);
-  delete d.reference_jobs;
-  return { ...job, definition: d };
+  if (!hasApproved(job.family) || job.family_script) return job;
+  const last = history(job.family).at(-1);       // a version without a script (bundled, or a rollback to it) = the bundled script
+  return last?.script ? { ...job, family_script: last.script } : job;
+}
+
+/** A new family Claude wrote with the matching skill (or a new skill), approved by the person: version 1 is its script. */
+export function createScriptFamily(family: string, script: string, note: string, skill?: { name: string; text: string }): DefVersion {
+  if (BUNDLED[family] || versions()[family]?.length) throw new Error(`${family} already exists`);
+  const v: DefVersion = { id: `${new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15)}-${machineId()}-${rnd()}`, parent: 'none', machine: machineId(),
+    version: 1, date: new Date().toISOString(), note, changes: [{ kind: 'value', label: 'New family script written with the ' + (skill?.name ?? 'matching') + ' skill', where: 'person approved' }],
+    script, new_family: true, ...(skill ? { skill } : {}) };
+  const all = versions(); all[family] = [v]; localStorage.setItem(VKEY, JSON.stringify(all));
+  return v;
 }
 
 // ---------------------------------------------------------------- proposals from documents

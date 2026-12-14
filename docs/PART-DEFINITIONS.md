@@ -1,3 +1,5 @@
+> **12/14 rollback (v0.26.0):** the skill scripts (blender/families/*.py) build every product again. The definition files remain only as the dimensions table shown with each model and as the base for a person's own dimension edits (ALT / new version); prove_definitions.py keeps them equal to the scripts. Drafting, metering and editing families were removed.
+
 # Part definitions (part builder, step 1)
 
 The part builder is a feature inside Opening Builder 3D. It builds new products of the named

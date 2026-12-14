@@ -1,7 +1,8 @@
 {
   "family": "closer_281",
-  "definition_version": 1,
   "part_number": "281 CPS EN",
+  "hold_open": 105,
+  "arm": "CPS",
   "source": "Sargent 281 catalog 90119 05/23; Sargent Closer Arms catalog (arm part numbers); 281 CPS/CPSH installation instructions (hold-open template)",
   "estimates": [
     "arm linkage lengths and bracket shape from the 351 heavy-duty parallel arm (same arm family)",
@@ -11,6 +12,30 @@
     "cover corner radius",
     "bumper placement"
   ],
+  "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
+  "linkage": {
+    "S": [
+      11.0,
+      1.2
+    ],
+    "F": [
+      9.0,
+      4.59
+    ],
+    "L1": 10.1,
+    "L2": 12.2,
+    "sign": 1,
+    "hold_open_deg": 105,
+    "A": 7.0625,
+    "B": 7.75,
+    "main": "Main Arm",
+    "fore": "Forearm",
+    "frame_parts": [
+      "Foot Bracket",
+      "Bracket Pivot",
+      "Bumper Holder"
+    ]
+  },
   "published": [
     {
       "label": "Housing length (catalog 11-13/16)",
@@ -65,6 +90,7 @@
       }
     }
   ],
+  "built_from": "skill script families/closer_281.py",
   "values": [
     {
       "key": "hold_open",
@@ -157,33 +183,6 @@
       "where": "definition default"
     }
   ],
-  "hold_open": 105,
-  "arm": "CPS",
-  "coords": "origin hinge centerline, top of door, push face; +X latch, +Y away from door, +Z up",
-  "linkage": {
-    "S": [
-      11.0,
-      1.2
-    ],
-    "F": [
-      9.0,
-      4.59
-    ],
-    "L1": 10.1,
-    "L2": 12.2,
-    "sign": 1,
-    "hold_open_deg": 105,
-    "A": 7.0625,
-    "B": 7.75,
-    "main": "Main Arm",
-    "fore": "Forearm",
-    "frame_parts": [
-      "Foot Bracket",
-      "Bracket Pivot",
-      "Bumper Holder"
-    ]
-  },
-  "built_from": "definition closer_281 v1",
   "job": {
     "family": "closer_281",
     "arm": "CPS",

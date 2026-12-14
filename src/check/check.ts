@@ -31,9 +31,9 @@ export const INSTRUCTIONS = `You are checking one manufacturer door-hardware mod
 A person flagged it with the note in the request. Rules:
 - Real products, real sources only. Find the manufacturer's own catalog, template, parts manual or installation instructions (web search / fetch, plus the documents listed). Never invent a dimension.
 - Standing rule: use the manufacturer's parts manual for a full breakdown (every item and part number) and check the model's parts against it.
-- A value no document gives may only be a metered estimate scaled from a documented part of the same family; say which.
+- A value no document gives is never estimated or scaled: verdict need_documents, naming the document.
 - Change only what the documents prove wrong. Keep every other value, name, item number and motion.
-- Definition families: return the COMPLETE fixed definition JSON (same format as given, version unchanged). Script families: return the COMPLETE fixed Python script for blender/families/<family>.py, with the same build(job) entry point.
+- Every family is built by its skill script (blender/families/<family>.py, from the hinge/lever/closer/exit/lock skills). Return the COMPLETE fixed script with the same build(job) entry point, following the skill.
 - List every changed value with old, new and the document, page and URL.
 - If the model is already right, verdict "already_correct" with the evidence. If you cannot find the documents, verdict "need_documents" and say which document is needed.`;
 
@@ -84,7 +84,7 @@ export function buildRequest(m: LoadedModel, note: string, part: string | undefi
     geometry: m.manifest.geometry ?? {}, job: m.manifest.job ?? { family: fam, name: m.name },
     documents: (gen?.docs ?? []).map((d) => ({ title: d.title, url: d.url })),
     offline_findings: findings,
-    ...(BUNDLED[fam] ? { definition: stripRefs(active(fam)) } : { script_family: fam }),
+    script_family: fam,
   };
 }
 const stripRefs = (d: unknown) => { const c = JSON.parse(JSON.stringify(d ?? {})); delete c.reference_jobs; return c; };
@@ -103,7 +103,8 @@ export function parseResult(input: unknown, req: CheckRequest, via = 'Claude API
   }
   const script = typeof o.script === 'string' && o.script.trim() ? o.script : undefined;
   if (script && !/def\s+build\s*\(\s*job/.test(script)) throw new Error('script must keep the build(job) entry point');
-  if (o.verdict === 'fixed' && !definition && !script) throw new Error('verdict fixed needs the fixed definition_json or script');
+  if (o.verdict === 'fixed' && !script) throw new Error('verdict fixed needs the complete fixed skill script (script)');
+  definition = undefined;   // definitions no longer build anything (skill scripts are the source)
   return { id: req.id, summary: o.summary, verdict: o.verdict as CheckResult['verdict'], changes, definition, script, sources: Array.isArray(o.sources) ? o.sources.map(String) : [], via };
 }
 

@@ -1,13 +1,32 @@
 {
   "family": "lever_trim",
-  "definition_version": 1,
   "part_number": "LNL 26D (trim)",
+  "hand": "RH",
   "source": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill; Sargent LN rose cut sheet (2\" x 5/16\")",
   "estimates": [
     "shank and bar thickness measured off the plan drawing",
     "0.14\" edge radius and return-bend control points (lever-creator)",
     "spindle size"
   ],
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
   "published": [
     {
       "label": "Lever length",
@@ -50,6 +69,7 @@
       }
     }
   ],
+  "built_from": "skill script families/lever_trim.py",
   "values": [
     {
       "key": "length",
@@ -142,27 +162,6 @@
       "where": "Sargent 8200 cut sheet p.11 (length, projection, tip) + photo fit (elevation), lever-creator skill"
     }
   ],
-  "motions": {
-    "lever": {
-      "type": "rotate",
-      "axis": [
-        0,
-        1,
-        0
-      ],
-      "origin": [
-        0,
-        0,
-        0
-      ],
-      "range_deg": [
-        0,
-        45
-      ]
-    }
-  },
-  "hand": "RH",
-  "built_from": "definition lever_trim v1",
   "job": {
     "family": "lever_trim",
     "lever": "L",
