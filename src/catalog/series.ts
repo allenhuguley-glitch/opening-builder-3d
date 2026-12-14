@@ -292,6 +292,13 @@ export const SERIES: Series[] = [
     format: '171A x {length}', options: [{ key: 'length', label: 'Length', values: F(['36', '42', '48', '60', '72', '96']) }],
     source: 'Pemko catalog 171A', verified: false,
     model: (o) => ({ family: 'threshold', length: Number(o.length), finish: '689', name: `Pemko_171A-${o.length}_Threshold_NA_v01`, part_number: '' }),
+  },
+  {
+    // the person's approved Dropbox models (hinge_pemko_fm_v01.py, matched within 0.0001" 12/14); C = clear anodized
+    id: 'Pemko_FM_HD1', manufacturer: 'Pemko', series: 'FM_HD1', category: 'Hinges', description: 'Geared continuous hinge, full mortise, heavy duty',
+    format: 'CFM{length}HD1', options: [{ key: 'length', label: 'Length', values: F(['83', '85', '95', '107', '119']) }],
+    source: 'Pemko drawing AADSS1051129; templates FM83_1100, FM85_STD_HD1, FM95_1100, FM120_STD_HD1 (via the Dropbox script)', verified: false,
+    model: (o) => ({ family: 'hinge_pemko_fm', length: Number(o.length), finish: '628', name: `Pemko_FM${o.length}HD1_ContHinge_NA_v01`, part_number: '' }),
   },  ...MORE_SERIES,
 ];
 

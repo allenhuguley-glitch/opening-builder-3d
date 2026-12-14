@@ -19,6 +19,8 @@ for (const n of allModelNames()) {
   if (!shells.length && m.manifest.part_number?.includes('P700')) { ok(true, `${n}: trim only, no cover (P700 inner parts wait for the PE80 manual)`); continue; }
   const box = new THREE.Box3(); shells.forEach((s) => box.expandByObject(s));
   const inside = solids.filter((s) => box.containsPoint(new THREE.Box3().setFromObject(s).getCenter(new THREE.Vector3())));
+  // geared continuous hinge: the cap covers the leaves' gear knuckles (parts that reach under it, not centred in it)
+  if (!inside.length && fam === 'hinge_pemko_fm') inside.push(...solids.filter((s) => /Leaf$/.test(s.name) && new THREE.Box3().setFromObject(s).intersectsBox(box)));
   ok(shells.length > 0 && inside.length > 0, `${n}: ${shells.length} see-through, ${inside.length} solid parts inside them`);
 }
 for (const f of Object.keys(XRAY_RULES)) ok(seen.has(f), `rules for ${f} used by a seed model`);

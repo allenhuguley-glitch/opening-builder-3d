@@ -3,6 +3,11 @@
 import sys, os, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 JOBS = [
+    {"family": "hinge_pemko_fm", "length": 83, "part_number": "CFM83HD1", "finish": "628", "name": "Pemko_FM83HD1_ContHinge_NA_v01"},
+    {"family": "hinge_pemko_fm", "length": 85, "part_number": "CFM85HD1", "finish": "628", "name": "Pemko_FM85HD1_ContHinge_NA_v01"},
+    {"family": "hinge_pemko_fm", "length": 95, "part_number": "CFM95HD1", "finish": "628", "name": "Pemko_FM95HD1_ContHinge_NA_v01"},
+    {"family": "hinge_pemko_fm", "length": 107, "part_number": "CFM107HD1", "finish": "628", "name": "Pemko_FM107HD1_ContHinge_NA_v01"},
+    {"family": "hinge_pemko_fm", "length": 119, "part_number": "CFM119HD1", "finish": "628", "name": "Pemko_FM119HD1_ContHinge_NA_v01"},
     {"family": "hinge_qc", "qc": 4, "part_number": "TA2714 4-1/2 x 4-1/2 QC4 US26D", "finish": "US26D", "name": "McKinney_TA2714QC4-4.5x4.5_Hinge_NA_v01"},
     {"family": "hinge_qc", "qc": 8, "part_number": "TA2714 4-1/2 x 4-1/2 QC8 US26D", "finish": "US26D", "name": "McKinney_TA2714QC8-4.5x4.5_Hinge_NA_v01"},
     {"family": "hinge_qc", "qc": 12, "part_number": "TA2714 4-1/2 x 4-1/2 QC12 US26D", "finish": "US26D", "name": "McKinney_TA2714QC12-4.5x4.5_Hinge_NA_v01"},

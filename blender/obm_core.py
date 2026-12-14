@@ -185,7 +185,8 @@ def report():
         if o.type != 'MESH':
             continue
         bm = bmesh.new(); bm.from_mesh(o.data)
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+        if not o.get("obm_no_merge"):   # meshes kept exactly as an approved script made them (see the family)
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
         keep = bool(o.get("obm_keep_shading"))   # scripts that set their own sharp edges (exit-device-creator)
         if not keep:
             for e in bm.edges:

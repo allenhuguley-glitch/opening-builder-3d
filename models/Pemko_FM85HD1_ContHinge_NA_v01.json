@@ -1,0 +1,982 @@
+{
+  "family": "hinge_pemko_fm",
+  "length": 85,
+  "part_number": "FM85 HD1",
+  "source": "person's approved Dropbox model Pemko_FM_ContHinge85_NA_v01, built by hinge_pemko_fm_v01.py (unchanged copy)",
+  "estimates": [
+    "cross section trace and screw sizes (script note)",
+    "bearings and FirePins not modeled (script note)",
+    "hinge screws #12 x 3/4 FH: size from the countersink, length ESTIMATE",
+    "leaf meshes have zero-length edges at the countersinks (from the script's booleans); watertight as built, not after merging"
+  ],
+  "screws": {
+    "Frame": 20,
+    "Door": 20
+  },
+  "nonmanifold": {
+    "Frame Leaf": 0,
+    "Door Leaf": 0,
+    "Cap": 0
+  },
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "gap": "X (frame -X, door +X)"
+  },
+  "motions": {
+    "swing": {
+      "type": "pose",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "range_deg": [
+        0,
+        180
+      ]
+    }
+  },
+  "poses": {
+    "deg": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100,
+      105,
+      110,
+      115,
+      120,
+      125,
+      130,
+      135,
+      140,
+      145,
+      150,
+      155,
+      160,
+      165,
+      170,
+      175,
+      180
+    ],
+    "parts": {
+      "Door Leaf": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.00037,
+          2e-05,
+          0.0,
+          0.087266
+        ],
+        [
+          0.00147,
+          0.00013,
+          0.0,
+          0.174533
+        ],
+        [
+          0.00328,
+          0.00043,
+          0.0,
+          0.261799
+        ],
+        [
+          0.00579,
+          0.00102,
+          0.0,
+          0.349066
+        ],
+        [
+          0.00896,
+          0.00199,
+          0.0,
+          0.436332
+        ],
+        [
+          0.01274,
+          0.00341,
+          0.0,
+          0.523599
+        ],
+        [
+          0.01709,
+          0.00539,
+          0.0,
+          0.610865
+        ],
+        [
+          0.02194,
+          0.00798,
+          0.0,
+          0.698132
+        ],
+        [
+          0.02722,
+          0.01128,
+          0.0,
+          0.785398
+        ],
+        [
+          0.03287,
+          0.01533,
+          0.0,
+          0.872665
+        ],
+        [
+          0.03879,
+          0.02019,
+          0.0,
+          0.959931
+        ],
+        [
+          0.04491,
+          0.02593,
+          0.0,
+          1.047198
+        ],
+        [
+          0.05113,
+          0.03257,
+          0.0,
+          1.134464
+        ],
+        [
+          0.05734,
+          0.04015,
+          0.0,
+          1.22173
+        ],
+        [
+          0.06346,
+          0.04869,
+          0.0,
+          1.308997
+        ],
+        [
+          0.06937,
+          0.05821,
+          0.0,
+          1.396264
+        ],
+        [
+          0.07498,
+          0.0687,
+          0.0,
+          1.48353
+        ],
+        [
+          0.08017,
+          0.08017,
+          0.0,
+          1.570796
+        ],
+        [
+          0.08483,
+          0.09258,
+          0.0,
+          1.658063
+        ],
+        [
+          0.08888,
+          0.10592,
+          0.0,
+          1.745329
+        ],
+        [
+          0.09219,
+          0.12014,
+          0.0,
+          1.832595
+        ],
+        [
+          0.09467,
+          0.13521,
+          0.0,
+          1.919862
+        ],
+        [
+          0.09623,
+          0.15105,
+          0.0,
+          2.007129
+        ],
+        [
+          0.09677,
+          0.16761,
+          0.0,
+          2.094395
+        ],
+        [
+          0.0962,
+          0.1848,
+          0.0,
+          2.181662
+        ],
+        [
+          0.09445,
+          0.20255,
+          0.0,
+          2.268928
+        ],
+        [
+          0.09144,
+          0.22076,
+          0.0,
+          2.356195
+        ],
+        [
+          0.08711,
+          0.23933,
+          0.0,
+          2.443461
+        ],
+        [
+          0.08139,
+          0.25815,
+          0.0,
+          2.530728
+        ],
+        [
+          0.07425,
+          0.27712,
+          0.0,
+          2.617994
+        ],
+        [
+          0.06565,
+          0.29611,
+          0.0,
+          2.705261
+        ],
+        [
+          0.05554,
+          0.315,
+          0.0,
+          2.792526
+        ],
+        [
+          0.04393,
+          0.33367,
+          0.0,
+          2.879793
+        ],
+        [
+          0.0308,
+          0.35199,
+          0.0,
+          2.967059
+        ],
+        [
+          0.01615,
+          0.36984,
+          0.0,
+          3.054326
+        ],
+        [
+          0.0,
+          0.38707,
+          0.0,
+          3.141593
+        ]
+      ],
+      "Cap": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.00018,
+          0.00844,
+          0.0,
+          0.043633
+        ],
+        [
+          -0.00074,
+          0.01687,
+          0.0,
+          0.087266
+        ],
+        [
+          -0.00166,
+          0.02526,
+          0.0,
+          0.1309
+        ],
+        [
+          -0.00294,
+          0.03361,
+          0.0,
+          0.174533
+        ],
+        [
+          -0.00459,
+          0.04189,
+          0.0,
+          0.218166
+        ],
+        [
+          -0.00659,
+          0.05009,
+          0.0,
+          0.261799
+        ],
+        [
+          -0.00896,
+          0.0582,
+          0.0,
+          0.305433
+        ],
+        [
+          -0.01167,
+          0.06619,
+          0.0,
+          0.349066
+        ],
+        [
+          -0.01473,
+          0.07406,
+          0.0,
+          0.392699
+        ],
+        [
+          -0.01813,
+          0.08179,
+          0.0,
+          0.436332
+        ],
+        [
+          -0.02187,
+          0.08937,
+          0.0,
+          0.479966
+        ],
+        [
+          -0.02593,
+          0.09677,
+          0.0,
+          0.523599
+        ],
+        [
+          -0.03031,
+          0.10399,
+          0.0,
+          0.567232
+        ],
+        [
+          -0.035,
+          0.11101,
+          0.0,
+          0.610865
+        ],
+        [
+          -0.03999,
+          0.11782,
+          0.0,
+          0.654498
+        ],
+        [
+          -0.04528,
+          0.1244,
+          0.0,
+          0.698132
+        ],
+        [
+          -0.05085,
+          0.13075,
+          0.0,
+          0.741765
+        ],
+        [
+          -0.05669,
+          0.13685,
+          0.0,
+          0.785398
+        ],
+        [
+          -0.06279,
+          0.14269,
+          0.0,
+          0.829031
+        ],
+        [
+          -0.06913,
+          0.14826,
+          0.0,
+          0.872665
+        ],
+        [
+          -0.07572,
+          0.15354,
+          0.0,
+          0.916298
+        ],
+        [
+          -0.08253,
+          0.15854,
+          0.0,
+          0.959931
+        ],
+        [
+          -0.08955,
+          0.16323,
+          0.0,
+          1.003564
+        ],
+        [
+          -0.09677,
+          0.16761,
+          0.0,
+          1.047198
+        ],
+        [
+          -0.10417,
+          0.17167,
+          0.0,
+          1.090831
+        ],
+        [
+          -0.11174,
+          0.1754,
+          0.0,
+          1.134464
+        ],
+        [
+          -0.11947,
+          0.1788,
+          0.0,
+          1.178097
+        ],
+        [
+          -0.12734,
+          0.18187,
+          0.0,
+          1.22173
+        ],
+        [
+          -0.13534,
+          0.18458,
+          0.0,
+          1.265364
+        ],
+        [
+          -0.14345,
+          0.18694,
+          0.0,
+          1.308997
+        ],
+        [
+          -0.15165,
+          0.18895,
+          0.0,
+          1.35263
+        ],
+        [
+          -0.15993,
+          0.1906,
+          0.0,
+          1.396264
+        ],
+        [
+          -0.16828,
+          0.19188,
+          0.0,
+          1.439897
+        ],
+        [
+          -0.17667,
+          0.1928,
+          0.0,
+          1.48353
+        ],
+        [
+          -0.1851,
+          0.19335,
+          0.0,
+          1.527163
+        ],
+        [
+          -0.19354,
+          0.19354,
+          0.0,
+          1.570796
+        ]
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Length",
+      "value": 85,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Frame Leaf",
+        "axis": "z"
+      }
+    }
+  ],
+  "built_from": "skill script families/hinge_pemko_fm.py",
+  "job": {
+    "family": "hinge_pemko_fm",
+    "length": 85,
+    "finish": "628",
+    "part_number": "FM85 HD1",
+    "name": "Pemko_FM85HD1_ContHinge_NA_v01"
+  },
+  "geometry": {
+    "Frame Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3161,
+        2.3366,
+        85.0
+      ],
+      "component": "Frame leaf",
+      "item": "1"
+    },
+    "Door Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3018,
+        2.3331,
+        85.0
+      ],
+      "component": "Door leaf",
+      "item": "2"
+    },
+    "Cap": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.7848,
+        0.4754,
+        85.0
+      ],
+      "component": "Gear cap (covers the geared knuckles)",
+      "item": "3"
+    },
+    "Frame Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 5": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 6": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 7": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 8": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 9": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 10": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 11": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 12": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 13": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 14": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 15": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 16": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 17": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 18": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 19": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Frame Leaf Screw 20": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, frame leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 5": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 6": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 7": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 8": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 9": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 10": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 11": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 12": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 13": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 14": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 15": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 16": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 17": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 18": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 19": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    },
+    "Door Leaf Screw 20": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.77
+      ],
+      "component": "Hinge screw, door leaf (#12 x 3/4\" flat head screw)",
+      "item": "4"
+    }
+  }
+}
