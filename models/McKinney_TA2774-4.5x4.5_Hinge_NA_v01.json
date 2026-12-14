@@ -6,7 +6,8 @@
   "source": "person's approved Dropbox model McKinney_TA2774_Hinge4.5x4.5_NA_v01, built by hinge_mckinney_half_spring_v01.py (unchanged copy)",
   "estimates": [
     "Swing clear and spring are built open 180. Necks, bevels, knuckles, bearings, pins and caps are estimates.",
-    "hinge screws #12-24 x 1/2 FH (standard furnished; catalog check pending)"
+    "note: fasteners per McKinney catalog MDI 1010289 p.27 fastener chart and the template",
+    "no document gives it: NRP set screw size and angle (310 deg, centre frame knuckle, between the leaves when closed)"
   ],
   "nonmanifold": {
     "Door Leaf": 0,
@@ -87,7 +88,7 @@
         0.595,
         0.298
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Bearing 2": {
@@ -97,7 +98,7 @@
         0.595,
         0.298
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Pin": {
@@ -119,6 +120,16 @@
       ],
       "component": "Bottom plug (tip)",
       "item": "5"
+    },
+    "NRP Set Screw": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1898,
+        0.1924,
+        0.1399
+      ],
+      "component": "NRP set screw",
+      "item": "7"
     },
     "Door Leaf Screw 1": {
       "non_manifold": 0,

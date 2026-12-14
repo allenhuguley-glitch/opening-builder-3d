@@ -6,7 +6,9 @@
   "source": "person's approved Dropbox model McKinney_TA2772_Hinge4.5x4.5_NA_v01, built by hinge_mckinney_half_spring_v01.py (unchanged copy)",
   "estimates": [
     "Swing clear and spring are built open 180. Necks, bevels, knuckles, bearings, pins and caps are estimates.",
-    "hinge screws #12-24 x 1/2 FH (standard furnished; catalog check pending)"
+    "note: fasteners per McKinney catalog MDI 1010289 p.27 fastener chart and the template",
+    "no document gives it: NRP set screw size and angle (325 deg, centre frame knuckle, between the leaves when closed)",
+    "no document gives it: grommet nut barrel 3/4\" and head sizes (proportions); door 1-3/4\" (catalog standard)"
   ],
   "nonmanifold": {
     "Frame Leaf": 0,
@@ -87,7 +89,7 @@
         0.595,
         0.298
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Bearing 2": {
@@ -97,7 +99,7 @@
         0.595,
         0.298
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Pin": {
@@ -119,6 +121,16 @@
       ],
       "component": "Bottom plug (tip)",
       "item": "5"
+    },
+    "NRP Set Screw": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.192,
+        0.1883,
+        0.1399
+      ],
+      "component": "NRP set screw",
+      "item": "7"
     },
     "Frame Leaf Screw 1": {
       "non_manifold": 0,
@@ -163,32 +175,62 @@
     "Door Leaf Screw 1": {
       "non_manifold": 0,
       "dims_in": [
-        0.4212,
-        0.4212,
-        0.52
+        0.4875,
+        0.4875,
+        2.0491
       ],
-      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "component": "Thru-bolt, door leaf (thru-bolt 2 x 1/4-20 oval Phillips head machine screw (catalog p.27))",
       "item": "6"
+    },
+    "Door Grommet Nut 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.6,
+        0.8375
+      ],
+      "component": "Grommet nut for door-leaf thru-bolt (far face of a 1-3/4\" door)",
+      "item": "7"
     },
     "Door Leaf Screw 2": {
       "non_manifold": 0,
       "dims_in": [
-        0.4212,
-        0.4212,
-        0.52
+        0.4875,
+        0.4875,
+        2.0491
       ],
-      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "component": "Thru-bolt, door leaf (thru-bolt 2 x 1/4-20 oval Phillips head machine screw (catalog p.27))",
       "item": "6"
+    },
+    "Door Grommet Nut 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.6,
+        0.8375
+      ],
+      "component": "Grommet nut for door-leaf thru-bolt (far face of a 1-3/4\" door)",
+      "item": "7"
     },
     "Door Leaf Screw 3": {
       "non_manifold": 0,
       "dims_in": [
-        0.4212,
-        0.4212,
-        0.52
+        0.4875,
+        0.4875,
+        2.0491
       ],
-      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "component": "Thru-bolt, door leaf (thru-bolt 2 x 1/4-20 oval Phillips head machine screw (catalog p.27))",
       "item": "6"
+    },
+    "Door Grommet Nut 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.6,
+        0.8375
+      ],
+      "component": "Grommet nut for door-leaf thru-bolt (far face of a 1-3/4\" door)",
+      "item": "7"
     }
   }
 }

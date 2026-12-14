@@ -6,7 +6,8 @@
   "source": "person's approved Dropbox model McKinney_1502_Hinge4.5x4.5_NA_v01, built by hinge_mckinney_half_spring_v01.py (unchanged copy)",
   "estimates": [
     "Swing clear and spring are built open 180. Necks, bevels, knuckles, bearings, pins and caps are estimates.",
-    "hinge screws #12-24 x 1/2 FH (standard furnished; catalog check pending)"
+    "note: fasteners per McKinney catalog MDI 1010289 p.27 fastener chart and the template",
+    "no document gives it: concealed bearing size (ring in a recess at each knuckle joint)"
   ],
   "nonmanifold": {
     "Frame Leaf": 0,
@@ -108,6 +109,26 @@
       ],
       "component": "Bottom plug (tip)",
       "item": "5"
+    },
+    "Concealed Bearing 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.64,
+        0.64,
+        0.08
+      ],
+      "component": "Concealed bearing (knuckle joint)",
+      "item": "3"
+    },
+    "Concealed Bearing 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.64,
+        0.64,
+        0.08
+      ],
+      "component": "Concealed bearing (knuckle joint)",
+      "item": "3"
     },
     "Frame Leaf Screw 1": {
       "non_manifold": 0,

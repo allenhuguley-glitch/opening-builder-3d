@@ -6,7 +6,7 @@
   "source": "person's approved Dropbox model McKinney_T4A3789_Hinge5x4.5_NA_v02, built by hinge_mckinney_half_spring_v01.py (unchanged copy)",
   "estimates": [
     "Swing clear and spring are built open 180. Necks, bevels, knuckles, bearings, pins and caps are estimates.",
-    "hinge screws #12-24 x 1/2 FH (standard furnished; catalog check pending)"
+    "note: fasteners per McKinney catalog MDI 1010289 p.27 fastener chart and the template"
   ],
   "nonmanifold": {
     "Door Leaf": 0,
@@ -90,7 +90,7 @@
         0.744,
         0.2512
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Bearing 2": {
@@ -100,7 +100,7 @@
         0.744,
         0.2512
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Bearing 3": {
@@ -110,7 +110,7 @@
         0.744,
         0.2512
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Bearing 4": {
@@ -120,7 +120,7 @@
         0.744,
         0.2512
       ],
-      "component": "Ball bearing",
+      "component": "Oil-impregnated bearing",
       "item": "3"
     },
     "Pin": {
@@ -196,41 +196,41 @@
     "Frame Leaf Screw 1": {
       "non_manifold": 0,
       "dims_in": [
-        0.4212,
-        0.4212,
+        0.4875,
+        0.4875,
         0.52
       ],
-      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "component": "Hinge screw, frame leaf (1/2 x 1/4-20 flat head machine screw (template 210-15))",
       "item": "6"
     },
     "Frame Leaf Screw 2": {
       "non_manifold": 0,
       "dims_in": [
-        0.4212,
-        0.4212,
+        0.4875,
+        0.4875,
         0.52
       ],
-      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "component": "Hinge screw, frame leaf (1/2 x 1/4-20 flat head machine screw (template 210-15))",
       "item": "6"
     },
     "Frame Leaf Screw 3": {
       "non_manifold": 0,
       "dims_in": [
-        0.4212,
-        0.4212,
+        0.4875,
+        0.4875,
         0.52
       ],
-      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "component": "Hinge screw, frame leaf (1/2 x 1/4-20 flat head machine screw (template 210-15))",
       "item": "6"
     },
     "Frame Leaf Screw 4": {
       "non_manifold": 0,
       "dims_in": [
-        0.4212,
-        0.4212,
+        0.4875,
+        0.4875,
         0.52
       ],
-      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "component": "Hinge screw, frame leaf (1/2 x 1/4-20 flat head machine screw (template 210-15))",
       "item": "6"
     }
   }

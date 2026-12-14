@@ -74,6 +74,23 @@ def thru_bolt(name, size, length, at, d, m, head="FH"):
     return screw(name, head, size, length, at, d, m)
 
 
+def grommet_nut(name, size, length, at, d, m, head_d=None, head_t=None):
+    """Grommet (sex) nut: flat oval head with a barrel tapped for the thru-bolt. `at` = where the head bears on
+    the far face of the door, `d` = barrel direction INTO the door. Head and barrel sizes are proportions
+    (no maker document gives them); the bolt size comes from the product's documents."""
+    D = DIA[size]
+    hr = (head_d or D * 2.4) / 2
+    ht = head_t or D * 0.35
+    rb = D * 0.72
+    ri = D * 0.42
+    prof = [(ri, -ht), (hr * 0.6, -ht), (hr * 0.9, -ht * 0.6), (hr, -ht * 0.15), (hr, 0.0), (rb, 0.0),
+            (rb, length - 0.02), (rb - 0.02, length), (ri, length)]
+    o = revolve(prof, name, m, 32, 'Z')
+    c = box("x", -hr * 0.7, hr * 0.7, -D * 0.08, D * 0.08, -ht - 0.05, -ht + D * 0.15, m)   # driver slot
+    boolean(o, c, 'DIFFERENCE')
+    return _orient(o, at, d)
+
+
 def hex_nut(name, size, at, d, m, af=None, t=None):
     """Hex nut centred on the axis; `at` is the bearing face."""
     D = DIA[size]
