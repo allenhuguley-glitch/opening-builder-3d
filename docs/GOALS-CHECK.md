@@ -141,3 +141,12 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
   manual or install instructions for the levers, LNL and DC8210), estimate kinds for every old estimate.
 * Result 8 Verified / 24 Modeled / 22 Rejected. Rejected models are hidden and listed in models/QUARANTINE.json,
   waiting for the person's decision: rebuild or remove. Details in docs/INSPECTOR.md.
+
+## v0.38.0 (12/14): 15 rejected models rebuilt, bearing names fixed
+
+* Pemko FM HD1 x5: polymer bearings (catalog p.68; shape/spacing estimate) and #12-24 x 7/16 FH undercut
+  thread-forming screws (installation instructions 81139 p.2).
+* McKinney x10: NRP set screws (half mortise/half surface), 2 x 1/4-20 OH thru-bolts with grommet nuts on half
+  surface door leaves (catalog p.27), T4A3789 jamb 1/2 x 1/4-20 FH, 1502 concealed bearings.
+* Bearings named as furnished: TA/T4A oil-impregnated (catalog p.10), MacPro MPB "bearing" (p.45-46).
+* Result 35 Verified / 12 Modeled / 7 Rejected (hidden: DC8210, 5 CR ML2000 levers, Sargent LNL).

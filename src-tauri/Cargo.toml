@@ -1,6 +1,6 @@
 [package]
 name = "opening-builder"
-version = "0.37.0"
+version = "0.38.0"
 description = "Opening Builder 3D"
 authors = ["Opening Builder"]
 license = ""
