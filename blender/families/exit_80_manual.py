@@ -68,8 +68,9 @@ def rail_parts(coll, model, size, pn_job):
     out.append(_mk(o, M, "R1", "Mounting rail insert", RAIL_INSERT[stile][size], (0, -1.5, 0), internal=False, mat="ss", pn_job=pn_job))
     for k, x in enumerate((g['x0'] + 0.35, g['p0'] - 0.4)):           # 2 screws #6-32 x 3/8 (4)
         for z in (-0.6, 0.6):
-            o = X.cyl(f"Insert Screw {k}{'+' if z > 0 else '-'}", coll, (x, -1.86, z), (0, 1, 0), 0.07, 0.375)
-            out.append(_mk(o, M, "R2", "#6-32 x 3/8 PH FL U'Cut screw", "01-1236", (0, -2.2, 0), pn_job=pn_job))
+            import fasteners as F
+            o = F.screw(f"Insert Screw {k}{'+' if z > 0 else '-'}", "FH", "#6", 0.375, (x, -1.86, z), (0, 1, 0), M['ss'])
+            out.append(_mk(o, M, "R2", "#6-32 x 3/8 PH FL U'Cut screw", "01-1236", (0, -2.2, 0), internal=False, mat="ss", pn_job=pn_job))
     # 4 brackets, 5 connecting arms, 9 springs, 10 pivot pins, 11 retaining rings, 12 push rail pivot pins (2 each)
     for k, xa in enumerate((g['p0'] + 1.2, g['p1'] - 1.0)):
         s = f" {k + 1}"
@@ -99,7 +100,8 @@ def rail_parts(coll, model, size, pn_job):
     out.append(_mk(cam, M, "R7", "Lockdown cam", "68-0582", (0, -1.2, -1.2), "push", mat="ss", pn_job=pn_job))
     wash = X.cyl("Wave Spring Washer", coll, (hx, -2.30, 0), (0, -1, 0), 0.2, 0.03)
     out.append(_mk(wash, M, "R8", "Wave spring washer", "01-0610", (0, -1.8, -1.2), "push", pn_job=pn_job))
-    scr = X.cyl("Lockdown SEMS Screw", coll, (hx, -2.0, 0), (0, -1, 0), 0.07, 0.5)
+    import fasteners as F
+    scr = F.screw("Lockdown SEMS Screw", "PAN", "#6", 0.5, (hx, -2.0, 0), (0, -1, 0), M['bolt'])
     out.append(_mk(scr, M, "R6", "Machine screw SEMS", "01-4466", (0, -0.6, -1.2), "push", pn_job=pn_job))
     return out, dict(stile=stile, assy=RAIL_ASSY[stile].get(size, ""))
 

@@ -132,11 +132,16 @@ def build(job):
             extra += MAN.chassis_8800(coll, pn)
         manual_note = f"; {MAN.MANUAL}: rail assembly {info['assy']} (p.112-113)" + (", chassis 68-4261 (p.48)" if model == "8800" else "")
         parts = parts + extra
+        from families import exit_80_parts as EP
+        parts, done = EP.complete(parts, model, size, pn)
     if job.get("hand", "RH").startswith("L"):
         for o in parts:
             o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
             o.data.flip_normals()
+    done = locals().get("done")
     est = list(SKILL_ESTIMATES["all"])
+    if done:
+        est += done.est
     if manual_note:
         est.append("inner parts from the parts manual: part numbers and counts from the manual, sizes and positions proportioned from its drawings (it gives no dimensions)")
     published = []
@@ -164,4 +169,24 @@ def build(job):
         "source": "exit-device-creator skill (approved Dec 2026): " + CATALOG_PAGES + manual_note,
         "estimates": est, "motions": {k: v for k, v in motions.items() if any(o.get("obm_moving") == k for o in parts)},
         "published": published,
+        "parts_check": _parts_check(parts, done) if done else None,
     }
+
+
+def _parts_check(parts, done):
+    from families import exit_80_parts as EP
+    items = {}
+    fasteners = 0
+    for o in parts:
+        try:
+            comp = o.get("obm_component", o.name)
+        except ReferenceError:
+            continue
+        if o.get("obm_mfr_pn"):
+            key = (o.get("obm_item", ""), o.get("obm_mfr_pn"), comp.replace(" (detail)", ""))
+            items[key] = items.get(key, 0) + 1
+        if "screw" in comp.lower() or "bolt #" in comp.lower():
+            fasteners += 1
+    return {"manual": EP.MANUAL, "instructions": EP.INSTR.get(done.model, ""),
+            "items": [{"item": k[0], "part_number": k[1], "description": k[2], "count": n} for k, n in sorted(items.items())],
+            "fasteners": fasteners, "missing": [{"part_number": a, "description": b} for a, b in done.missing]}
