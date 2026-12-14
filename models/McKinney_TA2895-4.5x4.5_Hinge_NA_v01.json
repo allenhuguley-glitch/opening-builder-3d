@@ -1,0 +1,215 @@
+{
+  "family": "hinge_mck_types",
+  "spec": "TA2895 4-1/2 x 4-1/2",
+  "kind": "swing clear",
+  "part_number": "TA2895 4-1/2 x 4-1/2 US26D",
+  "source": "person's approved Dropbox model McKinney_TA2895_Hinge4.5x4.5_NA_v02, built by hinge_swingclear_v02.py (unchanged copy)",
+  "estimates": [
+    "Axes as v01. Bend radius, neck shape, set screw, knuckles, bearings and pin are estimates.",
+    "hinge screws #12-24 x 1/2 FH (standard furnished; catalog check pending)"
+  ],
+  "nonmanifold": {
+    "Frame Leaf": 0,
+    "Door Leaf": 0,
+    "Bearing 1": 0,
+    "Bearing 2": 0,
+    "Pin": 0,
+    "Bottom Plug": 0,
+    "NRP Set Screw": 0
+  },
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "pin_axis": "origin"
+  },
+  "motions": {
+    "swing": {
+      "type": "rotate",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        180
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Leaf height",
+      "value": 4.5,
+      "tol": 0.005,
+      "measure": {
+        "kind": "size",
+        "node": "Frame Leaf",
+        "axis": "z"
+      }
+    }
+  ],
+  "built_from": "skill script families/hinge_mck_types.py",
+  "job": {
+    "family": "hinge_mck_types",
+    "spec": "TA2895 4-1/2 x 4-1/2",
+    "part_number": "TA2895 4-1/2 x 4-1/2 US26D",
+    "finish": "US26D",
+    "name": "McKinney_TA2895-4.5x4.5_Hinge_NA_v01"
+  },
+  "geometry": {
+    "Frame Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.8706,
+        2.2925,
+        4.5
+      ],
+      "component": "Frame leaf",
+      "item": "1"
+    },
+    "Door Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.0671,
+        2.2925,
+        4.5
+      ],
+      "component": "Door leaf",
+      "item": "2"
+    },
+    "Bearing 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.577,
+        0.577,
+        0.298
+      ],
+      "component": "Ball bearing",
+      "item": "3"
+    },
+    "Bearing 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.577,
+        0.577,
+        0.298
+      ],
+      "component": "Ball bearing",
+      "item": "3"
+    },
+    "Pin": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.569,
+        0.569,
+        4.62
+      ],
+      "component": "Pin with top tip",
+      "item": "4"
+    },
+    "Bottom Plug": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.569,
+        0.569,
+        0.149
+      ],
+      "component": "Bottom plug (tip)",
+      "item": "5"
+    },
+    "NRP Set Screw": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1514,
+        0.1497,
+        0.1399
+      ],
+      "component": "NRP set screw",
+      "item": "7"
+    },
+    "Frame Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    }
+  }
+}

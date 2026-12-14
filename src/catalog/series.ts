@@ -45,10 +45,16 @@ const HINGE_SIZES = F(['3-1/2 x 3-1/2', '4 x 4', '4-1/2 x 4', '4-1/2 x 4-1/2', '
 const MODELED_HINGE_SPECS = new Set(['TA2714 4-1/2 x 4-1/2', 'TA2714 5 x 4-1/2', 'TA2314 4-1/2 x 4-1/2', 'BB1279 4-1/2 x 4-1/2', 'MPB79 4-1/2 x 4-1/2',
   'MPB68 5 x 4-1/2', 'MPB99 5 x 4-1/2', 'T4A3786 4-1/2 x 4-1/2', 'T4A3786 5 x 4-1/2']);
 const NRP_HINGE_SPECS = new Set(['MPB79 4-1/2 x 4-1/2', 'MPB68 5 x 4-1/2', 'MPB99 5 x 4-1/2']);
+// hinge_mck_types: swing clear, half mortise, half surface and spring hinges, from the person's Dropbox scripts (12/14).
+// Swing clear types are built with their NRP set screw (as the person's models).
+const MCK_TYPE_SPECS = new Set(['TA2895 4-1/2 x 4-1/2', 'TA2895 5 x 4-1/2', 'T4A3795 4-1/2 x 4-1/2', 'T4A3795 5 x 4-1/2', 'TA2774 4-1/2 x 4-1/2',
+  'TA2774 5 x 4-1/2', 'T4A3784 4-1/2 x 4-1/2', 'TA2772 4-1/2 x 4-1/2', 'TA2772 5 x 4-1/2', 'T4A3782 4-1/2 x 4-1/2', 'T4A3782 5 x 4-1/2',
+  'T4A3789 5 x 4-1/2', 'T4A3796 5 x 4-1/2', '1502 4-1/2 x 4-1/2']);
+const MCK_SWING_CLEAR = /^(TA2895|T4A3795|T4A3789|T4A3796) /;
 
 function hingeSeries(mfr: string, series: string, ansi: string, desc: string, fins: { code: string }[], modelAs?: string): Series {
   return {
-    id: `${mfr}_${series}`.replace(/\W+/g, '_'), manufacturer: mfr, series, category: 'Hinges', description: `${desc} (ANSI ${ansi})`,
+    id: `${mfr}_${series}`.replace(/\W+/g, '_'), manufacturer: mfr, series, category: 'Hinges', description: ansi ? `${desc} (ANSI ${ansi})` : desc,
     format: `${series} {size} {finish}{nrp}`,
     options: [
       { key: 'size', label: 'Size (H x W)', values: HINGE_SIZES },
@@ -59,6 +65,10 @@ function hingeSeries(mfr: string, series: string, ansi: string, desc: string, fi
     verified: false,
     model: (o) => {
       const spec = `${modelAs ?? series} ${o.size}`;
+      if (MCK_TYPE_SPECS.has(spec)) {
+        if (o.nrp && !MCK_SWING_CLEAR.test(spec)) return `NRP is not modeled for ${series} (the person's Dropbox model has none).`;
+        return { family: 'hinge_mck_types', spec, finish: blenderFinish(o.finish), name: `${mfr}_${series}-${sizeTag(o.size)}${o.nrp ? 'NRP' : ''}_Hinge_NA_v01`, part_number: '' };
+      }
       if (!MODELED_HINGE_SPECS.has(spec)) return `No template data yet for ${spec}. Load the McKinney template for this size (hinge-creator skill) to enable the model.`;
       if (o.nrp && !NRP_HINGE_SPECS.has(spec)) return `NRP is modeled only for ${[...NRP_HINGE_SPECS].join(', ')} (hinge_mp5_v01.py).`;
       return { family: 'hinge_5k', spec, ...(o.nrp ? { nrp: true } : {}), finish: blenderFinish(o.finish), name: `${mfr}_${series}-${sizeTag(o.size)}${o.nrp ? 'NRP' : ''}_Hinge_NA_v01`, part_number: '' };
@@ -202,6 +212,15 @@ export const SERIES: Series[] = [
   hingeSeries('Stanley', 'FBB191', 'A5112', 'Stainless, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_SS_FIN),
   hingeSeries('Stanley', 'FBB199', 'A5111', 'Stainless, 5 knuckle, ball bearing, heavy weight (ASSUMPTION)', HINGE_SS_FIN),
   hingeSeries('McKinney', 'MPB79', 'A8112', 'MacPro, steel, 5 knuckle, ball bearing, standard weight (template 55432)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'TA2895', '', 'Swing clear, steel, 5 knuckle, 2 ball bearing, standard weight, full mortise (templates 55353/55354; NRP set screw)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'T4A3795', '', 'Swing clear, steel, 5 knuckle, 4 ball bearing, heavy weight, full mortise (templates 55358/55359; NRP set screw)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'T4A3789', '', 'Swing clear, heavy weight, half mortise (template 210-15; NRP set screw)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'T4A3796', '', 'Swing clear, heavy weight, half surface (template 55379; NRP set screw)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'TA2774', '', 'Half mortise, steel, 2 ball bearing, standard weight (templates 55361/55362)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'T4A3784', '', 'Half mortise, steel, 4 ball bearing, heavy weight (template 55365)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'TA2772', '', 'Half surface, steel, 2 ball bearing, standard weight (templates 55369/55370)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', 'T4A3782', '', 'Half surface, steel, 4 ball bearing, heavy weight (templates 55373/55374)', HINGE_STEEL_FIN),
+  hingeSeries('McKinney', '1502', '', 'Spring hinge, single acting, full mortise (template 540-98)', HINGE_STEEL_FIN),
   hingeSeries('McKinney', 'MPB68', 'A8111', 'MacPro, steel, 5 knuckle, 4 ball bearing, heavy weight (template 55434)', HINGE_STEEL_FIN),
   hingeSeries('McKinney', 'MPB99', 'A5111', 'MacPro, stainless, 5 knuckle, 4 ball bearing, heavy weight (template 55434)', HINGE_SS_FIN),
   hingeSeries('McKinney', 'MPB91', 'A5112', 'MacPro, stainless, 5 knuckle, ball bearing, standard weight (ASSUMPTION)', HINGE_SS_FIN),
