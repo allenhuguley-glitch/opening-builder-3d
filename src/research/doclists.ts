@@ -1,0 +1,168 @@
+/**
+ * DOCUMENT PARTS LISTS (box 1, Documents) for models whose builder carries no parts-manual check.
+ *
+ * Each list is read from the manufacturer's documents (MDI ids given) and names every part the product ships
+ * with. The Inspector (src/inspect) matches the rows against the parts the model actually contains; it does not
+ * take the builder's word for it. qty 0 = the documents show the part but give no count (at least one).
+ * Read 12/14 from: McKinney full line catalog MDI 1010289 and 21 McKinney templates; Hager commercial hinge
+ * catalog (not in MDI: hagerco.com 2016_hager_catalog_commhinges p.17); Pemko catalog MDI 1015059 and FM
+ * instructions MDI 1051132; Rockwood catalog MDI 1014778 and fastener prep MDI 1183595; Corbin Russwin ML2000
+ * parts manual (not in MDI: bigcommerce copy, trim components p.56); SARGENT 7800/8200 instructions MDI
+ * 1055246 and trim mounting kit A5759B MDI 1055239; Corbin Russwin DC8210 instructions MDI 1053878.
+ */
+
+export interface DocRow {
+  item: string; description: string;
+  /** count the documents give; 0 = shown but no count given (at least one) */
+  qty: number;
+  /** which model parts (component names) this row covers */
+  match: RegExp;
+  source: string;
+  /** the documents name this part, but it ships separately or is an option the number does not name */
+  notModeled?: string;
+  /** a matched part whose name contradicts the documents (e.g. "Ball bearing" on an oil-impregnated TA hinge) */
+  wrongName?: { re: RegExp; note: string };
+}
+export interface DocList {
+  models: RegExp;
+  basis: 'parts manual' | 'catalog/template/instructions';
+  sources: string[];
+  rows: DocRow[];
+  /** documented features the model does not show (keep it from Verified) */
+  deviations?: string[];
+}
+
+const CAT = 'McKinney catalog MDI 1010289';
+const TA_BEARING = { re: /ball/i, note: `named "Ball bearing", but ${CAT} p.10: TA/T4A hinges are furnished with oil-impregnated bearings (TB/T4B = ball bearing)` };
+const MP_BEARING = { re: /ball/i, note: `named "Ball bearing"; ${CAT} p.45-46 says only "Bearing" for MacPro MPB (type not stated)` };
+
+/** A five-knuckle McKinney/Hager butt hinge, from its template and catalog page. */
+function hinge(o: {
+  models: RegExp; template: string; page: string;
+  bearings: { qty: number; label: string; wrongName?: DocRow['wrongName'] } | null;
+  jamb: { qty: number; desc: string; match: RegExp };
+  door: { qty: number; desc: string; match: RegExp; nuts?: boolean };
+  nrp?: boolean; spring?: boolean; qc?: number; extraSources?: string[];
+}): DocList {
+  const src = `${o.template}; ${o.page}`;
+  const rows: DocRow[] = [
+    { item: 'J', description: 'Jamb (frame) leaf', qty: 1, match: /^Frame leaf/, source: src },
+    { item: 'D', description: 'Door leaf', qty: 1, match: /^Door leaf/, source: src },
+  ];
+  if (o.bearings) rows.push({ item: 'B', description: o.bearings.label, qty: o.bearings.qty, match: /bearing/i, source: `${CAT} p.9-10; ${o.page}`, wrongName: o.bearings.wrongName });
+  if (o.spring) {
+    rows.push({ item: 'B', description: 'Concealed bearings (template title: "Concealed Bearing Adjustable Spring Hinge")', qty: 0, match: /bearing/i, source: src });
+    rows.push({ item: 'SP', description: 'Adjustable spring', qty: 1, match: /^Spring core/, source: src });
+    rows.push({ item: 'SC', description: 'Spring tension adjustment cap', qty: 1, match: /^Spring adjustment cap/, source: src });
+    rows.push({ item: 'K', description: 'Hex key for tension adjustment', qty: 1, match: /hex key/i, source: `${CAT} p.60`, notModeled: 'ships separately (tool provided with the hinge)' });
+  } else {
+    rows.push({ item: 'P', description: 'Pin with button tip (non-rising)', qty: 1, match: /^Pin/, source: `${CAT} p.10-11` });
+  }
+  rows.push({ item: 'T', description: 'Button tip plug', qty: 1, match: /plug/i, source: `${CAT} p.11 (button tips and plugs standard on five knuckle hinges)` });
+  if (o.nrp) rows.push({ item: 'N', description: 'NRP set screw (pin held by an NRP set screw)', qty: 1, match: /NRP set screw/, source: o.page });
+  rows.push({ item: 'SJ', description: o.jamb.desc, qty: o.jamb.qty, match: o.jamb.match, source: src });
+  rows.push({ item: 'SD', description: o.door.desc, qty: o.door.qty, match: o.door.match, source: src });
+  if (o.door.nuts) rows.push({ item: 'GN', description: 'Grommet nut for door-leaf thru-bolt', qty: o.door.qty, match: /grommet/i, source: src });
+  if (o.qc) {
+    rows.push({ item: 'Q1', description: 'Wire eyelet (door and frame side)', qty: 2, match: /^Eyelet/, source: src });
+    rows.push({ item: 'Q2', description: 'Lead (cable jacket), door and frame side', qty: 2, match: /^Lead \(cable/, source: src });
+    rows.push({ item: 'Q3', description: 'ElectroLynx connector', qty: 0, match: /^Connector/, source: src });
+    rows.push({ item: 'Q4', description: `Lead wires, ${o.qc} each side`, qty: 2 * o.qc, match: /^Lead wire/, source: src });
+  }
+  return { models: o.models, basis: 'catalog/template/instructions', sources: [o.template, o.page, ...(o.extraSources ?? [])], rows };
+}
+const FM8 = { qty: 4, desc: 'Screw 1/2 x 12-24 FH machine, frame leaf', match: /^Hinge screw, frame leaf.*12-24/ };
+const DM8 = { qty: 4, desc: 'Screw 1/2 x 12-24 FH machine, door leaf', match: /^Hinge screw, door leaf.*12-24/ };
+const bolts = (n: number) => ({ qty: n, desc: 'Thru-bolt 2 x 1/4-20 OH, door leaf (applied full surface)', match: /thru.?bolt|1\/4-20/i, nuts: true });
+const TA2 = { qty: 0, label: 'Oil-impregnated bearings (TA standard)', wrongName: TA_BEARING };
+const T4A = { qty: 4, label: 'Oil-impregnated bearings (T4A: four; p.40 note: the digit gives the bearing count, e.g. T6B = six)', wrongName: TA_BEARING };
+
+export const DOC_LISTS: DocList[] = [
+  // ---- full mortise, five knuckle, 8 holes 1/2 x 12-24 FH ----
+  hinge({ models: /^McKinney_TA2[73]14-4\.5x4\.5_Hinge/, template: 'template 55319 (MDI 1254032)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8 }),
+  hinge({ models: /^McKinney_TA2714-5x4\.5_Hinge/, template: 'template 55320 (MDI 1253258)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8 }),
+  hinge({ models: /^McKinney_TA2714QC4-/, template: 'template 55450 QC x MM 2-8 wires (MDI 1253377)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8, qc: 4 }),
+  hinge({ models: /^McKinney_TA2714QC8-/, template: 'template 55450 QC x MM 2-8 wires (MDI 1253377)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8, qc: 8 }),
+  hinge({ models: /^McKinney_TA2714QC12-/, template: `${CAT} p.37 (QC 12 wire offered; 12-wire TA2714 template not in MDI, 55450 used for holes)`, page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8, qc: 12 }),
+  hinge({ models: /^McKinney_T4A3786-4\.5x4\.5/, template: 'template 55331 (MDI 1253264)', page: `${CAT} p.40`, bearings: T4A, jamb: FM8, door: DM8 }),
+  hinge({ models: /^McKinney_T4A3786-5x4\.5/, template: 'template 55332 (MDI 1253265)', page: `${CAT} p.40`, bearings: T4A, jamb: FM8, door: DM8 }),
+  hinge({ models: /^McKinney_MPB(68|99)-5x4\.5/, template: 'template 55434 (MDI 1253365)', page: `${CAT} p.46`, bearings: { qty: 0, label: 'Bearings (MacPro heavy weight bearing hinge)', wrongName: MP_BEARING }, jamb: FM8, door: DM8 }),
+  hinge({ models: /^McKinney_MPB79-4\.5x4\.5/, template: 'template 55432 (MDI 1253363)', page: `${CAT} p.45`, bearings: { qty: 0, label: 'Bearings (MacPro standard weight bearing hinge)', wrongName: MP_BEARING }, jamb: FM8, door: DM8 }),
+  hinge({ models: /^Hager_BB1279-4\.5x4\.5/, template: 'Hager commercial hinge catalog p.17 (not in MDI: hagerco.com 2016_hager_catalog_commhinges_rev5)', page: 'Hager catalog p.17', bearings: { qty: 2, label: 'Ball bearings ("Two ball bearings")' }, jamb: FM8, door: DM8 }),
+  // ---- swing clear full mortise (NRP set screw standard) ----
+  hinge({ models: /^McKinney_TA2895-4\.5x4\.5/, template: 'template 55353 (MDI 1253270)', page: `${CAT} p.43`, bearings: TA2, jamb: FM8, door: DM8, nrp: true }),
+  hinge({ models: /^McKinney_TA2895-5x4\.5/, template: 'template 55354 (MDI 1253271)', page: `${CAT} p.43`, bearings: TA2, jamb: FM8, door: DM8, nrp: true }),
+  hinge({ models: /^McKinney_T4A3795-4\.5x4\.5/, template: 'T4A3795 4-1/2 template not in MDI; T4B3795 template 55359 (MDI 1253310) used', page: `${CAT} p.44`, bearings: T4A, jamb: FM8, door: DM8, nrp: true }),
+  hinge({ models: /^McKinney_T4A3795-5x4\.5/, template: 'template 55358 (MDI 1253272)', page: `${CAT} p.44`, bearings: T4A, jamb: FM8, door: DM8, nrp: true }),
+  // ---- half mortise: jamb leaf on the jamb surface (4-1/2": 3 holes, 5": 4), door leaf mortised; NRP ----
+  hinge({ models: /^McKinney_TA2774-4\.5x4\.5/, template: 'template 55361 (MDI 1253273)', page: `${CAT} p.51 (7 holes)`, bearings: TA2, jamb: { ...FM8, qty: 3 }, door: DM8, nrp: true }),
+  hinge({ models: /^McKinney_TA2774-5x4\.5/, template: 'template 55362 (MDI 1253274)', page: `${CAT} p.51 (8 holes)`, bearings: TA2, jamb: FM8, door: DM8, nrp: true }),
+  hinge({ models: /^McKinney_T4A3784-4\.5x4\.5/, template: 'template 55365 (MDI 1253285)', page: `${CAT} p.52 (7 holes)`, bearings: T4A, jamb: { ...FM8, qty: 3 }, door: DM8, nrp: true }),
+  // ---- half surface: jamb leaf mortised (12-24), door leaf full surface with thru-bolts + grommet nuts; NRP ----
+  hinge({ models: /^McKinney_TA2772-4\.5x4\.5/, template: 'template 55369 (MDI 1253281)', page: `${CAT} p.54 (7 holes; packed with machine screws, thru bolts and grommet nuts)`, bearings: TA2, jamb: FM8, door: bolts(3), nrp: true }),
+  hinge({ models: /^McKinney_TA2772-5x4\.5/, template: 'template 55370 (MDI 1253282)', page: `${CAT} p.54 (8 holes)`, bearings: TA2, jamb: FM8, door: bolts(4), nrp: true }),
+  hinge({ models: /^McKinney_T4A3782-4\.5x4\.5/, template: 'template 55373 (MDI 1253286)', page: `${CAT} p.55 (7 holes)`, bearings: T4A, jamb: FM8, door: bolts(3), nrp: true }),
+  hinge({ models: /^McKinney_T4A3782-5x4\.5/, template: 'template 55374 (MDI 1253287)', page: `${CAT} p.55 (8 holes)`, bearings: T4A, jamb: FM8, door: bolts(4), nrp: true }),
+  hinge({ models: /^McKinney_T4A3796-5x4\.5/, template: 'template 55379 (MDI 1253292)', page: `${CAT} p.56 (9 holes)`, bearings: T4A, jamb: FM8, door: bolts(5), nrp: true }),
+  // ---- swing clear half mortise: jamb leaf on the surface with 1/2 x 1/4-20 FH machine screws ----
+  hinge({ models: /^McKinney_T4A3789-5x4\.5/, template: 'template 210-15 (MDI 1010620)', page: `${CAT} p.53 (8 holes: jamb 1/2 x 1/4-20, door 1/2 x 12-24)`, bearings: T4A,
+    jamb: { qty: 4, desc: 'Screw 1/2 x 1/4-20 FH machine, jamb leaf', match: /^Hinge screw, frame leaf.*1\/4-20/ }, door: DM8, nrp: true }),
+  // ---- spring hinge ----
+  hinge({ models: /^McKinney_1502-4\.5x4\.5/, template: 'template 540-98 (MDI 1010578)', page: `${CAT} p.60 (8 holes)`, bearings: null, jamb: FM8, door: DM8, spring: true }),
+
+  // ---- Pemko FM_HD1 continuous geared hinge ----
+  { models: /^Pemko_FM\d+HD1_ContHinge/, basis: 'catalog/template/instructions', sources: ['Pemko catalog MDI 1015059 p.68-69', 'FM, FM_HD instructions 81139 (MDI 1051132)'], rows: [
+    { item: '1', description: 'Frame leaf (geared)', qty: 1, match: /^Frame leaf/, source: 'MDI 1051132 p.1' },
+    { item: '2', description: 'Door leaf (geared)', qty: 1, match: /^Door leaf/, source: 'MDI 1051132 p.1' },
+    { item: '3', description: 'Full-length channel cap', qty: 1, match: /cap/i, source: 'MDI 1015059 p.68 ("held together by a full-length channel cap")' },
+    { item: '4', description: 'Polymer blended bearings', qty: 0, match: /bearing/i, source: 'MDI 1015059 p.68 ("riding on proprietary polymer blended bearings")' },
+    { item: '5', description: 'Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16)', qty: 0, match: /12-24/, source: 'MDI 1051132 p.2 step 5; MDI 1015059 p.68' },
+    { item: '6', description: 'FirePins', qty: 0, match: /firepin/i, source: 'MDI 1051132 p.3', notModeled: 'optional: 3-hour doors only, ordered with the hinge (not named in the part number)' },
+  ] },
+  // ---- Pemko 171A saddle threshold ----
+  { models: /^Pemko_171A-/, basis: 'catalog/template/instructions', sources: ['Pemko catalog MDI 1015059 p.89 (171_ saddle)'], rows: [
+    { item: '1', description: 'Saddle threshold 171A (aluminum)', qty: 1, match: /^Threshold$/, source: 'MDI 1015059 p.89' },
+    { item: '2', description: 'Threshold fasteners (type and count not stated in the catalog)', qty: 0, match: /screw/i, source: 'MDI 1015059 (no fastener statement found)' },
+  ] },
+  // ---- Rockwood K1050 protection plate ----
+  { models: /^Rockwood_K1050-/, basis: 'catalog/template/instructions', sources: ['Rockwood catalog MDI 1014778 p.75 (C1)', 'Kick/Armor Plate Fastener Prep MDI 1183595'], rows: [
+    { item: '1', description: 'Metal door plate K1050, .050"', qty: 1, match: /^Protection plate/, source: 'MDI 1014778 p.75' },
+    { item: '2', description: 'Screw #6 x 5/8 OH sheet metal (type AB)', qty: 0, match: /^Plate screw #6 x 5\/8/, source: 'MDI 1014778 p.75; MDI 1183595' },
+  ], deviations: ['Rockwood catalog MDI 1014778 p.75: "All edges come beveled"; the model\'s edges are square'] },
+
+  // ---- Corbin Russwin ML2000 lever x rose trim (parts manual p.56 "Lever or Knob x Rose") ----
+  { models: /^CorbinRusswin_ML2000-(Armstrong|Citation|Lustra|Newport|Regis)_Lever/, basis: 'parts manual', sources: ['Corbin Russwin ML2000 Mortise Lock Parts Manual (not in MDI; bigcommerce copy) p.56-75'], rows: [
+    { item: 'L', description: 'Lever (outside lever & spindle assembly, p.57-60)', qty: 1, match: /^Lever/, source: 'ML2000 parts manual p.56-60' },
+    { item: 'R', description: 'Rose packet (p.68)', qty: 1, match: /rose/i, source: 'ML2000 parts manual p.56, p.68' },
+    { item: 'A', description: 'Adapter packet (p.70)', qty: 1, match: /adapter/i, source: 'ML2000 parts manual p.56, p.70' },
+    { item: 'S', description: 'Spindle (p.73)', qty: 1, match: /spindle/i, source: 'ML2000 parts manual p.56, p.73' },
+    { item: 'DS', description: 'Dowel screw and throughbolt packet (p.74)', qty: 0, match: /dowel|throughbolt/i, source: 'ML2000 parts manual p.56, p.74' },
+    { item: 'NB', description: 'Nylon bushing (p.75; the hex wrench beside it is a tool)', qty: 0, match: /bushing/i, source: 'ML2000 parts manual p.56, p.75' },
+    { item: 'C', description: 'Cylinder and collar (p.77-78)', qty: 0, match: /cylinder|collar/i, source: 'ML2000 parts manual p.56', notModeled: 'not in this part number (lever trim without cylinder)' },
+  ] },
+  // ---- SARGENT LN rose, L lever (outside lever and rose assembly) ----
+  { models: /^Sargent_LNL_Lever/, basis: 'parts manual', sources: ['SARGENT 7800/8200 installation instructions parts list (MDI 1055246)', 'Trim Mounting Kit A5759B (MDI 1055239)'], rows: [
+    { item: '10', description: 'Outside lever handle (L)', qty: 1, match: /^Lever/, source: 'MDI 1055246 p.1 item 10' },
+    { item: '3', description: 'Rose (LN)', qty: 1, match: /^Rose$/, source: 'MDI 1055246 p.1 item 3' },
+    { item: '8', description: 'Adapter and plate assembly', qty: 1, match: /adapter and plate|adapter plate$|mounting plate/i, source: 'MDI 1055246 item 8; A5759B B.10' },
+    { item: 'G', description: 'Machine screws #8-32 x 5/8', qty: 2, match: /#8-32/, source: 'MDI 1055246 step 8; A5759B A.3' },
+    { item: '5', description: 'Spindle 82-0368', qty: 1, match: /^Spindle/, source: 'MDI 1055246 item 5' },
+    { item: 'B12', description: 'Spindle springs', qty: 2, match: /spindle spring/i, source: 'A5759B B.12 ("insert (2) springs, large end first, into spindle hole in levers")' },
+    { item: '9', description: 'Mounting posts 81-0723', qty: 2, match: /mounting post/i, source: 'MDI 1055246 item 9; A5759B B.11' },
+  ] },
+  // ---- Corbin Russwin DC8210 with parallel arm ----
+  { models: /^CorbinRusswin_DC8210-/, basis: 'parts manual', sources: ['DC8210 heavy duty parallel arm installation instructions 80-9380-8001-152 (MDI 1053878)'], rows: [
+    { item: 'B', description: 'Closer body (cylinder, piston, spring, pinion) under the cover', qty: 1, match: /body/i, source: 'MDI 1053878 p.1-3 (standing rule: show the body under the cover)' },
+    { item: 'P', description: 'Pinion (closer body)', qty: 1, match: /^Pinion/, source: 'MDI 1053878 p.3' },
+    { item: 'C', description: 'Cover', qty: 1, match: /^Cover/, source: 'MDI 1053878' },
+    { item: 'Q', description: 'QUIK-INSTALL bracket', qty: 1, match: /quik|mounting bracket/i, source: 'MDI 1053878 p.2-3' },
+    { item: 'QS', description: 'Closer mounting screws (closer to bracket)', qty: 4, match: /closer mounting screw|body screw/i, source: 'MDI 1053878 p.3 step C ("four (4) mounting screws")' },
+    { item: 'FS', description: 'Arm and QUIK-INSTALL bracket screws #12-14 self-drilling', qty: 0, match: /#12-14|self-drilling/i, source: 'MDI 1053878 p.2 mounting screw specifications' },
+    { item: 'M', description: 'Main arm', qty: 1, match: /^Main arm/, source: 'MDI 1053878' },
+    { item: 'F', description: 'Forearm', qty: 1, match: /^Forearm/, source: 'MDI 1053878' },
+    { item: 'S', description: 'Arm shoe', qty: 1, match: /^Arm shoe/, source: 'MDI 1053878' },
+    { item: 'PB', description: 'Parallel arm bracket', qty: 1, match: /^Parallel arm bracket/, source: 'MDI 1053878' },
+  ] },
+];
+
+export const docListFor = (name: string) => DOC_LISTS.find((l) => l.models.test(name));

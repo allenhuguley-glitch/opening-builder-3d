@@ -1,5 +1,6 @@
 import type { Manifest } from '../models/types';
 import type { Result } from '../validate/types';
+import type { DocList } from '../research/doclists';
 
 /**
  * THE INSPECTOR (box 4 of "Opening Builder 3D: goal and rules").
@@ -44,6 +45,10 @@ export interface InspectInput {
   validators?: Result[] | 'release-gate';
   /** Values read by Generate 3D model; when omitted the manifest's own values table is used. */
   values?: ValueSource[];
+  /** Box 1 evidence: the parts list read from the documents (for models whose builder carries no parts-manual
+   *  check) and the kinds of the model's older, unlabeled estimates. */
+  docList?: DocList;
+  estimateKind?: (e: string) => { kind: EstimateKind; why: string } | null;
 }
 
 /** Families whose products have no parts manual: checked against cut sheet, template, catalog and install
@@ -65,13 +70,14 @@ const FASTENER = /\b(screws?|bolts?|nuts?|washers?|pins?|rivets?)\b/i;
 const NOT_SINGLE = /assembly|sub-assembly|\bpack\b|\bkit\b/i;
 const OK_FROM = new Set(['document', 'you', 'part number', 'ordered']);
 
-export type EstimateKind = 'no document gives it' | 'not read yet' | 'unlabeled';
+export type EstimateKind = 'no document gives it' | 'not read yet' | 'note' | 'unlabeled';
 /** Rule A4 / check 10. An estimate is labeled by starting with its kind, e.g.
  *  "no document gives it: spring wire .040, scaled from the manual drawing". */
 export function estimateKind(e: string): EstimateKind {
   const s = e.trim().toLowerCase();
   if (s.startsWith('no document gives it') || s.startsWith('[no document]')) return 'no document gives it';
   if (s.startsWith('not read yet') || s.startsWith('[not read yet]')) return 'not read yet';
+  if (s.startsWith('note:')) return 'note';
   return 'unlabeled';
 }
 
@@ -93,8 +99,26 @@ export function inspect(input: InspectInput): Inspection {
   const dc = (raw.doc_check as { sources?: string[]; rows: Row[]; untagged?: string[] } | undefined);
   let basis: Inspection['basis'] = 'none';
   let rows: Row[] = [];
+  let docUntagged: string[] | undefined;
   if (pc) { basis = 'parts manual'; rows = pc.manual as Row[]; }
   else if (dc) { basis = 'catalog/template/instructions'; rows = dc.rows; }
+  else if (input.docList) {
+    // match the documents' parts list against the parts the model really contains (not the builder's own list)
+    const L = input.docList; basis = L.basis;
+    const comps = Object.entries(m.geometry ?? {}).map(([obj, g]) => ({ obj, comp: g.component || obj }));
+    const used = new Set<string>();
+    rows = L.rows.map((r) => {
+      const objs = comps.filter((c) => r.match.test(c.comp)).map((c) => c.obj);
+      objs.forEach((o) => used.add(o));
+      const status = r.notModeled ? `not modeled: ${r.notModeled}` : objs.length && (r.qty === 0 || objs.length >= r.qty) ? 'in model'
+        : objs.length ? `MISSING: ${objs.length} of ${r.qty}` : 'MISSING';
+      if (r.wrongName && comps.some((c) => objs.includes(c.obj) && r.wrongName!.re.test(c.comp))) block.push(r.wrongName.note);
+      return { item: r.item, description: r.description, part_number: r.source, qty: r.qty, status, objects: objs };
+    });
+    docUntagged = [...new Set(comps.filter((c) => !used.has(c.obj)).map((c) => c.comp))];
+    for (const d of L.deviations ?? []) block.push(d);
+    F.push({ check: 1, name: 'Parts list read from', status: 'INFO', note: L.sources.join('; ') });
+  }
   if (basis === 'none') {
     F.push({ check: 1, name: 'Parts list check', status: 'WARN', note: nm ? 'no catalog/template/instructions parts check yet (no parts manual for this kind of product)' : 'no parts manual check yet' });
     block.push(nm ? 'catalog/template parts check not run' : 'parts manual check not run');
@@ -107,7 +131,7 @@ export function inspect(input: InspectInput): Inspection {
       if (out && !ALLOWED_NOT_MODELED.some((a) => a.re.test(r.status))) fail(1, 'Parts list check', `${r.item} ${r.description}: "${r.status}" is not an allowed reason`);
       if (r.status === 'in model' && !r.objects?.length) fail(1, 'Parts list check', `${r.item} ${r.description}: marked in model but no part carries it`);
     }
-    const untagged = (pc?.untagged ?? dc?.untagged ?? []);
+    const untagged = (pc?.untagged ?? dc?.untagged ?? docUntagged ?? []);
     if (untagged.length) fail(1, 'Parts list check', 'parts not matched to the list: ' + untagged.join(', '));
     for (const r of (pc?.not_in_manual ?? [])) if (!r.source?.trim()) fail(1, 'Parts not in the manual', `${r.description}: no source document`);
     if (!miss.length && !untagged.length) F.push({ check: 1, name: 'Parts list check', status: F.some((f) => f.check === 1 && f.status === 'FAIL') ? 'FAIL' : 'PASS', note: `${rows.filter((r) => r.status === 'in model').length} of ${rows.length} rows in model (${basis})` });
@@ -140,10 +164,10 @@ export function inspect(input: InspectInput): Inspection {
 
   // ---- check 10: estimates ----
   const est = m.estimates ?? [];
-  const kinds = est.map(estimateKind);
+  const kinds = est.map((e) => { const k = estimateKind(e); return k === 'unlabeled' ? input.estimateKind?.(e)?.kind ?? k : k; });
   const unl = kinds.filter((k) => k === 'unlabeled').length, nry = kinds.filter((k) => k === 'not read yet').length;
   if (unl) F.push({ check: 10, name: 'Estimates labeled', status: 'WARN', note: `${unl} of ${est.length} estimates not labeled "no document gives it" or "not read yet" (counted as not read yet)` });
-  else F.push({ check: 10, name: 'Estimates labeled', status: 'PASS', note: `${est.length} estimates labeled` });
+  else F.push({ check: 10, name: 'Estimates labeled', status: 'PASS', note: `${est.length} labeled: ${kinds.filter((k) => k === 'no document gives it').length} no document gives it, ${nry} not read yet, ${kinds.filter((k) => k === 'note').length} notes` });
   if (unl + nry) block.push(`${unl + nry} estimate${unl + nry > 1 ? 's' : ''} not read from a document yet${unl ? ' or not labeled' : ''}`);
 
   // ---- check 7: MDI ids on cited documents (warning during rollout) ----

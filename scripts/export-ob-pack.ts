@@ -9,6 +9,7 @@ import * as zlib from 'node:zlib';
 import { loadNode } from './models-node';
 import { RULES, buildPack, scheduleLines } from '../src/export/obpack';
 import { inspect } from '../src/inspect/inspector';
+import { evidenceFor } from '../src/research/evidence';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const schedFile = arg('--schedule');
@@ -21,7 +22,7 @@ for (const r of RULES) {
   if (models[r.model]) continue;
   const m = await loadNode(r.model);
   // box 7: export only Verified or Modeled models, never Rejected (release-gate = validators passed in CI)
-  if (inspect({ name: r.model, manifest: m.manifest, validators: 'release-gate' }).status === 'Rejected') { console.warn(`skipped (Rejected by the Inspector): ${r.model}`); continue; }
+  if (inspect({ name: r.model, manifest: m.manifest, validators: 'release-gate', ...evidenceFor(r.model) }).status === 'Rejected') { console.warn(`skipped (Rejected by the Inspector): ${r.model}`); continue; }
   models[r.model] = m;
 }
 const lines = sched ? scheduleLines(sched) : [];

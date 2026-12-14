@@ -134,3 +134,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 * Honest result: 0 Verified, 54 Modeled, 0 Rejected. Nothing was Verified before either (no shipped model had a
   Generate result); now the reasons are listed per model (docs/INSPECTOR.md).
 * Paused before checking the 40 models without a parts check (person's instruction).
+
+## v0.37.0 (12/14): the 40 models checked against their documents (person: "proceed")
+
+* Document parts lists for the 40 (catalog/template/instructions for hinges, FM, threshold, kick plate; parts
+  manual or install instructions for the levers, LNL and DC8210), estimate kinds for every old estimate.
+* Result 8 Verified / 24 Modeled / 22 Rejected. Rejected models are hidden and listed in models/QUARANTINE.json,
+  waiting for the person's decision: rebuild or remove. Details in docs/INSPECTOR.md.

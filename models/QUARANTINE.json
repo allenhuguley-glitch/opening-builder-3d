@@ -1,0 +1,204 @@
+{
+  "_about": "Models the Inspector rejected and the person chose to hide. The release gate allows a Rejected model only if it is listed here. The program never shows, assembles or exports a Rejected model. Remove an entry when the model is rebuilt and passes, or deleted with the person's approval.",
+  "models": {
+    "CorbinRusswin_DC8210-688F95_Closer_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING B Closer body (cylinder, piston, spring, pinion) under the cover MDI 1053878 p.1-3 (standing rule: show the body under the cover)",
+        "Parts list check: MISSING Q QUIK-INSTALL bracket MDI 1053878 p.2-3",
+        "Parts list check: MISSING QS Closer mounting screws (closer to bracket) MDI 1053878 p.3 step C (\"four (4) mounting screws\")",
+        "Parts list check: MISSING FS Arm and QUIK-INSTALL bracket screws #12-14 self-drilling MDI 1053878 p.2 mounting screw specifications"
+      ]
+    },
+    "CorbinRusswin_ML2000-Armstrong_Lever_LH_v03": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING A Adapter packet (p.70) ML2000 parts manual p.56, p.70",
+        "Parts list check: MISSING S Spindle (p.73) ML2000 parts manual p.56, p.73",
+        "Parts list check: MISSING DS Dowel screw and throughbolt packet (p.74) ML2000 parts manual p.56, p.74",
+        "Parts list check: MISSING NB Nylon bushing (p.75; the hex wrench beside it is a tool) ML2000 parts manual p.56, p.75"
+      ]
+    },
+    "CorbinRusswin_ML2000-Citation_Lever_LH_v03": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING A Adapter packet (p.70) ML2000 parts manual p.56, p.70",
+        "Parts list check: MISSING S Spindle (p.73) ML2000 parts manual p.56, p.73",
+        "Parts list check: MISSING DS Dowel screw and throughbolt packet (p.74) ML2000 parts manual p.56, p.74",
+        "Parts list check: MISSING NB Nylon bushing (p.75; the hex wrench beside it is a tool) ML2000 parts manual p.56, p.75"
+      ]
+    },
+    "CorbinRusswin_ML2000-Lustra_Lever_LH_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING A Adapter packet (p.70) ML2000 parts manual p.56, p.70",
+        "Parts list check: MISSING S Spindle (p.73) ML2000 parts manual p.56, p.73",
+        "Parts list check: MISSING DS Dowel screw and throughbolt packet (p.74) ML2000 parts manual p.56, p.74",
+        "Parts list check: MISSING NB Nylon bushing (p.75; the hex wrench beside it is a tool) ML2000 parts manual p.56, p.75"
+      ]
+    },
+    "CorbinRusswin_ML2000-Newport_Lever_LH_v03": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING A Adapter packet (p.70) ML2000 parts manual p.56, p.70",
+        "Parts list check: MISSING S Spindle (p.73) ML2000 parts manual p.56, p.73",
+        "Parts list check: MISSING DS Dowel screw and throughbolt packet (p.74) ML2000 parts manual p.56, p.74",
+        "Parts list check: MISSING NB Nylon bushing (p.75; the hex wrench beside it is a tool) ML2000 parts manual p.56, p.75"
+      ]
+    },
+    "CorbinRusswin_ML2000-Regis_Lever_LH_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING A Adapter packet (p.70) ML2000 parts manual p.56, p.70",
+        "Parts list check: MISSING S Spindle (p.73) ML2000 parts manual p.56, p.73",
+        "Parts list check: MISSING DS Dowel screw and throughbolt packet (p.74) ML2000 parts manual p.56, p.74",
+        "Parts list check: MISSING NB Nylon bushing (p.75; the hex wrench beside it is a tool) ML2000 parts manual p.56, p.75"
+      ]
+    },
+    "McKinney_1502-4.5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING B Concealed bearings (template title: \"Concealed Bearing Adjustable Spring Hinge\") template 540-98 (MDI 1010578); McKinney catalog MDI 1010289 p.60 (8 holes)"
+      ]
+    },
+    "McKinney_T4A3782-4.5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING N NRP set screw (pin held by an NRP set screw) McKinney catalog MDI 1010289 p.55 (7 holes)",
+        "Parts list check: MISSING SD Thru-bolt 2 x 1/4-20 OH, door leaf (applied full surface) template 55373 (MDI 1253286); McKinney catalog MDI 1010289 p.55 (7 holes)",
+        "Parts list check: MISSING GN Grommet nut for door-leaf thru-bolt template 55373 (MDI 1253286); McKinney catalog MDI 1010289 p.55 (7 holes)",
+        "Parts list check: parts not matched to the list: Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))"
+      ]
+    },
+    "McKinney_T4A3782-5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING N NRP set screw (pin held by an NRP set screw) McKinney catalog MDI 1010289 p.55 (8 holes)",
+        "Parts list check: MISSING SD Thru-bolt 2 x 1/4-20 OH, door leaf (applied full surface) template 55374 (MDI 1253287); McKinney catalog MDI 1010289 p.55 (8 holes)",
+        "Parts list check: MISSING GN Grommet nut for door-leaf thru-bolt template 55374 (MDI 1253287); McKinney catalog MDI 1010289 p.55 (8 holes)",
+        "Parts list check: parts not matched to the list: Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))"
+      ]
+    },
+    "McKinney_T4A3784-4.5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING N NRP set screw (pin held by an NRP set screw) McKinney catalog MDI 1010289 p.52 (7 holes)"
+      ]
+    },
+    "McKinney_T4A3789-5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING SJ Screw 1/2 x 1/4-20 FH machine, jamb leaf template 210-15 (MDI 1010620); McKinney catalog MDI 1010289 p.53 (8 holes: jamb 1/2 x 1/4-20, door 1/2 x 12-24)",
+        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))"
+      ]
+    },
+    "McKinney_T4A3796-5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING SD Thru-bolt 2 x 1/4-20 OH, door leaf (applied full surface) template 55379 (MDI 1253292); McKinney catalog MDI 1010289 p.56 (9 holes)",
+        "Parts list check: MISSING GN Grommet nut for door-leaf thru-bolt template 55379 (MDI 1253292); McKinney catalog MDI 1010289 p.56 (9 holes)",
+        "Parts list check: parts not matched to the list: Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))"
+      ]
+    },
+    "McKinney_TA2772-4.5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING N NRP set screw (pin held by an NRP set screw) McKinney catalog MDI 1010289 p.54 (7 holes; packed with machine screws, thru bolts and grommet nuts)",
+        "Parts list check: MISSING SD Thru-bolt 2 x 1/4-20 OH, door leaf (applied full surface) template 55369 (MDI 1253281); McKinney catalog MDI 1010289 p.54 (7 holes; packed with machine screws, thru bolts and grommet nuts)",
+        "Parts list check: MISSING GN Grommet nut for door-leaf thru-bolt template 55369 (MDI 1253281); McKinney catalog MDI 1010289 p.54 (7 holes; packed with machine screws, thru bolts and grommet nuts)",
+        "Parts list check: parts not matched to the list: Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))"
+      ]
+    },
+    "McKinney_TA2772-5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING N NRP set screw (pin held by an NRP set screw) McKinney catalog MDI 1010289 p.54 (8 holes)",
+        "Parts list check: MISSING SD Thru-bolt 2 x 1/4-20 OH, door leaf (applied full surface) template 55370 (MDI 1253282); McKinney catalog MDI 1010289 p.54 (8 holes)",
+        "Parts list check: MISSING GN Grommet nut for door-leaf thru-bolt template 55370 (MDI 1253282); McKinney catalog MDI 1010289 p.54 (8 holes)",
+        "Parts list check: parts not matched to the list: Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))"
+      ]
+    },
+    "McKinney_TA2774-4.5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING N NRP set screw (pin held by an NRP set screw) McKinney catalog MDI 1010289 p.51 (7 holes)"
+      ]
+    },
+    "McKinney_TA2774-5x4.5_Hinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING N NRP set screw (pin held by an NRP set screw) McKinney catalog MDI 1010289 p.51 (8 holes)"
+      ]
+    },
+    "Pemko_FM107HD1_ContHinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
+        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
+        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
+      ]
+    },
+    "Pemko_FM119HD1_ContHinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
+        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
+        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
+      ]
+    },
+    "Pemko_FM83HD1_ContHinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
+        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
+        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
+      ]
+    },
+    "Pemko_FM85HD1_ContHinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
+        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
+        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
+      ]
+    },
+    "Pemko_FM95HD1_ContHinge_NA_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING 4 Polymer blended bearings MDI 1015059 p.68 (\"riding on proprietary polymer blended bearings\")",
+        "Parts list check: MISSING 5 Screws #12-24 FH undercut, Type C thread-forming (instructions: 12-24 x 7/16; catalog: 12-24 x 11/16) MDI 1051132 p.2 step 5; MDI 1015059 p.68",
+        "Parts list check: parts not matched to the list: Hinge screw, frame leaf (#12 x 3/4\" flat head screw), Hinge screw, door leaf (#12 x 3/4\" flat head screw)"
+      ]
+    },
+    "Sargent_LNL_Lever_RH_v01": {
+      "date": "2026-12-14",
+      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
+      "reasons": [
+        "Parts list check: MISSING 8 Adapter and plate assembly MDI 1055246 item 8; A5759B B.10",
+        "Parts list check: MISSING B12 Spindle springs A5759B B.12 (\"insert (2) springs, large end first, into spindle hole in levers\")",
+        "Parts list check: MISSING 9 Mounting posts 81-0723 MDI 1055246 item 9; A5759B B.11"
+      ]
+    }
+  }
+}

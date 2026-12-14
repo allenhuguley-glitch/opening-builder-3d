@@ -32,6 +32,7 @@ import { Animator, actionsFor, CLOSER } from './models/animate';
 import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, notBuilt, type Research, type Step } from './research/pipeline';
 import { recipeFor } from './research/recipes';
 import { inspect, type Inspection } from './inspect/inspector';
+import { evidenceFor } from './research/evidence';
 import { skillFor, buildNewFamilyRequest, sendNewFamilyClaudeCode, askNewFamilyApi, verifyBuilt, newFamilyJob, approveNewFamily, keepPending, pendingNewFamilies, dropPending, type NewFamilyResult, type Verdict } from './check/newfamily';
 import { resultFor, saveResult } from './research/results';
 import { openSearchInBrowser } from './research/search';
@@ -515,7 +516,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> is decided only by the Inspector: the parts check (parts manual, or catalog/template for products with none) passes, every required dimension came from a document, no estimate is waiting to be read, and all checks pass. <b>Rejected</b> models are hidden and listed for your decision. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.36.0</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.37.0</div>`;
 }
 
 // ---------- toolbar ----------
@@ -977,7 +978,7 @@ function researchPanel(it: CatalogItem) {
       const m = await buildFresh(job); generated[job.name] = m;
       const checks = validateModel(m);
       const c = { pass: checks.filter((x) => x.status === 'PASS').length, fail: checks.filter((x) => x.status === 'FAIL').length, warn: checks.filter((x) => x.status === 'WARN').length };
-      const status = inspect({ name: job.name, manifest: m.manifest, validators: checks, values: r.vals }).status as 'Verified' | 'Modeled' | 'Rejected';
+      const status = inspect({ name: job.name, manifest: m.manifest, validators: checks, values: r.vals, ...evidenceFor(job.name) }).status as 'Verified' | 'Modeled' | 'Rejected';
       saveResult({ pn: it.pn, manufacturer: it.manufacturer, name: job.name, status, date: new Date().toISOString(), job, docs: r.read.filter((x) => x.pages).map((x) => ({ title: x.doc.title, url: x.doc.url, from: x.doc.from })), vals: r.vals, checks: c });
       lastResults = checks; rs = null; showModel(m); tab = 'Library'; renderTabs(); renderSide();
       say(`${status}: ${c.pass} checks pass, ${c.fail} fail`, 8000);

@@ -31,5 +31,21 @@ ok(run({ ...base, parts_check: pc([row({})]), status: 'Verified' }).status === '
 ok(run({ ...base, parts_check: pc([row({})]), verified: true }).status === 'Rejected', '... also as "verified: true"');
 ok(run({ ...base, parts_check: pc([row({})]), edit: { kind: 'alternate', of: 'y', date: '', changes: [] } }).status === 'Modeled', 'an edited copy is never Verified (D15)');
 ok(estimateKind('No document gives it: x') === 'no document gives it' && estimateKind('[not read yet] y') === 'not read yet' && estimateKind('z') === 'unlabeled', 'estimate kinds');
+// Document parts lists (src/research/doclists.ts): the Inspector matches each row to the model's own parts.
+const DL = { models: /x/, basis: 'catalog/template/instructions' as const, sources: ['template 1'], rows: [
+  { item: 'L', description: 'Leaf', qty: 1, match: /^Leaf/, source: 't' },
+  { item: 'S', description: 'Screw', qty: 2, match: /^Screw/, source: 't' },
+  { item: 'B', description: 'Bearing', qty: 0, match: /bearing/i, source: 't', wrongName: { re: /^Ball/, note: 'catalog says oil-impregnated' } },
+  { item: 'K', description: 'Hex key', qty: 1, match: /^Key/, source: 't', notModeled: 'ships separately, a tool' }] };
+const geo = (...c: string[]) => ({ geometry: Object.fromEntries(c.map((n, k) => [`o${k}`, { component: n }])) });
+const hb = { ...base, family: 'hinge_5k' };
+ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Bearing') }, { docList: DL }).status === 'Verified', 'document list: every row matched -> Verified');
+ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Bearing') }, { docList: DL }).status === 'Rejected', 'document list: 1 of 2 screws -> Rejected');
+ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2') }, { docList: DL }).status === 'Rejected', 'document list: qty 0 row with no part -> Rejected');
+ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Bearing', 'Mystery') }, { docList: DL }).status === 'Rejected', 'document list: a part no row covers -> Rejected');
+ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Ball bearing') }, { docList: DL }).status === 'Modeled', 'document list: wrong name keeps it Modeled');
+ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Bearing') }, { docList: { ...DL, deviations: ['edges should be beveled'] } }).status === 'Modeled', 'document list: a documented deviation keeps it Modeled');
+ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Bearing'), estimates: ['pin tip'] }, { docList: DL, estimateKind: () => ({ kind: 'no document gives it', why: '' }) }).status === 'Verified', 'an old unlabeled estimate classified "no document gives it" is allowed');
+ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Bearing'), estimates: ['hole layout'] }, { docList: DL, estimateKind: () => ({ kind: 'not read yet', why: '' }) }).status === 'Modeled', 'an estimate classified "not read yet" blocks Verified');
 if (fail) { console.log(`${fail} inspector checks failed`); process.exit(1); }
 console.log('all inspector checks pass');
