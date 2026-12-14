@@ -550,5 +550,6 @@ def complete(parts, model, size, pn_job):
         relabel_all(parts, [(f"{model} Chassis Cover", cover[:3])], MANUAL + " " + cover[3])
     if base == "8500":
         relabel_all(parts, [(f"{model} Latch Bolt", ("7", "Latchbolt assembly (Std)", "68-6021"))], MANUAL + " p.10")
+    relabel_all(parts, [("80 End Cap", ("2", "End cap", "68-0879"))], "8800 instructions A6770P p.2 screw packs and parts: 68-0879 end cap")
     bake(parts + ctx.parts)
     return parts + ctx.parts, ctx

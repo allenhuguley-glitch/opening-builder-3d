@@ -174,19 +174,31 @@ def build(job):
 
 
 def _parts_check(parts, done):
+    """Same format as the closers: one row per parts-manual item (status 'in model' or 'not modeled (reason)'),
+    plus instruction fasteners that the manual does not list (not_in_manual) and untagged objects."""
     from families import exit_80_parts as EP
-    items = {}
-    fasteners = 0
+    rows, extra, untagged = {}, {}, []
     for o in parts:
         try:
-            comp = o.get("obm_component", o.name)
+            name = o.name
         except ReferenceError:
             continue
-        if o.get("obm_mfr_pn"):
-            key = (o.get("obm_item", ""), o.get("obm_mfr_pn"), comp.replace(" (detail)", ""))
-            items[key] = items.get(key, 0) + 1
-        if "screw" in comp.lower() or "bolt #" in comp.lower():
-            fasteners += 1
-    return {"manual": EP.MANUAL, "instructions": EP.INSTR.get(done.model, ""),
-            "items": [{"item": k[0], "part_number": k[1], "description": k[2], "count": n} for k, n in sorted(items.items())],
-            "fasteners": fasteners, "missing": [{"part_number": a, "description": b} for a, b in done.missing]}
+        pn = o.get("obm_mfr_pn")
+        comp = o.get("obm_component", name).replace(" (detail)", "")
+        if not pn:
+            untagged.append(name)
+            continue
+        src = o.get("obm_source", "")
+        item = o.get("obm_item", "")
+        key = (item, pn)
+        tgt = extra if (item.startswith(("M", "S")) or item in ("FF", "HH", "JJ", "AA")) and "manual" not in src.lower() else rows
+        r = tgt.setdefault(key, {"item": item, "description": comp, "part_number": pn, "qty": 0, "objects": [], "source": src})
+        r["qty"] += 1
+        r["objects"].append(name)
+    manual = [{"item": r["item"], "description": r["description"], "part_number": r["part_number"], "qty": r["qty"],
+               "status": "in model", "objects": r["objects"]} for r in rows.values()]
+    manual += [{"item": "not shown", "description": d, "part_number": p, "qty": 1, "status": "not modeled (strike or option pack: separate template, not yet modeled)",
+                "objects": []} for p, d in done.missing]
+    return {"manual": manual, "manual_doc": EP.MANUAL, "instructions": EP.INSTR.get(done.model, ""),
+            "not_in_manual": [{"item": r["item"], "description": r["description"], "part_number": r["part_number"], "source": r["source"], "objects": r["objects"]} for r in extra.values()],
+            "untagged": untagged}
