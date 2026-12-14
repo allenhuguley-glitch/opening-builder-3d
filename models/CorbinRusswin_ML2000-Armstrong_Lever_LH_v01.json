@@ -1,0 +1,86 @@
+{
+  "family": "lever_cr_ml2000",
+  "finish": "US26D",
+  "design": "Armstrong",
+  "hand": "LH",
+  "part_number": "ASA",
+  "source": "person's approved Dropbox model CorbinRusswin_ML2000_ArmstrongLever_LH_v02, built by corbin_russwin_levers_v02.py + v01 (unchanged copies); catalog 45300",
+  "estimates": [
+    "blade depth, shank and tube diameter, radii and rose profile (script note)",
+    "rose mounting (rose liner, screws) per the ML2000 installation instructions: not modeled yet"
+  ],
+  "build": {
+    "name": "Armstrong",
+    "hand": "LH",
+    "length": 4.5,
+    "projection": 2.625,
+    "faces": 232767
+  },
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "door_face": "Y=0, trim toward -Y",
+    "hub": "x=z=0"
+  },
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Lever length (catalog 45300)",
+      "value": 4.5,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Armstrong Lever",
+        "axis": "x"
+      }
+    }
+  ],
+  "built_from": "skill script families/lever_cr_ml2000.py",
+  "job": {
+    "family": "lever_cr_ml2000",
+    "design": "Armstrong",
+    "hand": "LH",
+    "finish": "US26D",
+    "part_number": "ASA",
+    "name": "CorbinRusswin_ML2000-Armstrong_Lever_LH_v01"
+  },
+  "geometry": {
+    "Rose": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.25,
+        0.43,
+        2.25
+      ],
+      "component": "A rose 2-1/4 (wrought)",
+      "item": "2"
+    },
+    "Armstrong Lever": {
+      "non_manifold": 0,
+      "dims_in": [
+        4.4999,
+        2.345,
+        1.0242
+      ],
+      "component": "Lever, Armstrong (cast)",
+      "item": "1"
+    }
+  }
+}

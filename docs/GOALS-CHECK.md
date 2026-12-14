@@ -96,3 +96,9 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 - scripts/xray-test.ts (in npm test): every seed model with something inside has see-through parts with solid parts inside them; closer piston, spring and spindle move and return.
 - Not covered: P700 trim (no inner parts until the PE80 manual), DC8000 (no body under the cover yet), 80 Series lift levers do not move with the push bar yet.
 - Goals check: on track. X-ray rules are by part name, so models built later in a family get x-ray without a rebuild.
+
+## v0.32.0 (12/14): Dropbox model check, batches 4 and 5
+- Pemko CFM83/85/95/107/119 HD1 geared continuous hinges (hinge_pemko_fm runs the person's hinge_pemko_fm_v01.py unchanged; matched to the Dropbox files within 0.0001"). Added: #12 x 3/4 FH screws in every countersink (size from the countersink, length ESTIMATE), the geared motion as solved poses (cap turns half the door angle), x-ray cap. Leaf meshes keep the script's zero-length countersink edges (checked watertight as built: obm_no_merge).
+- Corbin Russwin ML2000 levers: Armstrong, Citation, Dirke, Essex, Lustra, Newport, Princeton, Regis with the A rose (lever_cr_ml2000 runs the person's v02 + v01 scripts unchanged; all 16 hand builds matched to the Dropbox v02 files within 0.0005"; lever reduced to 40,000 faces for the viewer as the person's own export does). Catalog: ML2000 numbers with AS/CS/DS/ES/LS/NS/PS/RS + A rose (e.g. ML2055 NSA 626) build the full lockset. Gap: rose mounting parts per the ML2000 installation instructions not modeled yet.
+- Every Dropbox model folder item is now in the program except the v01 lever versions (superseded by v02).
+- Queued next (pause first): 80 Series to the full chassis-page standard (person 12/14: chassis 68-4261 page; missing strike pack 649 and screw pack 68-2143 check).

@@ -1,0 +1,86 @@
+{
+  "family": "lever_cr_ml2000",
+  "finish": "US26D",
+  "design": "Dirke",
+  "hand": "LH",
+  "part_number": "DSA",
+  "source": "person's approved Dropbox model CorbinRusswin_ML2000_DirkeLever_LH_v02, built by corbin_russwin_levers_v02.py + v01 (unchanged copies); catalog 45300",
+  "estimates": [
+    "blade depth, shank and tube diameter, radii and rose profile (script note)",
+    "rose mounting (rose liner, screws) per the ML2000 installation instructions: not modeled yet"
+  ],
+  "build": {
+    "name": "Dirke",
+    "hand": "LH",
+    "length": 4.497,
+    "projection": 2.563,
+    "faces": 216847
+  },
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "door_face": "Y=0, trim toward -Y",
+    "hub": "x=z=0"
+  },
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Lever length (catalog 45300)",
+      "value": 4.497,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Dirke Lever",
+        "axis": "x"
+      }
+    }
+  ],
+  "built_from": "skill script families/lever_cr_ml2000.py",
+  "job": {
+    "family": "lever_cr_ml2000",
+    "design": "Dirke",
+    "hand": "LH",
+    "finish": "US26D",
+    "part_number": "DSA",
+    "name": "CorbinRusswin_ML2000-Dirke_Lever_LH_v01"
+  },
+  "geometry": {
+    "Rose": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.25,
+        0.43,
+        2.25
+      ],
+      "component": "A rose 2-1/4 (wrought)",
+      "item": "2"
+    },
+    "Dirke Lever": {
+      "non_manifold": 0,
+      "dims_in": [
+        4.4971,
+        2.2825,
+        1.0999
+      ],
+      "component": "Lever, Dirke (cast)",
+      "item": "1"
+    }
+  }
+}
