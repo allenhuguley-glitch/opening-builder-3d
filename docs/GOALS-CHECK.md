@@ -116,3 +116,8 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 - Lustra and Regis (tube levers) match Design Lab; no change.
 - Still off vs Design Lab, NOT changed yet: Dirke (real: straight teardrop taper; ours hooks), Essex (real: round disc at the hub + straight blade with angled tip), Princeton (real: thick curved blade narrowing at the tip; ours gets taller toward the tip). Their darker shading needs a better trace.
 - ESTIMATE: Design Lab is a visualization tool with a perspective camera; dark undersides may read about 0.04" high.
+
+## v0.35.0 (12/14): 5 models removed for remodeling (person's decision)
+- Removed from the program (copies in models/_rejected, not loaded): Sargent PE8800-F device and P700 WEx LNL trim (need the PE80 parts manual AADSS1234154), Corbin Russwin Dirke, Essex, Princeton levers (shapes do not match Design Lab).
+- Catalog: PE8800 numbers, P700 trim and ML2000 DS/ES/PS trim now read "not modeled" with the reason; Opening Builder asset pack drops SAR-PE8800; the Assembly shows no outside exit trim and says why.
+- Rule (person 12/14): products with no parts manual (flat goods, extrusions such as thresholds and weatherstripping, most hinges) are checked against cut sheet, template, catalog and installation instructions instead.

@@ -171,17 +171,20 @@ const EXIT_SERIES: Series[] = EXIT_FAMILIES.map(([prefix, model, desc, fns]) => 
     { key: 'finish', label: 'Finish', values: F(['10B', '26D', '32D', 'BSP']) },
   ],
   source: 'Sargent PE80 / 80 Series catalog (rail sizes p.73); models from the exit-device-creator skill. Function list is a seed list, confirm.', verified: false,
-  model: (o) => ({ family: 'exit_80', kind: 'device', model, rail: o.rail, hand: 'RHR', finish: blenderFinish(o.finish),
+  model: (o) => REMODEL[model] ?? ({ family: 'exit_80', kind: 'device', model, rail: o.rail, hand: 'RHR', finish: blenderFinish(o.finish),
     name: `Sargent_${model}-${o.rail}_ExitDevice_RHR_v01`, part_number: '' }),
 }));
+/** Removed 12/14 (person's decision) so they can be remodeled to the parts-manual standard; copies kept in models/_rejected. */
+const REMODEL: Record<string, string> = {
+  PE8800: 'The PE8800 model was removed to be remodeled with every part from the PE80 parts manual (AADSS1234154); not modeled until then.',
+  P700: 'The P700 WEx trim model was removed to be remodeled with every part from the PE80 parts manual (AADSS1234154); not modeled until then.',
+};
 const EXIT_TRIM: Series = {
   id: 'Sargent_P700_WEx', manufacturer: 'Sargent', series: 'P700 WEx trim', category: 'Exit devices', description: 'Exit device lever trim, P700 escutcheon (outside trim, its own part)',
   format: 'ET{lever} P700 WEx {finish}',
   options: [{ key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: F(['10B', '26D', '32D', 'BSP']) }],
   source: 'Sargent PE80 / 80 Series catalog p.74 (P700 trim); exit-device-creator skill', verified: false,
-  model: (o) => o.lever === 'L'
-    ? { family: 'exit_80', kind: 'trim', lever: 'LNL', hand: 'RHR', finish: blenderFinish(o.finish), name: 'Sargent_P700WEx-LNL_Trim_RHR_v01', part_number: '' }
-    : `Only the L lever is in the program's lever-creator data so far; lever ${o.lever} needs its cut sheet.`,
+  model: () => REMODEL.P700,
 };
 
 

@@ -48,8 +48,6 @@ export const RULES: Rule[] = [
     note: 'flat plate: the tab sizes it to the scheduled width and height' },
   { model: 'Pemko_171A-36_Threshold_NA_v01', id: 'PEM-171A', mfr: /PEM|PEMKO/, cat: /\b171A\b/, kind: 'fit',
     note: 'profile from the 171A model, length from the schedule' },
-  { model: 'Sargent_PE8800-F_ExitDevice_RHR_v01', id: 'SAR-PE8800', mfr: /SAR|SARGENT/, cat: /\bPE88\d\d\b/, kind: 'exit',
-    note: 'PE80 rim device; rail cut to the schedule length' },
   { model: 'Sargent_8800-F_ExitDevice_RHR_v01', id: 'SAR-8800', mfr: /SAR|SARGENT/, cat: /(^|[^A-Z])(?:\d{2}-)?88(?:0\d|1\d)\b/, ok: (c) => !/(PE|HC|WS|NB|LP|LS|LR)88/.test(c), kind: 'exit',
     note: '80 Series rim device; rail cut to the schedule length' },
 ];

@@ -238,6 +238,7 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
       notes.push(`Exit device shown from the Blender ${model} model (exit-device-creator), mirrored for this hand. Latch centreline ${latchAFF}" AFF (${model.startsWith('PE') ? 'skill' : 'ASSUMPTION for 80 Series rim'}).`);
       const fnCode = String(spec.exit.params.function ?? '');
       if (models.exitTrim && /^\d{2}10\b/.test(fnCode)) notes.push(`${fnCode.split(' ')[0]} is exit only: no outside trim.`);
+      if (!models.exitTrim && !/^\d{2}10\b/.test(fnCode)) notes.push('Outside trim not shown: the P700 trim model was removed to be remodeled to the PE80 parts manual.');
       if (models.exitTrim && !/^\d{2}10\b/.test(fnCode)) {
         const t = cl(models.exitTrim); tagPart(t, 'SAR_P700_WEx', 'exit trim'); t.userData.manifest = models.exitTrim.manifest; t.userData.noClash = true;
         t.scale.z = -1; t.position.set(inch(W - backset), inch(latchAFF - undercut), inch(T / 2));
