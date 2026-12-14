@@ -99,22 +99,22 @@ export function elbow(S: [number, number], F: [number, number], L1: number, L2: 
 }
 
 /**
- * Pose the closer for a door angle. `doorParts` rotate with the door about the hinge pin H (Blender XY);
- * arms are re-solved; frame parts stay put. Works on a standalone model (H given) or inside an opening
- * (pass the spindle position already transformed, via sOverride).
+ * Pose the closer for a door angle. Standalone (the Library view): the frame side stays put and the door, with
+ * the closer body on it and the generic showcase door (addShowcase), swings about the hinge pin H (Blender XY);
+ * the arms are re-solved. Inside an opening the door is posed by the assembly: pass the spindle position already
+ * transformed (sOverride) and only the arms move.
  */
-export function poseCloser(scene: THREE.Object3D, man: Manifest, deg: number, H: [number, number] = [0, -2.5], sOverride?: [number, number]) {
+export function poseCloser(scene: THREE.Object3D, man: Manifest, deg: number, H: [number, number] = SHOWCASE_PIN, sOverride?: [number, number]) {
   const L = man.linkage; if (!L) return;
   const th = THREE.MathUtils.degToRad(deg);
+  // the door opens away from the frame stop: -th about +Z in Blender (the frame side's relative motion was +th)
   const rot = (p: [number, number]): [number, number] => { const x = p[0] - H[0], y = p[1] - H[1]; return [H[0] + x * Math.cos(-th) - y * Math.sin(-th), H[1] + x * Math.sin(-th) + y * Math.cos(-th)]; };
-  // Standalone: keep the closer still and swing the frame bracket the opposite way (same relative motion).
-  const rotF = (p: [number, number]): [number, number] => { const x = p[0] - H[0], y = p[1] - H[1]; return [H[0] + x * Math.cos(th) - y * Math.sin(th), H[1] + x * Math.sin(th) + y * Math.cos(th)]; };
-  void rot;
-  const S = sOverride ?? L.S;
-  const Fp = sOverride ? L.F : rotF(L.F);
+  const S = sOverride ?? rot(L.S);
+  const Fp = L.F;
   const E = elbow(S, Fp, L.L1, L.L2, L.sign);
-  const qDoor = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), th);
+  const qDoor = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -th);
   const Ht = b2t([H[0], H[1], 0]);
+  const arms = new Set([nn(L.main), nn(L.fore)]);
   scene.traverse((o) => {
     if (!o.userData.basePos) return;
     const mv = o.userData.obm_moving;
@@ -124,9 +124,42 @@ export function poseCloser(scene: THREE.Object3D, man: Manifest, deg: number, H:
     } else if (o.name === nn(L.fore)) {
       o.position.copy(b2t([E[0], E[1], 0])).setY(o.userData.basePos.y);
       o.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(Fp[1] - E[1], Fp[0] - E[0]));
-    } else if (mv === 'frame' && o.userData.obm_component && !sOverride) {
+    } else if (!sOverride && mv !== 'frame' && (o.userData.obm_showcase === 'door' || (o.userData.obm_component && !o.parent?.userData.obm_component && !arms.has(o.name)))) {
       o.position.copy((o.userData.basePos as THREE.Vector3).clone().sub(Ht).applyQuaternion(qDoor).add(Ht));
-      o.quaternion.copy(qDoor).multiply(o.userData.baseQuat);
+      o.quaternion.copy(qDoor).multiply(o.userData.baseQuat ?? new THREE.Quaternion());
     }
   });
+}
+
+/** Hinge pin of the showcase door: on the hinge centerline, behind the pull face (Blender inches). */
+export const SHOWCASE_PIN: [number, number] = [0, -2.5];
+/** Generic door and frame, only to showcase the closer's movement (person, 12/14). Not a product: no part
+ * metadata, so it is never listed, exploded, exported or checked. Door 36" wide x 1-3/4", top 30" shown;
+ * frame head, hinge and strike jambs, and the stop on the push side (its edge at the top of the frame-side parts). */
+export function addShowcase(scene: THREE.Object3D, man: Manifest): THREE.Group | null {
+  if (!man.linkage) return null;
+  scene.getObjectByName('__showcase')?.removeFromParent();
+  const frame = new Set(man.linkage.frame_parts.map(nn));
+  let stopZ = -0.5;                                  // stop edge: just above the highest frame-side part
+  const bb = new THREE.Box3();
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => { if (frame.has(o.name)) bb.expandByObject(o); });
+  if (!bb.isEmpty()) stopZ = Math.min(-0.25, scene.worldToLocal(bb.max.clone()).y / IN);
+  const g = new THREE.Group(); g.name = '__showcase';
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.8, metalness: 0.0, transparent: true, opacity: 0.55 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x6d7378, roughness: 0.6, metalness: 0.3 });
+  const block = (name: string, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, m: THREE.Material, door = false) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) * IN, (z1 - z0) * IN, (y1 - y0) * IN), m);
+    mesh.name = name; mesh.position.copy(b2t([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]));
+    mesh.userData = { obm_showcase: door ? 'door' : 'frame', basePos: mesh.position.clone(), baseQuat: mesh.quaternion.clone() };
+    g.add(mesh); return mesh;
+  };
+  const W = 36, T = 1.75, SHOWN = 30;
+  block('Showcase door', 0.0625, W - 0.0625, -T, 0, -SHOWN, 0, doorMat, true);
+  block('Showcase frame head', -2.125, W + 2.125, -T - 0.5, 0.625, 0.125, 2.125, frameMat);
+  block('Showcase stop', -2.125, W + 2.125, 0, 0.625, stopZ, 0.125, frameMat);
+  block('Showcase hinge jamb', -2.125, -0.125, -T - 0.5, 0.625, -SHOWN, 2.125, frameMat);
+  block('Showcase strike jamb', W + 0.125, W + 2.125, -T - 0.5, 0.625, -SHOWN, 2.125, frameMat);
+  scene.add(g);
+  return g;
 }

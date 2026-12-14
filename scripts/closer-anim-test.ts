@@ -1,0 +1,29 @@
+import * as THREE from 'three';
+import { Animator, actionsFor, CLOSER } from '../src/models/animate';
+import { addShowcase, poseCloser } from '../src/models/motion';
+export {};
+let fails = 0;
+const ok = (c: boolean, m: string) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+const man = { linkage: { S: [11.5, 1.2], F: [9, 4.77], L1: 10.1, L2: 12.2, sign: -1, main: 'Main Arm', fore: 'Forearm', frame_parts: ['Foot Bracket'], hold_open_deg: 105 } } as never;
+// timing: close from 90 deg takes about 7 s, open reaches 90 with back check after 70
+const A = new Animator(actionsFor(man), () => {});
+A.p.main = 1; A.target.main = 0;
+let t = 0; while (A.p.main > 0 && t < 30) { A.step(1 / 60); t += 1 / 60; }
+ok(Math.abs(t - 7) < 0.2, `closes from 90 deg in ${t.toFixed(2)} s (videos: about 7 s)`);
+A.target.main = 1; t = 0; let t70 = 0;
+while (A.p.main < 1 && t < 30) { A.step(1 / 60); t += 1 / 60; if (!t70 && A.values()[CLOSER] >= 70) t70 = t; }
+ok(t70 > 0 && t - t70 > 1.2, `opening slows after 70 deg (back check): 0-70 in ${t70.toFixed(2)} s, 70-90 in ${(t - t70).toFixed(2)} s`);
+// showcase: door swings to the pull side, frame stays, nothing tagged as a part
+const scene = new THREE.Group();
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.05)); body.name = 'Cover';
+body.position.set(0.18, -0.05, 0.03); body.userData = { obm_component: 'Cover', basePos: body.position.clone(), baseQuat: body.quaternion.clone() };
+scene.add(body);
+const g = addShowcase(scene, man)!;
+ok(!!g && g.children.every((c) => !c.userData.obm_component), 'showcase door and frame carry no part data');
+const door = g.getObjectByName('Showcase door')!, head = g.getObjectByName('Showcase frame head')!;
+const h0 = head.position.clone();
+poseCloser(scene, man, 90);
+ok(door.position.z > 0.3, `door swings to the pull side (door centre z ${door.position.z.toFixed(2)} m)`);
+ok(head.position.equals(h0), 'frame stays put');
+ok(body.position.z > 0.1, 'closer body rides on the door');
+if (fails) process.exit(1);

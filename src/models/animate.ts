@@ -15,6 +15,19 @@ export interface Action { id: string; open: string; close: string; channels: Cha
 /** Key under which the 351 parallel-arm door angle is stored (it is a linkage, not a manifest motion). */
 export const CLOSER = '__closer';
 
+/**
+ * Closer speed through the swing, from the Sargent videos (youtube-learning notes, 12/14): opening is free to
+ * about 70 deg, then back check cushions it; closing runs on the sweep valve to about 10 deg from closed, then the
+ * latch valve takes the last 10 deg; about 7 s to close from 90 deg. Degrees per second.
+ */
+export const CLOSER_SPEED = { open: 60, backcheck_from: 70, backcheck: 15, sweep: 16, latch_from: 10, latch: 5 / 1 };
+/** Rate (deg/s) of a closer door at angle `deg`, opening or closing. Closing 90->10 at 16/s (5 s) + 10->0 at 5/s (2 s) = 7 s. */
+export function closerRate(deg: number, opening: boolean): number {
+  const c = CLOSER_SPEED;
+  if (opening) return deg < c.backcheck_from ? c.open : c.backcheck;
+  return deg > c.latch_from ? c.sweep : c.latch;
+}
+
 /** Motions that belong to the main open/close action; anything else gets its own button. */
 const MAIN = ['swing', 'door', 'lever', 'latch', 'push'];
 /** A door is opened to 90° for the animation (the sliders still reach the full range). */
@@ -74,6 +87,13 @@ export class Animator {
     for (const a of this.actions) {
       const p = this.p[a.id], t = this.target[a.id];
       if (p === t) continue;
+      const door = a.channels.find((c) => c.motion === CLOSER);
+      if (door && door.to > 0) {        // a closer: real closer speeds instead of easing
+        const deg = p * door.to, opening = t > p;
+        const step = closerRate(deg, opening) * dt / door.to;
+        this.p[a.id] = opening ? Math.min(t, p + step) : Math.max(t, p - step); moved = true;
+        continue;
+      }
       let n = p + (t - p) * k;
       if (Math.abs(t - n) < 0.002) n = t;
       this.p[a.id] = n; moved = true;
@@ -81,7 +101,7 @@ export class Animator {
     const m = this.actions[0];
     if (this.loop && m && this.p[m.id] === this.target[m.id]) {
       this.hold += dt;
-      if (this.hold > 0.8) { this.hold = 0; this.target[m.id] = this.target[m.id] > 0.5 ? 0 : 1; this.onState?.(); }
+      if (this.hold > (this.actions[0].channels.some((c) => c.motion === CLOSER) ? 1.5 : 0.8)) { this.hold = 0; this.target[m.id] = this.target[m.id] > 0.5 ? 0 : 1; this.onState?.(); }
     }
     if (moved) this.apply(this.values());
     return moved;

@@ -126,7 +126,7 @@ export async function findBlender(): Promise<string> {
   return invoke<string>('find_blender', { blender: blenderPath() || null });
 }
 
-export { b2t, explode, components, applyMotion, elbow, poseCloser } from './motion';
+export { b2t, explode, components, applyMotion, elbow, poseCloser, addShowcase } from './motion';
 
 /** Build again in Blender even if a cached copy exists (used after the document reader changes values). */
 export async function buildFresh(job: ModelJob): Promise<LoadedModel> {

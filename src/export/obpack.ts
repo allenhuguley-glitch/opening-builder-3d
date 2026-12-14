@@ -70,7 +70,7 @@ function pieces(m: LoadedModel, pick: (name: string) => boolean = () => true, ex
   const out: Piece[] = [];
   m.scene.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh || o.userData.internal || !pick(o.name)) return;
+    if (!mesh.isMesh || o.userData.internal || o.userData.obm_showcase || !pick(o.name)) return;
     const g = mesh.geometry as THREE.BufferGeometry, P = g.attributes.position, N = g.attributes.normal;
     const W = new THREE.Matrix4().makeScale(M2IN, M2IN, M2IN).multiply(mesh.matrixWorld);
     if (extra) W.premultiply(extra);

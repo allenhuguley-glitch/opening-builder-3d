@@ -50,3 +50,9 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | True to the templates | 281 templates A7389 (CPS/CPSH), P10/PH10, PS/PSH | body was placed at Dim A + 11/16 (wrong): now at Dim B; per-arm A/B tables; mounting bracket 11-3/4; foot bracket detail; closed elbow at 14-3/4 beyond the Dim A hole |
 | Never estimate silently | remaining unpublished values | listed in the manifest: stop line 1/2" below top of door, cover centred on the holes, spindle depth, bracket thickness, bumper/spacer/stop placement |
 | Animation | levers turn down | the viewer picks the turn direction from the lever's own geometry (scripts/lever-motion-test.ts) |
+
+## v0.26.2 (12/14): closer animation on a generic door and frame
+| Goal | Check | Result |
+|---|---|---|
+| Showcase the closer (person 12/14) | Library view of any parallel-arm closer (281, 351) | generic 36" door (top 30") and frame added only in the viewer; never listed, exploded, exported or put in assemblies; door and closer body swing, frame and foot bracket stay |
+| Real closer motion (Sargent videos) | scripts/closer-anim-test.ts | opening free to 70°, back check after 70°; closing sweep to 10°, latch last 10°; 6.97 s from 90° |

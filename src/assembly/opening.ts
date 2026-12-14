@@ -14,7 +14,7 @@ export type ModelSet = Partial<Record<'hinge' | 'lever' | 'closer' | 'kick' | 't
   /** Blender lock models by function code ('8205', '10G05', ...): lock-body skills, placed in place of the placeholder lock. */
   locks?: Record<string, LoadedModel>;
 };
-const cl = (m: LoadedModel) => { const c = m.scene.clone(true); c.traverse((o) => { o.userData = { ...o.userData, basePos: o.position.clone(), baseQuat: o.quaternion.clone() }; }); return c; };
+const cl = (m: LoadedModel) => { const c = m.scene.clone(true); c.getObjectByName('__showcase')?.removeFromParent(); c.position.set(0, 0, 0); c.traverse((o) => { o.userData = { ...o.userData, basePos: o.position.clone(), baseQuat: o.quaternion.clone() }; }); return c; };
 function tagPart(o: THREE.Object3D, id: string, role: string) { o.userData.partId = id; o.userData.role = role; o.traverse((c) => { c.userData.partId ??= id; }); }
 
 export type OpeningType = 'Exterior' | 'Interior office' | 'Stairwell' | 'Restroom' | 'Passage' | 'Storefront';

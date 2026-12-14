@@ -15,7 +15,7 @@ import { runScript, EXAMPLE, saveScript, savedScripts, loadSavedScripts, deleteS
 import { fmtIn, inch, toInch } from './core/units';
 import { FINISH_NAMES } from './core/geom';
 import { FUNCTIONS_8200 } from './parts/lock_sargent_8200';
-import { PREBUILT, loadModel, explode, components, applyMotion, poseCloser, findBlender, blenderPath, setBlenderPath, type LoadedModel } from './models/library';
+import { PREBUILT, loadModel, explode, components, applyMotion, poseCloser, addShowcase, findBlender, blenderPath, setBlenderPath, type LoadedModel } from './models/library';
 import type { ModelSet } from './assembly/opening';
 import { validateModel } from './validate/model';
 import { RULES as PACK_RULES, buildPack, scheduleLines } from './export/obpack';
@@ -506,7 +506,7 @@ function sideHelp(s: HTMLElement) {
   <h3>Generate 3D model</h3><div>Pick a part number in Catalog and press Generate 3D model. The program (1) looks in your Master Document Index, your saved PDFs and its known template links, (2) searches the manufacturer's site on the web if the template is missing, (3) downloads and reads the documents on this computer, no AI, (4) shows every dimension with the document and page it came from, (5) builds the model in Blender, (6) runs the validators. <b>Verified</b> = every required dimension came from a document and all checks pass. <b>Modeled</b> = built, but some values are estimates (shown in orange; type the value from the template to replace one). If nothing is found, use Add a document or Search in browser.</div>
   <h3>Units</h3><div>All inputs are inches. Models export in meters, Y up (glTF standard).</div>
   <h3>Status words</h3><div><span class="PASS">PASS</span> measured and matches a verified number · <span class="WARN">WARN</span> matches, but the source number still needs checking against the manufacturer document · <span class="FAIL">FAIL</span> does not match or breaks a rule · <span class="INFO">INFO</span> field item.</div>
-  <h3>Version</h3><div>Opening Builder 3D 0.26.1</div>`;
+  <h3>Version</h3><div>Opening Builder 3D 0.26.2</div>`;
 }
 
 // ---------- toolbar ----------
@@ -523,6 +523,8 @@ function showModel(m: LoadedModel) {
   modelState.explode = 0; modelState.motion = {}; modelAnim = null; animStop();
   viewer.persp.position.copy(viewer.controls.target).add(new THREE.Vector3(1, 0.7, 1.3));
   const holder = new THREE.Group(); holder.add(m.scene);
+  m.scene.position.set(0, 0, 0);
+  addShowcase(m.scene, m.manifest);          // closers: a generic door and frame to show the arm working
   const bb = new THREE.Box3().setFromObject(m.scene); m.scene.position.y = -bb.min.y + inch(0.02);
   viewer.setContent(holder, true);
   showInfo(null);
