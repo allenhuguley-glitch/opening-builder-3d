@@ -3,7 +3,8 @@
   "part_number": "171A x 36",
   "source": "Pemko catalog 171A",
   "estimates": [
-    "flute pitch 1/8\""
+    "flute pitch 1/8\"",
+    "screw length 1-1/2 and anchors (floor type) not stated; holes centred on the length"
   ],
   "published": [
     {
@@ -39,53 +40,6 @@
   ],
   "bevel_slope": 0.5,
   "built_from": "skill script families/threshold.py",
-  "values": [
-    {
-      "key": "length",
-      "label": "Length",
-      "unit": "in",
-      "required": true,
-      "value": 36,
-      "from": "ordered",
-      "where": "171A x 36"
-    },
-    {
-      "key": "width",
-      "label": "Width",
-      "unit": "in",
-      "required": false,
-      "value": 5.0,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "height",
-      "label": "Height",
-      "unit": "in",
-      "required": false,
-      "value": 0.5,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "bevel_ratio",
-      "label": "Bevel run per unit of rise",
-      "unit": "ratio",
-      "required": false,
-      "value": 2.0,
-      "from": "default",
-      "where": "definition default"
-    },
-    {
-      "key": "flute_pitch",
-      "label": "Flute pitch",
-      "unit": "in",
-      "required": false,
-      "value": 0.125,
-      "from": "default",
-      "where": "definition default"
-    }
-  ],
   "job": {
     "family": "threshold",
     "length": 36,
@@ -103,6 +57,36 @@
       ],
       "component": "Threshold",
       "item": "1"
+    },
+    "Threshold Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3705,
+        0.3705,
+        1.5
+      ],
+      "component": "Threshold screw #10 flat head",
+      "item": "2"
+    },
+    "Threshold Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3705,
+        0.3705,
+        1.5
+      ],
+      "component": "Threshold screw #10 flat head",
+      "item": "2"
+    },
+    "Threshold Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3705,
+        0.3705,
+        1.5
+      ],
+      "component": "Threshold screw #10 flat head",
+      "item": "2"
     }
   }
 }

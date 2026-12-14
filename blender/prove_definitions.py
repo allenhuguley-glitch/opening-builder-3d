@@ -56,7 +56,9 @@ def prove(family):
     results = []
     for job in defn.get("reference_jobs", []):
         obm_core.reset()
-        old_m = importlib.import_module("families." + family).build(dict(job))
+        # fasteners come from the shared library (fasteners.py, person's rule 12/14) and are not part of the definitions:
+        # the script is built without them for the comparison, and the texts that name them are not compared
+        old_m = importlib.import_module("families." + family).build(dict(job, screws=False))
         old = capture()
         obm_core.reset()
         new_m = obm_define.build(dict(job), defn)
@@ -75,7 +77,7 @@ def prove(family):
                 problems.append(f"{name}: surface off by {d:.4f}\"")
             if abs(a["vol"] - b["vol"]) > max(1e-4, 1e-3 * a["vol"]):
                 problems.append(f"{name}: volume {a['vol']:.5f} vs {b['vol']:.5f} in^3")
-        for k in sorted(set(old_m) - {"published", "geometry", "job", "family"}):
+        for k in sorted(set(old_m) - {"published", "geometry", "job", "family", "estimates", "source"}):
             if json.dumps(old_m.get(k), sort_keys=True) != json.dumps(new_m.get(k), sort_keys=True):
                 problems.append(f"manifest {k}: {old_m.get(k)!r} vs {new_m.get(k)!r}")
         if published(old_m) != published(new_m):

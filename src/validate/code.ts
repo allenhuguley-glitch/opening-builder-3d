@@ -70,8 +70,10 @@ export function codeCheck(asm: Assembly): Result[] {
   push({ check: 'Clear width at 90° ≥ 32"', status: clear >= 32 ? 'PASS' : 'FAIL', expected: '≥ 32"', measured: fmtIn(clear), ref: 'ADA 404.2.3 / A117.1 404.2.3' });
   // projections into clear width
   let worstLow = 0, worstMid = 0;
+  const kicks = roleNodes(asm, 'kick plate');
   for (const m of meshesOf(asm.doorPivot)) {
-    if (m.userData.internal || isUnder(m, asm.doorSlab)) continue;
+    // protection plates and their screw heads are door surface, not a projection (as for the 10" smooth-surface check)
+    if (m.userData.internal || isUnder(m, asm.doorSlab) || kicks.some((k) => isUnder(m, k))) continue;
     const b = worldBox(m);
     const proj = I(b.max.x - slabB.max.x);
     if (proj <= 0) continue;
@@ -122,7 +124,7 @@ export function codeCheck(asm: Assembly): Result[] {
   // Threshold
   const th = roleNodes(asm, 'threshold')[0];
   if (th) {
-    const b = worldBox(th); const h = I(b.max.y - b.min.y);
+    const b = worldBox(th); const h = I(b.max.y - Math.max(b.min.y, 0));   // screws run below the floor
     push({ check: 'Threshold height ≤ 1/2"', status: h <= 0.5 + 1e-3 ? 'PASS' : 'FAIL', measured: fmtIn(h), ref: 'ADA 404.2.5' });
     const slope = ((th.getObjectByName('threshold_body')?.userData.bevelSlope ?? th.userData.bevelSlope) as number) ?? 1;
     push({ check: 'Threshold edge beveled ≤ 1:2', status: slope <= 0.5 ? 'PASS' : 'FAIL', measured: `1:${(1 / slope).toFixed(1)}`, ref: 'ADA 303.3' });

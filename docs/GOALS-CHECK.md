@@ -78,3 +78,13 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 - 8810 exit only: no outside trim placed.
 - Real finding: 281 CPS on a 7'-0" frame bottoms at 77-11/16" AFF (fails ADA 78"); 351 CPS passes.
 - Goals check: on track (true-to-source parts only, nothing generic posing as real). Gap: door + frame need their own skill (new kind, needs the person's approval).
+
+## v0.30.0 (12/14): phase 3, fasteners on the remaining models (person's rule 5)
+- Hinge TA2714 4-1/2 x 4-1/2: 8 FH #12-24 x 1/2 screws seated in the template countersinks, carried by their leaf (screw size = standard furnished for metal doors/frames, ESTIMATE until the McKinney sheet is read).
+- LN rose (lever_trim): 2 #8-32 x 5/8 screws (01-1495) holding the adapter and plate assembly, per SARGENT 7800/8200 installation instructions; spacing 1-1/4 ESTIMATE (hidden under the rose).
+- K1050 kick plate: countersunk holes + #6 x 5/8 oval head sheet metal screws (Rockwood K1050 cut sheet); hole layout ESTIMATE.
+- 171A threshold: #10 flat head screws on 12" centres (Pemko full line catalog, General Information); length 1-1/2 ESTIMATE.
+- Lock bodies (8200, 10X, ML2000), closers (phase 1) and 80 Series devices (phase 2) already carry their manual screws.
+- Validators: a part's own size no longer includes the parts it carries; kick plate screw heads are door surface for ADA 404.2.3; threshold height measured above the floor.
+- prove_definitions builds the scripts without the shared-library fasteners (definitions describe the product body). Gap: a dimension edit built from a definition has no fasteners.
+- Open: P700 exit trim mounting (needs PE80 manual AADSS1234154).

@@ -8,7 +8,8 @@
     "pin diameter .33",
     "tip shape and height",
     "countersink .44 / drill .255",
-    "swage curve"
+    "swage curve",
+    "screws: #12-24 x 1/2 FH machine screws, the standard furnished with 4-1/2 commercial hinges for metal doors and frames (catalog check pending)"
   ],
   "axes": {
     "up": "Z (Blender) = Y (program)",
@@ -67,124 +68,6 @@
     }
   ],
   "built_from": "skill script families/hinge_5k.py",
-  "values": [
-    {
-      "key": "H",
-      "label": "Leaf height",
-      "unit": "in",
-      "required": true,
-      "value": 4.5,
-      "from": "document",
-      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
-    },
-    {
-      "key": "W",
-      "label": "Open width",
-      "unit": "in",
-      "required": true,
-      "value": 4.5,
-      "from": "document",
-      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
-    },
-    {
-      "key": "T",
-      "label": "Leaf thickness (gauge)",
-      "unit": "in",
-      "required": true,
-      "value": 0.134,
-      "from": "document",
-      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
-    },
-    {
-      "key": "D",
-      "label": "Barrel diameter D",
-      "unit": "in",
-      "required": true,
-      "value": 0.603,
-      "from": "document",
-      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
-    },
-    {
-      "key": "S",
-      "label": "Backset to barrel center S",
-      "unit": "in",
-      "required": true,
-      "value": 1.90625,
-      "from": "document",
-      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
-    },
-    {
-      "key": "gap",
-      "label": "Leaf clearance from pin axis plane",
-      "unit": "in",
-      "required": false,
-      "value": 0.03125,
-      "from": "estimate",
-      "where": "estimate kept with this spec, not on the document"
-    },
-    {
-      "key": "pin_r",
-      "label": "Pin radius",
-      "unit": "in",
-      "required": false,
-      "value": 0.165,
-      "from": "estimate",
-      "where": "estimate kept with this spec, not on the document"
-    },
-    {
-      "key": "bearings",
-      "label": "Ball bearings",
-      "unit": "bool",
-      "required": false,
-      "value": true,
-      "from": "document",
-      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
-    },
-    {
-      "key": "holes",
-      "label": "Screw holes [from top, from leaf edge]",
-      "unit": "in",
-      "required": true,
-      "value": [
-        [
-          0.508,
-          1.0
-        ],
-        [
-          1.633,
-          0.375
-        ],
-        [
-          2.867,
-          0.375
-        ],
-        [
-          3.992,
-          1.0
-        ]
-      ],
-      "from": "document",
-      "where": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43"
-    },
-    {
-      "key": "csink",
-      "label": "Countersink diameter",
-      "unit": "in",
-      "required": false,
-      "value": 0.44,
-      "from": "estimate",
-      "where": "estimate kept with this spec, not on the document"
-    },
-    {
-      "key": "drill",
-      "label": "Drill diameter",
-      "unit": "in",
-      "required": false,
-      "value": 0.255,
-      "from": "estimate",
-      "where": "estimate kept with this spec, not on the document"
-    }
-  ],
   "job": {
     "family": "hinge_5k",
     "spec": "TA2714 4-1/2 x 4-1/2",
@@ -252,6 +135,86 @@
       ],
       "component": "Bottom plug (tip)",
       "item": "5"
+    },
+    "Frame Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
     }
   }
 }

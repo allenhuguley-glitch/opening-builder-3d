@@ -19,7 +19,11 @@ LEVERS = {
               estimates=["shank and bar thickness measured off the plan drawing", "0.14\" edge radius and return-bend control points (lever-creator)"]),
 }
 ROSES = {
-    "LN": dict(dia=2.0, thick=0.3125, source="Sargent LN rose cut sheet (2\" x 5/16\")"),
+    "LN": dict(dia=2.0, thick=0.3125, source="Sargent LN rose cut sheet (2\" x 5/16\")",
+               # 7800/8200 installation instructions: the rose screws onto the adapter and plate assembly (F), which is
+               # held by two #8-32 screws (G); parts list 01-1495 machine screw #8-32 x 5/8
+               screws=dict(n=2, size="#8", length=0.625, head="FH", pn="01-1495", spacing=1.25,
+                           source="SARGENT 7800/8200 installation instructions (trim step: two #8-32 screws (G); parts list 01-1495 #8-32 x 5/8)")),
 }
 
 
@@ -167,12 +171,25 @@ def build(job):
     tag(g, "Lever (" + job.get("lever", "L") + ")", "2", (0, -2.5, 0), "lever", pn)
     sp = box("Spindle", -0.19, 0.19, 0.0, 1.2, -0.19, 0.19, mat("Steel", (0.6, 0.6, 0.62), 0.4, 1.0))
     tag(sp, "Spindle (estimate)", "3", (0, 1.5, 0), "lever", pn)
+    extra_est = []
+    sc = R.get("screws")
+    if sc and job.get("screws", True):
+        import fasteners as F
+        from obm_core import parent
+        for k in range(sc["n"]):
+            z = (k - (sc["n"] - 1) / 2) * sc["spacing"]
+            o = F.screw(f"Rose Screw {k + 1}", sc["head"], sc["size"], sc["length"], (0, -0.06, z), (0, 1, 0),
+                        mat("Steel", (0.6, 0.6, 0.62), 0.4, 1.0))
+            tag(o, "Adapter plate screw #8-32 x 5/8 (under the rose)", "4", (0, -1.2, 0), "", sc["pn"])
+            o["obm_source"] = sc["source"]; o["obm_internal"] = True
+            parent(o, rose)
+        extra_est.append("rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)")
     if hand == "LH":
         for o in (rose, g, sp):
             o.scale.x = -1
     return {
         "family": "lever_trim", "part_number": pn, "hand": hand, "source": L["source"] + "; " + R["source"],
-        "estimates": L["estimates"] + ["spindle size"],
+        "estimates": L["estimates"] + ["spindle size"] + extra_est,
         "motions": {"lever": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, 0], "range_deg": [0, 45]}},
         "published": [
             {"label": "Lever length", "value": L["length"], "tol": 0.02, "measure": {"kind": "size", "node": "Lever", "axis": "x"}},

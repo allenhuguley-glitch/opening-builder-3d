@@ -164,6 +164,8 @@ def tag(o, component, item="", explode=(0, 0, 0), moving="", part_number=""):
 
 
 def parent(child, par):
+    import bpy
+    bpy.context.view_layer.update()          # matrix_world is stale right after setting location/rotation
     mw = child.matrix_world.copy()
     child.parent = par
     child.matrix_world = mw

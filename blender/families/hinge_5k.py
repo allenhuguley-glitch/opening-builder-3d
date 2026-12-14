@@ -14,8 +14,10 @@ SPECS = {
         H=4.5, W=4.5, T=0.134, D=0.603, S=1.90625, gap=1/32, pin_r=0.165, bearings=True,
         holes=[(0.508, 1.0), (1.633, 0.375), (2.867, 0.375), (3.992, 1.0)], csink=0.44, drill=0.255,
         source="McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43",
+        screw=("FH", "#12", 0.5, "#12-24 x 1/2\" flat head machine screw (metal door and frame)"),
         estimates=["knuckle and bearing heights scaled from catalog photo", "pin diameter .33", "tip shape and height",
-                   "countersink .44 / drill .255", "swage curve"]),
+                   "countersink .44 / drill .255", "swage curve",
+                   "screws: #12-24 x 1/2 FH machine screws, the standard furnished with 4-1/2 commercial hinges for metal doors and frames (catalog check pending)"]),
 }
 
 
@@ -91,6 +93,17 @@ def build(job):
     plug = revolve([(0.0005, -h - 0.13), (R - 0.04, -h - 0.13), (rh, -h - 0.11), (rh, -h - 0.026), (rs, -h - 0.022),
                     (rs, -h), (RP + 0.004, -h), (RP + 0.004, -h + 0.019), (0.0005, -h + 0.019)], "Bottom Plug", steel)
     tag(plug, "Bottom plug (tip)", "5", (0, 0, -2.0), "", pn)
+
+    # hinge screws: one in every leaf hole, head seated in the countersink (person's rule 12/14: all fasteners shown)
+    import fasteners as F
+    from obm_core import parent
+    hd, size, ln, desc = s.get("screw", ("FH", "#12", 0.5, "#12-24 x 1/2\" flat head machine screw"))
+    for lf, sx, side in (((fl, 1, "Frame"), (dl, -1, "Door")) if job.get("screws", True) else ()):
+        for k, (top, off) in enumerate(s["holes"]):
+            o = F.screw(f"{side} Leaf Screw {k + 1}", hd, size, ln, (sx * (W / 2 - off), G, H / 2 - top), (0, 1, 0), steel)
+            tag(o, f"Hinge screw, {side.lower()} leaf ({desc})", "6", (0, -1.2, 0), "", pn)
+            o["obm_source"] = s["source"]
+            parent(o, lf)
 
     return {
         "family": "hinge_5k", "spec": job["spec"], "part_number": pn, "source": s["source"],

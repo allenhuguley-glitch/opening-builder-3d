@@ -14,7 +14,9 @@ function bounds(scene: THREE.Object3D, name: string) {
   const n = scene.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name)); if (!n) return null;
   n.updateWorldMatrix(true, true);
   const b = new THREE.Box3(), v = new THREE.Vector3();
-  n.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const p = m.geometry.getAttribute('position'); for (let i = 0; i < p.count; i++) b.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld)); });
+  // a part carried by this one (e.g. hinge screws parented to their leaf) is its own component: not measured with it
+  const own = (o: THREE.Object3D) => { let x: THREE.Object3D | null = o; while (x && x !== n) { if (x.userData.obm_component || x.userData.component) return false; x = x.parent; } return true; };
+  n.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !own(m)) return; const p = m.geometry.getAttribute('position'); for (let i = 0; i < p.count; i++) b.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld)); });
   return b.isEmpty() ? null : b;
 }
 
