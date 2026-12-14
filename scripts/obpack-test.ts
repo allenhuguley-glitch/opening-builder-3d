@@ -19,5 +19,5 @@ const man = Object.fromEntries((pack.manifest as { id: string; bbox: { min: numb
 const near = (a: number, b: number, t: number) => Math.abs(a - b) <= t;
 const h = man['MCK-TA2714-450x450']; ok(near(h.max[0], 2.25, 0.02) && h.min[0] > -0.4 && near(h.max[1] - h.min[1], 4.77, 0.05), 'hinge folded toward +x, pin at x=0');
 const k = man['ROC-K1050']; ok(near(k.min[1], 0, 1e-3) && near(k.max[1], 10, 0.01) && near(k.max[0], 17, 0.01) && near(k.min[2], 0, 1e-3), 'kick plate bottom edge centred, back face z=0');
-for (const id of ['SAR-8800', 'SAR-PE8800']) { const e = man[id]; ok(e.min[0] < -30 && e.max[0] > 1.5 && e.max[0] < 2.5 && near(e.min[2], 0, 0.01), `${id} rail toward -x, latch +x, door face z=0`); }
+for (const id of ['SAR-8800', 'SAR-PE8800']) { const e = man[id]; ok(e.min[0] < -30 && e.max[0] > 1.5 && e.max[0] < 3.1 && near(e.min[2], 0, 0.01), `${id} rail toward -x, latch +x (8800 includes its 649 strike to x 2.95), door face z=0`); }
 console.log(fails ? `${fails} failing pack checks` : 'all Opening Builder pack checks pass'); process.exit(fails ? 1 : 0);

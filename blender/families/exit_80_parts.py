@@ -102,7 +102,7 @@ def relabel_all(parts, rules, src):
 # (name word, head, size, length, direction, internal, label, part number, source)
 HEADS = {
     "Cover Screw": ("OH", "#8", 0.3125, (-1, 0, 0), False, "Cover screw #8-32 x 5/16 PH OV HD", "68-3905", "screw chart p.2"),
-    "End Cap Screw": ("OH", "#8", 0.3125, None, False, "End cap screw #8-32 x 5/16 PH OV HD", "68-3905", "screw chart p.2: end cap to mounting plate (2)"),
+    "End Cap Screw": ("OH", "#8", 0.3125, None, False, "End cap screw #8-32 x 5/16 PH OV HD", "68-3367", "screw chart p.2: end cap to mounting plate (2); mounting pack 68-3367 (end cap)"),
     "Case Screw": ("OH", "#8", 0.3125, (-1, 0, 0), False, "Case cover screw #8-32 x 5/16 PH OV HD", "68-3905", "manual p.32-33 item 2 screw pack (B)"),
     "Guide Screw": ("OH", "#10", 1.0, (0, 1, 0), False, "Rod guide screw #10-24 x 1 PH OV HD", "68-5991", "8700 instructions: #10-24 tapped holes (ESTIMATE length)"),
     "Inner Screw": ("FIL", "#10", 0.375, (-1, 0, 0), True, "Fillister head screw #10-24 x 3/8", "68-3676", "8600 instructions item EE/FF"),
@@ -170,7 +170,7 @@ def replace_heads(ctx, parts, lock):
         if d[thin] != 0:
             at[thin] = hi[thin] if d[thin] < 0 else lo[thin]
         s = F.screw(n, head, size, L, tuple(at), d, M["ss"] if not internal else M["zinc"])
-        item = COVER_PACK_ITEM.get(ctx.model.replace("NB-", ""), "S") if key in ("Cover Screw", "End Cap Screw", "Case Screw") else "S"
+        item = COVER_PACK_ITEM.get(ctx.model.replace("NB-", ""), "S") if key in ("Cover Screw", "Case Screw") else ("M6" if key == "End Cap Screw" else "S")
         ctx.add(s, item, label, pnum, f"{INSTR.get(ctx.model, '')}; {src}", tuple(-2.0 * v for v in d), internal=internal)
     parts[:] = out
     return parts
@@ -217,6 +217,41 @@ def end_bracket(ctx, n_screws=2):
         ctx.add(s, "M4", "Mounting plate screw #10-24 x 3/4 PH RD HD", "68-3367",
                 f"{INSTR.get(ctx.model, '')}: mounting plate to door with ({n_screws}) round head screws", (-2.5, -1.5, 0))
     ctx.est.append("end cap mounting plate screw spacing (holes not dimensioned on the template)")
+
+
+# ------------------------------------------------------------------ 649 rim strike pack (chassis page "not shown")
+STRIKE_649 = "649 strike template 4004K (MDI AADSS1055896)"
+
+
+def strike_649(ctx, fire=False):
+    """649 rim strike for the 8800 (manual p.48 "Not shown: 649 Strike Pack"), sized from template 4004K:
+    3.764 high, base 1.184 wide x 0.233 thick, 0.744 overall projection, outer slotted holes 3.000 c-c, inner round
+    holes 1.565 c-c, hole centreline 0.485 from the plate edge, A = 2-1/4 from the chassis centreline (8800).
+    A6770P p.3: panic device = (2) outer #10-24 x 3/4 PH OV HD with (2) star washers under the strike;
+    fire (12-) adds (2) inner #10-24 x 3/4 PH RD HD, drilled and tapped after adjustment."""
+    M = mats()
+    fm = M["ss"]
+    xs = X.BACKSET                       # screw centreline, A = 2-1/4 from chassis CL
+    x0, x1 = xs - 0.485, xs - 0.485 + 1.184
+    tw = 0.025                           # star washer thickness (ESTIMATE)
+    yb = -tw                             # strike base bears on the star washers
+    src = f"{MANUAL} p.48 not shown: strike pack 649; {STRIKE_649}; {INSTR['8800']} p.3"
+    base = box("649 Strike Base", x0, x1, yb - 0.233, yb, -3.764 / 2, 3.764 / 2, fm)
+    ctx.add(base, "not shown", "649 strike", "649", src, (2.5, -0.5, 0), internal=False)
+    lip = box("649 Strike Catch", x1 - 0.25, x1, yb - 0.744, yb - 0.233, -0.65, 0.65, fm)
+    ctx.add(lip, "not shown", "649 strike (catch)", "649", src, (2.5, -0.5, 0), internal=False)
+    for k, z in enumerate((1.5, -1.5)):
+        w = F.washer(f"649 Strike Star Washer {k + 1}", 0.40, 0.20, tw, (xs, 0.0, z), (0, -1, 0), M["zinc"])
+        ctx.add(w, "not shown", "Star washer #10 (under strike)", "649", src, (2.5, -1.0, 0))
+        s = F.screw(f"649 Strike Outer Screw {k + 1}", "OH", "#10", 0.75, (xs, yb - 0.233, z), (0, 1, 0), M["ss"])
+        ctx.add(s, "not shown", "Strike screw #10-24 x 3/4 PH OV HD (outer)", "649", src, (2.5, -2.0, 0), internal=False)
+    if fire:
+        for k, z in enumerate((1.565 / 2, -1.565 / 2)):
+            s = F.screw(f"649 Strike Inner Screw {k + 1}", "RH", "#10", 0.75, (xs, yb - 0.233, z), (0, 1, 0), M["ss"])
+            ctx.add(s, "not shown", "Strike screw #10-24 x 3/4 PH RD HD (inner, fire 12-)", "649", src, (2.5, -2.0, 0), internal=False)
+    ctx.est.append("649 strike: catch shape proportioned from template 4004K views; strike placed with its mounting face in the door "
+                   "face plane (frame and stop geometry come from the Assembly); the skill's latchbolt tip stops 3/16 short of the "
+                   "door edge, so latch-to-strike engagement is not checked")
 
 
 # ------------------------------------------------------------------ inner parts, proportioned from the manual drawings
@@ -526,8 +561,10 @@ def complete(parts, model, size, pn_job):
         else:
             chassis_screws(ctx, holes_w, y_base, L=0.5, pn="68-4389", src=instr + ": chassis (D) to door with (4) screws AA, #10-24 x 1/2 flat head; 8800 template spacing (ASSUMPTION)", item="AA")
     else:                                      # 8800: chassis 68-4261 from exit_80_manual already added
-        chassis_screws(ctx, holes_w, y_base, pn="68-3922", src=instr + " p.4: (4) #10-24 x 3/4 PH FL HD; template 4415H holes 1.530 x 6.690")
-        ctx.missing.append(("649", "Strike pack (not shown)"))
+        chassis_screws(ctx, holes_w, y_base, pn="68-2143", item="not shown",
+                       src=MANUAL + " p.48 not shown: screw pack 68-2143 (" + instr + " p.2/p.4 calls the chassis mounting pack 68-3922): "
+                       "(4) #10-24 x 3/4 PH FL HD; template 4415H holes 1.530 x 6.690")
+        strike_649(ctx, fire="12-" in pn_job.upper())
     rail_screws(ctx, x_chas)
     end_bracket(ctx, 3 if model == "8900" else 2)
     if lock == "mortise":

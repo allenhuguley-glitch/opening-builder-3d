@@ -9,6 +9,7 @@
     "visual model: do not take clearances or hole locations from it",
     "push pad stroke 1/2\" (not from a document)",
     "LH hand is a mirror (skill builds RHR)",
+    "649 strike: catch shape proportioned from template 4004K views; strike placed with its mounting face in the door face plane (frame and stop geometry come from the Assembly); the skill's latchbolt tip stops 3/16 short of the door edge, so latch-to-strike engagement is not checked",
     "end cap mounting plate screw spacing (holes not dimensioned on the template)",
     "inner parts from the parts manual: part numbers and counts from the manual, sizes and positions proportioned from its drawings (it gives no dimensions)",
     "80 Series push pad 45 degree ends and 1/8\" raised black pad estimated from photos"
@@ -74,6 +75,184 @@
   "parts_check": {
     "manual": [
       {
+        "item": "C1",
+        "description": "Chassis blank (Std) 68-1389",
+        "part_number": "68-1389",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Chassis Blank"
+        ]
+      },
+      {
+        "item": "C2",
+        "description": "Outside cylinder hub 98-0018",
+        "part_number": "98-0018",
+        "qty": 2,
+        "status": "in model",
+        "objects": [
+          "Outside Cylinder Hub 1",
+          "Outside Cylinder Hub 2"
+        ]
+      },
+      {
+        "item": "C3",
+        "description": "Lift lever (RH) 68-1367",
+        "part_number": "68-1367",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Lift Lever RH"
+        ]
+      },
+      {
+        "item": "C4",
+        "description": "Lift lever (LH) 68-1366",
+        "part_number": "68-1366",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Lift Lever LH"
+        ]
+      },
+      {
+        "item": "C5",
+        "description": "Standard latchbolt 68-4413",
+        "part_number": "68-4413",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "8800 Latch Bolt"
+        ]
+      },
+      {
+        "item": "C5",
+        "description": "53- standard latchbolt (68-6075)",
+        "part_number": "68-7417",
+        "qty": 1,
+        "objects": [],
+        "status": "not in this part number (53- only; 68-4413 used)"
+      },
+      {
+        "item": "C6",
+        "description": "Latchbolt spring 98-0028",
+        "part_number": "98-0028",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Latchbolt Spring"
+        ]
+      },
+      {
+        "item": "C7",
+        "description": "Lift arm 68-1137",
+        "part_number": "68-1137",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Lift Arm"
+        ]
+      },
+      {
+        "item": "C8",
+        "description": "Latchbolt lever pivot pin 98-0011",
+        "part_number": "98-0011",
+        "qty": 2,
+        "status": "in model",
+        "objects": [
+          "Latchbolt Lever Pivot Pin 1",
+          "Latchbolt Lever Pivot Pin 2"
+        ]
+      },
+      {
+        "item": "C9",
+        "description": "Spirol pin 01-4512",
+        "part_number": "01-4512",
+        "qty": 2,
+        "status": "in model",
+        "objects": [
+          "Spirol Pin 1",
+          "Spirol Pin 2"
+        ]
+      },
+      {
+        "item": "C10",
+        "description": "Retaining ring, Truarc 5100-43 01-0005",
+        "part_number": "01-0005",
+        "qty": 2,
+        "status": "in model",
+        "objects": [
+          "Retaining Ring C1",
+          "Retaining Ring C2"
+        ]
+      },
+      {
+        "item": "C11",
+        "description": "Groove pin 01-0008",
+        "part_number": "01-0008",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "Groove Pin"
+        ]
+      },
+      {
+        "item": "C12",
+        "description": "Switch bracket (53- only)",
+        "part_number": "68-1685",
+        "qty": 1,
+        "objects": [],
+        "status": "not in this part number (53- only)"
+      },
+      {
+        "item": "C13",
+        "description": "#6-32 x 1/8\" Ph Pn Hd machine screw (53- only)",
+        "part_number": "01-1482",
+        "qty": 1,
+        "objects": [],
+        "status": "not in this part number (53- only)"
+      },
+      {
+        "item": "C14",
+        "description": "Switch assembly (53- only)",
+        "part_number": "52-4545",
+        "qty": 1,
+        "objects": [],
+        "status": "not in this part number (53- only)"
+      },
+      {
+        "item": "C15",
+        "description": "#1-72 x 11/32\" Ph Fl Hd machine screw (53- only)",
+        "part_number": "01-9446",
+        "qty": 1,
+        "objects": [],
+        "status": "not in this part number (53- only)"
+      },
+      {
+        "item": "C16",
+        "description": "Hex machine screw nut (53- only)",
+        "part_number": "01-0909",
+        "qty": 1,
+        "objects": [],
+        "status": "not in this part number (53- only)"
+      },
+      {
+        "item": "C17",
+        "description": "Cable clamp (53- only)",
+        "part_number": "52-0310",
+        "qty": 1,
+        "objects": [],
+        "status": "not in this part number (53- only)"
+      },
+      {
+        "item": "C18",
+        "description": "Cr-Phms #2-56 x 1/8\" (53- only)",
+        "part_number": "01-1482",
+        "qty": 1,
+        "objects": [],
+        "status": "not in this part number (53- only)"
+      },
+      {
         "item": "C19",
         "description": "Cover 68-0406",
         "part_number": "68-0406",
@@ -81,6 +260,20 @@
         "status": "in model",
         "objects": [
           "8800 Chassis Cover"
+        ]
+      },
+      {
+        "item": "C20",
+        "description": "Screw pack (cover)",
+        "part_number": "68-3905",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "8800 Cover Screw -3",
+          "8800 Cover Screw +3"
+        ],
+        "contents": [
+          "Cover screw #8-32 x 5/16 PH OV HD 68-3905"
         ]
       },
       {
@@ -131,16 +324,6 @@
         "status": "in model",
         "objects": [
           "80 Dogging Hex"
-        ]
-      },
-      {
-        "item": "C5",
-        "description": "Standard latchbolt 68-4413",
-        "part_number": "68-4413",
-        "qty": 1,
-        "status": "in model",
-        "objects": [
-          "8800 Latch Bolt"
         ]
       },
       {
@@ -263,144 +446,83 @@
         ]
       },
       {
-        "item": "C1",
-        "description": "Chassis blank (Std) 68-1389",
-        "part_number": "68-1389",
-        "qty": 1,
-        "status": "in model",
-        "objects": [
-          "Chassis Blank"
-        ]
-      },
-      {
-        "item": "C2",
-        "description": "Outside cylinder hub 98-0018",
-        "part_number": "98-0018",
-        "qty": 2,
-        "status": "in model",
-        "objects": [
-          "Outside Cylinder Hub 1",
-          "Outside Cylinder Hub 2"
-        ]
-      },
-      {
-        "item": "C3",
-        "description": "Lift lever (RH) 68-1367",
-        "part_number": "68-1367",
-        "qty": 1,
-        "status": "in model",
-        "objects": [
-          "Lift Lever RH"
-        ]
-      },
-      {
-        "item": "C4",
-        "description": "Lift lever (LH) 68-1366",
-        "part_number": "68-1366",
-        "qty": 1,
-        "status": "in model",
-        "objects": [
-          "Lift Lever LH"
-        ]
-      },
-      {
-        "item": "C6",
-        "description": "Latchbolt spring 98-0028",
-        "part_number": "98-0028",
-        "qty": 1,
-        "status": "in model",
-        "objects": [
-          "Latchbolt Spring"
-        ]
-      },
-      {
-        "item": "C7",
-        "description": "Lift arm 68-1137",
-        "part_number": "68-1137",
-        "qty": 1,
-        "status": "in model",
-        "objects": [
-          "Lift Arm"
-        ]
-      },
-      {
-        "item": "C8",
-        "description": "Latchbolt lever pivot pin 98-0011",
-        "part_number": "98-0011",
-        "qty": 2,
-        "status": "in model",
-        "objects": [
-          "Latchbolt Lever Pivot Pin 1",
-          "Latchbolt Lever Pivot Pin 2"
-        ]
-      },
-      {
-        "item": "C9",
-        "description": "Spirol pin 01-4512",
-        "part_number": "01-4512",
-        "qty": 2,
-        "status": "in model",
-        "objects": [
-          "Spirol Pin 1",
-          "Spirol Pin 2"
-        ]
-      },
-      {
-        "item": "C10",
-        "description": "Retaining ring, Truarc 5100-43 01-0005",
-        "part_number": "01-0005",
-        "qty": 2,
-        "status": "in model",
-        "objects": [
-          "Retaining Ring C1",
-          "Retaining Ring C2"
-        ]
-      },
-      {
-        "item": "C11",
-        "description": "Groove pin 01-0008",
-        "part_number": "01-0008",
-        "qty": 1,
-        "status": "in model",
-        "objects": [
-          "Groove Pin"
-        ]
-      },
-      {
-        "item": "C20",
-        "description": "End cap screw #8-32 x 5/16 PH OV HD 68-3905",
-        "part_number": "68-3905",
-        "qty": 4,
-        "status": "in model",
-        "objects": [
-          "80 End Cap Screw -1",
-          "80 End Cap Screw 1",
-          "8800 Cover Screw -3",
-          "8800 Cover Screw +3"
-        ]
-      },
-      {
         "item": "not shown",
-        "description": "Strike pack (not shown)",
-        "part_number": "649",
+        "description": "Screw pack",
+        "part_number": "68-2143",
         "qty": 1,
-        "status": "not modeled (strike or option pack: separate template, not yet modeled)",
-        "objects": []
-      }
-    ],
-    "manual_doc": "SARGENT 80 Series Parts Manual A8231:M 09/22",
-    "instructions": "8800 instructions A6770P",
-    "not_in_manual": [
-      {
-        "item": "M1",
-        "description": "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-3922",
-        "part_number": "68-3922",
-        "source": "8800 instructions A6770P p.4: (4) #10-24 x 3/4 PH FL HD; template 4415H holes 1.530 x 6.690",
+        "status": "in model",
         "objects": [
           "8800 Chassis Mounting Screw 1",
           "8800 Chassis Mounting Screw 2",
           "8800 Chassis Mounting Screw 3",
           "8800 Chassis Mounting Screw 4"
+        ],
+        "contents": [
+          "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-2143"
+        ]
+      },
+      {
+        "item": "not shown",
+        "description": "Strike pack",
+        "part_number": "649",
+        "qty": 1,
+        "status": "in model",
+        "objects": [
+          "649 Strike Base",
+          "649 Strike Catch",
+          "649 Strike Star Washer 1",
+          "649 Strike Outer Screw 1",
+          "649 Strike Star Washer 2",
+          "649 Strike Outer Screw 2"
+        ],
+        "contents": [
+          "649 strike (catch) 649",
+          "649 strike 649",
+          "Star washer #10 (under strike) 649",
+          "Strike screw #10-24 x 3/4 PH OV HD (outer) 649"
+        ]
+      }
+    ],
+    "manual_doc": "SARGENT 80 Series Parts Manual A8231:M 09/22",
+    "instructions": "8800 instructions A6770P",
+    "assembly": {
+      "page": "p.48 (8800 chassis; p.52 in the person's copy)",
+      "number": "68-4261",
+      "description": "RHRB",
+      "sellable": "Yes",
+      "applies": "All functions",
+      "function": "8804",
+      "function_on_page": true,
+      "functions": [
+        "(WS-/53-)8804",
+        "(WS-/53-)8806",
+        "(WS-/53-)8810",
+        "(WS-/53-)8813",
+        "(WS-/53-)8815",
+        "(WS-/53-)8840",
+        "(WS-/53-)8843",
+        "(WS-/53-)8844",
+        "(WS-/53-)8846",
+        "(WS-/53-)8873",
+        "(WS-/53-)8874",
+        "(WS-/53-)8875",
+        "(WS-/53-)8876",
+        "(WS-/53-)8877",
+        "(WS-/53-)8878",
+        "(WS-/53-)8881",
+        "(WS-/53-)8882",
+        "(WS-/53-)8888"
+      ]
+    },
+    "not_in_manual": [
+      {
+        "item": "M6",
+        "description": "End cap screw #8-32 x 5/16 PH OV HD 68-3367",
+        "part_number": "68-3367",
+        "source": "8800 instructions A6770P; screw chart p.2: end cap to mounting plate (2); mounting pack 68-3367 (end cap)",
+        "objects": [
+          "80 End Cap Screw -1",
+          "80 End Cap Screw 1"
         ]
       },
       {
@@ -875,8 +997,8 @@
         0.3198,
         0.3516
       ],
-      "component": "End cap screw #8-32 x 5/16 PH OV HD 68-3905",
-      "item": "C20"
+      "component": "End cap screw #8-32 x 5/16 PH OV HD 68-3367",
+      "item": "M6"
     },
     "80 End Cap Screw 1": {
       "non_manifold": 0,
@@ -885,8 +1007,8 @@
         0.3198,
         0.3516
       ],
-      "component": "End cap screw #8-32 x 5/16 PH OV HD 68-3905",
-      "item": "C20"
+      "component": "End cap screw #8-32 x 5/16 PH OV HD 68-3367",
+      "item": "M6"
     },
     "8800 Cover Screw -3": {
       "non_manifold": 0,
@@ -915,8 +1037,8 @@
         0.77,
         0.3705
       ],
-      "component": "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-3922",
-      "item": "M1"
+      "component": "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-2143",
+      "item": "not shown"
     },
     "8800 Chassis Mounting Screw 2": {
       "non_manifold": 0,
@@ -925,8 +1047,8 @@
         0.77,
         0.3705
       ],
-      "component": "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-3922",
-      "item": "M1"
+      "component": "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-2143",
+      "item": "not shown"
     },
     "8800 Chassis Mounting Screw 3": {
       "non_manifold": 0,
@@ -935,8 +1057,8 @@
         0.77,
         0.3705
       ],
-      "component": "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-3922",
-      "item": "M1"
+      "component": "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-2143",
+      "item": "not shown"
     },
     "8800 Chassis Mounting Screw 4": {
       "non_manifold": 0,
@@ -945,8 +1067,68 @@
         0.77,
         0.3705
       ],
-      "component": "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-3922",
-      "item": "M1"
+      "component": "Chassis mounting screw #10-24 x 3/4 PH FL HD 68-2143",
+      "item": "not shown"
+    },
+    "649 Strike Base": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.184,
+        0.233,
+        3.764
+      ],
+      "component": "649 strike 649",
+      "item": "not shown"
+    },
+    "649 Strike Catch": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.25,
+        0.511,
+        1.3
+      ],
+      "component": "649 strike (catch) 649",
+      "item": "not shown"
+    },
+    "649 Strike Star Washer 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4,
+        0.025,
+        0.4
+      ],
+      "component": "Star washer #10 (under strike) 649",
+      "item": "not shown"
+    },
+    "649 Strike Outer Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3705,
+        0.7921,
+        0.3705
+      ],
+      "component": "Strike screw #10-24 x 3/4 PH OV HD (outer) 649",
+      "item": "not shown"
+    },
+    "649 Strike Star Washer 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4,
+        0.025,
+        0.4
+      ],
+      "component": "Star washer #10 (under strike) 649",
+      "item": "not shown"
+    },
+    "649 Strike Outer Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3705,
+        0.7921,
+        0.3705
+      ],
+      "component": "Strike screw #10-24 x 3/4 PH OV HD (outer) 649",
+      "item": "not shown"
     },
     "Rail Mounting Screw 1": {
       "non_manifold": 0,

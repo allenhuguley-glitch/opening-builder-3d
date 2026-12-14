@@ -150,7 +150,7 @@ def relabel(parts, model, size, pn_job):
         "80 Dogging Hex": ("R13", "Lockdown button", "68-0583"),
     }
     if rim_8800:
-        names.update({"Chassis Cover": ("C19", "Cover", "68-0406"), "Latch Bolt": ("C5", "Standard latchbolt", "68-4413"),
+        names.update({"Chassis Cover": ("C19", "Cover", "68-0406"), "Latch Bolt": ("C5", "53- standard latchbolt", "68-7417") if "53-" in pn_job.upper() else ("C5", "Standard latchbolt", "68-4413"),
                       "Cover Screw": ("C20", "Screw pack", "68-3905")})
     for o in parts:
         for key, (item, desc, pn) in names.items():

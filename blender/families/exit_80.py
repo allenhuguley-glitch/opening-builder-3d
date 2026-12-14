@@ -169,11 +169,40 @@ def build(job):
         "source": "exit-device-creator skill (approved Dec 2026): " + CATALOG_PAGES + manual_note,
         "estimates": est, "motions": {k: v for k, v in motions.items() if any(o.get("obm_moving") == k for o in parts)},
         "published": published,
-        "parts_check": _parts_check(parts, done) if done else None,
+        "parts_check": _parts_check(parts, done, job.get("hand", "RH")) if done else None,
     }
 
 
-def _parts_check(parts, done):
+CHASSIS_8800_FUNCTIONS = ("04", "06", "10", "13", "15", "40", "43", "44", "46", "73", "74", "75", "76", "77", "78", "81", "82", "88")
+CHASSIS_8800_53 = [("C12", "68-1685", "Switch bracket (53- only)"), ("C13", "01-1482", "#6-32 x 1/8\" Ph Pn Hd machine screw (53- only)"),
+                   ("C14", "52-4545", "Switch assembly (53- only)"), ("C15", "01-9446", "#1-72 x 11/32\" Ph Fl Hd machine screw (53- only)"),
+                   ("C16", "01-0909", "Hex machine screw nut (53- only)"), ("C17", "52-0310", "Cable clamp (53- only)"),
+                   ("C18", "01-1482", "Cr-Phms #2-56 x 1/8\" (53- only)")]
+
+
+def _alive(o):
+    try:
+        return bool(o.name)
+    except ReferenceError:
+        return False
+
+
+def _chassis_8800(pn, hand):
+    """Assembly table on the 8800 chassis page (manual p.48; p.52 in the person's copy)."""
+    import re
+    P = pn.upper()
+    m53 = "53-" in P
+    fn = re.search(r"88(\d\d)", P)
+    fn = fn.group(1) if fn else ""
+    hb = ("LH" if hand.upper().startswith("L") else "RH") + "RB"
+    return {"page": "p.48 (8800 chassis; p.52 in the person's copy)", "number": "68-6075" if m53 else "68-4261",
+            "description": hb, "sellable": "Yes",
+            "applies": ("53- " if m53 else "") + "All functions" + (" (WS-)" if "WS-" in P else ""),
+            "function": "88" + fn, "function_on_page": fn in CHASSIS_8800_FUNCTIONS,
+            "functions": ["(WS-/53-)88" + f for f in CHASSIS_8800_FUNCTIONS]}, m53
+
+
+def _parts_check(parts, done, hand="RH"):
     """Same format as the closers: one row per parts-manual item (status 'in model' or 'not modeled (reason)'),
     plus instruction fasteners that the manual does not list (not_in_manual) and untagged objects."""
     from families import exit_80_parts as EP
@@ -197,8 +226,28 @@ def _parts_check(parts, done):
         r["objects"].append(name)
     manual = [{"item": r["item"], "description": r["description"], "part_number": r["part_number"], "qty": r["qty"],
                "status": "in model", "objects": r["objects"]} for r in rows.values()]
+    for r in manual:                         # "not shown" packs are one pack each; list what is in them
+        if r["item"] == "not shown" or (done.model == "8800" and r["item"] == "C20"):
+            r["contents"] = sorted({o.get("obm_component", "").replace(" (detail)", "") for o in parts if _alive(o) and o.get("obm_mfr_pn") == r["part_number"] and o.get("obm_item") == r["item"]})
+            r["description"] = {"649": "Strike pack", "68-2143": "Screw pack", "68-3905": "Screw pack (cover)"}.get(r["part_number"], r["description"])
+            r["qty"] = 1
     manual += [{"item": "not shown", "description": d, "part_number": p, "qty": 1, "status": "not modeled (strike or option pack: separate template, not yet modeled)",
                 "objects": []} for p, d in done.missing]
-    return {"manual": manual, "manual_doc": EP.MANUAL, "instructions": EP.INSTR.get(done.model, ""),
+    assembly = None
+    if done.model == "8800":
+        assembly, m53 = _chassis_8800(done.pn, hand)
+        if m53:
+            manual += [{"item": i, "description": d, "part_number": p, "qty": 1, "objects": [],
+                        "status": "not modeled (53- latchbolt monitoring switch kit: the manual gives no sizes)"} for i, p, d in CHASSIS_8800_53]
+            manual.append({"item": "C5", "description": "Standard latchbolt (68-4261)", "part_number": "68-4413", "qty": 1, "objects": [],
+                           "status": "not in this part number (68-4261 only; 53- uses 68-7417)"})
+        else:
+            manual += [{"item": i, "description": d, "part_number": p, "qty": 1, "objects": [],
+                        "status": "not in this part number (53- only)"} for i, p, d in CHASSIS_8800_53]
+            manual.append({"item": "C5", "description": "53- standard latchbolt (68-6075)", "part_number": "68-7417", "qty": 1, "objects": [],
+                           "status": "not in this part number (53- only; 68-4413 used)"})
+        order = {f"C{n}": n for n in range(1, 21)}
+        manual.sort(key=lambda r: (0, order[r["item"]]) if r["item"] in order else ((2, 0) if r["item"] == "not shown" else (1, 0)))
+    return {"manual": manual, "manual_doc": EP.MANUAL, "instructions": EP.INSTR.get(done.model, ""), "assembly": assembly,
             "not_in_manual": [{"item": r["item"], "description": r["description"], "part_number": r["part_number"], "source": r["source"], "objects": r["objects"]} for r in extra.values()],
             "untagged": untagged}
