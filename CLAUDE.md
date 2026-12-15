@@ -119,7 +119,7 @@ Open, in the person's recommended order, one per session after checking it isn't
 1. (done in v0.41.0) Sargent LNL lever.
 2. (done in v0.41.0) Corbin Russwin ML2000 levers; still open: re-trace Dirke/Essex/Princeton (CR parts manual is MDI 1048101; its lever x rose page is p.55).
 3. (done in v0.43.0) Sargent 8200 lock bodies 8206/8213/8231/8236 Verified (trim one side kit read, A7772-8 MDI 1055246 p.2); v0.44.0: all 8 rebuilt as v03 with the #41 cylinder to catalog 90106 p.7, so the 8238's two cylinders fit.
-4. McKinney QC4/8/12 eyelets (template 55450 not read).
+4. (done in v0.45.0) McKinney QC4/8/12 eyelets: template 55438 (MDI 1253376), not 55450 (that is QC x MM).
 5. Sargent 8800-F: 2 values not read yet; chassis table 68-4261/68-6075 + 649 strike + 68-2143 screw pack.
 6. Rockwood K1050 beveled edges (catalog MDI 1014778 p.75). 7. Hager BB1279: 1 value. 8. ML2051 lock body: 14 sizes not from a document.
 New work: PE8800-F and P700 trim (need PE80 manual AADSS1234154); asset pack export for every modeled product;

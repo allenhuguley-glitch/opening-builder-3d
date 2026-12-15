@@ -13,6 +13,13 @@ from the catalog function description. How the parts touch each other is almost 
 contact points are `no document gives it:` estimates, shaped from the manual's exploded view and sized so the
 motion works. Videos may confirm motion (MODELING-RULES "Videos"), never set a dimension.
 
+**Status of the internals (person, 12/15): NOT exact.** The person says the Sargent 8200 internals are not correct
+("too many to list; the inside parts of a mortise lock are numerous and complex") and will provide **real photos of
+mortise locks from any manufacturer**. Until then the internals of every mortise body (Sargent 8200, Corbin Russwin
+ML2000, any other) are drawn "similarly for now": present per the parts manual, driving each other per this file, and
+labeled `no document gives it:` as not exact. **When the photos arrive, redo the internals of all mortise bodies from
+them** (shapes, layers, contact points), then rerun the mechanism check.
+
 ## 1. Roles: the jobs inside every mortise lock body
 
 Every maker names these parts differently. Tag each modeled part with its **role** as well as its manual item, so
@@ -148,6 +155,18 @@ A body that fails is not Verified, whatever its parts count.
 - **Ray parity needs rays off 45 degrees.** From a point on a round part's axis, a ray at 45 deg in an axis plane runs
   along the edges of a 96- or 128-sided cylinder and counts wrong. Boolean thread grooves also left paper-thin slivers that
   a ray enters and "never leaves". The check now votes 5 skew rays; undimensioned threads are not drawn.
+
+## 8. Corbin Russwin ML2000 (ML2051, v02, 12/15)
+- Same chains, CR names: hub lever (17) = what the hubs turn; deadlocking lever (12) = guard lever; auxiliary latch
+  (14) = guard bolt; toggle (25) = locking piece; toggle-action stop (6) in the front = the locking input (no thumbturn).
+  mortise_mech takes `roles` in MECH_GEOM so the truth table reads the maker's part names.
+- ML2051 (catalog MDI 1006326 p.6): the key retracts the latch but does not unlock the stop (lock_by_key False).
+- The key cam must be a thin arm in its own layer with only the tip tooth in the lever pad's layer (as the 8200 v04
+  cam). A full-depth lobe from the cylinder centre always crosses the pad: the centre is above the pad and the tip below.
+- The contact solve lets a cam tooth reach 0.012 past the pad line; draw the pad face that much higher or the x-ray
+  check sees a 0.012 overlap (TOL is 0.01).
+- The latch tail shoulder (blocked by the deadlocking lever) and the cylinder latch lever's down-bar must sit in
+  different layers: the shoulder slides under the down-bar when the latch retracts.
 
 ## Open questions (record answers here)
 - Sargent 8200 installation instructions / handing instructions: do any show the hub, locking piece or guard lever

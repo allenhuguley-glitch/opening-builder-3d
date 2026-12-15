@@ -20,8 +20,8 @@ const K: [RegExp, EstimateKind, string][] = [
   [/^Axes as v01\. Bend radius/, 'no document gives it', 'templates give offsets and holes, not bend radius or neck shape'],
   [/^hinge screws #12-24 x 1\/2 FH \(standard furnished; catalog check pending\)/, 'note', 'checked 12/14: catalog 1010289 gives 1/2 x 12-24 FH (the parts list check covers each leaf)'],
   [/^screws: #12-24 x 1\/2 FH machine screws, the standard furnished/, 'note', 'checked 12/14: catalog 1010289 / Hager catalog p.17 give 1/2 x 12-24 FH'],
-  [/^hole layout taken from the McKinney TA2714 template/, 'not read yet', 'the Hager template T311 hole layout has not been read'],
-  [/^eyelet position and size, lead routing and length, connector sizes/, 'not read yet', 'template 55450 gives wire locations E/F and hole sizes'],
+  [/^hole layout taken from the McKinney TA2714 template/, 'note', 'checked 12/15: Hager template T311 Rev. 96 (person\'s Dropbox copy, not in MDI) gives the same layout: .508 / 1.125 / 1.234 / 1.125 / .508, holes 1.000 and .375 from the leaf edge; E 39/64, F 1-7/8 match the model'],
+  [/^eyelet position and size, lead routing and length, connector sizes/, 'not read yet', 'template 55438 (MDI 1253376) gives the wire (eyelet) location E 1.125 / F .688; v01 uses 1.15 / 1.25 from the pin, so the position is not from the document yet. Eyelet size: no document gives it'],
   // Pemko FM
   [/^cross section trace and screw sizes/, 'not read yet', 'catalog MDI 1015059 p.68 gives the screws (12-24 thread-forming)'],
   [/^hinge screws #12 x 3\/4 FH: size from the countersink/, 'not read yet', 'instructions MDI 1051132 give #12-24 x 7/16 thread-forming'],
@@ -30,7 +30,7 @@ const K: [RegExp, EstimateKind, string][] = [
   // threshold, kick plate
   [/^flute pitch 1\/8/, 'no document gives it', 'catalog p.89 drawing shows flutes without pitch'],
   [/^screw length 1-1\/2 and anchors/, 'no document gives it', 'Pemko catalog states no threshold fasteners'],
-  [/^edge bevel not modeled/, 'not read yet', 'Rockwood catalog p.75: all edges come beveled'],
+  [/^edge bevel not modeled/, 'not read yet', 'Rockwood catalog p.75: all edges come beveled (v02 models the bevel)'],
   [/^screw hole layout \(10 holes/, 'no document gives it', 'Rockwood catalog and fastener prep give no hole layout'],
   // levers and trim
   [/^blade depth, shank and tube diameter, radii and rose profile/, 'no document gives it', 'catalog 45300 gives lever length and projection only'],

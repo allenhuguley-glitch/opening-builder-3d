@@ -15,12 +15,18 @@ from families import exit_lib as X
 
 # Catalog / template numbers the skill gives (inches): chassis cover H x w, chassis depth, rail data.
 CATALOG_PAGES = "SARGENT 80 Series and PE80 catalog (cover sizes, rail size page 73, trim p74); templates MEDT44_4, MEDT19, MEDT42, MEDT12_5, 1238379, 1238378"
+# 80 Series catalog 11/26 (MDI 1004788) p.10 (8800) and p.73: touchbar projection 3" neutral, 2-1/8" depressed.
+CAT80 = "SARGENT 80 Series catalog (MDI 1004788) p.10, p.73"
+PROJ_NEUTRAL, PROJ_DEPRESSED = 3.0, 2.125
+STROKE = PROJ_NEUTRAL - PROJ_DEPRESSED          # 7/8"
+PAD_EST = ("no document gives it: 80 Series push pad 45 degree ends and the black pad's 1/8\" rise to the 3\" projection: "
+           + CAT80 + " p.73 draws the angled ends and gives only the 3\" / 2-1/8\" projections")
 SKILL_ESTIMATES = {
-    "8800": ["80 Series push pad 45 degree ends and 1/8\" raised black pad estimated from photos"],
-    "8500": ["80 Series push pad 45 degree ends and 1/8\" raised black pad estimated from photos", "narrow stile backset 1.0 (template 1238391 / 1238406 not on hand)"],
+    "8800": [PAD_EST],
+    "8500": [PAD_EST, "narrow stile backset 1.0 (template 1238391 / 1238406 not on hand)"],
     "PE8500": ["narrow stile backset 1.0 (template 1238391 / 1238406 not on hand)"],
     "cvr": ["top chassis length and face screws, adjuster lengths, bottom plate width"],
-    "all": ["visual model: do not take clearances or hole locations from it", "push pad stroke 1/2\" (not from a document)", "LH hand is a mirror (skill builds RHR)"],
+    "all": ["visual model: do not take clearances or hole locations from it", "LH hand is a mirror (skill builds RHR)"],
 }
 
 
@@ -153,6 +159,8 @@ def build(job):
         if D["wide"]:
             published.append({"label": "Chassis cover width", "value": D["w"], "tol": 0.03, "measure": {"kind": "size", "node": model + " Chassis Cover", "axis": "x"}})
         published.append({"label": "Chassis projection", "value": D["depth"][-1][1], "tol": 0.03, "measure": {"kind": "size", "node": model + " Chassis Cover", "axis": "y"}})
+        if any(o.name == "80 Touchpad Insert" for o in parts):
+            published.append({"label": f"Touchbar projection, neutral ({CAT80})", "value": PROJ_NEUTRAL, "tol": 0.03, "measure": {"kind": "reach_origin", "node": "80 Touchpad Insert", "axis": "y"}})
     if kind == "trim":
         published += [
             {"label": "Escutcheon width (catalog p74)", "value": 2.74, "tol": 0.05, "measure": {"kind": "size", "node": "P700 WEx Escutcheon", "axis": "x"}},
@@ -160,13 +168,14 @@ def build(job):
         ]
     _apply_finish([o for o in bpy.context.scene.objects], _FIN[0])
     motions = {
-        "push": {"type": "translate", "axis": [0, 1, 0], "range_in": [0, 0.5]},
+        "push": {"type": "translate", "axis": [0, 1, 0], "range_in": [0, STROKE]},   # catalog: 3" -> 2-1/8"
         "latch": {"type": "translate", "axis": [-1, 0, 0], "range_in": [0, 0.75]},
         "lever": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, X.Z_LEVER], "range_deg": [0, 45]},
     }
     return {
         "family": "exit_80", "part_number": pn, "model": model, "rail": job.get("rail", ""), "hand": job.get("hand", "RH"),
-        "source": "exit-device-creator skill (approved Dec 2026): " + CATALOG_PAGES + manual_note,
+        "source": "exit-device-creator skill (approved Dec 2026): " + CATALOG_PAGES + manual_note
+                  + (f"; {CAT80}: touchbar 3\" neutral, 2-1/8\" depressed (stroke 7/8\")" if kind == "device" else ""),
         "estimates": est, "motions": {k: v for k, v in motions.items() if any(o.get("obm_moving") == k for o in parts)},
         "published": published,
         "parts_check": _parts_check(parts, done, job.get("hand", "RH")) if done else None,

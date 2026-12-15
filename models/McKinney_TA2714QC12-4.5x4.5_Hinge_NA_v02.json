@@ -1,0 +1,566 @@
+{
+  "family": "hinge_qc",
+  "spec": "TA2714 4-1/2 x 4-1/2",
+  "nrp": false,
+  "part_number": "TA2714 4-1/2 x 4-1/2 QC12 US26D",
+  "source": "McKinney template 1254032 (sheet 55319); catalog 1010289 p.36-43; McKinney template 55438 (MDI 1253376) sheet 1: eyelet centre E 1.125 from the hinge end, F .688 from the leaf edge; QC install instructions 51536 (MDI 1010839) p.1: 8 position connector (2-8 wires), 8 + 4 position (10-12), wire colors by pin; McKinney catalog MDI 1010289 p.69 (EH-1): brass eyelets; hinge_ta2714_qc_v01.py (person's approved Dropbox model)",
+  "estimates": [
+    "knuckle and bearing heights scaled from catalog photo",
+    "pin diameter .33",
+    "tip shape and height",
+    "countersink .44 / drill .255",
+    "swage curve",
+    "screws: #12-24 x 1/2 FH machine screws, the standard furnished with 4-1/2 commercial hinges for metal doors and frames (catalog check pending)",
+    "no document gives it: eyelet size (flange .35 dia, barrel .24 dia, from the QC script); template 55438 (MDI 1253376) draws the eyelet without a size, instructions 51536 (MDI 1010839) and catalog MDI 1010289 p.69 give none",
+    "no document gives it: lead routing and length and connector sizes (QC script); instructions 51536 (MDI 1010839) p.1 give connector positions and wire colors only"
+  ],
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "pin_axis": "origin"
+  },
+  "motions": {
+    "swing": {
+      "type": "rotate",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        180
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Leaf height",
+      "value": 4.5,
+      "tol": 0.005,
+      "measure": {
+        "kind": "size",
+        "node": "Door Leaf",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Open width (leaf edge to leaf edge)",
+      "value": 4.5,
+      "tol": 0.005,
+      "measure": {
+        "kind": "span",
+        "a": "Door Leaf",
+        "b": "Frame Leaf",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Barrel diameter D",
+      "value": 0.603,
+      "tol": 0.005,
+      "measure": {
+        "kind": "size",
+        "node": "Frame Leaf",
+        "axis": "y"
+      }
+    },
+    {
+      "label": "Eyelet centre E from the hinge end (McKinney template 55438 (MDI 1253376))",
+      "value": 1.125,
+      "tol": 0.01,
+      "measure": {
+        "kind": "dist",
+        "a": "Frame Eyelet",
+        "b": "Frame Leaf",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Eyelet centres, leaf to leaf = 2 x (W/2 - F) (McKinney template 55438 (MDI 1253376))",
+      "value": 3.124,
+      "tol": 0.01,
+      "measure": {
+        "kind": "dist",
+        "a": "Frame Eyelet",
+        "b": "Door Eyelet",
+        "axis": "x"
+      }
+    }
+  ],
+  "qc": 12,
+  "built_from": "skill script families/hinge_qc.py",
+  "job": {
+    "family": "hinge_qc",
+    "qc": 12,
+    "part_number": "TA2714 4-1/2 x 4-1/2 QC12 US26D",
+    "finish": "US26D",
+    "name": "McKinney_TA2714QC12-4.5x4.5_Hinge_NA_v02"
+  },
+  "geometry": {
+    "Frame Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.5515,
+        0.603,
+        4.5
+      ],
+      "component": "Frame leaf (3 knuckles)",
+      "item": "1"
+    },
+    "Door Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.5515,
+        0.603,
+        4.5
+      ],
+      "component": "Door leaf (2 knuckles)",
+      "item": "2"
+    },
+    "Ball Bearing Upper": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.595,
+        0.595,
+        0.298
+      ],
+      "component": "Oil-impregnated bearing",
+      "item": "3"
+    },
+    "Ball Bearing Lower": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.595,
+        0.595,
+        0.298
+      ],
+      "component": "Oil-impregnated bearing",
+      "item": "3"
+    },
+    "Pin": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.587,
+        0.587,
+        4.62
+      ],
+      "component": "Pin with top tip",
+      "item": "4"
+    },
+    "Bottom Plug": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.587,
+        0.587,
+        0.149
+      ],
+      "component": "Bottom plug (tip)",
+      "item": "5"
+    },
+    "Frame Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Door Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw (metal door and frame))",
+      "item": "6"
+    },
+    "Frame Eyelet": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.35,
+        0.22,
+        0.35
+      ],
+      "component": "Eyelet (frame side)",
+      "item": "10"
+    },
+    "Frame Cable Jacket": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.5934,
+        0.471,
+        1.2141
+      ],
+      "component": "Lead (cable jacket) (frame side)",
+      "item": "11"
+    },
+    "Frame Connector 8P": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.532,
+        0.34,
+        0.55
+      ],
+      "component": "Connector (frame side)",
+      "item": "12"
+    },
+    "Frame Wire Black": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2618,
+        0.0968,
+        0.95
+      ],
+      "component": "Lead wire Black (frame side)",
+      "item": "13"
+    },
+    "Frame Wire Red": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1333,
+        0.1188,
+        0.95
+      ],
+      "component": "Lead wire Red (frame side)",
+      "item": "13"
+    },
+    "Frame Wire White": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.0736,
+        0.1348,
+        0.95
+      ],
+      "component": "Lead wire White (frame side)",
+      "item": "13"
+    },
+    "Frame Wire Green": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2182,
+        0.1406,
+        0.95
+      ],
+      "component": "Lead wire Green (frame side)",
+      "item": "13"
+    },
+    "Frame Wire Orange": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1964,
+        0.059,
+        0.95
+      ],
+      "component": "Lead wire Orange (frame side)",
+      "item": "13"
+    },
+    "Frame Wire Blue": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.0576,
+        0.0751,
+        0.95
+      ],
+      "component": "Lead wire Blue (frame side)",
+      "item": "13"
+    },
+    "Frame Wire Brown": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1392,
+        0.0969,
+        0.95
+      ],
+      "component": "Lead wire Brown (frame side)",
+      "item": "13"
+    },
+    "Frame Wire Yellow": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2559,
+        0.1187,
+        0.95
+      ],
+      "component": "Lead wire Yellow (frame side)",
+      "item": "13"
+    },
+    "Frame Connector 4P": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.296,
+        0.34,
+        0.55
+      ],
+      "component": "Connector (frame side)",
+      "item": "12"
+    },
+    "Frame Wire Violet": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6354,
+        0.0588,
+        0.95
+      ],
+      "component": "Lead wire Violet (frame side)",
+      "item": "13"
+    },
+    "Frame Wire Gray": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.7343,
+        0.053,
+        0.95
+      ],
+      "component": "Lead wire Gray (frame side)",
+      "item": "13"
+    },
+    "Frame Wire Pink": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.5923,
+        0.1341,
+        0.95
+      ],
+      "component": "Lead wire Pink (frame side)",
+      "item": "13"
+    },
+    "Frame Wire Tan": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6972,
+        0.118,
+        0.95
+      ],
+      "component": "Lead wire Tan (frame side)",
+      "item": "13"
+    },
+    "Door Eyelet": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.35,
+        0.22,
+        0.35
+      ],
+      "component": "Eyelet (door side)",
+      "item": "10"
+    },
+    "Door Cable Jacket": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.5934,
+        0.471,
+        1.2141
+      ],
+      "component": "Lead (cable jacket) (door side)",
+      "item": "11"
+    },
+    "Door Connector 8P": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.532,
+        0.34,
+        0.55
+      ],
+      "component": "Connector (door side)",
+      "item": "12"
+    },
+    "Door Wire Black": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1746,
+        0.0969,
+        0.95
+      ],
+      "component": "Lead wire Black (door side)",
+      "item": "13"
+    },
+    "Door Wire Red": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.0576,
+        0.1188,
+        0.95
+      ],
+      "component": "Lead wire Red (door side)",
+      "item": "13"
+    },
+    "Door Wire White": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1173,
+        0.1348,
+        0.95
+      ],
+      "component": "Lead wire White (door side)",
+      "item": "13"
+    },
+    "Door Wire Green": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2182,
+        0.1406,
+        0.95
+      ],
+      "component": "Lead wire Green (door side)",
+      "item": "13"
+    },
+    "Door Wire Orange": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.24,
+        0.059,
+        0.95
+      ],
+      "component": "Lead wire Orange (door side)",
+      "item": "13"
+    },
+    "Door Wire Blue": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1333,
+        0.075,
+        0.95
+      ],
+      "component": "Lead wire Blue (door side)",
+      "item": "13"
+    },
+    "Door Wire Brown": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.0517,
+        0.0969,
+        0.95
+      ],
+      "component": "Lead wire Brown (door side)",
+      "item": "13"
+    },
+    "Door Wire Yellow": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.1804,
+        0.1187,
+        0.95
+      ],
+      "component": "Lead wire Yellow (door side)",
+      "item": "13"
+    },
+    "Door Connector 4P": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.296,
+        0.34,
+        0.55
+      ],
+      "component": "Connector (door side)",
+      "item": "12"
+    },
+    "Door Wire Violet": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.5924,
+        0.0588,
+        0.95
+      ],
+      "component": "Lead wire Violet (door side)",
+      "item": "13"
+    },
+    "Door Wire Gray": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.7343,
+        0.053,
+        0.95
+      ],
+      "component": "Lead wire Gray (door side)",
+      "item": "13"
+    },
+    "Door Wire Pink": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6353,
+        0.134,
+        0.95
+      ],
+      "component": "Lead wire Pink (door side)",
+      "item": "13"
+    },
+    "Door Wire Tan": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.7712,
+        0.1179,
+        0.95
+      ],
+      "component": "Lead wire Tan (door side)",
+      "item": "13"
+    }
+  }
+}
