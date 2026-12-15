@@ -1,0 +1,170 @@
+{
+  "family": "lever_cr_ml2000",
+  "finish": "US26D",
+  "design": "Lustra",
+  "hand": "LH",
+  "part_number": "LSA 626",
+  "source": "person's approved Dropbox model CorbinRusswin_ML2000_LustraLever_LH_v02, built by corbin_russwin_levers_v02.py + v01 (unchanged copies); catalog 45300 (AADSS1006326); parts manual 45556-11/26 (MDI 1048101) p.55 lever x rose, p.58 levers, p.69 rose packet 487F08, p.71 adapter packet 466F41, p.74 adjusting bolt 483F35-8, p.76 nylon bushing 698F229; installation instructions FM475 (MDI 1060532) p.3 steps 5-7; template T30600-13 (MDI 1059160)",
+  "estimates": [
+    "no document gives it: blade depth, shank and tube diameter, radii and rose profile (catalog 45300 gives length, projection and the 2-1/4 rose only)",
+    "no document gives it: adapter plate diameter, thickness and threaded rim (parts manual p.55 and FM475 fig 10-11 show the shape only); sized to sit inside the 2-1/4 A rose",
+    "no document gives it: adapter plate post diameter 5/16 (fits the template's 3/8 thru holes) and length to suit a 1-3/4 door",
+    "no document gives it: #8-32 adapter screw length (1/2 used; the packet names size and head only)",
+    "no document gives it: spindle square size 5/16 and length; adjusting bolt diameter, thread and dowel hole position (parts manual p.74 names the parts only)",
+    "no document gives it: nylon bushing 698F229 size (fits the adapter plate bore)"
+  ],
+  "build": {
+    "name": "Lustra",
+    "hand": "LH",
+    "length": 5.125,
+    "projection": 2.5,
+    "faces": 38914
+  },
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "door_face": "Y=0, trim toward -Y",
+    "hub": "x=z=0"
+  },
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Lever length (catalog 45300)",
+      "value": 5.125,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Lustra Lever",
+        "axis": "x"
+      }
+    }
+  ],
+  "built_from": "skill script families/lever_cr_ml2000.py",
+  "job": {
+    "family": "lever_cr_ml2000",
+    "design": "Lustra",
+    "hand": "LH",
+    "part_number": "LSA 626",
+    "finish": "US26D",
+    "name": "CorbinRusswin_ML2000-Lustra_Lever_LH_v02"
+  },
+  "geometry": {
+    "Rose": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.25,
+        0.43,
+        2.25
+      ],
+      "component": "A rose 2-1/4 (wrought), rose packet 487F08",
+      "item": "R"
+    },
+    "Lustra Lever": {
+      "non_manifold": 0,
+      "dims_in": [
+        5.125,
+        2.25,
+        0.75
+      ],
+      "component": "Lever, Lustra (cast), outside lever & spindle assembly 670F70",
+      "item": "L"
+    },
+    "Spindle": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3125,
+        2.3,
+        0.3125
+      ],
+      "component": "Spindle (outside lever & spindle assembly 670F70)",
+      "item": "S"
+    },
+    "Adjusting Bolt": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.34,
+        1.75,
+        0.34
+      ],
+      "component": "Adjusting bolt 483F35-8 (1-3/4\" door)",
+      "item": "AB"
+    },
+    "Adapter Plate": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.0,
+        0.2,
+        2.0
+      ],
+      "component": "Adapter plate, outside, (adapter packet 466F41)",
+      "item": "A"
+    },
+    "Adapter Plate Post 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3,
+        1.69,
+        0.3
+      ],
+      "component": "Adapter plate post, #8-32 tapped (outside adapter plate, adapter packet 466F41)",
+      "item": "A"
+    },
+    "Adapter Plate Post 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3,
+        1.69,
+        0.3
+      ],
+      "component": "Adapter plate post, #8-32 tapped (outside adapter plate, adapter packet 466F41)",
+      "item": "A"
+    },
+    "Adapter Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3198,
+        0.3198,
+        0.52
+      ],
+      "component": "Machine screw #8-32 Phillips flat head undercut (adapter packet 466F41)",
+      "item": "G"
+    },
+    "Adapter Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3198,
+        0.3198,
+        0.52
+      ],
+      "component": "Machine screw #8-32 Phillips flat head undercut (adapter packet 466F41)",
+      "item": "G"
+    },
+    "Nylon Bushing": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.25,
+        0.6
+      ],
+      "component": "Nylon bushing 698F229",
+      "item": "NB"
+    }
+  }
+}
