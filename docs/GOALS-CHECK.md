@@ -234,3 +234,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Every fastener | screw chart A8301-1 p.2: 4 #10-24 x 3/4 FH chassis (MEDT44_4 holes), 2 #10-24 x 3/4 RH end cap plate, 6 #8-32 x 5/16 OH (4 cover + 2 end cap), 649: 2 OH outer + 2 RH inner + washers | in model |
 | Design that prevents errors (charter 3) | independent review found a strike screw at the origin (stale matrix before bake) | fixed: view layer updated before bake |
 | Release gate | npx tsx scripts/inspect-models.ts | PE8800-F v02 Verified; 53 Verified / 7 Modeled / 0 Rejected |
+
+## PE8800-F + P700 remodel, phase 3 (12/15): P704 WE trim with the L lever rebuilt as v02
+
+- New `Sargent_P704WE-L_Trim_RHR_v02` (part number P704 WEL 32D, trim for PE8804 F WEL): builder `blender/families/exit_p700_parts.py`.
+- Every PE80 manual p.127 item is a tagged part: case PE-0630, bushing insert, cap nut, 3 #4-40 x 3/16 FH (2 on the retainer plate, 1 on the hub plate, per A8312-1 p.3-4), lower hub plate, spindle, retainer plate, L lever (rigid for 04), rim cylinder 11-34 (head 1-11/32 x 1/8, body 1-1/16, tailpiece, per catalog 90106 p.7), backplate, 2 connecting screws, 2 thru-bolts 1/4-20 x 2-3/8 on the MEDT20_4 holes.
+- Inspector: Verified [parts manual]. Catalog: `P704 WE{lever}` with lever L maps to this model; other levers not modeled yet.
+- Goals: 1 accuracy (values cite manual / template / catalog pages), 3 parts check, 4 every part and fastener. Estimates labeled `no document gives it:`.
