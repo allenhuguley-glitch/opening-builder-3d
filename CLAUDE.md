@@ -108,7 +108,19 @@ render you ship. CI (push to any branch) runs all of the above, rebuilds every m
 
 ## Status (12/15) and open work
 
-`main` = v0.38.0: **35 Verified / 12 Modeled / 7 Rejected** (`npm run inspect` is always the current truth).
-PR #4 (v0.39.0, DC8210 rebuild, branch `claude/project-thread-8ony90`) is open from another session; **do not touch it**. With it: 36 / 12 / 6.
+`main` = v0.40.0: **36 Verified / 12 Modeled / 6 Rejected** (`npm run inspect` is always the current truth).
+Merged 12/15: PR #4 (DC8210 rebuild), #5 (this file), #6 (hooks 6, 8, 9 and Inspector checks 3, 4).
+PR #7 (Blender MCP bridge, branch `claude/epic-goldberg-mgfei0`) is open from another session; **do not touch it**.
+Job list with ready prompts: the person's "Claude Code console" page (https://claude.ai/artifact/RukU6GoSPBaqcAmQYhY5H9).
 
-Open, pick one per session after checking it isn't taken: Corbin Russwin ML2000 levers (5 hidden: adapter packet, spindle, dowel screws, bushing per ML2000 parts manual p.56, p.70-75) and remodel Dirke/Essex/Princeton; Sargent LNL lever (8200 parts manual trim pages); McKinney QC4/8/12 eyelets (template 55450 not read); other 80 Series chassis pages + 53- switch kit + rim cylinder; PE8800-F and P700 trim (need PE80 manual AADSS1234154); Sargent A/B/E/F/J/P/W levers; door and frame (no skill yet: a new kind needs the person's approval); asset pack export for every modeled product; Inspector checks 3 (only what the number names) and 4 (trim unless body only); Claude Code hooks 6 (MDI first), 8 (phase pause), 9 (rebuild after script edit).
+Open, in the person's recommended order, one per session after checking it isn't taken:
+1. Sargent LNL lever (hidden): adapter and plate assembly (MDI 1055246 item 8), spindle springs (A5759B B.12), mounting posts 81-0723.
+2. Corbin Russwin ML2000 levers (5 hidden): adapter packet, spindle, dowel screws, nylon bushing (ML2000 parts manual p.56, p.70-75); re-trace Dirke/Essex/Princeton.
+3. Sargent 8200 lock bodies 8206/8213/8231/8236/8238: 1 value each not read yet (8200 parts manual A4741 p.2).
+4. McKinney QC4/8/12 eyelets (template 55450 not read).
+5. Sargent 8800-F: 2 values not read yet; chassis table 68-4261/68-6075 + 649 strike + 68-2143 screw pack.
+6. Rockwood K1050 beveled edges (catalog MDI 1014778 p.75). 7. Hager BB1279: 1 value. 8. ML2051 lock body: 14 sizes not from a document.
+New work: PE8800-F and P700 trim (need PE80 manual AADSS1234154); asset pack export for every modeled product;
+Sargent A/B/E/F/J/P/W levers; door and frame (no skill yet: a new kind needs the person's approval).
+
+When talking to the person: short messages in plain words, pause after each phase, few questions.
