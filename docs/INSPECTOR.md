@@ -110,7 +110,12 @@ stayed Verified on sizes alone; and the person saw the closer's arm screw float 
 * Fixed: `poseCloser` posed the arm screw (a child of the main arm) a second time in body coordinates, so it floated
   up to 1/2" off the arm and spindle (351 and 281 CPS). A part carried by another now just rides with it.
 * Re-run on every model: **0 Verified / 66 Modeled / 0 Rejected**. Every model now lacks a drawing outline (13) or
-  the person's approval (15); 58 fail 14 somewhere; 17 have a fastener touching nothing at rest (16).
+  the person's approval (15); 58 fail 14 somewhere.
+* Check 16 measurement corrected in phase 3 (12/15): "touching" first compared only surface to surface, so a screw
+  passing through a wall, or a bolt threaded into a nut's bore, read as 0.02-0.33" away (17 models wrongly listed as
+  having a fastener touching nothing). It now also counts one part's edge passing through the other's face, and a
+  point of one inside the other. All 66 models pass check 16; the closer test proves it still catches an elbow pivot
+  screw left behind (`scripts/closer-anim-test.ts`).
 * Known limits: check 16 cannot tell a working part that should carry a fastener from one sliding past it unless the
   file parents the fastener to it (reported as WARN); check 14 judges smoothness from the exported normals, so an
   edge meant to be sharp but exported smooth counts as a fold (that is a shading fault too).

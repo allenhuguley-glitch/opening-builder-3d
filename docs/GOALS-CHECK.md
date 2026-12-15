@@ -237,5 +237,5 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 |---|---|---|
 | Accuracy (charter 1): shape, not just sizes, for every kind | checks 13 and 15 on all 66 models | no kind other than the Sargent levers has a drawing outline yet: all Modeled until traced and approved |
 | Smooth surfaces (person 12/15) | check 14 on every part of every model | 58 models show folds or flats somewhere (springs, adapter plates, closer covers, screws, 8200 cases) |
-| Moving parts stay together (person 12/15: closer arm screw floats) | check 16, every pose of every animation | closer arm screw fixed (351, 281 pass); 17 models have a fastener touching nothing even at rest (8200 catch screw, closer bumper screw 3, 8800 pins, CR dowel screws, TA2772 grommet nuts, ML2051 screws) |
+| Moving parts stay together (person 12/15: closer arm screw floats) | check 16, every pose of every animation | closer arm screw fixed (351, 281 pass); after the phase-3 measurement fix (screws through walls and bolts in nut bores count as touching) all 66 models pass; a left-behind pivot screw still fails |
 | Release gate | npm test, npm run inspect | pass; 0 Verified / 66 Modeled / 0 Rejected |

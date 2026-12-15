@@ -76,10 +76,66 @@ function gap1(pts: THREE.Vector3[], T: { t: THREE.Triangle; b: THREE.Box3 }[], l
 }
 
 /** The poses the viewer can show: each animation at 1/4, 1/2, 3/4 and full travel, then all of them at once. */
+/** Is the point inside the closed part? (a ray along +x crosses its surface an odd number of times; three skewed
+ *  rays must agree, so a ray grazing an edge doesn't decide it) */
+function inside(p: THREE.Vector3, T: { t: THREE.Triangle; b: THREE.Box3 }[]): boolean {
+  const dirs = [new THREE.Vector3(1, 0.0137, 0.0071).normalize(), new THREE.Vector3(-0.0093, 1, 0.0119).normalize(), new THREE.Vector3(0.0113, -0.0057, 1).normalize()];
+  let votes = 0; const hit = new THREE.Vector3();
+  for (const d of dirs) {
+    const ray = new THREE.Ray(p, d); let n = 0;
+    for (const x of T) { if (!ray.intersectsBox(x.b)) continue; if (ray.intersectTriangle(x.t.a, x.t.b, x.t.c, false, hit)) n++; }
+    if (n % 2 === 1) votes++;
+  }
+  return votes >= 2;
+}
+
+/** Does an edge of one surface pass through a face of the other? (a screw through a wall whose faces are far from
+ *  the screw's corners) */
+function crosses(A: { t: THREE.Triangle; b: THREE.Box3 }[], B: { t: THREE.Triangle; b: THREE.Box3 }[]): boolean {
+  const ab = new THREE.Box3(); for (const x of A) ab.union(x.b);
+  const bb = new THREE.Box3(); for (const x of B) bb.union(x.b);
+  const both = ab.clone().intersect(bb); if (both.isEmpty()) return false;
+  const Bn = B.filter((y) => y.b.intersectsBox(both)); if (!Bn.length) return false;
+  // grid over the overlap so each edge meets only the faces near it
+  const N = 12, sz = both.getSize(new THREE.Vector3()).addScalar(1e-9), cell = new Map<number, number[]>();
+  const ix = (v: number, lo: number, w: number) => Math.max(0, Math.min(N - 1, Math.floor(((v - lo) / w) * N)));
+  const range = (bx: THREE.Box3) => [ix(bx.min.x, both.min.x, sz.x), ix(bx.max.x, both.min.x, sz.x), ix(bx.min.y, both.min.y, sz.y), ix(bx.max.y, both.min.y, sz.y), ix(bx.min.z, both.min.z, sz.z), ix(bx.max.z, both.min.z, sz.z)];
+  Bn.forEach((y, k) => { const [x0, x1, y0, y1, z0, z1] = range(y.b); for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) for (let l = z0; l <= z1; l++) { const key = (i * N + j) * N + l; (cell.get(key) ?? cell.set(key, []).get(key)!).push(k); } });
+  const hit = new THREE.Vector3(), d = new THREE.Vector3();
+  for (const x of A) {
+    if (!x.b.intersectsBox(both)) continue;
+    for (const [p, q] of [[x.t.a, x.t.b], [x.t.b, x.t.c], [x.t.c, x.t.a]]) {
+      const len = d.subVectors(q, p).length(); if (len < 1e-9) continue;
+      const sb = new THREE.Box3().setFromPoints([p, q]); if (!sb.intersectsBox(both)) continue;
+      const ray = new THREE.Ray(p, d.clone().divideScalar(len));
+      const [x0, x1, y0, y1, z0, z1] = range(sb); const seen = new Set<number>();
+      for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) for (let l = z0; l <= z1; l++) for (const k of cell.get((i * N + j) * N + l) ?? []) {
+        if (seen.has(k)) continue; seen.add(k); const y = Bn[k];
+        if (!y.b.intersectsBox(sb)) continue;
+        if (ray.intersectTriangle(y.t.a, y.t.b, y.t.c, false, hit) && hit.distanceTo(p) <= len) return true;
+      }
+    }
+  }
+  return false;
+}
+
 /** Surface-to-surface gap between a fastener and a part, measured both ways (each one's corners against the other's
- *  faces), so an edge of the part touching the middle of a screw face counts as touching. */
+ *  faces), so an edge of the part touching the middle of a screw face counts as touching; 0 when one passes into the
+ *  other (a bolt threaded into a nut's bore, a pin pressed into a hole drawn undersize). */
 function gap(fp: THREE.Vector3[], fT: { t: THREE.Triangle; b: THREE.Box3 }[], hT: { t: THREE.Triangle; b: THREE.Box3 }[], limit: number): number {
   const a = gap1(fp, hT, limit); if (a === 0) return 0;
+  const hb = new THREE.Box3(); for (const x of hT) hb.union(x.b);
+  const fb0 = box(fp);
+  if (hb.intersectsBox(fb0) && (crosses(fT, hT) || crosses(hT, fT))) return 0;
+  if (hb.intersectsBox(fb0)) {
+    const cand = fp.filter((q) => hb.containsPoint(q));
+    const step = Math.max(1, Math.ceil(cand.length / 40));
+    for (let i = 0; i < cand.length; i += step) if (inside(cand[i], hT)) return 0;
+    const near = hT.filter((x) => x.b.intersectsBox(fb0)); const hv: THREE.Vector3[] = [];
+    for (const x of near) for (const v of [x.t.a, x.t.b, x.t.c]) if (fb0.containsPoint(v)) hv.push(v);
+    const st2 = Math.max(1, Math.ceil(hv.length / 40));
+    for (let i = 0; i < hv.length; i += st2) if (inside(hv[i], fT)) return 0;
+  }
   const fb = box(fp).expandByScalar(limit); const hp: THREE.Vector3[] = [];
   for (const x of hT) if (x.b.intersectsBox(fb)) for (const v of [x.t.a, x.t.b, x.t.c]) if (fb.containsPoint(v)) hp.push(v);
   return hp.length ? Math.min(a, gap1(hp, fT, limit)) : a;
