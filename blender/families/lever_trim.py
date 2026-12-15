@@ -123,6 +123,49 @@ def grip_loft(L):
     return bm
 
 
+# ---- LN trim mounting parts (outside trim pack), person's rule: every part and fastener on the parts list ----
+DOOR = 1.75     # 1055246 parts list footnote: parts specified for 1-3/4" thick doors
+SPINDLE = dict(sq=0.3125, y0=-1.482, y1=DOOR / 2)    # into the lever's square hole (1.482 deep, A5759B) to the lock hub
+TRIM_SRC = ("; 7800/8200 installation instructions A7772-8 (MDI 1055246) p.1 parts list items 5-10 and steps 7-9; "
+            "trim mounting kit A5759B (MDI 1055239) outside trim pack items 8-12 and outside lever specification")
+
+
+def trim_pack(F, R, rose, steel, pn):
+    """Adapter and plate assembly, cap nut, 2 washers, 2 mounting posts (fixed) and 2 spindle springs (ride the lever).
+    Door face y=0, trim toward -y, door toward +y. Shapes not dimensioned in either document: labeled estimates."""
+    from obm_core import parent
+    sc = R["screws"]; posts_z = [(k - (sc["n"] - 1) / 2) * sc["spacing"] for k in range(sc["n"])]
+    t = 0.06
+    plate = cylinder("Adapter and Plate", 0.85, -t, 0.0, steel, 64, 'Y')
+    boolean(plate, cylinder("hub", 0.62, -0.22, -t + 0.001, steel, 64, 'Y'), 'UNION')       # threaded collar the rose screws onto
+    boolean(plate, cylinder("bore", 0.30, -0.4, 0.1, steel, 48, 'Y'), 'DIFFERENCE')        # clears the 5/8-18 lever hub
+    tag(plate, "Adapter and plate assembly", "8", (0, -0.6, 0), "", pn)
+    out = [plate]
+    for k, (y0, y1) in enumerate(((-0.25, -0.22), (-0.3125, -0.2825)), 1):
+        w = cylinder(f"Washer {k}", 0.42, y0, y1, steel, 48, 'Y')
+        boolean(w, cylinder("h", 0.32, y0 - 0.1, y1 + 0.1, steel, 48, 'Y'), 'DIFFERENCE')
+        tag(w, "Washer 01-0079", "7", (0, -0.9 - 0.15 * k, 0), "", pn); out.append(w)
+    nut = revolve([(0.3125, -0.2825), (0.40, -0.2825), (0.40, -0.25), (0.3125, -0.25)], "Cap Nut", steel, 48, 'Y')   # ring on the 5/8-18 hub
+    tag(nut, "Cap nut 82-0184", "6", (0, -1.05, 0), "", pn); out.append(nut)
+    for k, z in enumerate(posts_z, 1):
+        p = cylinder(f"Mounting Post {k}", 0.125, 0.0, DOOR - 0.03, steel, 24, 'Y', (0, 0, z))
+        boolean(p, cylinder("head", 0.19, -t, 0.001, steel, 24, 'Y', (0, 0, z)), 'UNION')
+        tag(p, "Mounting post 81-0723", "9", (0, 0.8, 0), "", pn); out.append(p)
+    springs = []
+    for k, y in enumerate((SPINDLE["y0"], SPINDLE["y0"] - 0.30), 1):   # large end first, into the lever's spindle hole
+        s = F.spring(f"Spindle Spring {k}", 0.30, 0.03, 0.28, (0, y - 0.01, 0), (0, -1, 0), steel, 5)
+        tag(s, "Spindle spring (outside trim pack)", "12", (0, -3.2 - 0.3 * k, 0), "lever", pn)
+        s["obm_internal"] = True; springs.append(s)
+    for o in out:
+        parent(o, rose)
+    return {"lever": springs, "estimates": [
+        "no document gives it: adapter and plate outline, collar and thickness (A5759B: 'shape will vary with the trim design'); sized to sit under the 2\" LN rose",
+        "no document gives it: cap nut and washer sizes (fit to the 5/8-18 lever hub, A5759B)",
+        "no document gives it: mounting post diameter and head; length to suit a 1-3/4\" door (1055246 footnote)",
+        "no document gives it: spindle 82-0368 length (from the lever's 1.482 square hole to the lock hub at mid-door)",
+        "no document gives it: spindle spring coil size (fits the lever's .3445 spring bore, A5759B)"]}
+
+
 def shank_profile(L, rose_t):
     """the lever's round end: radius shank_r from the rose face to the lever's outer face, outer rim filleted edge_r"""
     r, P, f = L["shank_r"], L["proj"], L["edge_r"]
@@ -169,27 +212,36 @@ def build(job):
     for p in g.data.polygons:
         p.material_index = 0; p.use_smooth = True
     tag(g, "Lever (" + job.get("lever", "L") + ")", "2", (0, -2.5, 0), "lever", pn)
-    sp = box("Spindle", -0.19, 0.19, 0.0, 1.2, -0.19, 0.19, mat("Steel", (0.6, 0.6, 0.62), 0.4, 1.0))
-    tag(sp, "Spindle (estimate)", "3", (0, 1.5, 0), "lever", pn)
-    extra_est = []
+    full = job.get("screws", True)       # trim-pack parts and fasteners (left out when prove_definitions compares)
+    steel = mat("Steel", (0.6, 0.6, 0.62), 0.4, 1.0)
+    if full:   # 82-0368, 5/16 square: the lever's spindle hole is .3135-.3155 square (A5759B outside lever spec)
+        h = SPINDLE["sq"] / 2
+        sp = box("Spindle", -h, h, SPINDLE["y0"], SPINDLE["y1"], -h, h, steel)
+        tag(sp, "Spindle 82-0368, 5/16 square", "5", (0, 1.5, 0), "lever", pn)
+    else:
+        sp = box("Spindle", -0.19, 0.19, 0.0, 1.2, -0.19, 0.19, steel)
+        tag(sp, "Spindle (estimate)", "3", (0, 1.5, 0), "lever", pn)
+    extra_est, moving_extra = [], []
     sc = R.get("screws")
-    if sc and job.get("screws", True):
+    if sc and full:
         import fasteners as F
         from obm_core import parent
+        extra_est.append("rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)")
+        kit = trim_pack(F, R, rose, steel, pn)
+        moving_extra = kit["lever"]
         for k in range(sc["n"]):
             z = (k - (sc["n"] - 1) / 2) * sc["spacing"]
-            o = F.screw(f"Rose Screw {k + 1}", sc["head"], sc["size"], sc["length"], (0, -0.06, z), (0, 1, 0),
-                        mat("Steel", (0.6, 0.6, 0.62), 0.4, 1.0))
-            tag(o, "Adapter plate screw #8-32 x 5/8 (under the rose)", "4", (0, -1.2, 0), "", sc["pn"])
-            o["obm_source"] = sc["source"]; o["obm_internal"] = True
-            parent(o, rose)
-        extra_est.append("rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)")
+            # A5759B: the #8-32 x 5/8 screws come in the inside trim pack and thread into these mounting posts
+            o = F.screw(f"Rose Screw {k + 1}", sc["head"], sc["size"], sc["length"], (0, DOOR + 0.06, z), (0, -1, 0), steel)
+            tag(o, "Adapter plate screw #8-32 x 5/8 (inside trim pack, into the mounting posts)", "G", (0, 1.2, 0), "", sc["pn"])
+            o["obm_source"] = sc["source"] + "; A5759B (MDI 1055239) inside trim pack item 3"
+        extra_est += kit["estimates"]
     if hand == "LH":
         for o in (rose, g, sp):
             o.scale.x = -1
     return {
         "family": "lever_trim", "part_number": pn, "hand": hand, "source": L["source"] + "; " + R["source"],
-        "estimates": L["estimates"] + ["spindle size"] + extra_est,
+        "estimates": L["estimates"] + ([] if full else ["spindle size"]) + extra_est,
         "motions": {"lever": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, 0], "range_deg": [0, 45]}},
         "published": [
             {"label": "Lever length", "value": L["length"], "tol": 0.02, "measure": {"kind": "size", "node": "Lever", "axis": "x"}},

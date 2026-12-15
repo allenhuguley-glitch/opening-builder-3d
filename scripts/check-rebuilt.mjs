@@ -24,12 +24,26 @@ const affected = new Set(scripts);
 for (let grew = true; grew;) { grew = false; for (const f of fams) if (!affected.has(f) && uses[f].some((g) => affected.has(g))) { affected.add(f); grew = true; } }
 
 const MODELS = path.join(ROOT, 'models');
+// A rebuild that comes out byte-identical leaves nothing to stage (person 12/15): accept the file when it was written
+// after the newest staged family script and still equals the committed copy.
+const newestScript = Math.max(...scripts.map((s) => fs.statSync(path.join(FAM, s + '.py')).mtimeMs));
+function rebuiltUnchanged(f) {
+  try {
+    if (fs.statSync(path.join(ROOT, f)).mtimeMs <= newestScript) return false;
+    execSync(`git diff --quiet HEAD -- "${f}"`, { cwd: ROOT });
+    return true;
+  } catch { return false; }
+}
 const missing = [];
 for (const j of fs.readdirSync(MODELS).filter((f) => f.endsWith('.json') && f !== 'QUARANTINE.json')) {
   let fam; try { fam = JSON.parse(fs.readFileSync(path.join(MODELS, j), 'utf8')).family; } catch { continue; }
   if (!affected.has(fam)) continue;
   const n = j.slice(0, -5);
-  for (const ext of ['.glb', '.json']) if (!staged.includes(`models/${n}${ext}`)) missing.push(`models/${n}${ext}`);
+  for (const ext of ['.glb', '.json']) {
+    const f = `models/${n}${ext}`;
+    if (staged.includes(f) || rebuiltUnchanged(f)) continue;
+    missing.push(f);
+  }
 }
 if (missing.length) {
   console.log(`pre-commit (hook 9): ${scripts.join(', ')} changed, but these models it builds are not rebuilt in this commit:\n  ${missing.join('\n  ')}\n` +

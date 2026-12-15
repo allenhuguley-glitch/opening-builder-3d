@@ -7,7 +7,7 @@
  * Read 12/14 from: McKinney full line catalog MDI 1010289 and 21 McKinney templates; Hager commercial hinge
  * catalog (not in MDI: hagerco.com 2016_hager_catalog_commhinges p.17); Pemko catalog MDI 1015059 and FM
  * instructions MDI 1051132; Rockwood catalog MDI 1014778 and fastener prep MDI 1183595; Corbin Russwin ML2000
- * parts manual (not in MDI: bigcommerce copy, trim components p.56); SARGENT 7800/8200 instructions MDI
+ * parts manual MDI 1048101 (lever x rose p.55) and sectional trim instructions FM475 MDI 1060532; SARGENT 7800/8200 instructions MDI
  * 1055246 and trim mounting kit A5759B MDI 1055239; Corbin Russwin DC8210 instructions MDI 1053878.
  */
 
@@ -130,15 +130,29 @@ export const DOC_LISTS: DocList[] = [
     { item: '2', description: 'Screw #6 x 5/8 OH sheet metal (type AB)', qty: 0, match: /^Plate screw #6 x 5\/8/, source: 'MDI 1014778 p.75; MDI 1183595' },
   ], deviations: ['Rockwood catalog MDI 1014778 p.75: "All edges come beveled"; the model\'s edges are square'] },
 
-  // ---- Corbin Russwin ML2000 lever x rose trim (parts manual p.56 "Lever or Knob x Rose") ----
-  { models: /^CorbinRusswin_ML2000-(Armstrong|Citation|Lustra|Newport|Regis)_Lever/, basis: 'parts manual', sources: ['Corbin Russwin ML2000 Mortise Lock Parts Manual (not in MDI; bigcommerce copy) p.56-75'], rows: [
-    { item: 'L', description: 'Lever (outside lever & spindle assembly, p.57-60)', qty: 1, match: /^Lever/, source: 'ML2000 parts manual p.56-60' },
-    { item: 'R', description: 'Rose packet (p.68)', qty: 1, match: /rose/i, source: 'ML2000 parts manual p.56, p.68' },
-    { item: 'A', description: 'Adapter packet (p.70)', qty: 1, match: /adapter/i, source: 'ML2000 parts manual p.56, p.70' },
-    { item: 'S', description: 'Spindle (p.73)', qty: 1, match: /spindle/i, source: 'ML2000 parts manual p.56, p.73' },
-    { item: 'DS', description: 'Dowel screw and throughbolt packet (p.74)', qty: 0, match: /dowel|throughbolt/i, source: 'ML2000 parts manual p.56, p.74' },
-    { item: 'NB', description: 'Nylon bushing (p.75; the hex wrench beside it is a tool)', qty: 0, match: /bushing/i, source: 'ML2000 parts manual p.56, p.75' },
-    { item: 'C', description: 'Cylinder and collar (p.77-78)', qty: 0, match: /cylinder|collar/i, source: 'ML2000 parts manual p.56', notModeled: 'not in this part number (lever trim without cylinder)' },
+  // ---- Corbin Russwin ML2000 lever x rose trim (MDI parts manual 1048101 p.55 "Lever or Knob x Rose"): outside and inside are separate files ----
+  { models: /^CorbinRusswin_ML2000-(Armstrong|Citation|Lustra|Newport|Regis)_Lever/, basis: 'parts manual', sources: ['Corbin Russwin ML2000 Mortise Lock Parts Manual 45556-11/26, locks made after Jan 2016 (MDI 1048101) p.55, p.57-58, p.69, p.71, p.74-76', 'Sectional trim installation instructions FM475 (MDI 1060532) p.3-4'], rows: [
+    { item: 'L', description: 'Outside lever & spindle assembly (lever)', qty: 1, match: /^Lever.*outside lever/, source: 'MDI 1048101 p.55, p.58' },
+    { item: 'S', description: 'Spindle of the outside lever & spindle assembly', qty: 1, match: /^Spindle/, source: 'MDI 1048101 p.55, p.58' },
+    { item: 'R', description: 'Rose (rose packet 487F08: 2 x A rose 2-1/4, one each side)', qty: 1, match: /^A rose/, source: 'MDI 1048101 p.55, p.69 item 2' },
+    { item: 'A', description: 'Outside adapter plate with its posts (adapter packet 466F41)', qty: 1, match: /^Adapter plate/i, source: 'MDI 1048101 p.55, p.71 item 1' },
+    { item: 'NB', description: 'Nylon bushing 698F229 (one each side)', qty: 1, match: /bushing/i, source: 'MDI 1048101 p.55, p.76 item 6' },
+    { item: 'AB', description: 'Adjusting bolt 483F35-8 (holds the outside lever)', qty: 1, match: /adjusting bolt/i, source: 'MDI 1048101 p.74 item 1; FM475 p.3 step 7' },
+    { item: 'IN', description: 'Inside lever, inside rose, inside adapter plate, inside bushing, 2 #8-32 FH undercut screws, dowel screw 483F30', qty: 0, match: /^$/, source: 'MDI 1048101 p.55, p.57, p.71, p.75', notModeled: 'separate file: the inside trim (CorbinRusswin_ML2000-<design>Inside_Lever)' },
+    { item: 'SP', description: 'Inside spindle 680F35-8, spindle assembly 499F83-8, roll pin 228F54-8 (p.74 spares)', qty: 0, match: /^$/, source: 'MDI 1048101 p.74', notModeled: 'alternate of a modeled item: the lever x rose set uses the spindle of the outside lever & spindle assembly (p.55)' },
+    { item: 'HW', description: 'Hex wrench (tool)', qty: 0, match: /hex wrench/i, source: 'MDI 1048101 p.55, p.76 item 4', notModeled: 'a tool, ships separately in the packet; not part of the installed product' },
+    { item: 'C', description: 'Cylinder and collar', qty: 0, match: /cylinder|collar/i, source: 'MDI 1048101 p.54', notModeled: 'not in this part number (lever trim without cylinder)' },
+  ] },
+  { models: /^CorbinRusswin_ML2000-(Armstrong|Citation|Lustra|Newport|Regis)Inside_Lever/, basis: 'parts manual', sources: ['Corbin Russwin ML2000 Mortise Lock Parts Manual 45556-11/26, locks made after Jan 2016 (MDI 1048101) p.55, p.57-58, p.69, p.71, p.74-76', 'Sectional trim installation instructions FM475 (MDI 1060532) p.3-4'], rows: [
+    { item: 'L', description: 'Inside lever', qty: 1, match: /^Lever.*inside lever/, source: 'MDI 1048101 p.55, p.58' },
+    { item: 'R', description: 'Rose (rose packet 487F08: 2 x A rose 2-1/4, one each side)', qty: 1, match: /^A rose/, source: 'MDI 1048101 p.55, p.69 item 2' },
+    { item: 'A', description: 'Inside adapter plate (adapter packet 466F41)', qty: 1, match: /^Adapter plate/i, source: 'MDI 1048101 p.55, p.71 item 1' },
+    { item: 'G', description: 'Machine screws #8-32 Phillips flat head undercut (adapter packet 466F41)', qty: 2, match: /#8-32/, source: 'MDI 1048101 p.71 item 1; FM475 fig 10' },
+    { item: 'NB', description: 'Nylon bushing 698F229 (one each side)', qty: 1, match: /bushing/i, source: 'MDI 1048101 p.55, p.76 item 6' },
+    { item: 'DS', description: 'Dowel screw 483F30', qty: 1, match: /dowel screw/i, source: 'MDI 1048101 p.55, p.57, p.75 item 3; FM475 p.4 step 8' },
+    { item: 'OUT', description: 'Outside lever & spindle assembly, outside rose, outside adapter plate, outside bushing, adjusting bolt 483F35-8', qty: 0, match: /^$/, source: 'MDI 1048101 p.55, p.58, p.74', notModeled: 'separate file: the outside trim (CorbinRusswin_ML2000-<design>_Lever)' },
+    { item: 'HW', description: 'Hex wrench (tool)', qty: 0, match: /hex wrench/i, source: 'MDI 1048101 p.55, p.76 item 4', notModeled: 'a tool, ships separately in the packet; not part of the installed product' },
+    { item: 'C', description: 'Cylinder and collar', qty: 0, match: /cylinder|collar/i, source: 'MDI 1048101 p.54', notModeled: 'not in this part number (lever trim without cylinder)' },
   ] },
   // ---- SARGENT LN rose, L lever (outside lever and rose assembly) ----
   { models: /^Sargent_LNL_Lever/, basis: 'parts manual', sources: ['SARGENT 7800/8200 installation instructions parts list (MDI 1055246)', 'Trim Mounting Kit A5759B (MDI 1055239)'], rows: [
@@ -146,7 +160,9 @@ export const DOC_LISTS: DocList[] = [
     { item: '3', description: 'Rose (LN)', qty: 1, match: /^Rose$/, source: 'MDI 1055246 p.1 item 3' },
     { item: '8', description: 'Adapter and plate assembly', qty: 1, match: /adapter and plate|adapter plate$|mounting plate/i, source: 'MDI 1055246 item 8; A5759B B.10' },
     { item: 'G', description: 'Machine screws #8-32 x 5/8', qty: 2, match: /#8-32/, source: 'MDI 1055246 step 8; A5759B A.3' },
-    { item: '5', description: 'Spindle 82-0368', qty: 1, match: /^Spindle/, source: 'MDI 1055246 item 5' },
+    { item: '5', description: 'Spindle 82-0368', qty: 1, match: /^Spindle 82-0368/, source: 'MDI 1055246 item 5' },
+    { item: '6', description: 'Cap nut 82-0184', qty: 1, match: /cap nut/i, source: 'MDI 1055246 item 6; A5759B B.8' },
+    { item: '7', description: 'Washers 01-0079', qty: 2, match: /washer/i, source: 'MDI 1055246 item 7; A5759B B.9' },
     { item: 'B12', description: 'Spindle springs', qty: 2, match: /spindle spring/i, source: 'A5759B B.12 ("insert (2) springs, large end first, into spindle hole in levers")' },
     { item: '9', description: 'Mounting posts 81-0723', qty: 2, match: /mounting post/i, source: 'MDI 1055246 item 9; A5759B B.11' },
   ] },
