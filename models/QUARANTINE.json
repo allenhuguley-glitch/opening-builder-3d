@@ -1,16 +1,6 @@
 {
   "_about": "Models the Inspector rejected and the person chose to hide. The release gate allows a Rejected model only if it is listed here. The program never shows, assembles or exports a Rejected model. Remove an entry when the model is rebuilt and passes, or deleted with the person's approval.",
   "models": {
-    "CorbinRusswin_DC8210-688F95_Closer_NA_v01": {
-      "date": "2026-12-14",
-      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
-      "reasons": [
-        "Parts list check: MISSING B Closer body (cylinder, piston, spring, pinion) under the cover MDI 1053878 p.1-3 (standing rule: show the body under the cover)",
-        "Parts list check: MISSING Q QUIK-INSTALL bracket MDI 1053878 p.2-3",
-        "Parts list check: MISSING QS Closer mounting screws (closer to bracket) MDI 1053878 p.3 step C (\"four (4) mounting screws\")",
-        "Parts list check: MISSING FS Arm and QUIK-INSTALL bracket screws #12-14 self-drilling MDI 1053878 p.2 mounting screw specifications"
-      ]
-    },
     "CorbinRusswin_ML2000-Armstrong_Lever_LH_v03": {
       "date": "2026-12-14",
       "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
