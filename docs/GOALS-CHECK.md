@@ -150,3 +150,13 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
   surface door leaves (catalog p.27), T4A3789 jamb 1/2 x 1/4-20 FH, 1502 concealed bearings.
 * Bearings named as furnished: TA/T4A oil-impregnated (catalog p.10), MacPro MPB "bearing" (p.45-46).
 * Result 35 Verified / 12 Modeled / 7 Rejected (hidden: DC8210, 5 CR ML2000 levers, Sargent LNL).
+
+## v0.39.0 (12/15): DC8210 parallel arm rebuilt from its installation instructions
+
+* Sources: installation instructions 80-9380-8001-152 (MDI 1053878) and template T31052 (MDI 1058811).
+* Added: closer body under the cover (cast iron, piston, spring, closing/latching/backcheck valves, spring power
+  adjuster), QUIK-INSTALL bracket 754F18, 4 #12-14 x 1-1/2 FH bracket screws, 4 #12-24 x 5/8 FHMS closer screws,
+  2 cover screws 6-32 x 1/4 PBHMS, 5/16 hex head arm screw and washer, 6 #12-14 x 1-1/2 FH soffit bracket screws.
+* Placed by the template: door holes 10 x 1, A 4-7/8 and B 8-5/8 (110 deg column), soffit holes 2-3/4 / 1-1/2.
+* Body casting, bracket outline and hole row depths are labeled estimates (no document gives them).
+* Result 36 Verified / 12 Modeled / 6 Rejected (hidden: 5 CR ML2000 levers, Sargent LNL).

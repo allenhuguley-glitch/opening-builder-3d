@@ -23,7 +23,23 @@ ITEMS = {
 def build(job):
     mount, arm = job.get("mount", "regular"), job.get("arm", "688F95")
     pn = job.get("part_number", "")
-    m = C.build(mount, arm, job.get("_outdir", "."))
+    # DC8210 parallel arm: add what the installation instructions (MDI 1053878) and template T31052 (MDI 1058811)
+    # call for. Like the shared fasteners, these are left out when prove_definitions builds with screws=False,
+    # so the definition still proves the skill's own geometry.
+    full = mount == "parallel" and job.get("screws", True)
+    saved = (dict(C.MOUNTS["parallel"]), C.build_pa_bracket, C.build_main_arm)
+    added = []
+    try:
+        if full:
+            from families import closer_dc8210_parts as D
+            D.patch(C)
+        m = C.build(mount, arm, job.get("_outdir", "."))
+        if full:
+            added = D.add(C, job)
+    finally:
+        C.MOUNTS["parallel"].clear(); C.MOUNTS["parallel"].update(saved[0])
+        C.build_pa_bracket, C.build_main_arm = saved[1], saved[2]
+    added_names = {o.name for o in added}
     fin = job.get("finish", "689")
     if fin != "689":   # the skill paints everything 689 aluminum; recolour cover, groove and arm for the ordered finish
         recolor("689 Aluminum", fin, part="Cover"); recolor("689 Groove", fin, shade=0.45, part="Groove"); recolor("689 Aluminum Arm", fin, shade=0.93, part="Arm")
@@ -63,13 +79,15 @@ def build(job):
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bm.to_mesh(o.data); bm.free()
     for o in meshes:
+        if o.name in added_names:          # tagged where they were built
+            continue
         key = next((k for k in ITEMS if o.name.endswith(k)), None)
         comp, item, ex, mv = ITEMS.get(key, (o.name, "", (0, -1, 0), ""))
         # which side rides the door: the cover (regular / parallel) or the shoe (top jamb)
         if cfg["door"] == "closer":
             mv = "door"
         tag(o, comp + (f" {arm}" if key in ("Main Arm", "Forearm", "Arm Shoe") else ""), item, ex, mv, pn)
-    return {
+    out = {
         "family": "closer_dc8000", "part_number": pn, "mount": mount, "model": cfg["model"], "arm": arm,
         "source": "surface-closer-creator skill (approved Dec 2026): Corbin Russwin DC8000 catalog 45528 06/26",
         "estimates": ["sizes the catalog does not give are estimated (no templates used)", "lettering on arms omitted",
@@ -81,3 +99,8 @@ def build(job):
             {"label": "Cover height", "value": C.H, "tol": 0.03, "measure": {"kind": "size", "node": "Cover", "axis": "z"}},
         ],
     }
+    if full:
+        vals, pub, est, src = D.manifest_extras(C, job)
+        out["values"], out["source"], out["estimates"] = vals, src, est
+        out["published"] = out["published"] + pub
+    return out
