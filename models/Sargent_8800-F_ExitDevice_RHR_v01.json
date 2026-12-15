@@ -558,17 +558,6 @@
     "untagged": []
   },
   "built_from": "skill script families/exit_80.py",
-  "values": [
-    {
-      "key": "cylinder",
-      "label": "Trim has a cylinder",
-      "unit": "bool",
-      "required": false,
-      "value": true,
-      "from": "default",
-      "where": "definition default"
-    }
-  ],
   "job": {
     "family": "exit_80",
     "kind": "device",
