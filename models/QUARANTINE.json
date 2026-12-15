@@ -50,15 +50,6 @@
         "Parts list check: MISSING DS Dowel screw and throughbolt packet (p.74) ML2000 parts manual p.56, p.74",
         "Parts list check: MISSING NB Nylon bushing (p.75; the hex wrench beside it is a tool) ML2000 parts manual p.56, p.75"
       ]
-    },
-    "Sargent_LNL_Lever_RH_v01": {
-      "date": "2026-12-14",
-      "decision": "hidden pending rebuild or removal (person 12/14: keep visible while checked, hide any that fail)",
-      "reasons": [
-        "Parts list check: MISSING 8 Adapter and plate assembly MDI 1055246 item 8; A5759B B.10",
-        "Parts list check: MISSING B12 Spindle springs A5759B B.12 (\"insert (2) springs, large end first, into spindle hole in levers\")",
-        "Parts list check: MISSING 9 Mounting posts 81-0723 MDI 1055246 item 9; A5759B B.11"
-      ]
     }
   }
 }
