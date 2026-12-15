@@ -150,5 +150,10 @@ A body that fails is not Verified, whatever its parts count.
   form if a Sargent 8200 document shows it.
 - The guard lever spring and the guard bolt pin are estimates; how the 8200 guard bolt meets the guard lever is not
   drawn in A4741.
-- 8238 inside cylinder length and its -105 cam shape: `no document gives it:` (estimated so both cams work); read a
-  Sargent cylinder catalog page if the MDI has one.
+- 8238: install instructions A7772-8 (MDI 1055246 p.2) say the #41 (1-1/8) cylinder is standard for BOTH single and
+  double cylinder functions on a 1-3/4 door, with a supplied cylinder retaining cap. The model's outside cylinder
+  reaches past the door's mid-plane, so a second #41 cannot fit and the inside one was cut short: `not read yet:`
+  (8238 is Modeled until fixed). Fix for every 8200 function: shorten the cylinder so its cam sits at the middle, and
+  move the cylinder latch lever to meet both cams there. Needs the #41 cylinder drawing (head, body length, cam).
+- The case has three catch-screw holes that set the function (A7772-8 p.2: 05/37/38; 04/06/13/31 with the hub at 45
+  deg; 36). The model draws one catch screw; place it per function when the case holes are drawn.

@@ -18,7 +18,7 @@
     "no document gives it: how the internal parts touch (hub fingers on the latch tail lug, hub lug against the locking piece, control hub slot and locking piece pin, guard lever, cylinder latch lever pad and nose, spring seats). The parts manual draws the parts but gives no sizes or contact points; they are placed so the parts drive each other (docs/MORTISE-LOCKS.md)",
     "no document gives it: lever turn 30 deg, thumbturn 90 deg, key 30 deg to lock or unlock and 110 deg to retract the latch",
     "LH is a mirror of the skill's RH model",
-    "no document gives it: inside cylinder drawn as the skill's outside cylinder mirrored and cut short at y 1.225 so it does not fill the outside cylinder's space; its -105 cam (catalog) is a thin plate at y 1.20-1.225 beside the outside cam, the cylinder latch lever pad is thickened to reach it, and the lever arm is notched where the idle outside cam tooth sits (cylinder length and cam shape not in A4741 p.2)"
+    "not read yet: two #41 (1-1/8) cylinders must fit the 1-3/4 door (A7772-8, MDI 1055246 p.2: #41 is standard for single and double cylinder functions); the model's cylinders are not both 1-1/8 deep. Inside cylinder drawn as the skill's outside cylinder mirrored and cut short at y 1.225 so it does not fill the outside cylinder's space; its -105 cam (catalog) is a thin plate at y 1.20-1.225 beside the outside cam, the cylinder latch lever pad is thickened to reach it, and the lever arm is notched where the idle outside cam tooth sits (cylinder length and cam shape not in A4741 p.2)"
   ],
   "published": [
     {

@@ -205,3 +205,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Viewer x-ray recheck | dev viewer, 8238: rest, inside key, locked outside lever, inside lever | latch moves only when the truth table says (reports/8205-mechanism/8238_v02_xray_viewer.png) |
 | Release gate | npm test, npm run inspect | pass; 48 Verified / 11 Modeled / 0 Rejected (8206/8213/8231/8236 keep 1 value not read yet from A4741 p.2) |
 
+## v0.43.0 (12/15): 8206, 8213, 8231, 8236 Verified; 8238 back to Modeled
+| Goal | Check | Result |
+|---|---|---|
+| Every value from a document (person approved 12/15) | install instructions A7772-8 (MDI 1055246) p.2, read in the built-in browser; 4 rows in DOCUMENT-NOTES | Trim One Side Kit is chosen by the trim (82-3208 roses / 82-3209 escutcheons / 82-4611), so it goes with the trim, not the body-only model: 8206, 8213, 8231, 8236 Verified |
+| Accuracy (charter 1) | same page: #41 (1-1/8) cylinder standard for double cylinder functions | 8238's shortened inside cylinder disagrees: relabeled `not read yet`, 8238 now Modeled (fix noted in docs/MORTISE-LOCKS.md) |
+| Release gate | npm test, npm run inspect | pass; 51 Verified / 8 Modeled / 0 Rejected |
+

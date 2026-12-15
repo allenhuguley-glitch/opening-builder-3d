@@ -244,9 +244,9 @@ def build(job):
             published.append(dict(label=l, value=v, tol=t, measure=m))
     est = list(ESTIMATES)
     if not (F["trim_out"] and F["trim_in"]):
-        est.append("one-side trim: the catalog says a Trim One Side Kit is added to the multi-function lock body for this function; the kit is not in A4741 p.2 and is not drawn")
+        est.append("one-side trim: the Trim One Side Kit is chosen by the trim (82-3208 for CO, CR, LN, O, TO and TR roses; 82-3209 for CE, LE1 and TE escutcheons; 82-4611 for all trim except PT or FE), so it belongs with the trim and is not drawn on this body-only model (install instructions A7772-8, MDI 1055246 p.2)")
     if F["cyl_in"]:
-        est.append("no document gives it: inside cylinder drawn as the skill's outside cylinder mirrored and cut short at y 1.225 so it does not fill the outside cylinder's space; its -105 cam (catalog) is a thin plate at y 1.20-1.225 beside the outside cam, the cylinder latch lever pad is thickened to reach it, and the lever arm is notched where the idle outside cam tooth sits (cylinder length and cam shape not in A4741 p.2)")
+        est.append("not read yet: two #41 (1-1/8) cylinders must fit the 1-3/4 door (A7772-8, MDI 1055246 p.2: #41 is standard for single and double cylinder functions); the model's cylinders are not both 1-1/8 deep. Inside cylinder drawn as the skill's outside cylinder mirrored and cut short at y 1.225 so it does not fill the outside cylinder's space; its -105 cam (catalog) is a thin plate at y 1.20-1.225 beside the outside cam, the cylinder latch lever pad is thickened to reach it, and the lever arm is notched where the idle outside cam tooth sits (cylinder length and cam shape not in A4741 p.2)")
     lx = -1 if str(job.get("hand", "RH")).startswith("L") else 1
     return {
         "family": "lock_8200", "part_number": pn, "function": fn, "function_label": F["label"], "function_does": F["does"], "hand": job.get("hand", "RH"),
