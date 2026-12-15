@@ -160,3 +160,11 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 * Placed by the template: door holes 10 x 1, A 4-7/8 and B 8-5/8 (110 deg column), soffit holes 2-3/4 / 1-1/2.
 * Body casting, bracket outline and hole row depths are labeled estimates (no document gives them).
 * Result 36 Verified / 12 Modeled / 6 Rejected (hidden: 5 CR ML2000 levers, Sargent LNL).
+
+## v0.40.0 (12/15): Claude Code harness for the Mac (docs/HARNESS.md)
+
+* Hooks: MDI first (6, `npm run mdi` checks DOCUMENT-NOTES + MDI before any web search), phase gate (8, `/phase-done`
+  locks edits until "proceed"), rebuild after a family script edit (9, enforced in pre-commit), guards (no push to
+  main, no merge, no model deletes, no skipping the gate).
+* Inspector checks 3 and 4 added as warnings: 9 lock bodies carry trim parts (lever spindles, 8205 thumbturn).
+* Result unchanged: 36 Verified / 12 Modeled / 6 Rejected.

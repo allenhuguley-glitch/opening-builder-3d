@@ -1,6 +1,7 @@
 import type { Manifest } from '../models/types';
 import type { Result } from '../validate/types';
 import type { DocList } from '../research/doclists';
+import { partNumberChecks } from './partnumber';
 
 /**
  * THE INSPECTOR (box 4 of "Opening Builder 3D: goal and rules").
@@ -14,6 +15,8 @@ import type { DocList } from '../research/doclists';
  *  1  full parts list: every row of the parts manual page (or, for products with no parts manual, the
  *     catalog/template/installation-instruction list) is in the model or "not modeled" with an allowed reason
  *  2  fasteners: every in-model screw/bolt/nut/washer/pin/rivet row has at least its quantity of parts
+ *  3  only what the part number names (no trim on a body-only number, option parts only when named): WARN for now
+ *  4  locksets include trim unless the number is body only: WARN for now (both in ./partnumber.ts)
  *  5  Verified gate (rule D14): parts check passed + every required value from a document + no "not read yet"
  *     estimate + all validators pass + not an edited copy
  *  7  every cited document names its MDI id or says "not in MDI" (WARN only while the 40 models are checked)
@@ -146,6 +149,9 @@ export function inspect(input: InspectInput): Inspection {
     }
     if (!F.some((f) => f.check === 2)) F.push({ check: 2, name: 'Fastener count', status: 'PASS', note: `${fasteners} fastener rows, counts match` });
   }
+
+  // ---- check 3 + 4: the part number decides what is in the model ----
+  F.push(...partNumberChecks(m));
 
   // ---- validators ----
   const v = input.validators;

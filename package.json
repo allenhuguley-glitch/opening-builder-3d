@@ -1,6 +1,6 @@
 {
   "name": "opening-builder",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "description": "Opening Builder 3D: door, frame and hardware 3D builder, viewer and validator",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,8 @@
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "models": "cd blender && python3 build_seed_models.py ../models",
-    "check:models": "tsx scripts/check-models.ts"
+    "check:models": "tsx scripts/check-models.ts",
+    "mdi": "tsx scripts/mdi-find.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

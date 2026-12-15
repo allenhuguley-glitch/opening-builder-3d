@@ -34,8 +34,9 @@ inside a modeled sub-assembly, ships separately / separate file, needs a manual 
   `models/`, `blender/`, `src/inspect/` or `src/validate/`.
 * `npm run inspect` prints every model's status and reasons.
 
-Not built yet (hooks draft): Claude Code hooks for MDI-first (6), pause after phase (8) and rebuild after a
-script edit (9); check 3 (only what the number names) and 4 (trim unless body only) as model checks.
+Built in v0.40.0 (docs/HARNESS.md): Claude Code hooks for MDI-first (6), pause after phase (8) and rebuild after
+a script edit (9, also in the pre-commit hook); checks 3 (only what the number names) and 4 (trim unless body only)
+in `src/inspect/partnumber.ts`, WARN during rollout.
 
 ## State at v0.36.0
 

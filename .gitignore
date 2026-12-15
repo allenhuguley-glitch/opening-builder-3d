@@ -7,3 +7,5 @@ src-tauri/gen/
 .DS_Store
 __pycache__/
 blender/definitions/_proof.json
+.claude/state/
+.claude/settings.local.json
