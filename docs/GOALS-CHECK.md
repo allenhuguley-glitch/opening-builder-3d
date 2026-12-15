@@ -244,3 +244,4 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Sargent 8800-F | catalog MDI 1004788 p.10 / p.73: touchbar 3" neutral, 2-1/8" depressed | model: pad 2-7/8" out, stroke 1/2". Rebuild as v02 is next (phase 2) |
 | Hager BB1279 | MDI has no Hager template | blocked: hagerco.com not reachable from the cloud session |
 | CR ML2051 | 14 values default, mechanism not checked | phase 3: template T30600-13 (MDI 1059160) values + mechanism, like the 8200 bodies |
+| Hager BB1279 (12/15, person saved T311 to Dropbox) | Hager template T311 Rev. '96: hole layout, E 39/64, F 1-7/8 | same as the model; estimate relabeled `note` (checked). BB1279 Verified; 57 Verified / 2 Modeled / 0 Rejected |

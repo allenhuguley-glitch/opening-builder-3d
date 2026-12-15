@@ -90,7 +90,7 @@ export const DOC_LISTS: DocList[] = [
   hinge({ models: /^McKinney_T4A3786-5x4\.5/, template: 'template 55332 (MDI 1253265)', page: `${CAT} p.40`, bearings: T4A, jamb: FM8, door: DM8 }),
   hinge({ models: /^McKinney_MPB(68|99)-5x4\.5/, template: 'template 55434 (MDI 1253365)', page: `${CAT} p.46`, bearings: { qty: 0, label: 'Bearings (MacPro heavy weight bearing hinge)', wrongName: MP_BEARING }, jamb: FM8, door: DM8 }),
   hinge({ models: /^McKinney_MPB79-4\.5x4\.5/, template: 'template 55432 (MDI 1253363)', page: `${CAT} p.45`, bearings: { qty: 0, label: 'Bearings (MacPro standard weight bearing hinge)', wrongName: MP_BEARING }, jamb: FM8, door: DM8 }),
-  hinge({ models: /^Hager_BB1279-4\.5x4\.5/, template: 'Hager commercial hinge catalog p.17 (not in MDI: hagerco.com 2016_hager_catalog_commhinges_rev5)', page: 'Hager catalog p.17', bearings: { qty: 2, label: 'Ball bearings ("Two ball bearings")' }, jamb: FM8, door: DM8 }),
+  hinge({ models: /^Hager_BB1279-4\.5x4\.5/, template: 'Hager template T311 Rev. 96 (person\'s Dropbox copy, Claude Master/T-311.pdf; not in MDI); Hager commercial hinge catalog p.17 (hagerco.com 2016_hager_catalog_commhinges_rev5)', page: 'Hager catalog p.17', bearings: { qty: 2, label: 'Ball bearings ("Two ball bearings")' }, jamb: FM8, door: DM8 }),
   // ---- swing clear full mortise (NRP set screw standard) ----
   hinge({ models: /^McKinney_TA2895-4\.5x4\.5/, template: 'template 55353 (MDI 1253270)', page: `${CAT} p.43`, bearings: TA2, jamb: FM8, door: DM8, nrp: true }),
   hinge({ models: /^McKinney_TA2895-5x4\.5/, template: 'template 55354 (MDI 1253271)', page: `${CAT} p.43`, bearings: TA2, jamb: FM8, door: DM8, nrp: true }),
