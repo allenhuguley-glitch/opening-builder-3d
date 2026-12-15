@@ -69,6 +69,10 @@ drafting or generic estimates; new products only by Claude with the matching ski
 20. A traced drawing is traced sub-pixel (blurred mask, 0.5 level) and lightly smoothed: a raw pixel contour steps
     along shallow edges and shows as ripples on the model.
 
+- QC gap fix (12/15): checks 13-15 apply to EVERY kind (closers, exits, hinges, locks, plates, thresholds), not
+  just levers; and check 16: every fastener stays on its part through every animation pose (person: the closer arm
+  screw floated). A part carried by another part rides with it; never pose it a second time.
+
 ### Inspector guardrails (person 12/15)
 
 1. **Outline vs drawing** (check 13): every lever handle's plan outline is compared with its document drawing. No

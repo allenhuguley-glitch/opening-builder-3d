@@ -6,8 +6,13 @@ import { hinge, get } from '../src/research/recipes';
 import { inspect } from '../src/inspect/inspector';
 // the Verified test lives in the Inspector; a hinge is checked against its catalog/template parts list (doc_check)
 const docCheck = { sources: ['template'], rows: [{ item: '1', description: 'Leaf', part_number: '', qty: 2, status: 'in model', objects: ['Leaf 1', 'Leaf 2'] }], untagged: [] };
-const statusOf = (vals: { label: string; required: boolean; from: string }[], pass: boolean) =>
-  inspect({ name: 't', manifest: { family: 'hinge_5k', doc_check: docCheck } as never, validators: [{ suite: 'Model', subject: 't', check: 'v', status: pass ? 'PASS' : 'FAIL' }], values: vals }).status;
+// Since the QC gap fix (checks 13-16, 12/15) a synthetic model with no scene can't be Verified (no shape checks, no
+// overlay approval); this test is about the values, so 'Verified' here means nothing but those checks stands in the way.
+const SHAPE_ONLY = /^(shape checks did not run|overlay render not approved)/;
+const statusOf = (vals: { label: string; required: boolean; from: string }[], pass: boolean) => {
+  const i = inspect({ name: 't', manifest: { family: 'hinge_5k', doc_check: docCheck } as never, validators: [{ suite: 'Model', subject: 't', check: 'v', status: pass ? 'PASS' : 'FAIL' }], values: vals });
+  return i.status === 'Modeled' && i.reasons.every((r) => SHAPE_ONLY.test(r)) ? 'Verified' : i.status;
+};
 import type { CatalogItem } from '../src/catalog/series';
 import { registerBundled } from '../src/models/definitions';
 import { readFileSync, readdirSync } from 'node:fs';

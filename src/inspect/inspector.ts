@@ -28,6 +28,8 @@ const OVERLAY_APPROVALS = (approvals as { models: Record<string, { overlay: stri
  *  7  every cited document names its MDI id or says "not in MDI" (WARN only while the 40 models are checked)
  * 10  every estimate is labeled "no document gives it" or "not read yet"; unlabeled counts as "not read yet"
  * 11  quarantine: any hard failure makes the model Rejected (hidden from Catalog and Assembly, listed for review)
+ * 13  outline vs the document drawing; 14 smooth surfaces; 15 the person's approval of the overlay render;
+ * 16  fasteners stay on their parts in every animation pose (all kinds; src/validate/shape.ts, attach.ts)
  * 12  parts work together (person's x-ray test 12/15, docs/MORTISE-LOCKS.md): a mortise lock body carries a mechanism
  *     whose Blender check passed (function truth table + no part passing through another); none = not Verified,
  *     a failed check = Rejected. The viewer's rule must give the Blender rule's numbers on the manifest's rows.
@@ -170,7 +172,7 @@ export function inspect(input: InspectInput): Inspection {
   const v = input.validators;
   if (v === undefined) block.push('validators not run');
   else if (v !== 'release-gate') {
-    const bad = v.filter((r) => r.status === 'FAIL' && r.suite !== 'Shape' && !/^Parts manual check/.test(r.check));
+    const bad = v.filter((r) => r.status === 'FAIL' && r.suite !== 'Shape' && r.suite !== 'Attach' && !/^Parts manual check/.test(r.check));
     for (const r of bad) fail(5, 'Validator', `${r.check}: ${r.measured ?? ''}`.trim());
     if (!bad.length) F.push({ check: 5, name: 'Validators', status: 'PASS', note: `${v.filter((r) => r.status === 'PASS').length} pass` });
   } else F.push({ check: 5, name: 'Validators', status: 'PASS', note: 'passed at the release gate' });
@@ -215,21 +217,30 @@ export function inspect(input: InspectInput): Inspection {
     }
   }
 
-  // ---- checks 13-15: shape of lever handles (docs/INSPECTOR.md; person 12/15). A failure drops the model to
-  // Modeled (never Rejected): it is still the right product, just not proven to look like it yet.
+  // ---- checks 13-16: shape, smoothness, the person's overlay approval, fasteners through the animation (docs/INSPECTOR.md;
+  // person 12/15). They apply to EVERY kind of model. A failure drops the model to Modeled (never Rejected): it is
+  // still the right product, just not proven to look and move like it yet.
   if (Array.isArray(v)) {
-    const sh = v.filter((r) => r.suite === 'Shape');
-    for (const r of sh) {
+    for (const r of v.filter((r) => r.suite === 'Shape')) {
       const ck = /^Surface evenness/.test(r.check) ? 14 : 13;
       F.push({ check: ck, name: r.check, status: r.status === 'PASS' ? 'PASS' : 'WARN', note: [r.measured, r.note].filter(Boolean).join('; ') });
       if (r.status !== 'PASS') block.push(`${r.check}: ${r.measured ?? ''}`.trim());
     }
-    if (sh.length) {
-      const ok = OVERLAY_APPROVALS[name];
-      if (ok && input.glbHash && ok.glb_sha256 !== input.glbHash) { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'the approval was for a different build of this model (file changed since)' }); block.push('overlay approved for an earlier build; the person must approve this one'); }
-      else if (ok) F.push({ check: 15, name: 'Overlay approved by the person', status: 'PASS', note: `${ok.date}: ${ok.overlay}` });
-      else { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'the person has not approved this model\'s overlay render yet' }); block.push('overlay render not approved by the person yet'); }
+    for (const r of v.filter((r) => r.suite === 'Attach')) {
+      F.push({ check: 16, name: r.check, status: r.status === 'PASS' ? 'PASS' : 'WARN', note: [r.measured, r.note].filter(Boolean).join('; ') });
+      if (r.status === 'FAIL') block.push(`${r.check}: ${r.measured ?? ''}`.trim());
     }
+    if (!v.some((r) => r.suite === 'Shape')) { F.push({ check: 13, name: 'Shape checks', status: 'WARN', note: 'shape checks did not run' }); block.push('shape checks did not run'); }
+  }
+  // check 15, every model: Verified only with the person's approval of this build's overlay render
+  {
+    const ok = OVERLAY_APPROVALS[name];
+    if (ok && input.glbHash && ok.glb_sha256 !== input.glbHash) { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'the approval was for a different build of this model (file changed since)' }); block.push('overlay approved for an earlier build; the person must approve this one'); }
+    // no hash: only a shipped prebuilt file ('release-gate') is taken as the build the approval names; the gate (CI,
+    // scripts/inspect-models.ts) hashes that same file
+    else if (ok && !input.glbHash && ok.glb_sha256 && v !== 'release-gate') { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'build not identified (no file hash), so the approval cannot be matched to it' }); block.push('overlay approval not matched to this build'); }
+    else if (ok) F.push({ check: 15, name: 'Overlay approved by the person', status: 'PASS', note: `${ok.date}: ${ok.overlay}` });
+    else { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'the person has not approved this model\'s overlay render yet' }); block.push('overlay render not approved by the person yet'); }
   }
 
   // ---- an edited copy is never Verified (D15) ----

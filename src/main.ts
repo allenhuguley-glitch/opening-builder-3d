@@ -15,7 +15,7 @@ import { runScript, EXAMPLE, saveScript, savedScripts, loadSavedScripts, deleteS
 import { fmtIn, inch, toInch } from './core/units';
 import { FINISH_NAMES } from './core/geom';
 import { FUNCTIONS_8200 } from './parts/lock_sargent_8200';
-import { PREBUILT, loadModel, explode, components, applyMotion, poseCloser, addShowcase, findBlender, blenderPath, setBlenderPath, type LoadedModel } from './models/library';
+import { PREBUILT, loadModel, explode, components, applyMotion, poseCloser, poseAll, addShowcase, findBlender, blenderPath, setBlenderPath, type LoadedModel } from './models/library';
 import type { ModelSet } from './assembly/opening';
 import { validateModel } from './validate/model';
 import { RULES as PACK_RULES, buildPack, scheduleLines } from './export/obpack';
@@ -551,10 +551,8 @@ function showModel(m: LoadedModel) {
 }
 /** Put every working part where modelState says (explode is reset: moving parts pose from their base). */
 function poseModel(m: LoadedModel) {
-  explode(m.scene, 0); modelState.explode = 0;
-  for (const [k, v] of Object.entries(modelState.motion)) {
-    if (k === CLOSER) poseCloser(m.scene, m.manifest, v); else applyMotion(m.scene, m.manifest, k, v);
-  }
+  modelState.explode = 0;
+  poseAll(m.scene, m.manifest, modelState.motion, CLOSER);
 }
 function modelAnimator(m: LoadedModel): UiAnimator {
   if (modelAnim?.model === m) return modelAnim;

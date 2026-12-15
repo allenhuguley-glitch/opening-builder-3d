@@ -230,3 +230,12 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | L lever (person 12/15: "the outline doesn't line up") | check 13 | L v01 0.425" off the drawing and a 174° fold: moved to models/_rejected (person: "Yes, clean these up"); L v02 passes |
 | Design that prevents errors (charter 3) | checks 13-15 re-run on every model | CR ML2000 levers and the 10X lockset levers have no drawing outline yet: Modeled until traced; guardrails in MODELING-RULES E |
 | Release gate | npm test, npm run inspect | pass; 48 Verified / 18 Modeled / 0 Rejected (the person approved the 8 Sargent lever overlays 12/15 2:38 PM; check 15 passes) |
+
+## v0.50.0 (12/15): QC gap fix, Inspector checks 13-16 on every kind
+
+| Goal / rule | Checked against | Result |
+|---|---|---|
+| Accuracy (charter 1): shape, not just sizes, for every kind | checks 13 and 15 on all 66 models | no kind other than the Sargent levers has a drawing outline yet: all Modeled until traced and approved |
+| Smooth surfaces (person 12/15) | check 14 on every part of every model | 58 models show folds or flats somewhere (springs, adapter plates, closer covers, screws, 8200 cases) |
+| Moving parts stay together (person 12/15: closer arm screw floats) | check 16, every pose of every animation | closer arm screw fixed (351, 281 pass); 17 models have a fastener touching nothing even at rest (8200 catch screw, closer bumper screw 3, 8800 pins, CR dowel screws, TA2772 grommet nuts, ML2051 screws) |
+| Release gate | npm test, npm run inspect | pass; 0 Verified / 66 Modeled / 0 Rejected |

@@ -1,6 +1,7 @@
 /** Load the prebuilt Blender models from disk for headless validation (node has no import.meta.glob). */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { LoadedModel, Manifest } from '../src/models/types';
@@ -14,7 +15,7 @@ export async function loadNode(name: string, dir = DIR): Promise<LoadedModel> {
   const g = await new GLTFLoader().parseAsync(ab as ArrayBuffer, '');
   const scene = g.scene as THREE.Group;
   scene.traverse((o) => { o.userData.basePos = o.position.clone(); o.userData.baseQuat = o.quaternion.clone(); if (o.userData.obm_internal) o.userData.internal = true; });
-  return { name, scene, manifest, origin: 'prebuilt' };
+  return { name, scene, manifest, origin: 'prebuilt', glbHash: createHash('sha256').update(buf).digest('hex') };
 }
 export const allModelNames = (dir = DIR) => fs.readdirSync(dir).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4));
 export async function seedModelSet(): Promise<ModelSet> {

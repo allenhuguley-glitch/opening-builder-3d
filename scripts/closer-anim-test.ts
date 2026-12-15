@@ -26,4 +26,13 @@ poseCloser(scene, man, 90);
 ok(door.position.z > 0.3, `door swings to the pull side (door centre z ${door.position.z.toFixed(2)} m)`);
 ok(head.position.equals(h0), 'frame stays put');
 ok(body.position.z > 0.1, 'closer body rides on the door');
+// person 12/15: the arm screw (a child of the main arm) floated off the arms while the door swung (check 16)
+{
+  const { loadNode } = await import('./models-node');
+  const { attachChecks } = await import('../src/validate/attach');
+  for (const n of ['Sargent_351-CPS_Closer_NA_v01', 'Sargent_281-CPS_Closer_NA_v01', 'CorbinRusswin_DC8210-688F95_Closer_NA_v01']) {
+    const r = attachChecks(await loadNode(n)).find((x) => x.check === 'Fasteners stay on their parts in every pose');
+    ok(!!r && r.status === 'PASS', `${n}: no fastener floats through the door swing (${r?.measured})`);
+  }
+}
 if (fails) process.exit(1);
