@@ -33,6 +33,7 @@ Full list with dates and examples: [docs/MODELING-RULES.md](docs/MODELING-RULES.
 - **No parts manual?** (flat goods like kick plates, extrusions like thresholds/weatherstripping, butt and continuous hinges): the cut sheet, template, catalog and installation instructions are the standard.
 - **Every fastener on every model**, right count, size and head, from the parts manual and installation instructions (catalog as backup).
 - **Real internals**, not boxes (closer body under the cover, mounting brackets). Arms/brackets take the ordered finish. Moving parts start in the door-closed position; levers animate **down**.
+- **Record what you read; reread only when it isn't recorded** (person 12/15). When a value is read from a document, record the MDI id, page and value in the model's source list and in [docs/DOCUMENT-NOTES.md](docs/DOCUMENT-NOTES.md). Before opening a document, check those notes first; reopen it only if the value isn't there.
 - **Every value cites document + page (+ MDI id).** Anything else is an estimate, labeled with one of two prefixes:
   `no document gives it:` (allowed on Verified; e.g. undimensioned internals drawn from the manual's shape, scaled so parts work together when animated) or
   `not read yet:` (a to-do; blocks Verified). Unlabeled counts as "not read yet".

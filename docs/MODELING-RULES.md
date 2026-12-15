@@ -59,6 +59,7 @@ drafting or generic estimates; new products only by Claude with the matching ski
 ## How the work is done
 
 - MDI first; decode, then gather; parts check on every model.
+- Record what you read (12/15): when a value is read from a document, record the document's MDI id, page and value in the model's source list and in `docs/DOCUMENT-NOTES.md`. Before opening a document, check those notes first, and reopen the document only if the value isn't recorded.
 - Pause after each phase until the person says proceed (12/13, 12/14).
 - Make assumptions, label them, ask only when blocked (12/11).
 - When the person points at a page or table ("don't forget the parts in the table"), model every row of it.
