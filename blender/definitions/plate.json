@@ -1,31 +1,207 @@
 {
   "family": "plate",
-  "version": 1,
+  "version": 2,
   "status": "active",
   "description": "Flat protection plates (kick, mop, armor), e.g. Rockwood K1050. Plate lies in the door face (XZ), thickness toward -Y.",
   "converted_from": "blender/families/plate.py",
-  "source": "Rockwood protection plate catalog (ordered size)",
-  "estimates": ["bevel and screw-hole layout not modeled"],
+  "source": "Rockwood catalog MDI 1014778 p.75 (C1): K1050 .050\" stainless, all edges beveled, ordered size",
+  "estimates": [
+    "no document gives it: bevel size (1/8\" wide to a .015\" edge on all four edges; catalog MDI 1014778 p.75 says only \"All edges come beveled\")",
+    "no document gives it: screw hole layout; catalog MDI 1014778 p.75 and Fastener Prep MDI 1183595 give no layout"
+  ],
   "params": {
-    "height": {"label": "Height", "unit": "in", "required": true, "find": ["height", "H"]},
-    "width": {"label": "Width", "unit": "in", "required": true, "find": ["width", "W", "less than door width"]},
-    "thick": {"label": "Thickness", "unit": "in", "required": false, "default": 0.05, "find": [".050", "gauge", "thickness"]}
+    "height": {
+      "label": "Height",
+      "unit": "in",
+      "required": true,
+      "find": [
+        "height",
+        "H"
+      ]
+    },
+    "width": {
+      "label": "Width",
+      "unit": "in",
+      "required": true,
+      "find": [
+        "width",
+        "W",
+        "less than door width"
+      ]
+    },
+    "thick": {
+      "label": "Thickness",
+      "unit": "in",
+      "required": false,
+      "default": 0.05,
+      "find": [
+        ".050",
+        "gauge",
+        "thickness"
+      ]
+    },
+    "bevel": {
+      "label": "Edge bevel width (0 = square edges)",
+      "unit": "in",
+      "required": false,
+      "default": 0.125,
+      "find": [
+        "bevel"
+      ]
+    }
   },
   "derived": {
-    "H": "float(height)", "W": "float(width)", "T": "float(thick)"
+    "H": "float(height)",
+    "W": "float(width)",
+    "T": "float(thick)",
+    "B": "float(bevel)",
+    "E": "min(0.015, float(thick)) if float(bevel) > 0 else float(thick)"
   },
-  "materials": {"plate": {"finish": true, "default": "US32D"}},
+  "materials": {
+    "plate": {
+      "finish": true,
+      "default": "US32D"
+    }
+  },
   "parts": [
-    {"name": "Kick Plate", "component": "Protection plate", "item": "1", "explode": [0, -1.0, 0], "material": "plate",
-     "shape": {"op": "prism", "outline": [["-W/2", 0], ["W/2", 0], ["W/2", "-T"], ["-W/2", "-T"]], "z": [0, "H"]}}
+    {
+      "name": "Kick Plate",
+      "component": "Protection plate",
+      "item": "1",
+      "explode": [
+        0,
+        -1.0,
+        0
+      ],
+      "material": "plate",
+      "shape": {
+        "op": "loft",
+        "finish": false,
+        "sections": [
+          [
+            [
+              "-W/2+0",
+              0,
+              0
+            ],
+            [
+              "W/2-0",
+              0,
+              0
+            ],
+            [
+              "W/2-0",
+              0,
+              "H-0"
+            ],
+            [
+              "-W/2+0",
+              0,
+              "H-0"
+            ]
+          ],
+          [
+            [
+              "-W/2+0",
+              "-E",
+              0
+            ],
+            [
+              "W/2-0",
+              "-E",
+              0
+            ],
+            [
+              "W/2-0",
+              "-E",
+              "H-0"
+            ],
+            [
+              "-W/2+0",
+              "-E",
+              "H-0"
+            ]
+          ],
+          [
+            [
+              "-W/2+B",
+              "-T",
+              "B"
+            ],
+            [
+              "W/2-B",
+              "-T",
+              "B"
+            ],
+            [
+              "W/2-B",
+              "-T",
+              "H-B"
+            ],
+            [
+              "-W/2+B",
+              "-T",
+              "H-B"
+            ]
+          ]
+        ]
+      }
+    }
   ],
   "published": [
-    {"label": "Height", "value": "H", "tol": 0.01, "measure": {"kind": "size", "node": "Kick Plate", "axis": "z"}},
-    {"label": "Width", "value": "W", "tol": 0.01, "measure": {"kind": "size", "node": "Kick Plate", "axis": "x"}},
-    {"label": "Thickness", "value": "T", "tol": 0.002, "measure": {"kind": "size", "node": "Kick Plate", "axis": "y"}}
+    {
+      "label": "Height",
+      "value": "H",
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Kick Plate",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Width",
+      "value": "W",
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Kick Plate",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Thickness",
+      "value": "T",
+      "tol": 0.002,
+      "measure": {
+        "kind": "size",
+        "node": "Kick Plate",
+        "axis": "y"
+      }
+    }
   ],
   "reference_jobs": [
-    {"family": "plate", "height": 10, "width": 34, "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v01", "part_number": ""},
-    {"family": "plate", "height": 8, "width": 46, "finish": "US26D", "name": "Rockwood_K1050-8x46_KickPlate_NA_v01", "part_number": ""}
-  ]
+    {
+      "family": "plate",
+      "height": 10,
+      "width": 34,
+      "finish": "US32D",
+      "name": "Rockwood_K1050-10x34_KickPlate_NA_v02",
+      "part_number": ""
+    },
+    {
+      "family": "plate",
+      "height": 8,
+      "width": 46,
+      "finish": "US26D",
+      "name": "Rockwood_K1050-8x46_KickPlate_NA_v02",
+      "part_number": ""
+    }
+  ],
+  "extra": {
+    "bevel": {
+      "width": "B if B > 0 else 0.0",
+      "edge": "E"
+    }
+  }
 }

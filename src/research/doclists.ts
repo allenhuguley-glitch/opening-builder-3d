@@ -30,6 +30,8 @@ export interface DocList {
   rows: DocRow[];
   /** documented features the model does not show (keep it from Verified) */
   deviations?: string[];
+  /** documented features checked against the model's manifest: the note blocks Verified when `missing` is true */
+  features?: { note: string; missing: (manifest: Record<string, any>) => boolean }[];
 }
 
 const CAT = 'McKinney catalog MDI 1010289';
@@ -128,7 +130,7 @@ export const DOC_LISTS: DocList[] = [
   { models: /^Rockwood_K1050-/, basis: 'catalog/template/instructions', sources: ['Rockwood catalog MDI 1014778 p.75 (C1)', 'Kick/Armor Plate Fastener Prep MDI 1183595'], rows: [
     { item: '1', description: 'Metal door plate K1050, .050"', qty: 1, match: /^Protection plate/, source: 'MDI 1014778 p.75' },
     { item: '2', description: 'Screw #6 x 5/8 OH sheet metal (type AB)', qty: 0, match: /^Plate screw #6 x 5\/8/, source: 'MDI 1014778 p.75; MDI 1183595' },
-  ], deviations: ['Rockwood catalog MDI 1014778 p.75: "All edges come beveled"; the model\'s edges are square'] },
+  ], features: [{ note: 'Rockwood catalog MDI 1014778 p.75: "All edges come beveled"; the model\'s edges are square', missing: (m) => !(Number(m.bevel?.width) > 0) }] },
 
   // ---- Corbin Russwin ML2000 lever x rose trim (MDI parts manual 1048101 p.55 "Lever or Knob x Rose"): outside and inside are separate files ----
   { models: /^CorbinRusswin_ML2000-(Armstrong|Citation|Lustra|Newport|Regis)_Lever/, basis: 'parts manual', sources: ['Corbin Russwin ML2000 Mortise Lock Parts Manual 45556-11/26, locks made after Jan 2016 (MDI 1048101) p.55, p.57-58, p.69, p.71, p.74-76', 'Sectional trim installation instructions FM475 (MDI 1060532) p.3-4'], rows: [

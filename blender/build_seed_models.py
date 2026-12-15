@@ -46,7 +46,7 @@ JOBS = [
     {"family": "hinge_mck_types", "spec": "1502 4-1/2 x 4-1/2", "part_number": "1502 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_1502-4.5x4.5_Hinge_NA_v01"},
     {"family": "lever_trim", "lever": "L", "rose": "LN", "hand": "RH", "part_number": "LNL 26D (trim)", "finish": "US26D", "name": "Sargent_LNL_Lever_RH_v01"},
     {"family": "closer_351", "arm": "CPS", "part_number": "351 CPS EN", "finish": "EN", "hold_open": 105, "name": "Sargent_351-CPS_Closer_NA_v01"},
-    {"family": "plate", "height": 10, "width": 34, "part_number": "K1050 10 x 34 US32D", "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v01"},
+    {"family": "plate", "height": 10, "width": 34, "part_number": "K1050 10 x 34 US32D", "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v02"},
     {"family": "exit_80", "kind": "device", "model": "8800", "rail": "F", "hand": "RHR", "part_number": "8804F 32D", "finish": "US32D", "name": "Sargent_8800-F_ExitDevice_RHR_v01"},
     {"family": "closer_281", "arm": "CPS", "hold_open": 105, "part_number": "281 CPS EN", "finish": "EN", "name": "Sargent_281-CPS_Closer_NA_v01"},
     {"family": "lock_ml2000", "function": "ML2051", "hand": "RH", "part_number": "ML2051 (lock body) 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-ML2051_LockBody_RH_v01"},

@@ -30,7 +30,7 @@ const K: [RegExp, EstimateKind, string][] = [
   // threshold, kick plate
   [/^flute pitch 1\/8/, 'no document gives it', 'catalog p.89 drawing shows flutes without pitch'],
   [/^screw length 1-1\/2 and anchors/, 'no document gives it', 'Pemko catalog states no threshold fasteners'],
-  [/^edge bevel not modeled/, 'not read yet', 'Rockwood catalog p.75: all edges come beveled'],
+  [/^edge bevel not modeled/, 'not read yet', 'Rockwood catalog p.75: all edges come beveled (v02 models the bevel)'],
   [/^screw hole layout \(10 holes/, 'no document gives it', 'Rockwood catalog and fastener prep give no hole layout'],
   // levers and trim
   [/^blade depth, shank and tube diameter, radii and rose profile/, 'no document gives it', 'catalog 45300 gives lever length and projection only'],

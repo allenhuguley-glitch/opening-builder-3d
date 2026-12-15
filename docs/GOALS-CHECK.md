@@ -236,3 +236,11 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Labels | eyelet size, lead routing, connector sizes: `no document gives it:` (template, instructions 51536, catalog p.69 checked) | QC4, QC8, QC12 Verified |
 | Found | barrel D: 55319 says .603, the QC templates say .585 for the same TA2714 | recorded in DOCUMENT-NOTES; models keep .603; open for the person |
 | Release gate | npm test, npm run inspect | pass; 55 Verified / 4 Modeled / 0 Rejected (v01 QC hinges moved to models/_rejected with the person's approval) |
+
+## 12/15: last 4 Modeled models, phase 1 (person: "do that before merging")
+| Model | Check | Result |
+|---|---|---|
+| Rockwood K1050 | catalog MDI 1014778 p.75: all edges beveled; no size, no hole layout (Fastener Prep MDI 1183595 checked) | plate.py + definition v2 bevel all four room-face edges (1/8" to a .015" edge, `no document gives it`); the Inspector's bevel rule now reads the manifest (`features`), so a square-edged plate is still caught. K1050 v02 Verified; v01 stays until the person approves moving it to _rejected |
+| Sargent 8800-F | catalog MDI 1004788 p.10 / p.73: touchbar 3" neutral, 2-1/8" depressed | model: pad 2-7/8" out, stroke 1/2". Rebuild as v02 is next (phase 2) |
+| Hager BB1279 | MDI has no Hager template | blocked: hagerco.com not reachable from the cloud session |
+| CR ML2051 | 14 values default, mechanism not checked | phase 3: template T30600-13 (MDI 1059160) values + mechanism, like the 8200 bodies |
