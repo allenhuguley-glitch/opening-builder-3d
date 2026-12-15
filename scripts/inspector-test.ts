@@ -1,3 +1,4 @@
+import { mortiseRule } from '../src/models/mortise';
 // The Inspector is the only place that decides Verified / Modeled / Rejected.
 import { inspect, estimateKind } from '../src/inspect/inspector';
 let fail = 0;
@@ -61,7 +62,21 @@ ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Bearing'), estimates: ['ho
   ok(f({ ...set, ...g('Case', 'Lever, L 10-1127') }, 4)?.status === 'WARN', 'check 4: lockset number with a lever but no rose -> WARN');
   ok(f({ ...set, ...g('Case', 'Lever, L 10-1127', 'Rose, L 3-1/2 10-1200') }, 4)?.status === 'PASS', 'check 4: lever and rose present');
   ok(f({ ...body, family: 'lock_ml2000', part_number: 'ML2055 LL 626', ...g('Case') }, 4)?.status === 'PASS', 'check 4: ML2000 LL = lock only, no trim needed');
-  ok(run({ ...body, ...g('Case', 'Thumbturn (inside trim)') }).status === 'Verified', 'checks 3/4 are warnings only for now (status unchanged)');
+  ok(run({ ...body, mech: mech(), ...g('Case', 'Thumbturn (inside trim)') }).status === 'Verified', 'checks 3/4 are warnings only for now (status unchanged)');
+  // check 12: mortise lock bodies must show their parts driving each other
+  ok(run({ ...body, ...g('Case') }).status === 'Modeled', 'check 12: mortise body with no mechanism -> Modeled');
+  ok(run({ ...body, mech: mech(), ...g('Case') }).status === 'Verified', 'check 12: mechanism check passed -> Verified');
+  const bad = mech(); bad.check = { pass: false, tol_in: 0.01, rows: [{ scenario: 'outside lever is stopped when locked', pass: false, problems: [], collisions: [['Case Hub', 'Locking Piece', 0.02]] }] };
+  ok(run({ ...body, mech: bad, ...g('Case') }).status === 'Rejected', 'check 12: a part passing through another -> Rejected');
+  const drift = mech(); drift.selftest[0].out.retract = 0.9;
+  ok(run({ ...body, mech: drift, ...g('Case') }).status === 'Rejected', 'check 12: viewer rule differs from Blender -> Rejected');
+}
+function mech() {
+  const params = { lever_max: 30, turn_deg: 90, key_lock: 30, key_max: 80, play_deg: 2, trip: 0.04, retract_hub: [[0, 0], [30, 1]], keylever: [[0, 0], [80, 20]],
+    retract_key: [[0, 0], [80, 1]], lock_by_turn: true, lock_by_key: true, key_inside: false, always_locked: false };
+  const I = { lever: 15 };
+  return { kind: 'mortise' as const, params, inputs: {}, parts: {}, check: { pass: true, tol_in: 0.01, rows: [{ scenario: 'x', pass: true, collisions: [] as (string | number)[][] }] } as { pass: boolean; tol_in: number; rows: { scenario: string; pass: boolean; problems?: string[]; collisions: (string | number)[][] }[] },
+    selftest: [{ in: I, out: mortiseRule(params, I) }] };
 }
 if (fail) { console.log(`${fail} inspector checks failed`); process.exit(1); }
 console.log('all inspector checks pass');

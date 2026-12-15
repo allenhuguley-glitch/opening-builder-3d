@@ -9,7 +9,8 @@ import os, bpy
 from obm_core import tag, FINISHES
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SKILL_8205 = os.path.join(HERE, "lockbody_sargent_8205_v02.py")
+SKILL_8205 = os.path.join(HERE, "lockbody_sargent_8205_v02.py")      # helpers the 10X script borrows
+SKILL_8205_V3 = os.path.join(HERE, "lockbody_sargent_8205_v03.py")   # 8200 lock body with working mechanism (12/15)
 SKILL_10X = os.path.join(HERE, "lockbody_sargent_10x_v02.py")
 TRIM_PARTS = os.path.join(HERE, "trim_parts.py")
 

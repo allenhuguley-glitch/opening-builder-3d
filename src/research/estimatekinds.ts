@@ -53,6 +53,7 @@ const K: [RegExp, EstimateKind, string][] = [
   [/^cylinder spacer 10-1278/, 'no document gives it', 'manual gives no size'],
   [/^cylinder 1-1\/4 dia with 1-1\/2 collar/, 'not read yet', 'cylinder and turnpiece templates not read'],
   [/^one-side trim: the catalog says a Trim One Side Kit/, 'not read yet', 'kit 82-3208 is listed in instructions MDI 1055246 p.2'],
+  [/^one-side trim: the Trim One Side Kit is chosen by the trim/, 'note', 'read 12/15: A7772-8 (MDI 1055246) p.2 lists the kit by rose/escutcheon type, so it goes with the trim'],
   [/^inside cylinder drawn as the skill's outside cylinder mirrored/, 'not read yet', 'the -105 cam is in the catalog'],
   [/^parts list is the ML2051 table/, 'note', 'scope remark'],
   [/^guard bolt is shown held in by the strike|^deadlock plunger is shown held in/, 'note', 'display position'],

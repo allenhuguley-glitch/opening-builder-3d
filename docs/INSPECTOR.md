@@ -17,6 +17,7 @@ a manifest with a `status` or `verified` key is Rejected, and the stored Generat
 | 5 Verified gate (D14) | parts check passed, required values from documents, validators, not an edited copy (D15) | **Modeled** with the reason |
 | 7 MDI id on cited documents | `source` names an MDI id or "not in MDI" | WARN only while the 40 models are checked |
 | 10 Estimate kinds | each estimate starts "no document gives it:" or "not read yet:" | unlabeled counts as "not read yet": **Modeled** |
+| 12 Parts work together | mortise lock bodies (lock_8200, lock_ml2000) carry `mech` from blender/families/mortise_mech.py: every truth-table scenario of the function passes and no part passes more than 0.01" into another; the viewer rule (src/models/mortise.ts) gives the Blender rule's numbers | no mechanism: **Modeled**; a failed scenario or a rule mismatch: **Rejected** |
 | 11 Quarantine | any hard failure | Rejected: hidden from Library list (shown under Rejected), Catalog badge, Assembly and asset pack |
 
 Allowed "not modeled" reasons: not in this part number, optional, alternate of a modeled item, not a solid part,

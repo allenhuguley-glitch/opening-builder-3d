@@ -249,7 +249,7 @@ export const SERIES: Series[] = [
     // side the function has trim. Separate files, placed together (person 12/13): the body file and the trim file.
     model: (o) => LOCK_8200_BUILT.includes(o.function)
       ? lockset(`Sargent_8200-${o.function}-${o.trim}${o.lever}_Lockset_RH_v01`, `${o.function} ${o.trim}${o.lever} ${o.finish}`.replace(/\s+/g, ' '),
-          { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v01`, part_number: `${o.function} (lock body)` },
+          { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v02`, part_number: `${o.function} (lock body)` },
           !o.trim ? undefined : o.trim === 'LN' && o.lever === 'L' ? { family: 'lever_trim', lever: 'L', rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_LNL_Lever_RH_v01', part_number: 'LNL (trim)' } : null,
           `Sargent ${o.trim}${o.lever} trim (${[...S8200_TRIM, ...S8200_TRIM_MORE].find((t) => t.code === o.trim)?.label ?? o.trim}, ${[...S8200_LEVER, ...S8200_LEVER_MORE].find((t) => t.code === o.lever)?.label ?? o.lever}) is not modeled yet; only LN rose with the L lever is. The lock body is shown without trim.`)
       : `${o.function} is not built yet. Built: ${LOCK_8200_BUILT.join(', ')} (the A4741 p.2 lock body). ${o.function} needs its own parts manual page.`,

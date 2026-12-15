@@ -181,3 +181,34 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
   ASSUMPTION 1-3/4" door. Undimensioned sizes labeled "no document gives it". Hex wrench: a tool, not modeled.
 * Old versions (v03 / v01) moved to models/_rejected (person chose 12/15), not deleted.
 * Result 47 Verified / 12 Modeled / 0 Rejected.
+## 8205 mechanism fix, phase 1 of 3 (12/15): plan and mortise lock notes
+| Goal | Check | Result |
+|---|---|---|
+| Parts work together, not only present (person's x-ray test 12/15) | 8205 x-ray report (project files reports/8205-xray-check) | FAILED on v01; plan written. Nothing in models or scripts changed yet |
+| Lessons apply to every mortise lock, any maker (person 12/15) | docs/MORTISE-LOCKS.md | roles, drive chains, function truth tables, geometry rules, mechanism check drafted |
+
+## 8205 mechanism fix, phase 2 of 3 (12/15): the parts drive each other
+| Goal | Check | Result |
+|---|---|---|
+| Parts work together (x-ray test) | 8205 script v03 + families/mortise_mech.py: 10 scenarios (levers, locked lever, thumbturn, key lock / unlock + retract, door / guard bolt), no part more than 0.01" into another | PASS on Sargent_8200-8205_LockBody_RH_v02; the check was proven to catch a lever forced through the locking piece and a guard lever left up |
+| Hubs, lever direction, locking, guard bolt, springs (report items 1-9) | viewer runs the Blender rule (src/models/mortise.ts, scripts/mortise-test.ts) | hubs split, turn the retracting way; turn and key move the control hub and locking piece; locked outside lever moves only its 2.25 deg free play; key cam lifts the cylinder latch lever which pushes the latch; guard lever deadlocks with the door closed; springs stretch and compress |
+| Design that prevents errors (charter 3) | Inspector check 12 | mortise bodies without a mechanism are not Verified; a failed scenario is Rejected |
+| More documents (person 12/15) | Sargent patent US 5,678,870 (DOCUMENT-NOTES) | guard lever behavior taken from FIG. 6A-7; hub / plate / locking member layout confirmed (no dimensions) |
+| Open | the other 7 functions still v01 (phase 3); ML2051 body has no mechanism yet (Modeled) | |
+
+## v0.42.0 (12/15): 8205 mechanism fix, phase 3 of 3: all 8 Sargent 8200 functions work in x-ray
+| Goal | Check | Result |
+|---|---|---|
+| Parts work together, every function (person's x-ray test) | mortise_mech check on 8204, 8205, 8206, 8213, 8231, 8236, 8237, 8238 v02 (each function's truth table, no part more than 0.01" into another) | PASS all 8; scripts/mortise-test.ts: 8 models ok |
+| 8238 classroom security (two cylinders) | inside key retracts, outside key locks, idle cam stays clear | fixed: inside cylinder stops behind the outside cam, own cam layer, lever pad thickened, arm notched (estimates labeled) |
+| Rejection with approval (charter 2) | the 8 v01 bodies | moved to models/_rejected (person chose 12/15), not deleted |
+| Viewer x-ray recheck | dev viewer, 8238: rest, inside key, locked outside lever, inside lever | latch moves only when the truth table says (reports/8205-mechanism/8238_v02_xray_viewer.png) |
+| Release gate | npm test, npm run inspect | pass; 48 Verified / 11 Modeled / 0 Rejected (8206/8213/8231/8236 keep 1 value not read yet from A4741 p.2) |
+
+## v0.43.0 (12/15): 8206, 8213, 8231, 8236 Verified; 8238 back to Modeled
+| Goal | Check | Result |
+|---|---|---|
+| Every value from a document (person approved 12/15) | install instructions A7772-8 (MDI 1055246) p.2, read in the built-in browser; 4 rows in DOCUMENT-NOTES | Trim One Side Kit is chosen by the trim (82-3208 roses / 82-3209 escutcheons / 82-4611), so it goes with the trim, not the body-only model: 8206, 8213, 8231, 8236 Verified |
+| Accuracy (charter 1) | same page: #41 (1-1/8) cylinder standard for double cylinder functions | 8238's shortened inside cylinder disagrees: relabeled `not read yet`, 8238 now Modeled (fix noted in docs/MORTISE-LOCKS.md) |
+| Release gate | npm test, npm run inspect | pass; 51 Verified / 8 Modeled / 0 Rejected |
+

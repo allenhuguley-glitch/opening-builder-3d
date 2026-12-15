@@ -109,7 +109,10 @@ render you ship. CI (push to any branch) runs all of the above, rebuilds every m
 ## Status (12/15) and open work
 
 `main` = v0.40.0: **36 Verified / 12 Modeled / 6 Rejected** (`npm run inspect` is always the current truth).
-Branch `claude/project-thread-kccxz3` (v0.41.0, draft PR): LNL + 5 CR ML2000 levers (outside + inside files) done: 47 / 12 / 0.
+Branch `claude/project-thread-kccxz3` (v0.41.0, draft PR 9): LNL + 5 CR ML2000 levers (outside + inside files) done: 47 / 12 / 0.
+Branch `claude/project-thread-qj10ys` (v0.42.0, draft PR 10, includes PR 9): 8200 lock bodies rebuilt as v02 with a working
+mechanism (all 8 functions pass the mechanism check; Inspector check 12; notes for every mortise lock in
+[docs/MORTISE-LOCKS.md](docs/MORTISE-LOCKS.md)): 48 / 11 / 0; v0.43.0 on the same branch: 51 / 8 / 0.
 Merged 12/15: PR #4 (DC8210 rebuild), #5 (this file), #6 (hooks 6, 8, 9 and Inspector checks 3, 4).
 PR #7 (Blender MCP bridge, branch `claude/epic-goldberg-mgfei0`) is open from another session; **do not touch it**.
 Job list with ready prompts: the person's "Claude Code console" page (https://claude.ai/artifact/RukU6GoSPBaqcAmQYhY5H9).
@@ -117,7 +120,7 @@ Job list with ready prompts: the person's "Claude Code console" page (https://cl
 Open, in the person's recommended order, one per session after checking it isn't taken:
 1. (done in v0.41.0) Sargent LNL lever.
 2. (done in v0.41.0) Corbin Russwin ML2000 levers; still open: re-trace Dirke/Essex/Princeton (CR parts manual is MDI 1048101; its lever x rose page is p.55).
-3. Sargent 8200 lock bodies 8206/8213/8231/8236/8238: 1 value each not read yet (8200 parts manual A4741 p.2).
+3. (done in v0.43.0) Sargent 8200 lock bodies 8206/8213/8231/8236 Verified (trim one side kit read, A7772-8 MDI 1055246 p.2); still open: 8238 needs two #41 cylinders that fit (docs/MORTISE-LOCKS.md, open questions).
 4. McKinney QC4/8/12 eyelets (template 55450 not read).
 5. Sargent 8800-F: 2 values not read yet; chassis table 68-4261/68-6075 + 649 strike + 68-2143 screw pack.
 6. Rockwood K1050 beveled edges (catalog MDI 1014778 p.75). 7. Hager BB1279: 1 value. 8. ML2051 lock body: 14 sizes not from a document.

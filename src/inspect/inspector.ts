@@ -2,6 +2,7 @@ import type { Manifest } from '../models/types';
 import type { Result } from '../validate/types';
 import type { DocList } from '../research/doclists';
 import { partNumberChecks } from './partnumber';
+import { mortiseRule } from '../models/mortise';
 
 /**
  * THE INSPECTOR (box 4 of "Opening Builder 3D: goal and rules").
@@ -22,12 +23,17 @@ import { partNumberChecks } from './partnumber';
  *  7  every cited document names its MDI id or says "not in MDI" (WARN only while the 40 models are checked)
  * 10  every estimate is labeled "no document gives it" or "not read yet"; unlabeled counts as "not read yet"
  * 11  quarantine: any hard failure makes the model Rejected (hidden from Catalog and Assembly, listed for review)
+ * 12  parts work together (person's x-ray test 12/15, docs/MORTISE-LOCKS.md): a mortise lock body carries a mechanism
+ *     whose Blender check passed (function truth table + no part passing through another); none = not Verified,
+ *     a failed check = Rejected. The viewer's rule must give the Blender rule's numbers on the manifest's rows.
  *
  * Builders must not edit this folder; CI (scripts/inspect-models.ts, the release gate) fails a release that
  * has a Rejected model or any status set outside src/inspect/.
  */
 
 export type ModelStatus = 'Verified' | 'Modeled' | 'Rejected';
+/** Mortise lock body families: they must show their parts driving each other (check 12). */
+export const MORTISE_FAMILIES = new Set(['lock_8200', 'lock_ml2000']);
 export type FindingStatus = 'PASS' | 'FAIL' | 'WARN' | 'INFO';
 export interface Finding { check: number; name: string; status: FindingStatus; note: string }
 export interface Inspection {
@@ -180,6 +186,27 @@ export function inspect(input: InspectInput): Inspection {
   const src = m.source ?? '';
   if (src && !/AADSS\d+|not in MDI|\b(template|manual|catalog|instructions?)\s+[A-Z]?\d{4,}/i.test(src)) F.push({ check: 7, name: 'MDI id on cited documents', status: 'WARN', note: 'source names no MDI id or "not in MDI"' });
   else if (src) F.push({ check: 7, name: 'MDI id on cited documents', status: 'PASS', note: 'document ids given' });
+
+  // ---- check 12: the parts drive each other (mortise lock bodies) ----
+  if (MORTISE_FAMILIES.has(m.family)) {
+    const M = m.mech;
+    if (!M) {
+      F.push({ check: 12, name: 'Parts work together', status: 'WARN', note: 'no mechanism: the parts are present but not shown driving each other (x-ray test)' });
+      block.push('mechanism not checked (parts present, not shown working together)');
+    } else {
+      const bad = M.check.rows.filter((r) => !r.pass);
+      for (const r of bad) fail(12, 'Parts work together', `${r.scenario}: ${[...(r.problems ?? []), ...r.collisions.map((c) => `${c[0]} passes ${c[2]}" into ${c[1]}`)].join('; ')}`);
+      if (bad.length === 0 && !M.check.pass) fail(12, 'Parts work together', 'mechanism check did not pass');
+      let off = 0;
+      for (const row of M.selftest ?? []) {
+        const out = mortiseRule(M.params, row.in);
+        for (const [k, v] of Object.entries(row.out)) if (Math.abs((out[k] ?? 0) - v) > 1e-3) off++;
+      }
+      if (!M.selftest?.length) fail(12, 'Parts work together', 'no rule rows to compare the viewer with Blender');
+      else if (off) fail(12, 'Parts work together', `viewer rule differs from the Blender rule on ${off} values`);
+      if (!bad.length && M.check.pass && !off && M.selftest?.length) F.push({ check: 12, name: 'Parts work together', status: 'PASS', note: `${M.check.rows.length} scenarios pass, no part passes more than ${M.check.tol_in}" into another; viewer rule matches` });
+    }
+  }
 
   // ---- an edited copy is never Verified (D15) ----
   if (m.edit) block.push(`edited copy (${m.edit.kind}) of ${m.edit.of}`);
