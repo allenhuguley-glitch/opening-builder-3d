@@ -252,7 +252,7 @@ export const SERIES: Series[] = [
     model: (o) => LOCK_8200_BUILT.includes(o.function)
       ? lockset(`Sargent_8200-${o.function}-${o.trim}${o.lever}_Lockset_RH_v01`, `${o.function} ${o.trim}${o.lever} ${o.finish}`.replace(/\s+/g, ' '),
           { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v03`, part_number: `${o.function} (lock body)` },
-          !o.trim ? undefined : o.trim === 'LN' && SARGENT_STD_LEVERS.includes(o.lever) ? { family: 'lever_trim', lever: o.lever, rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_LN${o.lever}_Lever_RH_v01`, part_number: `LN${o.lever} (trim)` } : null,
+          !o.trim ? undefined : o.trim === 'LN' && SARGENT_STD_LEVERS.includes(o.lever) ? { family: 'lever_trim', lever: o.lever, ...(o.lever === 'L' ? { rev: 2 } : {}), rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_LN${o.lever}_Lever_RH_v${o.lever === 'L' ? '02' : '01'}`, part_number: `LN${o.lever} (trim)` } : null,
           `Sargent ${o.trim}${o.lever} trim (${[...S8200_TRIM, ...S8200_TRIM_MORE].find((t) => t.code === o.trim)?.label ?? o.trim}, ${[...S8200_LEVER, ...S8200_LEVER_MORE].find((t) => t.code === o.lever)?.label ?? o.lever}) is not modeled yet; the LN rose with the standard levers A, B, E, F, J, L, P and W is. The lock body is shown without trim.`)
       : `${o.function} is not built yet. Built: ${LOCK_8200_BUILT.join(', ')} (the A4741 p.2 lock body). ${o.function} needs its own parts manual page.`,
   },

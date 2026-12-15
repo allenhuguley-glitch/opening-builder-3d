@@ -44,7 +44,7 @@ JOBS = [
     {"family": "hinge_mck_types", "spec": "T4A3789 5 x 4-1/2", "part_number": "T4A3789 5 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_T4A3789-5x4.5_Hinge_NA_v01"},
     {"family": "hinge_mck_types", "spec": "T4A3796 5 x 4-1/2", "part_number": "T4A3796 5 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_T4A3796-5x4.5_Hinge_NA_v01"},
     {"family": "hinge_mck_types", "spec": "1502 4-1/2 x 4-1/2", "part_number": "1502 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_1502-4.5x4.5_Hinge_NA_v01"},
-    {"family": "lever_trim", "lever": "L", "rose": "LN", "hand": "RH", "part_number": "LNL 26D (trim)", "finish": "US26D", "name": "Sargent_LNL_Lever_RH_v01"},
+    {"family": "lever_trim", "lever": "L", "rev": 2, "rose": "LN", "hand": "RH", "part_number": "LNL 26D (trim)", "finish": "US26D", "name": "Sargent_LNL_Lever_RH_v02"},
     {"family": "lever_trim", "lever": "A", "rose": "LN", "hand": "RH", "part_number": "LNA 26D (trim)", "finish": "US26D", "name": "Sargent_LNA_Lever_RH_v01"},
     {"family": "lever_trim", "lever": "B", "rose": "LN", "hand": "RH", "part_number": "LNB 26D (trim)", "finish": "US26D", "name": "Sargent_LNB_Lever_RH_v01"},
     {"family": "lever_trim", "lever": "E", "rose": "LN", "hand": "RH", "part_number": "LNE 26D (trim)", "finish": "US26D", "name": "Sargent_LNE_Lever_RH_v01"},

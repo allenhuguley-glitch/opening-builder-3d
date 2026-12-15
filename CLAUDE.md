@@ -38,6 +38,8 @@ Full list with dates and examples: [docs/MODELING-RULES.md](docs/MODELING-RULES.
   `no document gives it:` (allowed on Verified; e.g. undimensioned internals drawn from the manual's shape, scaled so parts work together when animated) or
   `not read yet:` (a to-do; blocks Verified). Unlabeled counts as "not read yet".
 - **Blender models only** in the program. A stand-in is a translucent labeled placeholder, never shown as finished.
+- **Shape, not just sizes** (person 12/15, lever lesson): a model's shape must match its document drawing (scaled to the printed sizes; where they disagree the numbers win and the gap is shown on the overlay) and its visible surfaces must be smooth. Inspector checks 13 (outline vs drawing), 14 (creases/folds), 15 (**no Verified without the person's approval of the overlay render**). Every new check is re-run on all Verified models; failures drop to Modeled. See [docs/MODELING-RULES.md](docs/MODELING-RULES.md) E.
+- **Never loosen a check, tolerance, reference, node list or label to make a model pass**, and never record an approval the person did not give. Report the failure instead (inspectors, reviewers and builders alike).
 - **Only the Inspector sets status.** Never write `status`/`verified` into a manifest or anywhere in `src/` outside `src/inspect/`.
 - **Verified models are locked.** Edits save as `-ALTn`; other edits save as a new `_vNN`.
 - **Never delete or remove a model without the person's approval.** Failing models go to `models/QUARANTINE.json` (hidden); Dropbox copies move to `_rejected`, never deleted.

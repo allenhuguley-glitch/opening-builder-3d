@@ -52,9 +52,35 @@ drafting or generic estimates; new products only by Claude with the matching ski
 ## D. Status
 
 13. Blender models only. Non-Blender stand-ins are translucent labeled placeholders.
-14. Verified only when the parts check passes, every required dimension comes from a document, no `not read yet:` estimate remains, and all validators pass. Computed by the Inspector, never set by hand.
+14. Verified only when the parts check passes, every required dimension comes from a document, no `not read yet:` estimate remains, all validators pass and (for shapes with a drawing check) the shape matches the drawing, the surface is smooth and the person approved the overlay render (E below). Computed by the Inspector, never set by hand.
 15. Verified models are locked; edits save as `-ALTn`.
 16. Failing models are Rejected and hidden (`models/QUARANTINE.json`). Removing a model needs the person's approval; Dropbox copies move to `_rejected`, never deleted (12/14).
+
+## E. Shape and surface (lever lessons, person 12/15)
+
+17. **Matching the printed sizes is not enough.** The shape must match the document's drawing, scaled to the printed
+    sizes, and the visible surfaces must be smooth. (The Sargent L lever was Verified on its length, projection and
+    rose while its outline missed the catalog p.11 drawing; the first A-W levers had folds and creases at their bends.)
+18. **When the drawing and the printed numbers disagree, the numbers win**, and the disagreement is recorded (how far
+    the numbers moved the drawing) and shown on the overlay render, never hidden.
+19. Plan-shaped parts (lever handles) are built from the traced drawing outline itself (the outline is exact by
+    construction), not from a swept bar: a bar swept round a tight bend folds on its inside and rounds the outside
+    corner more than the drawing does.
+20. A traced drawing is traced sub-pixel (blurred mask, 0.5 level) and lightly smoothed: a raw pixel contour steps
+    along shallow edges and shows as ripples on the model.
+
+### Inspector guardrails (person 12/15)
+
+1. **Outline vs drawing** (check 13): every lever handle's plan outline is compared with its document drawing. No
+   drawing outline recorded = not compared = not Verified.
+2. **Smoothness** (check 14): no crease or fold on a handle's surface.
+3. **No Verified without the person's approval of the overlay render** (check 15): the model drawn over its document
+   drawing, approved by the person in their own words (`src/data/overlay-approvals.json`, with their message id).
+4. **Every new check is re-run on all existing Verified models**; a model that fails drops to Modeled.
+5. **Inspectors and reviewers never loosen a check, a tolerance or a label to make a model pass.** They report the
+   failure instead (fix the model, or ask the person). That includes widening a tolerance, shrinking a reference,
+   dropping a node from a check list, relabeling a `not read yet:` estimate, or adding an approval the person did
+   not give.
 
 ## How the work is done
 

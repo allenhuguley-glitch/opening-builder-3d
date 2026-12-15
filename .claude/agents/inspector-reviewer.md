@@ -19,5 +19,11 @@ Inputs: the model name (models/<name>.json + .glb) and, if given, the documents 
    - only components the part number names (decode with the maker's How To Order page); locksets include trim
      unless the number is body only;
    - every value cites document + page + MDI id; every estimate starts "no document gives it:" or "not read yet:".
-5. Report in at most 15 lines: PASS/FAIL per rule, each problem with the document, page and value that shows it,
+5. Shape (checks 13-15, person 12/15): sizes alone never prove a shape. Look at the model's overlay render on its
+   document drawing (renders/ in the project files, or make one): outline on the drawing (scaled to the printed
+   sizes; where they disagree the numbers win and the gap is stated), no creases, folds, ripples or dents. Say
+   plainly if the overlay is missing or the person has not approved it (then it is not Verified).
+6. GUARDRAIL: you never loosen a check, tolerance, reference outline, node list or label, and never add an approval,
+   to make a model pass. If a model fails, report the failure; that is the job.
+7. Report in at most 15 lines: PASS/FAIL per rule, each problem with the document, page and value that shows it,
    and anything you could not check (and why). Don't restate what the Inspector already printed.

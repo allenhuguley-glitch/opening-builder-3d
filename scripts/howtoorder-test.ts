@@ -23,7 +23,7 @@ const lnl = one('8205 LNL 26D', 'Sargent_8200')[0];
 const lj = lnl && modelFor(lnl) as any;
 ok(lj?.family === 'set' && lj.components.filter((c: any) => c.job?.family === 'lever_trim').length === 2, '8205 LNL = lock body + LN/L trim both sides');
 const lna = modelFor(one('8204 LNA 3', 'Sargent_8200')[0]) as any;
-ok(lna?.family === 'set' && lna.components.some((c: any) => c.missing && /A lever/.test(c.missing)), '8204 LNA: A lever said to be missing, not replaced');
+ok(lna?.family === 'set' && lna.components.filter((c: any) => c.job?.family === 'lever_trim' && c.job?.lever === 'A').length === 2, '8204 LNA = lock body + LN/A trim both sides (A lever modeled v0.49.0)');
 ok(one('8205 LN 26D', 'Sargent_8200').length === 0, 'a rose without a lever is not an 8200 number');
 
 ok(opts('ML2055 LWA 626', 'Corbin_Russwin_ML2000') === JSON.stringify([{ function: 'ML2055', lever: 'LW', trim: 'A', finish: '626' }]), 'ML2055 LWA 626 = Lustra wrought lever, A rose (p.77)');
@@ -42,7 +42,7 @@ const { seedItems } = await import('../src/catalog/store');
 const { isComplete } = await import('../src/catalog/series');
 const listed = seedItems();
 ok(listed.length > 1000 && listed.every(isComplete), 'only part numbers that build a complete model are listed: ' + listed.length);
-ok(!listed.some((i) => i.pn === '8204 LNA 3') && listed.some((i) => i.pn === '8205 LNL 26D') && listed.some((i) => i.pn === '8205 26D'), '8204 LNA (A lever not modeled) not listed; 8205 LNL and the 8205 body are');
+ok(listed.some((i) => /^8204 LNA /.test(i.pn)) && listed.some((i) => i.pn === '8205 LNL 26D') && listed.some((i) => i.pn === '8205 26D'), '8204 LNA (A lever modeled), 8205 LNL and the 8205 body are listed');
 ok(!listed.some((i) => i.manufacturer === 'Securitron'), 'makers with nothing modeled are not listed');
 console.log(`how-to-order: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

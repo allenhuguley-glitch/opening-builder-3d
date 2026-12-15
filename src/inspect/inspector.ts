@@ -3,6 +3,11 @@ import type { Result } from '../validate/types';
 import type { DocList } from '../research/doclists';
 import { partNumberChecks } from './partnumber';
 import { mortiseRule } from '../models/mortise';
+import approvals from '../data/overlay-approvals.json';
+
+/** Check 15: the person's own approval of a model's overlay render (model over its document drawing). Only the person
+ *  can approve: each entry names their message. Never add an entry the person did not give (guardrail, 12/15). */
+const OVERLAY_APPROVALS = (approvals as { models: Record<string, { overlay: string; date: string; message: string }> }).models;
 
 /**
  * THE INSPECTOR (box 4 of "Opening Builder 3D: goal and rules").
@@ -163,7 +168,7 @@ export function inspect(input: InspectInput): Inspection {
   const v = input.validators;
   if (v === undefined) block.push('validators not run');
   else if (v !== 'release-gate') {
-    const bad = v.filter((r) => r.status === 'FAIL' && !/^Parts manual check/.test(r.check));
+    const bad = v.filter((r) => r.status === 'FAIL' && r.suite !== 'Shape' && !/^Parts manual check/.test(r.check));
     for (const r of bad) fail(5, 'Validator', `${r.check}: ${r.measured ?? ''}`.trim());
     if (!bad.length) F.push({ check: 5, name: 'Validators', status: 'PASS', note: `${v.filter((r) => r.status === 'PASS').length} pass` });
   } else F.push({ check: 5, name: 'Validators', status: 'PASS', note: 'passed at the release gate' });
@@ -205,6 +210,22 @@ export function inspect(input: InspectInput): Inspection {
       if (!M.selftest?.length) fail(12, 'Parts work together', 'no rule rows to compare the viewer with Blender');
       else if (off) fail(12, 'Parts work together', `viewer rule differs from the Blender rule on ${off} values`);
       if (!bad.length && M.check.pass && !off && M.selftest?.length) F.push({ check: 12, name: 'Parts work together', status: 'PASS', note: `${M.check.rows.length} scenarios pass, no part passes more than ${M.check.tol_in}" into another; viewer rule matches` });
+    }
+  }
+
+  // ---- checks 13-15: shape of lever handles (docs/INSPECTOR.md; person 12/15). A failure drops the model to
+  // Modeled (never Rejected): it is still the right product, just not proven to look like it yet.
+  if (Array.isArray(v)) {
+    const sh = v.filter((r) => r.suite === 'Shape');
+    for (const r of sh) {
+      const ck = /^Surface evenness/.test(r.check) ? 14 : 13;
+      F.push({ check: ck, name: r.check, status: r.status === 'PASS' ? 'PASS' : 'WARN', note: [r.measured, r.note].filter(Boolean).join('; ') });
+      if (r.status !== 'PASS') block.push(`${r.check}: ${r.measured ?? ''}`.trim());
+    }
+    if (sh.length) {
+      const ok = OVERLAY_APPROVALS[name];
+      if (ok) F.push({ check: 15, name: 'Overlay approved by the person', status: 'PASS', note: `${ok.date}: ${ok.overlay}` });
+      else { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'the person has not approved this model\'s overlay render yet' }); block.push('overlay render not approved by the person yet'); }
     }
   }
 
