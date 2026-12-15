@@ -98,6 +98,8 @@ Next families are converted only when they rebuild every existing model in the f
 - Now definitions (proven against their old scripts in CI): closer_351, closer_281, closer_dc8000, lever_trim
   (plus hinge_5k, plate, threshold from step 1). Max deviation 0.00004" (DC8000), the rest 0.000000".
 - lock_ml2000 (v0.17.0): 6 reference jobs (ML2051/52/53/20/10/60, RH and LH, three finishes), deviation 0.
+  Retired in v0.47.0 (12/15): the ML2051 v02 mechanism (hollow case, parts that drive each other) made the table stale,
+  as lock_8200 was retired in v0.42.0; the skill script families/lock_ml2000.py is the source of truth.
   Adds `tag_rules` (parts-manual item, description, manual part number, explode, moving, internal and
   source per part name; the parts_check list is built from them), `manual_items`, `mirror_x` (left hands
   are a mirror of the right) and `published_present_only`. Formula function `join(sep, items)`.

@@ -1,6 +1,6 @@
 {
   "name": "opening-builder",
-  "version": "0.46.0",
+  "version": "0.47.0",
   "description": "Opening Builder 3D: door, frame and hardware 3D builder, viewer and validator",
   "scripts": {
     "dev": "vite",

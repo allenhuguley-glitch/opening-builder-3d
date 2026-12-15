@@ -283,7 +283,7 @@ S281.model = (o) => ['P10', 'PS', 'CPS', 'CPSH'].includes(o.arm)
 const ML2000_BUILT = ['ML2002', 'ML2003', 'ML2010', 'ML2020', 'ML2032', 'ML2042', 'ML2051', 'ML2052', 'ML2053', 'ML2054', 'ML2055', 'ML2056', 'ML2057', 'ML2058', 'ML2059', 'ML2060', 'ML2072', 'ML2073', 'ML2080', 'ML2090'];
 ML2000.model = (o) => ML2000_BUILT.includes(o.function)
   ? lockset(`CorbinRusswin_ML2000-${o.function}-${o.lever}${o.trim}_Lockset_RH_v01`, `${o.function} ${o.lever}${o.trim} ${o.finish}`,
-      { family: 'lock_ml2000', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `CorbinRusswin_ML2000-${o.function}_LockBody_RH_v01`, part_number: `${o.function} (lock body)` },
+      { family: 'lock_ml2000', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `CorbinRusswin_ML2000-${o.function}_LockBody_RH_v02`, part_number: `${o.function} (lock body)` },
       o.trim ? ml2000Trim(o) : undefined, `Corbin Russwin ${[...ML2000_LEVER, ...ML2000_MUSEO].find(([c]) => c === o.lever)?.[1] ?? o.lever} trim ${o.lever}${o.trim} is not modeled yet. Modeled: the Armstrong, Citation, Lustra, Newport and Regis cast levers (AS, CS, LS, NS, RS) with the A rose. Dirke, Essex and Princeton are being remodeled. The lock body is shown without trim.`)
   : `${o.function} is not built yet (deadbolt cases and indicator/dummy functions need their own parts manual pages). Built: the latchbolt-case functions (${ML2000_BUILT.join(', ')}). The lever trim is its own part.`;
 
