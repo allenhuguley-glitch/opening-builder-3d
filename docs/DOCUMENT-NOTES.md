@@ -19,3 +19,7 @@ same MDI id and page.
 | McKinney TA/T4A hinges | McKinney catalog | p.10 | Bearings oil-impregnated (not ball) |
 | McKinney hinges | McKinney catalog | p.27 | Fastener chart: 2 x 1/4-20 thru-bolts + grommet nuts (door 1-3/4) |
 | Pemko FM HD1 | Install instructions 81139 | p.2 | #12-24 x 7/16 FH undercut Type C screws (catalog says 11/16; instructions win) |
+| Sargent LNL trim | 7800/8200 install instructions A7772-8 (1055246) | p.1 parts list | 3 rose (2); 5 spindle 82-0368 (1); 6 cap nut 82-0184 (1); 7 washer 01-0079 (2); 8 adapter and plate assembly (1); 9 mounting post 81-0723 (2); 10 outside lever; 17 #8-32 x 1/4 (front) |
+| Sargent LNL trim | 7800/8200 install instructions A7772-8 (1055246) | p.1 steps 7-9 | Spindle (E) into hub; adapter and plate assembly (F) over spindle, two #8-32 screws (G); rose (J) screws onto the adapter and plate assembly |
+| Sargent 8200 trim | Trim mounting kit A5759B (1055239) | p.1 parts list | Inside pack: 2 lever set screws, lever adapter, 2 #8-32 x 5/8, 2 adapter and plate, 2 washers, cap nut, 2 spindles. Outside pack: cap nut, 2 washers, adapter and plate, 2 mounting posts, 2 spindle springs ("insert large end first into spindle hole in levers") |
+| Sargent 8200 outside lever | Trim mounting kit A5759B (1055239) | p.1 outside lever spec | Spindle hole .3135-.3155 square (.4375 min across corners); hub Ø.625 with 5/8-18 UNF thread, Ø.558 relief; hole depths .268 / 1.482 / 2.175; Ø.990 min hub face; spring bore Ø.3445 (brass/bronze) |
