@@ -122,7 +122,8 @@ Open, in the person's recommended order, one per session after checking it isn't
 4. McKinney QC4/8/12 eyelets (template 55450 not read).
 5. Sargent 8800-F: 2 values not read yet; chassis table 68-4261/68-6075 + 649 strike + 68-2143 screw pack.
 6. Rockwood K1050 beveled edges (catalog MDI 1014778 p.75). 7. Hager BB1279: 1 value. 8. ML2051 lock body: 14 sizes not from a document.
-New work: PE8800-F and P700 trim (need PE80 manual AADSS1234154); asset pack export for every modeled product;
+PE8800-F and P700 trim: done in v0.48.0 (PE8804 F device + P704 WE L trim, both Verified to PE80 manual AADSS1234154; other PE functions, rails and levers not modeled yet).
+New work: asset pack export for every modeled product;
 Sargent A/B/E/F/J/P/W levers; door and frame (no skill yet: a new kind needs the person's approval).
 
 When talking to the person: short messages in plain words, pause after each phase, few questions.

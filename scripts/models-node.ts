@@ -25,6 +25,8 @@ export async function seedModelSet(): Promise<ModelSet> {
     kick: await loadNode('Rockwood_K1050-10x34_KickPlate_NA_v01'),
     threshold: await loadNode('Pemko_171A-36_Threshold_NA_v01'),
     exit: await loadNode('Sargent_8800-F_ExitDevice_RHR_v01'),
+    exitPE: await loadNode('Sargent_PE8800-F_ExitDevice_RHR_v02'),
+    exitTrim: await loadNode('Sargent_P704WE-L_Trim_RHR_v02'),
     locks: await lockModels(),
     closers: { '351 CPS': await loadNode('Sargent_351-CPS_Closer_NA_v01'), '281 CPS': await loadNode('Sargent_281-CPS_Closer_NA_v01') },
   };

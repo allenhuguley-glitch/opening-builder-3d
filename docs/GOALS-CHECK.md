@@ -241,3 +241,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 - Every PE80 manual p.127 item is a tagged part: case PE-0630, bushing insert, cap nut, 3 #4-40 x 3/16 FH (2 on the retainer plate, 1 on the hub plate, per A8312-1 p.3-4), lower hub plate, spindle, retainer plate, L lever (rigid for 04), rim cylinder 11-34 (head 1-11/32 x 1/8, body 1-1/16, tailpiece, per catalog 90106 p.7), backplate, 2 connecting screws, 2 thru-bolts 1/4-20 x 2-3/8 on the MEDT20_4 holes.
 - Inspector: Verified [parts manual]. Catalog: `P704 WE{lever}` with lever L maps to this model; other levers not modeled yet.
 - Goals: 1 accuracy (values cite manual / template / catalog pages), 3 parts check, 4 every part and fastener. Estimates labeled `no document gives it:`.
+
+## v0.48.0 (12/15): PE8800-F + P700 remodel, phase 4: ship (local); 54 Verified / 7 Modeled / 0 Rejected
+
+- Assembly: new exit choice "PE8804 Night latch (P704 WE L trim)" puts the PE8800-F v02 device on the inside face and the P704 WE trim on the outside face (thru-bolts land on the MEDT44_4 rows, 39-5/8 latch CL from catalog p.15). The PE device carries its own 649 strike, so the placeholder rim strike is not drawn. The 80 Series choices are unchanged (their ETL outside trim is still not modeled).
+- `scripts/check-models.ts` builds the PE8804 exterior and checks the trim is there; the seed model set loads both new models.
+- Version 0.48.0 (0.45.0-0.47.0 are taken by other open branches: QC hinges / Modeled fixes in PR 12, ML2051 local).
+- Goals: 2 assemble per install instructions (trim through the chassis, A8301-1 p.12 step 20a), 5 trust (only Verified Blender models in the opening).
