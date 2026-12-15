@@ -220,3 +220,9 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | 8238 two cylinders (A7772-8 p.2) | mechanism check, all 10 scenarios | both #41 cylinders fit; cams meet at the case middle; the cylinder latch lever's tab sits between them and its arm stays clear of the bore |
 | Design that prevents errors (charter 3) | mortise_mech inside test | 5 skew rays, none at 45 deg (a 45 deg ray ran along cylinder edges and counted wrong) |
 | Release gate | npm test, npm run inspect | pass; 52 Verified / 7 Modeled / 0 Rejected (v02 bodies moved to models/_rejected with the person's approval) |
+
+## PE8800-F + P700 remodel, phase 1 (12/15): PE80 documents read and recorded
+| Goal | Check | Result |
+|---|---|---|
+| MDI first (rule) | MDI file not reachable from the cloud container (Dropbox download host blocked); ids found by web search, PDFs from storage.googleapis.com | PE80 parts manual AADSS1234154, PE80 catalog AADSS1234160, PE8800 install A8301-1 AADSS1234574, P700 install A8312-1 AADSS1234558; confirm in the MDI on the Mac |
+| Parts manual (rule) | PE80 manual p.48 chassis 68-4263 (20 items + 68-2143 + 649), p.116 rail PE80W F (18 items), p.127 P704 WE trim (9 items + thru bolts, backplate, connecting screws) | 12 rows added to DOCUMENT-NOTES; no model built yet |
