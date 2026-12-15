@@ -135,7 +135,7 @@ PUBLISHED = [
     ("Lock body centerline above lever (7057: 1.797)", 1.797, 0.02, {"kind": "dist", "a": "Armor Front", "b": "Outside Spindle", "axis": "z"}),
     ("Cylinder above lever (7057: 3-7/8)", 3.875, 0.02, {"kind": "dist", "a": "Cylinder Body", "b": "Outside Spindle", "axis": "z"}),
     ("Thumbturn above lever (7057: 2.469)", 2.469, 0.02, {"kind": "dist", "a": "Turn Rose", "b": "Outside Spindle", "axis": "z"}),
-    ("Cylinder diameter (7057 hole 1-1/4, cylinder 1-1/8)", 1.125, 0.02, {"kind": "size", "node": "Cylinder Body", "axis": "x"}),
+    ("Cylinder head diameter (cylinder catalog 90106 p.7: 1-11/32; 1-1/8 is the #41 length under the head, 7057 hole 1-1/4)", 1.344, 0.01, {"kind": "size", "node": "Cylinder Body", "axis": "x"}),
     ("Backset + latch throw (2-3/4 + 3/4)", 3.5, 0.02, {"kind": "reach_origin", "node": "Latchbolt", "axis": "x"}),
     ("Lock body fits mortise depth (7057 dim C: 4-1/8 max)", 4.125, 0.0, {"kind": "extent", "node": "Case", "side": "max", "from": -2.75, "axis": "x", "cmp": "max"}),
     ("Lock body fits mortise width (7057 dim B: 29/32 max)", 0.906, 0.0, {"kind": "span", "a": "Case", "b": "Cap Plate", "axis": "y", "cmp": "max"}),
@@ -147,6 +147,7 @@ PUBLISHED = [
 ]
 
 ESTIMATES = [
+    "no document gives it: cylinder collar 0.325 thick (spring collar), set so the #41 cylinder's cam lands at the case middle; the cylinder itself is to Sargent cylinder catalog 90106 (AADSS1004604) p.7: 1-1/8 under the head, body 1-5/32 dia, head 1-11/32 dia x 1/8",
     "internal part shapes have no published sizes: drawn from the parts manual exploded view (skill)",
     "case 4-3/32 deep x 5-31/32 high x 27/32 thick, latch 1\" high 11/32 below front center, guard bolt 1/2 projection: skill values (template A8399), fit checked against template 7057",
     "armor front screws 6-3/8 apart: skill value, not on template 7057",
@@ -174,23 +175,8 @@ def _apply_function(F, g):
             src = bpy.data.objects[n]
             me = src.data.copy(); me.transform(src.matrix_world); me.transform(M); me.flip_normals()
             o = bpy.data.objects.new("Inside " + n, me); bpy.context.scene.collection.objects.link(o)
-        # v02: a straight mirror put both cylinders in the same space (plugs overlapped 0.205"). Both cams have to work the one
-        # cylinder latch lever (item 7), so the inside cylinder stops behind the outside cam's layer (y 1.225) and its cam is a
-        # thin plate at y 1.20-1.225; the lever's pad is made thicker (to y 1.225) so either cam can push it.
-        lo = 1.225
-        for n in ("Inside Cylinder Body", "Inside Cylinder Plug"):
-            g["boolean"](bpy.data.objects[n], g["box"]("clip", -1, 1, lo, 3.0, 2.5, 5.0, "26D"), "INTERSECT")
-        bpy.data.objects.remove(bpy.data.objects["Inside Cylinder Cam"], do_unlink=True)
-        g["prism"]("Inside Cylinder Cam", [(-0.09, 3.93), (0.09, 3.93), (0.07, 3.30), (-0.07, 3.30)], 1.20, lo, "Stainless")
-        lev = bpy.data.objects["Cylinder Latch Lever"]
-        g["boolean"](lev, g["prism"]("pad", [(0.40, 3.38), (0.88, 3.38), (0.88, 3.46), (0.46, 3.46)], 1.15, lo, "Internal"), "UNION")
-        # when one key turns the lever, the other cam stays put: notch the lever arm where the idle outside cam tooth sits over
-        # the lever's travel (lever frame = tooth turned back about the lever pivot, 0-40 deg)
-        cx, cz = g["CP0"]; tooth = [(-0.08, 3.29), (0.08, 3.29), (0.08, 3.37), (-0.08, 3.37)]
-        for a in range(0, 41, 2):
-            t = math.radians(-a); c, s_ = math.cos(t), math.sin(t)
-            pts = [(cx + (x - cx) * c - (z - cz) * s_, cz + (x - cx) * s_ + (z - cz) * c) for x, z in tooth]
-            g["boolean"](lev, g["prism"]("notch", pts, 1.05, 1.20, "Internal"))
+        # v03: with the #41 cylinder to catalog 90106 p.7 (skill v04) the mirrored cylinder fits as is: the outside cam turns
+        # at y 0.805-0.865, the inside cam at 0.885-0.945, and the cylinder latch lever's tab reaches both
     for o in list(bpy.context.scene.objects):
         if o.type == "MESH" and any(o.name.startswith(d) for d in drop):
             bpy.data.objects.remove(o, do_unlink=True)
@@ -202,7 +188,7 @@ def build(job):
         raise ValueError(f"{fn} is not built yet. Built: {', '.join(FUNCTIONS)} (same A4741 p.2 lock body). Others need their parts manual page.")
     F = FUNCTIONS[fn]
     pn = job.get("part_number", "")
-    g, _root, _G = C.run_skill(C.SKILL_8205_V3)
+    g, _root, _G = C.run_skill(C.SKILL_8205_V4)
     mounts = C.flatten("Sargent_8205_RH")
     _apply_function(F, g)
     if not F["turn"]:
@@ -246,12 +232,12 @@ def build(job):
     if not (F["trim_out"] and F["trim_in"]):
         est.append("one-side trim: the Trim One Side Kit is chosen by the trim (82-3208 for CO, CR, LN, O, TO and TR roses; 82-3209 for CE, LE1 and TE escutcheons; 82-4611 for all trim except PT or FE), so it belongs with the trim and is not drawn on this body-only model (install instructions A7772-8, MDI 1055246 p.2)")
     if F["cyl_in"]:
-        est.append("not read yet: two #41 (1-1/8) cylinders must fit the 1-3/4 door (A7772-8, MDI 1055246 p.2: #41 is standard for single and double cylinder functions); the model's cylinders are not both 1-1/8 deep. Inside cylinder drawn as the skill's outside cylinder mirrored and cut short at y 1.225 so it does not fill the outside cylinder's space; its -105 cam (catalog) is a thin plate at y 1.20-1.225 beside the outside cam, the cylinder latch lever pad is thickened to reach it, and the lever arm is notched where the idle outside cam tooth sits (cylinder length and cam shape not in A4741 p.2)")
+        est.append("no document gives it: the inside cylinder is the outside #41 cylinder mirrored through the door middle; its -105 cam (catalog) is drawn like the standard cam")
     lx = -1 if str(job.get("hand", "RH")).startswith("L") else 1
     return {
         "family": "lock_8200", "part_number": pn, "function": fn, "function_label": F["label"], "function_does": F["does"], "hand": job.get("hand", "RH"),
         "trim": {"outside": F["trim_out"], "inside": F["trim_in"]},
-        "source": f"mortise-lockbody-creator skill, script lockbody_sargent_8205_v03.py; parts: {MANUAL}; dimensions: {TEMPLATE}; {STRIKE}; function: {CATALOG}",
+        "source": f"mortise-lockbody-creator skill, script lockbody_sargent_8205_v04.py; parts: {MANUAL}; dimensions: {TEMPLATE}; {STRIKE}; function: {CATALOG}",
         "estimates": est,
         "published": published,
         # every motion runs through the mortise mechanism (mech): the viewer turns these inputs into part poses
