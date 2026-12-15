@@ -541,7 +541,7 @@ def _finish(job, L, R, rose, g, pn, hand, code):
     if sc and full:
         import fasteners as F
         from obm_core import parent
-        extra_est.append("rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)")
+        extra_est.append("no document gives it: rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)")
         kit = trim_pack(F, R, rose, steel, pn)
         moving_extra = kit["lever"]
         for k in range(sc["n"]):
@@ -554,7 +554,7 @@ def _finish(job, L, R, rose, g, pn, hand, code):
     if hand == "LH":
         for o in (rose, g, sp):
             o.scale.x = -1
-    return {
+    out = {
         "family": "lever_trim", "part_number": pn, "hand": hand, "source": L["source"] + "; " + R["source"],
         "estimates": L["estimates"] + ([] if full else ["spindle size"]) + extra_est,
         "motions": {"lever": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, 0], "range_deg": [0, 45]}},
@@ -565,3 +565,15 @@ def _finish(job, L, R, rose, g, pn, hand, code):
             {"label": "Rose thickness", "value": R["thick"], "tol": 0.01, "measure": {"kind": "size", "node": "Rose", "axis": "y"}},
         ],
     }
+    if L.get("tip") is not None and code in STD and L is STD[code]:
+        # the standard levers' dimensions table: only the catalog's printed values (the shape between them is the traced
+        # drawing, listed as an estimate); written here so the L v01 definition's photo-fit values never stand in
+        where = f"{CAT_SRC} (length, projection, tip from the door face)"
+        out["values"] = [
+            {"key": "length", "label": "Lever length", "unit": "in", "required": True, "value": L["length"], "from": "document", "where": where},
+            {"key": "proj", "label": "Projection from door", "unit": "in", "required": True, "value": L["proj"], "from": "document", "where": where},
+            {"key": "tip", "label": "Tip from door face", "unit": "in", "required": True, "value": L["tip"], "from": "document", "where": where},
+            {"key": "rose_dia", "label": "LN rose diameter", "unit": "in", "required": True, "value": R["dia"], "from": "document", "where": f"{CAT_SRC} (LN rose 2 x 5/16)"},
+            {"key": "rose_thick", "label": "LN rose thickness", "unit": "in", "required": True, "value": R["thick"], "from": "document", "where": f"{CAT_SRC} (LN rose 2 x 5/16)"},
+        ]
+    return out

@@ -1,4 +1,4 @@
 {
-  "rule": "Check 15 (docs/INSPECTOR.md): a model with a shape check is Verified only after the person approves its overlay render (the model drawn over its document drawing). One entry per model, added only when the person says so in their own words; 'message' is that message's id. Never added by a builder or reviewer on its own.",
+  "rule": "Check 15 (docs/INSPECTOR.md): a model with a shape check is Verified only after the person approves its overlay render (the model drawn over its document drawing). One entry per model, added only when the person says so in their own words; 'message' is that message's id; 'glb_sha256' is the approved build (a rebuild needs a new approval). Never added by a builder or reviewer on its own.",
   "models": {}
 }

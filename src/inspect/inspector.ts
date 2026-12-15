@@ -7,7 +7,7 @@ import approvals from '../data/overlay-approvals.json';
 
 /** Check 15: the person's own approval of a model's overlay render (model over its document drawing). Only the person
  *  can approve: each entry names their message. Never add an entry the person did not give (guardrail, 12/15). */
-const OVERLAY_APPROVALS = (approvals as { models: Record<string, { overlay: string; date: string; message: string }> }).models;
+const OVERLAY_APPROVALS = (approvals as { models: Record<string, { overlay: string; date: string; message: string; glb_sha256: string }> }).models;
 
 /**
  * THE INSPECTOR (box 4 of "Opening Builder 3D: goal and rules").
@@ -63,6 +63,8 @@ export interface InspectInput {
    *  check) and the kinds of the model's older, unlabeled estimates. */
   docList?: DocList;
   estimateKind?: (e: string) => { kind: EstimateKind; why: string } | null;
+  /** sha256 of the model's .glb (node runs): an overlay approval holds only for the build it was given for. */
+  glbHash?: string;
 }
 
 /** Families whose products have no parts manual: checked against cut sheet, template, catalog and install
@@ -224,7 +226,8 @@ export function inspect(input: InspectInput): Inspection {
     }
     if (sh.length) {
       const ok = OVERLAY_APPROVALS[name];
-      if (ok) F.push({ check: 15, name: 'Overlay approved by the person', status: 'PASS', note: `${ok.date}: ${ok.overlay}` });
+      if (ok && input.glbHash && ok.glb_sha256 !== input.glbHash) { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'the approval was for a different build of this model (file changed since)' }); block.push('overlay approved for an earlier build; the person must approve this one'); }
+      else if (ok) F.push({ check: 15, name: 'Overlay approved by the person', status: 'PASS', note: `${ok.date}: ${ok.overlay}` });
       else { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'the person has not approved this model\'s overlay render yet' }); block.push('overlay render not approved by the person yet'); }
     }
   }

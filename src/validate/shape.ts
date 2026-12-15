@@ -14,6 +14,9 @@ import sargentLevers from '../data/sargent-lever-outlines.json';
  *     printed numbers disagree the numbers win; how far that moved the drawing is reported, and shown on the overlay).
  *  14 Surface evenness: no crease or fold on the handle's surface (two neighbouring faces turning more than 60°).
  *
+ * Limits (reviewer 12/15): the builder and check 13 use the same traced outline, so a bad trace is caught only by the
+ * person's overlay approval (check 15); elevation (heights) is not compared with a document here.
+ *
  * GUARDRAIL (person 12/15): never loosen OUTLINE_TOL, CREASE_DEG, the reference outlines or the node lists to make a
  * model pass. A model that fails is reported and drops to Modeled; fix the model, or ask the person.
  */
@@ -37,6 +40,9 @@ export const HANDLE_NODES: Record<string, RegExp> = {
   lever_cr_ml2000: /^\w+ Lever$/,
   lock_10x: /^Lever (Outside|Inside)\b/,
 };
+
+/** Families whose files may have no handle at all (a cylindrical lock body ordered body only). */
+export const HANDLE_OPTIONAL = new Set(['lock_10x']);
 
 const IN = 0.0254;
 function handleNodes(m: LoadedModel): THREE.Object3D[] {
@@ -137,19 +143,25 @@ export function creases(tris: number[][][], skip: (p: number[]) => boolean) {
       const e = a < b ? a + '|' + b : b + '|' + a; (edges.get(e) ?? edges.set(e, []).get(e)!).push(i);
     }
   });
-  let worst = 0, over = 0; let at: number[] = [];
+  let worst = 0, over = 0, open = 0; let at: number[] = [];
   for (const fs of edges.values()) {
-    if (fs.length !== 2) continue;
+    if (fs.length !== 2) { open++; continue; }    // a seam or a gap: not a closed, smooth surface
     const [n1, n2] = [nrm[fs[0]]!, nrm[fs[1]]!];
     const ang = Math.acos(Math.max(-1, Math.min(1, n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2]))) * 180 / Math.PI;
     if (ang > CREASE_DEG) over++;
     if (ang > worst) { worst = ang; at = tris[fs[0]][0]; }
   }
-  return { worst, over, at };
+  return { worst, over, open, at };
 }
 
 export function shapeChecks(m: LoadedModel): Result[] {
-  const nodes = handleNodes(m); if (!nodes.length) return [];
+  const fam = m.manifest.family; const nodes = handleNodes(m);
+  // a lever family the checks don't know, or a handle family whose handle part isn't found, is never passed silently
+  if (!nodes.length) {
+    if ((HANDLE_NODES[fam] && !HANDLE_OPTIONAL.has(fam)) || (!HANDLE_NODES[fam] && /lever/i.test(fam))) return [{ suite: 'Shape', subject: m.manifest.part_number || m.name, check: 'Plan outline vs drawing', status: 'FAIL',
+      measured: HANDLE_NODES[fam] ? 'no handle part found under the names this family uses' : `family ${fam} is not in the handle list (src/validate/shape.ts HANDLE_NODES)` }];
+    return [];
+  }
   m.scene.updateMatrixWorld(true);
   const subj = m.manifest.part_number || m.name; const out: Result[] = [];
   const lh = /_LH_/.test(m.name);
@@ -169,8 +181,8 @@ export function shapeChecks(m: LoadedModel): Result[] {
       out.push({ suite: 'Shape', subject: subj, check: `Plan outline vs drawing (${n.name})`, status: 'WARN', measured: 'no drawing outline recorded for this handle yet: shape not compared with a document' });
     }
     const c = creases(tris, (p) => -p[1] < CREASE_SKIP_V);
-    out.push({ suite: 'Shape', subject: subj, check: `Surface evenness (${n.name})`, status: c.over ? 'FAIL' : 'PASS', expected: `no two neighbouring faces turn more than ${CREASE_DEG}°`,
-      measured: c.over ? `${c.over} creased edges, worst ${c.worst.toFixed(0)}° at (${c.at.map((x) => x.toFixed(2)).join(', ')})" ` : `largest turn ${c.worst.toFixed(0)}°` });
+    out.push({ suite: 'Shape', subject: subj, check: `Surface evenness (${n.name})`, status: c.over || c.open ? 'FAIL' : 'PASS', expected: `no two neighbouring faces turn more than ${CREASE_DEG}°`,
+      measured: (c.over ? `${c.over} creased edges, worst ${c.worst.toFixed(0)}° at (${c.at.map((x) => x.toFixed(2)).join(', ')})"` : `largest turn ${c.worst.toFixed(0)}°`) + (c.open ? `; ${c.open} open or seam edges (not one closed surface)` : '') });
   }
   return out;
 }

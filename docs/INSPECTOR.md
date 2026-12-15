@@ -87,3 +87,10 @@ drawing, and the first A, B, E, F, J, P, W levers had folds the person could see
 5. **inspectors and reviewers never loosen a check, a tolerance, a reference outline, a node list or a label to make
    a model pass, and never add an approval the person did not give.** They report the failure.
 
+
+Closed after the reviewer's pass (12/15): a lever family missing from `HANDLE_NODES`, or a handle part not found,
+fails check 13 (never skipped silently); open or seam edges on a handle fail check 14; the app runs checks 13-15 on
+prebuilt models too (it no longer takes the release gate's word for them); an approval names the approved build's
+`glb_sha256`, so a rebuild needs a new approval. Known limits: the builder and check 13 use the same traced outline,
+so a bad trace is caught only by the person's overlay approval (check 15); bar heights (elevation) are not compared
+with a document by any check yet.
