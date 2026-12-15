@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Manifest } from './types';
+import { applyMortise } from './mortise';
 /** glTF loader turns spaces into underscores in node names. */
 export const nn = (s: string) => THREE.PropertyBinding.sanitizeNodeName(s);
 
@@ -31,6 +32,7 @@ export function components(scene: THREE.Object3D) {
 /** Rotate all nodes tagged with a motion (hinge swing, lever) about the manifest axis. */
 export function applyMotion(scene: THREE.Object3D, manifest: Manifest, motion: string, deg: number) {
   const m = manifest.motions?.[motion]; if (!m) return;
+  if (m.type === 'mech' && manifest.mech) { applyMortise(scene, manifest.mech, motion, deg); return; }   // mortise lock: one rule moves every part
   const axis = b2t(m.axis).normalize();
   if (m.type === 'pose' && manifest.poses) {   // interpolate the skill's solved placements
     const P = manifest.poses; const d = P.deg;

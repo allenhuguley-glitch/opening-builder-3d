@@ -102,6 +102,53 @@ Built in Blender from the solved poses, recorded in the manifest, judged by the 
 5. springs change length or angle with the part they serve.
 A body that fails is not Verified, whatever its parts count.
 
+## 6. How it is built (any maker)
+
+- The lock body script lists its moving parts in `MECH` (part -> mechanism value + rot / slide / spring) and the few
+  contact points in `MECH_GEOM`; nothing is keyframed. Springs are built along their own X axis with the origin at the
+  fixed seat so the viewer can stretch them.
+- `blender/families/mortise_mech.py` solves the contact tables (latch travel per hub angle, the locked lever's free
+  play, key cam -> cylinder latch lever -> latch), runs the rule, bakes each part's pose table and runs the check.
+- `src/models/mortise.ts` runs the same rule in the viewer; trim levers on a lockset turn with their own hub (so a
+  locked outside lever only moves its free play). `scripts/mortise-test.ts` and Inspector check 12 compare the two.
+- Inputs in the viewer: Outside lever, Inside lever, Thumbturn, Outside key (negative = locking direction), Inside key
+  (8238), Door open (guard bolt out).
+
+## 7. Lessons from the 8205 rebuild (12/15)
+
+- **Check with volume, not vertices.** A vertex test missed a hub lug passing through the locking piece (the overlap
+  was a thin layer). The check fills each part with points and needs a point inside both parts, deeper than 0.01" in
+  both; ray-parity is voted over three rays because one ray grazing an edge counts a face twice. Always prove a new
+  check catches a forced failure (lever forced through the locked piece, guard lever left up).
+- **A rotating cam pushes with its tip only.** A long cam bar trails through anything behind the tip on a lever that
+  swings toward the cam axis. Put the bar in its own thin layer and let only the tooth reach the lever layer.
+- **Stop the key where the latch is fully in.** The cylinder latch lever keeps turning with the cam otherwise and
+  runs through the retractor.
+- **Lost motion before the latch moves.** The hub finger and the cylinder lever nose start with a small gap; the
+  guard (deadlocking) lever is lifted inside that gap, so the latch never drives into it.
+- **Use one-way contacts the right way round.** A part moving -X can only push things on its -X side. The guard bolt
+  holds the guard lever down when *extended* (patent US 5,678,870 FIG. 6A-7) and lets it spring up behind the latch
+  when depressed; the retractor, not the guard bolt, lifts it for a lever or key.
+- **Name parts so no name is the start of another moving part's name** (a "Latch Spring Seat" was taken for the
+  "Latch Spring"); the mechanism now matches exact names only.
+- **Fix the outside geometry the check exposes** even in bought-in parts (the cylinder plug ran through a solid end
+  of the cylinder body).
+- **Two cylinders need two layers** (8238, phase 3). A straight mirror of the outside cylinder put both plugs in the
+  same space (0.205" overlap). Each cam works the same cylinder latch lever, so give each cam its own thin layer
+  (outside tooth y 1.084-1.19, inside cam y 1.20-1.225), stop the inside cylinder behind the outside cam, make the
+  lever's pad reach both layers, and notch the lever arm where the idle cam's tooth sits over the lever's travel.
+  A cam that is not turning is a fixed part for the other key: always run each key on its own in the check.
+- **One rule, many functions.** All 8 A4741 p.2 functions build from one body script; the function flags
+  (always_locked, lock_by_turn, lock_by_key, key_retracts, cyl_in) pick the parts and the truth table. An
+  always-locked function poses the locking piece locked and leaves it fixed.
+
 ## Open questions (record answers here)
 - Sargent 8200 installation instructions / handing instructions: do any show the hub, locking piece or guard lever
   positions? `not read yet:` (the MDI could not be read from the cloud container on 12/15).
+- Patent US 5,678,870 stops a hub with a locking member entering a slot in the hub's lower portion; the 8205 model
+  stops the case hub's lug with the locking piece's face beside it (same job, different shape). Change to the slot
+  form if a Sargent 8200 document shows it.
+- The guard lever spring and the guard bolt pin are estimates; how the 8200 guard bolt meets the guard lever is not
+  drawn in A4741.
+- 8238 inside cylinder length and its -105 cam shape: `no document gives it:` (estimated so both cams work); read a
+  Sargent cylinder catalog page if the MDI has one.

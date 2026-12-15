@@ -10,6 +10,8 @@ same MDI id and page.
 | Sargent 8800 exit device | 8800 install instructions (1055349) | p.2 | Screw chart |
 | Sargent 8800 exit device | 8800 template (1055914) | - | #10-24 holes, 1.530 x 6.690 |
 | Sargent 8205 lock body | 8200 parts manual A4741 (AADSS1014667) | p.2 | 8205 = 22 items |
+| Mortise lock mechanism (Sargent) | Patent US 5,678,870 "Reversible mortise lock", Sargent Mfg, filed 1996-01-31 (not in MDI; patents.google.com/patent/US5678870A) | FIG. 2-3D | Two hubs 80/82 turn independently on one axis; each hub's upper portion pushes plate 69, which pulls latch rod 62 (flanged end 68) and the latch in; spring cartridge 102 (spring 104, follower 106) returns both hubs against bracket 152; locking member 126 enters slot 94 and/or 96 in the hubs' lower portions to stop a hub; detent 134/136b holds it. No dimensions given |
+| Mortise lock mechanism (Sargent) | Patent US 5,678,870 (as above) | FIG. 6A-7 | Guard bolt 154 pushed out by spring 160; guard lever 180 (spring 182): guard bolt extended holds arm 186 so the latch can be pushed in; guard bolt depressed lets the lever drop so end 190 blocks the latch's rear side 192 (deadlocked); hub rotation still retracts because plate 69 seats in indentation 200 and lifts the lever. No dimensions given |
 | Sargent 8200 locksets | 8200 catalog (AADSS1004639) | p.51 | How To Order: `{function} {trim}{lever} {finish}`; functions p.18-27, roses/levers p.7-13 |
 | Sargent 10X L lever | 10X catalog (AADSS1182289) | p.6 | 4-1/2 x 2-15/16 |
 | Corbin Russwin ML2000 | ML2000 catalog (AADSS1006326) | p.77-80 | How To Order; trim designs p.22-58 |

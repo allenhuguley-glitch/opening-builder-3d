@@ -36,12 +36,15 @@ const DOOR_DEG = 90;
 const NAMES: Record<string, [string, string]> = {
   key: ['Turn key', 'Return key'],
   turn: ['Turn thumbturn', 'Return thumbturn'],
+  lever_in: ['Turn inside lever', 'Release inside lever'],
+  key_in: ['Turn inside key', 'Return inside key'],
+  guard: ['Open door (guard bolt out)', 'Close door (guard bolt in)'],
   button: ['Push button', 'Release button'],
 };
 
 export function actionsFor(man: Manifest): Action[] {
   const mot = man.motions ?? {};
-  const top = (k: string) => { const v = mot[k]; const r = (v.type === 'translate' ? v.range_in : v.range_deg) ?? [0, 90]; return r[1]; };
+  const top = (k: string) => { const v = mot[k]; const r = (v.type === 'translate' ? v.range_in : v.range_deg ?? v.range_in) ?? [0, 90]; return r[1]; };
   const acts: Action[] = [];
   const main: Channel[] = [];
   for (const k of MAIN) if (mot[k]) main.push({ motion: k, to: k === 'swing' || k === 'door' ? Math.min(DOOR_DEG, top(k)) : top(k) });

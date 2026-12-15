@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 export interface ModelJob { family: string; name: string; part_number?: string; finish?: string; [k: string]: unknown }
 export interface Manifest {
   family: string; part_number?: string; finish?: string; source?: string; built_from?: string; definition_version?: number; estimates?: string[];
-  motions?: Record<string, { type: 'rotate' | 'translate' | 'pose'; axis: number[]; origin?: number[]; range_deg?: number[]; range_in?: number[] }>;
+  motions?: Record<string, { type: 'rotate' | 'translate' | 'pose' | 'mech'; axis: number[]; origin?: number[]; range_deg?: number[]; range_in?: number[] }>;
   linkage?: { S: [number, number]; F: [number, number]; L1: number; L2: number; sign: number; main: string; fore: string; frame_parts: string[]; hold_open_deg: number };
   published?: { label: string; value: number; tol: number; measure: Record<string, string | number> }[];
   /** Parts-manual check written by the Blender family: every manual item and whether the model has it. */
@@ -20,6 +20,19 @@ export interface Manifest {
   bevel_slope?: number;
   /** Part placements solved by the skill's own pose() at each door angle (Blender inches, rotation about Z). */
   poses?: { deg: number[]; parts: Record<string, number[][]> };
+  /** Mortise lock mechanism (blender/families/mortise_mech.py, docs/MORTISE-LOCKS.md): the inputs (levers, thumbturn,
+   *  key, door) go through one rule into mechanism values; each moving part has a pose table keyed on one value. */
+  mech?: MortiseMech;
+}
+export interface MortiseMech {
+  kind: 'mortise';
+  params: Record<string, unknown> & { lever_max: number; turn_deg: number; key_lock: number; key_max: number; play_deg: number; trip: number;
+    retract_hub: number[][]; keylever: number[][]; retract_key: number[][]; lock_by_turn: boolean; lock_by_key: boolean; key_inside: boolean; always_locked: boolean };
+  inputs: Record<string, { label: string; range: number[] }>;
+  /** T rows: Blender inches x, y, z, quaternion w, x, y, z, scale x, y, z (world pose of the part at each v). */
+  parts: Record<string, { var: string; v: number[]; T: number[][] }>;
+  check: { pass: boolean; tol_in: number; rows: { scenario: string; pass: boolean; problems?: string[]; collisions: (string | number)[][] }[] };
+  selftest: { in: Record<string, number>; out: Record<string, number> }[];
 }
 export interface LoadedModel { name: string; scene: THREE.Group; manifest: Manifest; origin: 'prebuilt' | 'generated' }
 

@@ -590,8 +590,8 @@ function modelControls(m: LoadedModel) {
   } else d.append(h('h3', {}, 'Animate'), h('div', { class: 'muted' }, 'No moving parts in this model.'));
   if (Object.keys(mot).length || m.manifest.linkage) d.append(h('h3', {}, 'Working parts'));
   for (const [k, v] of Object.entries(mot)) {
-    const tr = v.type === 'translate'; const rng = (tr ? v.range_in : v.range_deg) ?? [0, 90];
-    const label = k === 'door' ? 'Door angle (°)' : k === 'swing' ? 'Door leaf swing (°)' : k === 'lever' ? 'Lever turn (°)' : k === 'push' ? 'Push bar (in)' : k === 'latch' ? 'Latch retract (in)' : k === 'turn' ? 'Thumbturn (°)' : k === 'key' ? 'Key turn (°)' : k === 'button' ? 'Push button (in)' : k + (tr ? ' (in)' : ' (°)');
+    const tr = v.type === 'translate' || (!v.range_deg && !!v.range_in); const rng = (tr ? v.range_in : v.range_deg) ?? [0, 90];
+    const label = m.manifest.mech?.inputs?.[k]?.label ?? (k === 'door' ? 'Door angle (°)' : k === 'swing' ? 'Door leaf swing (°)' : k === 'lever' ? 'Lever turn (°)' : k === 'push' ? 'Push bar (in)' : k === 'latch' ? 'Latch retract (in)' : k === 'turn' ? 'Thumbturn (°)' : k === 'key' ? 'Key turn (°)' : k === 'button' ? 'Push button (in)' : k + (tr ? ' (in)' : ' (°)'));
     const inp = h('input', { type: 'range', min: rng[0], max: rng[1], step: tr ? 0.01 : 1, value: modelState.motion[k] ?? 0, oninput: (e: Event) => {
       stopLoop(A); modelState.motion[k] = Number((e.target as HTMLInputElement).value); poseModel(m);
     } }) as HTMLInputElement;

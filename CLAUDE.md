@@ -109,7 +109,10 @@ render you ship. CI (push to any branch) runs all of the above, rebuilds every m
 ## Status (12/15) and open work
 
 `main` = v0.40.0: **36 Verified / 12 Modeled / 6 Rejected** (`npm run inspect` is always the current truth).
-Branch `claude/project-thread-kccxz3` (v0.41.0, draft PR): LNL + 5 CR ML2000 levers (outside + inside files) done: 47 / 12 / 0.
+Branch `claude/project-thread-kccxz3` (v0.41.0, draft PR 9): LNL + 5 CR ML2000 levers (outside + inside files) done: 47 / 12 / 0.
+Branch `claude/project-thread-qj10ys` (v0.42.0, draft PR 10, includes PR 9): 8200 lock bodies rebuilt as v02 with a working
+mechanism (all 8 functions pass the mechanism check; Inspector check 12; notes for every mortise lock in
+[docs/MORTISE-LOCKS.md](docs/MORTISE-LOCKS.md)): 48 / 11 / 0.
 Merged 12/15: PR #4 (DC8210 rebuild), #5 (this file), #6 (hooks 6, 8, 9 and Inspector checks 3, 4).
 PR #7 (Blender MCP bridge, branch `claude/epic-goldberg-mgfei0`) is open from another session; **do not touch it**.
 Job list with ready prompts: the person's "Claude Code console" page (https://claude.ai/artifact/RukU6GoSPBaqcAmQYhY5H9).
