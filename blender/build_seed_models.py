@@ -48,6 +48,7 @@ JOBS = [
     {"family": "closer_351", "arm": "CPS", "part_number": "351 CPS EN", "finish": "EN", "hold_open": 105, "name": "Sargent_351-CPS_Closer_NA_v01"},
     {"family": "plate", "height": 10, "width": 34, "part_number": "K1050 10 x 34 US32D", "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v01"},
     {"family": "exit_80", "kind": "device", "model": "8800", "rail": "F", "hand": "RHR", "part_number": "8804F 32D", "finish": "US32D", "name": "Sargent_8800-F_ExitDevice_RHR_v01"},
+    {"family": "exit_80", "kind": "device", "model": "PE8800", "rail": "F", "hand": "RHR", "part_number": "PE8804 F 32D RHR 649", "finish": "US32D", "name": "Sargent_PE8800-F_ExitDevice_RHR_v02"},
     {"family": "closer_281", "arm": "CPS", "hold_open": 105, "part_number": "281 CPS EN", "finish": "EN", "name": "Sargent_281-CPS_Closer_NA_v01"},
     {"family": "lock_ml2000", "function": "ML2051", "hand": "RH", "part_number": "ML2051 (lock body) 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-ML2051_LockBody_RH_v01"},
     {"family": "closer_dc8000", "mount": "parallel", "arm": "688F95", "part_number": "DC8210 688F95 689", "finish": "689", "name": "CorbinRusswin_DC8210-688F95_Closer_NA_v01"},

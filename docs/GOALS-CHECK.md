@@ -226,3 +226,11 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 |---|---|---|
 | MDI first (rule) | MDI file not reachable from the cloud container (Dropbox download host blocked); ids found by web search, PDFs from storage.googleapis.com | PE80 parts manual AADSS1234154, PE80 catalog AADSS1234160, PE8800 install A8301-1 AADSS1234574, P700 install A8312-1 AADSS1234558; confirm in the MDI on the Mac |
 | Parts manual (rule) | PE80 manual p.48 chassis 68-4263 (20 items + 68-2143 + 649), p.116 rail PE80W F (18 items), p.127 P704 WE trim (9 items + thru bolts, backplate, connecting screws) | 12 rows added to DOCUMENT-NOTES; no model built yet |
+
+## PE8800-F + P700 remodel, phase 2 (12/15): PE8804 F device rebuilt as v02
+| Goal | Check | Result |
+|---|---|---|
+| Parts manual (rule) | PE80 manual p.48 chassis 68-4263 items 1-20 + 68-2143 + 649; p.116 rail PE80W F items 1-18; quantities from the manual tables (MANUAL_QTY), a missing item shows MISSING | all in model or "not in this part number (53- only)"; trim thru-bolts and cylinder screws listed as "in the P704 WE trim file" |
+| Every fastener | screw chart A8301-1 p.2: 4 #10-24 x 3/4 FH chassis (MEDT44_4 holes), 2 #10-24 x 3/4 RH end cap plate, 6 #8-32 x 5/16 OH (4 cover + 2 end cap), 649: 2 OH outer + 2 RH inner + washers | in model |
+| Design that prevents errors (charter 3) | independent review found a strike screw at the origin (stale matrix before bake) | fixed: view layer updated before bake |
+| Release gate | npx tsx scripts/inspect-models.ts | PE8800-F v02 Verified; 53 Verified / 7 Modeled / 0 Rejected |
