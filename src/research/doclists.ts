@@ -155,8 +155,8 @@ export const DOC_LISTS: DocList[] = [
     { item: 'C', description: 'Cylinder and collar', qty: 0, match: /cylinder|collar/i, source: 'MDI 1048101 p.54', notModeled: 'not in this part number (lever trim without cylinder)' },
   ] },
   // ---- SARGENT LN rose, L lever (outside lever and rose assembly) ----
-  { models: /^Sargent_LNL_Lever/, basis: 'parts manual', sources: ['SARGENT 7800/8200 installation instructions parts list (MDI 1055246)', 'Trim Mounting Kit A5759B (MDI 1055239)'], rows: [
-    { item: '10', description: 'Outside lever handle (L)', qty: 1, match: /^Lever/, source: 'MDI 1055246 p.1 item 10' },
+  { models: /^Sargent_LN[ABEFJLPW]_Lever/, basis: 'parts manual', sources: ['SARGENT 7800/8200 installation instructions parts list (MDI 1055246)', 'Trim Mounting Kit A5759B (MDI 1055239)', 'SARGENT 8200 catalog 90115 (MDI 1004639) p.11 (lever sizes)'], rows: [
+    { item: '10', description: 'Outside lever handle (A, B, E, F, J, L, P or W)', qty: 1, match: /^Lever/, source: 'MDI 1055246 p.1 item 10; MDI 1004639 p.11' },
     { item: '3', description: 'Rose (LN)', qty: 1, match: /^Rose$/, source: 'MDI 1055246 p.1 item 3' },
     { item: '8', description: 'Adapter and plate assembly', qty: 1, match: /adapter and plate|adapter plate$|mounting plate/i, source: 'MDI 1055246 item 8; A5759B B.10' },
     { item: 'G', description: 'Machine screws #8-32 x 5/8', qty: 2, match: /#8-32/, source: 'MDI 1055246 step 8; A5759B A.3' },

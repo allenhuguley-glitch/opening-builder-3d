@@ -114,6 +114,8 @@ const S8200_TRIM_MORE = P2([['CO', 'CO rose (Studio)'], ['CR', 'CR rose'], ['TO'
   ['E4', 'E4 rose (Studio)'], ['CE', 'CE escutcheon'], ['TE', 'TE escutcheon'], ['LE1', 'LE1 escutcheon'], ['LE2', 'LE2 escutcheon'], ['LE3', 'LE3 escutcheon (concealed cylinder)'],
   ['LE4', 'LE4 escutcheon (concealed cylinder)'], ['LW1', 'LW1 escutcheon'], ['LS', 'LS security escutcheon'], ['WT', 'WT escutcheon'], ['VN1', 'VN1 escutcheon (indicator)'],
   ['FE', 'FE freewheeling trim']]);
+// Standard levers built as LN rose trim files (catalog 90115 p.11; L since v0.41.0, the rest since v0.49.0)
+const SARGENT_STD_LEVERS = ['A', 'B', 'E', 'F', 'J', 'L', 'P', 'W'];
 const S8200_LEVER = [{ code: '', label: '' }, ...LEVERS];
 const S8200_LEVER_MORE = [
   ...P2([['G', 'Gulfport lever (Coastal)'], ['R', 'Rockport lever (Coastal)'], ['S', 'Sanibel lever (Coastal)'], ['Y', 'Yarmouth lever (Coastal)']]),
@@ -250,8 +252,8 @@ export const SERIES: Series[] = [
     model: (o) => LOCK_8200_BUILT.includes(o.function)
       ? lockset(`Sargent_8200-${o.function}-${o.trim}${o.lever}_Lockset_RH_v01`, `${o.function} ${o.trim}${o.lever} ${o.finish}`.replace(/\s+/g, ' '),
           { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v03`, part_number: `${o.function} (lock body)` },
-          !o.trim ? undefined : o.trim === 'LN' && o.lever === 'L' ? { family: 'lever_trim', lever: 'L', rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_LNL_Lever_RH_v01', part_number: 'LNL (trim)' } : null,
-          `Sargent ${o.trim}${o.lever} trim (${[...S8200_TRIM, ...S8200_TRIM_MORE].find((t) => t.code === o.trim)?.label ?? o.trim}, ${[...S8200_LEVER, ...S8200_LEVER_MORE].find((t) => t.code === o.lever)?.label ?? o.lever}) is not modeled yet; only LN rose with the L lever is. The lock body is shown without trim.`)
+          !o.trim ? undefined : o.trim === 'LN' && SARGENT_STD_LEVERS.includes(o.lever) ? { family: 'lever_trim', lever: o.lever, rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_LN${o.lever}_Lever_RH_v01`, part_number: `LN${o.lever} (trim)` } : null,
+          `Sargent ${o.trim}${o.lever} trim (${[...S8200_TRIM, ...S8200_TRIM_MORE].find((t) => t.code === o.trim)?.label ?? o.trim}, ${[...S8200_LEVER, ...S8200_LEVER_MORE].find((t) => t.code === o.lever)?.label ?? o.lever}) is not modeled yet; the LN rose with the standard levers A, B, E, F, J, L, P and W is. The lock body is shown without trim.`)
       : `${o.function} is not built yet. Built: ${LOCK_8200_BUILT.join(', ')} (the A4741 p.2 lock body). ${o.function} needs its own parts manual page.`,
   },
   {
