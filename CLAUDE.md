@@ -45,7 +45,8 @@ Full list with dates and examples: [docs/MODELING-RULES.md](docs/MODELING-RULES.
 
 ## How to work
 
-- **Pause after each phase** and wait for the person to say "proceed". Say what the next phase is and stop.
+- **Pause after each phase** and wait for the person to say "proceed". Say what the next phase is and stop Use `/phase-done <next phase>`: it locks edits until the person says "proceed".
+- **Harness** ([docs/HARNESS.md](docs/HARNESS.md)): `npm run mdi -- <maker> <terms>` before any web search (notes + MDI in one step), `/note` to record a value, `/inspect`, the `inspector-reviewer` agent. Hooks block pushes to main, merges, model deletes and skipping the pre-commit gate.
 - **Make assumptions, label them `ASSUMPTION`, ask only when blocked.** The person prefers few questions.
 - **One family or product per branch.** Before starting, check that the task isn't already open elsewhere (open PRs, the project notes). See [docs/WORKFLOW.md](docs/WORKFLOW.md).
 - **End every session by pushing a branch** (`claude/<topic>`) and opening a **draft PR**. Never push to `main`, never merge.

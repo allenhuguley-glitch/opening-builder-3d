@@ -47,5 +47,21 @@ ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Ball bearing') }, { docLis
 ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Bearing') }, { docList: { ...DL, deviations: ['edges should be beveled'] } }).status === 'Modeled', 'document list: a documented deviation keeps it Modeled');
 ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Bearing'), estimates: ['pin tip'] }, { docList: DL, estimateKind: () => ({ kind: 'no document gives it', why: '' }) }).status === 'Verified', 'an old unlabeled estimate classified "no document gives it" is allowed');
 ok(run({ ...hb, ...geo('Leaf', 'Screw 1', 'Screw 2', 'Bearing'), estimates: ['hole layout'] }, { docList: DL, estimateKind: () => ({ kind: 'not read yet', why: '' }) }).status === 'Modeled', 'an estimate classified "not read yet" blocks Verified');
+// checks 3 + 4: the part number decides what is in the model (WARN during rollout, status unchanged)
+{
+  const g = (...c: string[]) => ({ geometry: Object.fromEntries(c.map((n) => [n, { non_manifold: 0, dims_in: [], component: n, item: '' }])) });
+  const f = (man: object, check: number) => run(man).findings.find((x) => x.check === check);
+  const body = { ...base, family: 'lock_8200', part_number: '8205 (lock body) 26D', parts_check: pc([row({})]) };
+  ok(f({ ...body, ...g('Case', 'Thumbturn (inside trim)') }, 3)?.status === 'WARN', 'check 3: trim part on a body-only number -> WARN');
+  ok(f({ ...body, ...g('Case', 'Lever, Auxiliary 678F548') }, 3)?.status === 'PASS', 'check 3: an internal lever is not trim');
+  ok(f({ ...body, ...g('Case', '53- latchbolt 68-7417') }, 3)?.status === 'WARN', 'check 3: 53- part when the number has no 53- -> WARN');
+  ok(f({ ...body, part_number: '53-8205 (lock body) 26D', ...g('Case', '53- latchbolt 68-7417') }, 3)?.status === 'PASS', 'check 3: 53- part when the number names it');
+  ok(f({ ...body, ...g('Machine screw #12-24 x 3/4') }, 3)?.status === 'PASS', 'check 3: a #12-24 screw is not the 12- option');
+  const set = { ...body, part_number: '10XG05 LL 26D', family: 'lock_10x' };
+  ok(f({ ...set, ...g('Case', 'Lever, L 10-1127') }, 4)?.status === 'WARN', 'check 4: lockset number with a lever but no rose -> WARN');
+  ok(f({ ...set, ...g('Case', 'Lever, L 10-1127', 'Rose, L 3-1/2 10-1200') }, 4)?.status === 'PASS', 'check 4: lever and rose present');
+  ok(f({ ...body, family: 'lock_ml2000', part_number: 'ML2055 LL 626', ...g('Case') }, 4)?.status === 'PASS', 'check 4: ML2000 LL = lock only, no trim needed');
+  ok(run({ ...body, ...g('Case', 'Thumbturn (inside trim)') }).status === 'Verified', 'checks 3/4 are warnings only for now (status unchanged)');
+}
 if (fail) { console.log(`${fail} inspector checks failed`); process.exit(1); }
 console.log('all inspector checks pass');
