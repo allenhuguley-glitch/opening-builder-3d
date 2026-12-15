@@ -81,9 +81,9 @@ export const DOC_LISTS: DocList[] = [
   // ---- full mortise, five knuckle, 8 holes 1/2 x 12-24 FH ----
   hinge({ models: /^McKinney_TA2[73]14-4\.5x4\.5_Hinge/, template: 'template 55319 (MDI 1254032)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8 }),
   hinge({ models: /^McKinney_TA2714-5x4\.5_Hinge/, template: 'template 55320 (MDI 1253258)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8 }),
-  hinge({ models: /^McKinney_TA2714QC4-/, template: 'template 55450 QC x MM 2-8 wires (MDI 1253377)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8, qc: 4 }),
-  hinge({ models: /^McKinney_TA2714QC8-/, template: 'template 55450 QC x MM 2-8 wires (MDI 1253377)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8, qc: 8 }),
-  hinge({ models: /^McKinney_TA2714QC12-/, template: `${CAT} p.37 (QC 12 wire offered; 12-wire TA2714 template not in MDI, 55450 used for holes)`, page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8, qc: 12 }),
+  hinge({ models: /^McKinney_TA2714QC4-/, template: 'template 55438 QC 2-12 wires (MDI 1253376)', page: `${CAT} p.37`, extraSources: ['QC install instructions 51536 (MDI 1010839) p.1', `${CAT} p.69 (EH-1)`], bearings: TA2, jamb: FM8, door: DM8, qc: 4 }),
+  hinge({ models: /^McKinney_TA2714QC8-/, template: 'template 55438 QC 2-12 wires (MDI 1253376)', page: `${CAT} p.37`, extraSources: ['QC install instructions 51536 (MDI 1010839) p.1', `${CAT} p.69 (EH-1)`], bearings: TA2, jamb: FM8, door: DM8, qc: 8 }),
+  hinge({ models: /^McKinney_TA2714QC12-/, template: 'template 55438 QC 2-12 wires (MDI 1253376)', page: `${CAT} p.37`, extraSources: ['QC install instructions 51536 (MDI 1010839) p.1', `${CAT} p.69 (EH-1)`], bearings: TA2, jamb: FM8, door: DM8, qc: 12 }),
   hinge({ models: /^McKinney_T4A3786-4\.5x4\.5/, template: 'template 55331 (MDI 1253264)', page: `${CAT} p.40`, bearings: T4A, jamb: FM8, door: DM8 }),
   hinge({ models: /^McKinney_T4A3786-5x4\.5/, template: 'template 55332 (MDI 1253265)', page: `${CAT} p.40`, bearings: T4A, jamb: FM8, door: DM8 }),
   hinge({ models: /^McKinney_MPB(68|99)-5x4\.5/, template: 'template 55434 (MDI 1253365)', page: `${CAT} p.46`, bearings: { qty: 0, label: 'Bearings (MacPro heavy weight bearing hinge)', wrongName: MP_BEARING }, jamb: FM8, door: DM8 }),

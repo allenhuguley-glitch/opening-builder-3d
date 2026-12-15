@@ -220,3 +220,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | 8238 two cylinders (A7772-8 p.2) | mechanism check, all 10 scenarios | both #41 cylinders fit; cams meet at the case middle; the cylinder latch lever's tab sits between them and its arm stays clear of the bore |
 | Design that prevents errors (charter 3) | mortise_mech inside test | 5 skew rays, none at 45 deg (a 45 deg ray ran along cylinder edges and counted wrong) |
 | Release gate | npm test, npm run inspect | pass; 52 Verified / 7 Modeled / 0 Rejected (v02 bodies moved to models/_rejected with the person's approval) |
+
+## 12/15: McKinney QC4/QC8/QC12 template read (phase 1 of 2, no model change)
+| Goal | Check | Result |
+|---|---|---|
+| MDI first, record what you read (12/15) | MDI lists three TA2714 4-1/2 QC templates: 55438 QC 2-12 wires (1253376), 55450 QC x MM 2-8 (1253377), 55462 QC x MM 10-12 (1253378); all read, 4 rows in DOCUMENT-NOTES | 55450 is the magnetic monitoring version; plain QC4/8/12 use 55438, which also covers QC12 (the old "12-wire template not in MDI" note was wrong). Inspector source lists now cite 55438 + install instructions 51536 (1010839) + catalog p.69 |
+| Accuracy (charter 1) | 55438: eyelet center E 1.125 from the end, F .688 from the leaf's outer edge (= 1.562 from the pin) | v01 puts it 1.15 / 1.25 from the pin: about 5/16" off. Eyelet diameter: no document gives it (template, instructions and catalog checked). Rebuild as v02 is phase 2 |
+| Release gate | npm run inspect | unchanged: 52 Verified / 7 Modeled / 0 Rejected |

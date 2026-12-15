@@ -21,7 +21,7 @@ const K: [RegExp, EstimateKind, string][] = [
   [/^hinge screws #12-24 x 1\/2 FH \(standard furnished; catalog check pending\)/, 'note', 'checked 12/14: catalog 1010289 gives 1/2 x 12-24 FH (the parts list check covers each leaf)'],
   [/^screws: #12-24 x 1\/2 FH machine screws, the standard furnished/, 'note', 'checked 12/14: catalog 1010289 / Hager catalog p.17 give 1/2 x 12-24 FH'],
   [/^hole layout taken from the McKinney TA2714 template/, 'not read yet', 'the Hager template T311 hole layout has not been read'],
-  [/^eyelet position and size, lead routing and length, connector sizes/, 'not read yet', 'template 55450 gives wire locations E/F and hole sizes'],
+  [/^eyelet position and size, lead routing and length, connector sizes/, 'not read yet', 'template 55438 (MDI 1253376) gives the wire (eyelet) location E 1.125 / F .688; v01 uses 1.15 / 1.25 from the pin, so the position is not from the document yet. Eyelet size: no document gives it'],
   // Pemko FM
   [/^cross section trace and screw sizes/, 'not read yet', 'catalog MDI 1015059 p.68 gives the screws (12-24 thread-forming)'],
   [/^hinge screws #12 x 3\/4 FH: size from the countersink/, 'not read yet', 'instructions MDI 1051132 give #12-24 x 7/16 thread-forming'],
