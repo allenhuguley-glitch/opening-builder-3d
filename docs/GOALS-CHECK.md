@@ -227,3 +227,12 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | MDI first, record what you read (12/15) | MDI lists three TA2714 4-1/2 QC templates: 55438 QC 2-12 wires (1253376), 55450 QC x MM 2-8 (1253377), 55462 QC x MM 10-12 (1253378); all read, 4 rows in DOCUMENT-NOTES | 55450 is the magnetic monitoring version; plain QC4/8/12 use 55438, which also covers QC12 (the old "12-wire template not in MDI" note was wrong). Inspector source lists now cite 55438 + install instructions 51536 (1010839) + catalog p.69 |
 | Accuracy (charter 1) | 55438: eyelet center E 1.125 from the end, F .688 from the leaf's outer edge (= 1.562 from the pin) | v01 puts it 1.15 / 1.25 from the pin: about 5/16" off. Eyelet diameter: no document gives it (template, instructions and catalog checked). Rebuild as v02 is phase 2 |
 | Release gate | npm run inspect | unchanged: 52 Verified / 7 Modeled / 0 Rejected |
+
+## v0.45.0 (12/15): McKinney QC4/QC8/QC12 v02, eyelet to template 55438; 3 Verified (phase 2 of 2)
+| Goal | Check | Result |
+|---|---|---|
+| Accuracy (charter 1) | template 55438 (MDI 1253376): eyelet E 1.125 from the end, F .688 from the leaf edge | hinge_qc.py replaces the eyelet line of the person's script (left unchanged) with the template values; measured in the .blend: 1.562 from the pin, 1.125 from the end |
+| Design that prevents errors (charter 3) | two new published checks per QC model (eyelet E; eyelet to eyelet = 2 x (W/2 - F)); hinge_qc.py asserts the script's eyelet line is still the one it replaces | PASS 1.1250 / 3.1240 on all three |
+| Labels | eyelet size, lead routing, connector sizes: `no document gives it:` (template, instructions 51536, catalog p.69 checked) | QC4, QC8, QC12 Verified |
+| Found | barrel D: 55319 says .603, the QC templates say .585 for the same TA2714 | recorded in DOCUMENT-NOTES; models keep .603; open for the person |
+| Release gate | npm test, npm run inspect | pass; 55 Verified / 4 Modeled / 0 Rejected (v01 QC hinges moved to models/_rejected with the person's approval) |
