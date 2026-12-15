@@ -224,9 +224,12 @@ class _Shape:
         self.pts = np.array(pts, dtype=float).reshape(-1, 3); self.dep = np.array(dep, dtype=float)
 
     def parity(self, p):
-        """Inside by ray parity, voted over three skew rays (a ray that grazes an edge can count a face twice)."""
+        """Inside by ray parity, voted over five skew rays (a ray that grazes an edge can count a face twice or miss one).
+        No ray may lie at 45 deg in any axis plane: from a point on a round part's axis such a ray runs exactly along the
+        edges of a 96- or 128-sided cylinder (the 8238 v03 cylinder plug showed it)."""
         votes = 0
-        for d in ((0.5773, 0.5774, 0.5775), (0.8018, -0.2673, 0.5345), (-0.3015, 0.9045, -0.3015)):
+        for d in ((0.6402, 0.5318, 0.5543), (0.8018, -0.2673, 0.5345), (-0.3271, 0.9045, -0.2734),
+                  (0.1237, -0.4581, -0.8803), (-0.7071, -0.3162, 0.6325)):
             D = Vector(d).normalized(); n, o, last = 0, p.copy(), None
             for _ in range(64):
                 hit = self.bvh.ray_cast(o, D)
@@ -236,7 +239,7 @@ class _Shape:
                     n += 1
                 last = hit[0]; o = hit[0] + D * 1e-7
             votes += n % 2
-        return votes >= 2
+        return votes >= 3
 
     def world_box(self):
         M = np.array(self.o.matrix_world)

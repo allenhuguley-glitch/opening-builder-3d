@@ -212,3 +212,11 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Accuracy (charter 1) | same page: #41 (1-1/8) cylinder standard for double cylinder functions | 8238's shortened inside cylinder disagrees: relabeled `not read yet`, 8238 now Modeled (fix noted in docs/MORTISE-LOCKS.md) |
 | Release gate | npm test, npm run inspect | pass; 51 Verified / 8 Modeled / 0 Rejected |
 
+
+## v0.44.0 (12/15): 8200 lock bodies v03, #41 cylinder to the Sargent catalog; 8238 Verified
+| Goal | Check | Result |
+|---|---|---|
+| Accuracy (charter 1) | Sargent cylinder catalog 90106 (AADSS1004604) p.7: #41 = 1-1/8 under the head, body 1-5/32, head 1-11/32 x 1/8 | skill v04: v02's cylinder ran about 1-1/4 under the head; now to the catalog. The old validator read 7057's "1-1/8" as a diameter; it now checks the head 1-11/32 |
+| 8238 two cylinders (A7772-8 p.2) | mechanism check, all 10 scenarios | both #41 cylinders fit; cams meet at the case middle; the cylinder latch lever's tab sits between them and its arm stays clear of the bore |
+| Design that prevents errors (charter 3) | mortise_mech inside test | 5 skew rays, none at 45 deg (a 45 deg ray ran along cylinder edges and counted wrong) |
+| Release gate | npm test, npm run inspect | pass; 52 Verified / 7 Modeled / 0 Rejected (v02 bodies moved to models/_rejected with the person's approval) |
