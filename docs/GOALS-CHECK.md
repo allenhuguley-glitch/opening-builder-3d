@@ -229,4 +229,4 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Smooth surfaces (person 12/15 "uneven spots") | check 14, before/after renders | rebuilt from the plan outline (heightfield over the traced outline): no fold or crease; phase-2 B, E, P had 84-151° folds |
 | L lever (person 12/15: "the outline doesn't line up") | check 13 | L v01 0.425" off the drawing and a 174° fold: moved to models/_rejected (person: "Yes, clean these up"); L v02 passes |
 | Design that prevents errors (charter 3) | checks 13-15 re-run on every model | CR ML2000 levers and the 10X lockset levers have no drawing outline yet: Modeled until traced; guardrails in MODELING-RULES E |
-| Release gate | npm test, npm run inspect | pass; 40 Verified / 26 Modeled / 0 Rejected (the 8 Sargent levers wait for the person's overlay approval, check 15) |
+| Release gate | npm test, npm run inspect | pass; 48 Verified / 18 Modeled / 0 Rejected (the person approved the 8 Sargent lever overlays 12/15 2:38 PM; check 15 passes) |
