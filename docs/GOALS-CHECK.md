@@ -168,3 +168,9 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
   main, no merge, no model deletes, no skipping the gate).
 * Inspector checks 3 and 4 added as warnings: 9 lock bodies carry trim parts (lever spindles, 8205 thumbturn).
 * Result unchanged: 36 Verified / 12 Modeled / 6 Rejected.
+
+## 8205 mechanism fix, phase 1 of 3 (12/15): plan and mortise lock notes
+| Goal | Check | Result |
+|---|---|---|
+| Parts work together, not only present (person's x-ray test 12/15) | 8205 x-ray report (project files reports/8205-xray-check) | FAILED on v01; plan written. Nothing in models or scripts changed yet |
+| Lessons apply to every mortise lock, any maker (person 12/15) | docs/MORTISE-LOCKS.md | roles, drive chains, function truth tables, geometry rules, mechanism check drafted |
