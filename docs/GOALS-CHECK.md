@@ -220,3 +220,9 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | 8238 two cylinders (A7772-8 p.2) | mechanism check, all 10 scenarios | both #41 cylinders fit; cams meet at the case middle; the cylinder latch lever's tab sits between them and its arm stays clear of the bore |
 | Design that prevents errors (charter 3) | mortise_mech inside test | 5 skew rays, none at 45 deg (a 45 deg ray ran along cylinder edges and counted wrong) |
 | Release gate | npm test, npm run inspect | pass; 52 Verified / 7 Modeled / 0 Rejected (v02 bodies moved to models/_rejected with the person's approval) |
+
+## 12/15: CLAUDE.md section on how this program feeds the Opening Builder (docs only)
+| Goal | Check | Result |
+|---|---|---|
+| Future sessions know the Opening Builder link | read src/export/obpack.ts, scripts/export-ob-pack.ts, scripts/patch-opening-builder-pack-slots.cjs, src/main.ts, reference/opening-builder/ | CLAUDE.md section added; OPENING-BUILDER-HARDWARE.md fixed (v73 copy listed; PE88xx rule was removed in v0.35.0) |
+| Asset pack export for every modeled product | RULES in obpack.ts | OPEN: 4 of 59 models exported (TA2714 4.5x4.5, K1050, 171A, 8800-F); list of what is not exported is in CLAUDE.md |

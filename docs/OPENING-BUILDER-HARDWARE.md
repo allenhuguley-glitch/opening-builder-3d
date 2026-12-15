@@ -2,7 +2,7 @@
 
 Goal: the Hardware tab (and Real World view) of the Opening Builder draws the hardware models made by this program instead of its own built-in or boxy shapes.
 
-Reference copy of the Opening Builder: `reference/opening-builder/Opening-Builder-v72-Schedule-merge-test.html`.
+Reference copies of the Opening Builder: `reference/opening-builder/Opening-Builder-v72-Schedule-merge-test.html` (the person's original) and `Opening-Builder-v73-Asset-pack-slots.html` (v72 + pack slots). The newest version is the person's copy in Dropbox `/Claude Master`.
 Split it into its pages with `node scripts/extract-opening-builder.cjs <file> <outDir>` (door, frame, hardware, outer).
 
 ## How the Hardware tab draws hardware today (v72)
@@ -34,7 +34,7 @@ Split it into its pages with `node scripts/extract-opening-builder.cjs <file> <o
 Decided: per-project asset packs only (nothing baked into the Opening Builder). The old hardware-models pipeline lives in this program now.
 
 - **Exporter**: `src/export/obpack.ts`. In the app: Assembly tab > Opening Builder > *Export for Opening Builder* (pick the project or Comsense schedule .json, saves `<project>.hwpack`). Command line: `npx tsx scripts/export-ob-pack.ts --schedule <file.json> [--out x.hwpack]`.
-- **Mapping** (`RULES`): a schedule line maps to a model only when it is that product. TA2714 4-1/2 x 4-1/2 (other sizes stay on the built-in hinge), K1050 (any size, flat plate), 171A (any length), PE88xx -> PE8800-F, 88xx / 12-88xx -> 8800-F. Closers and levers are not exported yet (the tab's 351 arm linkage and 8200 trim formats need their own export).
+- **Mapping** (`RULES`): a schedule line maps to a model only when it is that product. TA2714 4-1/2 x 4-1/2 (other sizes stay on the built-in hinge), K1050 (any size, flat plate), 171A (any length), 88xx / 12-88xx -> 8800-F (PE88xx was dropped in v0.35.0 when PE8800-F v01 was rejected; PE8800-F v02 in PR #13 has no rule yet). Closers and levers are not exported yet (the tab's 351 arm linkage and 8200 trim formats need their own export).
 - **Pack products**: threshold = fit product (pack v1 as before). Hinge, plate and exit = *slot* products: `slot` + `set` in the same layout and anchor as the tab's built-in `hwmesh.<slot>`, so the tab's own placement, sizing, hand mirroring and Real World swing are reused unchanged. Internal parts are left out; materials map to fin / steel / dark.
 - **Opening Builder v73** = v72 + `scripts/patch-opening-builder-pack-slots.cjs`: `HWP.withPack` swaps the built-in mesh for the pack mesh while a mapped item is drawn; a pack exit device skips the 80 Series library drawing; the iso view now rebuilds when a pack is opened or cleared (in v72 it kept the old drawing until something else changed). Packs without slots behave as before.
 - **Checks**: `scripts/obpack-test.ts` (in `npm test`) checks the mapping and that each slot mesh sits on the tab's anchor. Checked in Chromium: v73 opens the pack, 4 of 5 lines show "model: asset pack", the iso draws the pack exit device, no console errors.
