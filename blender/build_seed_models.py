@@ -4,10 +4,15 @@ import sys, os, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 JOBS = [
     {"family": "lever_cr_ml2000", "design": "Armstrong", "hand": "LH", "part_number": "ASA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Armstrong_Lever_LH_v04"},
+    {"family": "lever_cr_ml2000", "design": "Armstrong", "hand": "LH", "side": "inside", "part_number": "ASA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-ArmstrongInside_Lever_LH_v01"},
     {"family": "lever_cr_ml2000", "design": "Citation", "hand": "LH", "part_number": "CSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Citation_Lever_LH_v04"},
+    {"family": "lever_cr_ml2000", "design": "Citation", "hand": "LH", "side": "inside", "part_number": "CSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-CitationInside_Lever_LH_v01"},
     {"family": "lever_cr_ml2000", "design": "Lustra", "hand": "LH", "part_number": "LSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Lustra_Lever_LH_v02"},
+    {"family": "lever_cr_ml2000", "design": "Lustra", "hand": "LH", "side": "inside", "part_number": "LSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-LustraInside_Lever_LH_v01"},
     {"family": "lever_cr_ml2000", "design": "Newport", "hand": "LH", "part_number": "NSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Newport_Lever_LH_v04"},
+    {"family": "lever_cr_ml2000", "design": "Newport", "hand": "LH", "side": "inside", "part_number": "NSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-NewportInside_Lever_LH_v01"},
     {"family": "lever_cr_ml2000", "design": "Regis", "hand": "LH", "part_number": "RSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Regis_Lever_LH_v02"},
+    {"family": "lever_cr_ml2000", "design": "Regis", "hand": "LH", "side": "inside", "part_number": "RSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-RegisInside_Lever_LH_v01"},
     {"family": "hinge_pemko_fm", "length": 83, "part_number": "CFM83HD1", "finish": "628", "name": "Pemko_FM83HD1_ContHinge_NA_v01"},
     {"family": "hinge_pemko_fm", "length": 85, "part_number": "CFM85HD1", "finish": "628", "name": "Pemko_FM85HD1_ContHinge_NA_v01"},
     {"family": "hinge_pemko_fm", "length": 95, "part_number": "CFM95HD1", "finish": "628", "name": "Pemko_FM95HD1_ContHinge_NA_v01"},

@@ -1,0 +1,143 @@
+{
+  "family": "lever_cr_ml2000",
+  "finish": "US26D",
+  "design": "Armstrong",
+  "hand": "LH",
+  "side": "inside",
+  "points": "+X",
+  "part_number": "ASA 626",
+  "source": "v03: blade outline re-traced from ASSA ABLOY Design Lab (cr_levers_v03.py) on the person's Dropbox scripts v01/v02, built by corbin_russwin_levers_v02.py + v01 (unchanged copies); catalog 45300 (AADSS1006326); parts manual 45556-11/26 (MDI 1048101) p.55 lever x rose, p.58 levers, p.69 rose packet 487F08, p.71 adapter packet 466F41, p.74 adjusting bolt 483F35-8, p.76 nylon bushing 698F229; installation instructions FM475 (MDI 1060532) p.3 steps 5-7; template T30600-13 (MDI 1059160)",
+  "estimates": [
+    "no document gives it: blade depth, shank and tube diameter, radii and rose profile (catalog 45300 gives length, projection and the 2-1/4 rose only)",
+    "no document gives it: blade outline from Design Lab's front close-up (visualization tool, perspective camera); sizes from catalog 45300",
+    "no document gives it: adapter plate diameter, thickness and threaded rim (parts manual p.55 and FM475 fig 10-11 show the shape only); sized to sit inside the 2-1/4 A rose",
+    "no document gives it: nylon bushing 698F229 size (fits the adapter plate bore)",
+    "no document gives it: #8-32 adapter screw length (1/2 used; the packet names size and head only)",
+    "no document gives it: dowel screw 483F30 size and position (FM475 fig 14-15 show it entering the hub from below into the adjusting bolt)"
+  ],
+  "build": {
+    "name": "Armstrong",
+    "hand": "RH",
+    "length": 4.5,
+    "projection": 2.625,
+    "faces": 235671
+  },
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "door_face": "Y=0, trim toward -Y",
+    "hub": "x=z=0"
+  },
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Lever length (catalog 45300)",
+      "value": 4.5,
+      "tol": 0.03,
+      "measure": {
+        "kind": "size",
+        "node": "Armstrong Lever",
+        "axis": "x"
+      }
+    }
+  ],
+  "built_from": "skill script families/lever_cr_ml2000.py",
+  "job": {
+    "family": "lever_cr_ml2000",
+    "design": "Armstrong",
+    "hand": "LH",
+    "side": "inside",
+    "part_number": "ASA 626",
+    "finish": "US26D",
+    "name": "CorbinRusswin_ML2000-ArmstrongInside_Lever_LH_v01"
+  },
+  "geometry": {
+    "Rose": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.25,
+        0.43,
+        2.25
+      ],
+      "component": "A rose 2-1/4 (wrought), rose packet 487F08",
+      "item": "R"
+    },
+    "Armstrong Lever": {
+      "non_manifold": 0,
+      "dims_in": [
+        4.4998,
+        2.345,
+        1.4205
+      ],
+      "component": "Lever, Armstrong (cast), inside lever 670F37",
+      "item": "L"
+    },
+    "Adapter Plate": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.0,
+        0.2,
+        1.9988
+      ],
+      "component": "Adapter plate, inside (adapter packet 466F41)",
+      "item": "A"
+    },
+    "Nylon Bushing": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.6,
+        0.25,
+        0.6
+      ],
+      "component": "Nylon bushing 698F229",
+      "item": "NB"
+    },
+    "Adapter Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3198,
+        0.3198,
+        0.52
+      ],
+      "component": "Machine screw #8-32 Phillips flat head undercut (adapter packet 466F41)",
+      "item": "G"
+    },
+    "Adapter Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3198,
+        0.3198,
+        0.52
+      ],
+      "component": "Machine screw #8-32 Phillips flat head undercut (adapter packet 466F41)",
+      "item": "G"
+    },
+    "Dowel Screw": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.14,
+        0.14,
+        0.45
+      ],
+      "component": "Dowel screw 483F30 (comes with the inside lever)",
+      "item": "DS"
+    }
+  }
+}
