@@ -71,6 +71,33 @@ Builders never judge their own work. Each box has one job:
 
 Inspector checks and the gate: [docs/INSPECTOR.md](docs/INSPECTOR.md). Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## How this program feeds the Opening Builder
+
+Full notes: [docs/OPENING-BUILDER-HARDWARE.md](docs/OPENING-BUILDER-HARDWARE.md).
+
+- **The Opening Builder** is a separate single-file HTML app: an outer page (schedule, project file) with Door, Frame
+  and Hardware builders and a Real World view in iframes. Repo copy: `reference/opening-builder/` (v72 = the person's
+  original, v73 = v72 + pack slots). The newest version is the person's copy in Dropbox `/Claude Master`: edit it
+  here, then the person saves it back there (the container can't upload to Dropbox).
+- **Link = an asset pack file**, format `ob-hw-pack` version 1, opened in the Hardware tab with *File > Open asset
+  pack*. Packs are **per project** (decided 12/13); nothing from this program is baked into the Opening Builder HTML.
+- **Export**: `src/export/obpack.ts` (box 7). In the app: Assembly tab > Opening Builder > *Export for Opening
+  Builder*. Command line: `npx tsx scripts/export-ob-pack.ts --schedule <project or schedule .json> [--out x.hwpack]`.
+  Schedule lines are matched by manufacturer + catalog number through `RULES`; only lines the model really is
+  get mapped (others keep the tab's own shape). A Rejected model is never exported. Test: `scripts/obpack-test.ts`.
+- **Two product kinds in a pack**: *fit* (threshold, sweep, continuous hinge: stretched to the tab's box) and *slot*
+  (`slot` + `set` in the same layout and anchor as the tab's built-in `hwmesh.<slot>`: hinge, plate, exit), so the
+  tab's own placement, sizing, handing and Real World swing are reused. Slots need v73, made by
+  `node scripts/patch-opening-builder-pack-slots.cjs <v72.html> <out.html>`; older versions ignore slots.
+- **Exported today (main, v0.50.0): 4 of 68 models.** McKinney TA2714 4-1/2 x 4-1/2 hinge v01 (slot `hinge`; other sizes
+  stay built-in), Rockwood K1050 kick plate v02 (`plate`), Pemko 171A threshold v01 (fit), Sargent 8800-F rim exit v02
+  (`exit`; PE/HC/WS/NB/LP/LS/LR 88xx excluded). Status doesn't matter (all 68 are Modeled today); only Rejected is skipped.
+- **Not exported yet**: every other hinge (TA2714 5x4.5, TA2314/2772/2774/2895, QC, T4A, MPB, 1502, Hager BB1279),
+  Pemko FM continuous hinges (the tab already takes `conthinge` as a fit product: only a rule is missing), closers
+  (351, 281, DC8210: need the `closer351` / `arms351` layout), levers and lock bodies (Sargent LNL + A-W, 8200, 10X,
+  CR ML2000 + ML2051: need the `trim8200` layout and a lock case slot), PE8800-F v02 and P704 trim (no rule).
+  Open goal: the exporter should cover every modeled product generically, not one rule per model.
+
 ## Build and test
 
 ```bash
