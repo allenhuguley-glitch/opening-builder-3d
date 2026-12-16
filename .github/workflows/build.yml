@@ -36,11 +36,19 @@ jobs:
           ls -la /tmp/models-check
       # RELEASE GATE (box 8): the Inspector runs on the shipped models and on the fresh rebuild. Any Rejected
       # model, or a status set anywhere but src/inspect/, fails the build, so the desktop installers never build.
+      # RENDER GATE STEP 2 (no-regression): inspect-models.ts also compares every model with models/STATUS-BASELINE.json
+      # and fails on a status drop, a newly failing check, a lost approval, a missing or unlisted model, or an
+      # unrecorded gain. The rebuild is compared on every check but 15 (a rebuild has a new file hash).
       - name: Release gate - Inspector on shipped models and on the rebuild
         run: |
           npx tsx scripts/inspector-test.ts
           npx tsx scripts/inspect-models.ts -v
           npx tsx scripts/inspect-models.ts --dir=/tmp/models-check
+      - name: No-regression baseline - show what this PR lowers
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "${{ github.base_ref }}"
+          npx tsx scripts/baseline-diff.ts FETCH_HEAD
       # Web and Windows builds removed 12/16 (person: testing phase, only a Mac build is needed).
 
   desktop:

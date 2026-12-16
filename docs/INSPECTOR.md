@@ -38,6 +38,14 @@ inside a modeled sub-assembly, ships separately / separate file, needs a manual 
 * Git pre-commit (`.githooks/pre-commit`, turned on by `npm install`): runs the same gate when a commit touches
   `models/`, `blender/`, `src/inspect/` or `src/validate/`.
 * `npm run inspect` prints every model's status and reasons.
+* **No-regression gate (render gate step 2, v0.51.0).** `models/STATUS-BASELINE.json` holds every shipped model's
+  status and the checks it does not pass (FAIL or WARN, as `check: name`). `inspect-models.ts` fails when a model
+  drops in status, starts failing a check (an overlay approval lost = check 15), disappears, is not listed, or is
+  better than its entry (gains are locked in too). The fresh rebuild is compared on every check but 15, since a
+  rebuild has a new file hash. The only way past it is `npm run baseline` committed with the change; on a PR, CI
+  lists each lowered entry as a warning and in the job summary (`scripts/baseline-diff.ts`) for the person.
+  Self-test: `scripts/baseline-test.ts`. Limit: it compares checks, not amounts (a fold count growing on a part that
+  already fails check 14 is not a new failure).
 
 Built in v0.40.0 (docs/HARNESS.md): Claude Code hooks for MDI-first (6), pause after phase (8) and rebuild after
 a script edit (9, also in the pre-commit hook); checks 3 (only what the number names) and 4 (trim unless body only)
