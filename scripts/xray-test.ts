@@ -16,7 +16,6 @@ for (const n of allModelNames()) {
   m.scene.updateMatrixWorld(true);
   const shells: THREE.Mesh[] = [], solids: THREE.Mesh[] = [];
   m.scene.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh) return; (o.userData.xray ? shells : solids).push(me); });
-  if (!shells.length && m.manifest.part_number?.includes('P700')) { ok(true, `${n}: trim only, no cover (P700 inner parts wait for the PE80 manual)`); continue; }
   const box = new THREE.Box3(); shells.forEach((s) => box.expandByObject(s));
   const inside = solids.filter((s) => box.containsPoint(new THREE.Box3().setFromObject(s).getCenter(new THREE.Vector3())));
   // geared continuous hinge: the cap covers the leaves' gear knuckles (parts that reach under it, not centred in it)

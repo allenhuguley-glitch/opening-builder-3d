@@ -221,6 +221,33 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Design that prevents errors (charter 3) | mortise_mech inside test | 5 skew rays, none at 45 deg (a 45 deg ray ran along cylinder edges and counted wrong) |
 | Release gate | npm test, npm run inspect | pass; 52 Verified / 7 Modeled / 0 Rejected (v02 bodies moved to models/_rejected with the person's approval) |
 
+## PE8800-F + P700 remodel, phase 1 (12/15): PE80 documents read and recorded
+| Goal | Check | Result |
+|---|---|---|
+| MDI first (rule) | MDI file not reachable from the cloud container (Dropbox download host blocked); ids found by web search, PDFs from storage.googleapis.com | PE80 parts manual AADSS1234154, PE80 catalog AADSS1234160, PE8800 install A8301-1 AADSS1234574, P700 install A8312-1 AADSS1234558; confirm in the MDI on the Mac |
+| Parts manual (rule) | PE80 manual p.48 chassis 68-4263 (20 items + 68-2143 + 649), p.116 rail PE80W F (18 items), p.127 P704 WE trim (9 items + thru bolts, backplate, connecting screws) | 12 rows added to DOCUMENT-NOTES; no model built yet |
+
+## PE8800-F + P700 remodel, phase 2 (12/15): PE8804 F device rebuilt as v02
+| Goal | Check | Result |
+|---|---|---|
+| Parts manual (rule) | PE80 manual p.48 chassis 68-4263 items 1-20 + 68-2143 + 649; p.116 rail PE80W F items 1-18; quantities from the manual tables (MANUAL_QTY), a missing item shows MISSING | all in model or "not in this part number (53- only)"; trim thru-bolts and cylinder screws listed as "in the P704 WE trim file" |
+| Every fastener | screw chart A8301-1 p.2: 4 #10-24 x 3/4 FH chassis (MEDT44_4 holes), 2 #10-24 x 3/4 RH end cap plate, 6 #8-32 x 5/16 OH (4 cover + 2 end cap), 649: 2 OH outer + 2 RH inner + washers | in model |
+| Design that prevents errors (charter 3) | independent review found a strike screw at the origin (stale matrix before bake) | fixed: view layer updated before bake |
+| Release gate | npx tsx scripts/inspect-models.ts | PE8800-F v02 Verified; 53 Verified / 7 Modeled / 0 Rejected |
+
+## PE8800-F + P700 remodel, phase 3 (12/15): P704 WE trim with the L lever rebuilt as v02
+
+- New `Sargent_P704WE-L_Trim_RHR_v02` (part number P704 WEL 32D, trim for PE8804 F WEL): builder `blender/families/exit_p700_parts.py`.
+- Every PE80 manual p.127 item is a tagged part: case PE-0630, bushing insert, cap nut, 3 #4-40 x 3/16 FH (2 on the retainer plate, 1 on the hub plate, per A8312-1 p.3-4), lower hub plate, spindle, retainer plate, L lever (rigid for 04), rim cylinder 11-34 (head 1-11/32 x 1/8, body 1-1/16, tailpiece, per catalog 90106 p.7), backplate, 2 connecting screws, 2 thru-bolts 1/4-20 x 2-3/8 on the MEDT20_4 holes.
+- Inspector: Verified [parts manual]. Catalog: `P704 WE{lever}` with lever L maps to this model; other levers not modeled yet.
+- Goals: 1 accuracy (values cite manual / template / catalog pages), 3 parts check, 4 every part and fastener. Estimates labeled `no document gives it:`.
+
+## v0.48.0 (12/15): PE8800-F + P700 remodel, phase 4: ship (local); 54 Verified / 7 Modeled / 0 Rejected
+
+- Assembly: new exit choice "PE8804 Night latch (P704 WE L trim)" puts the PE8800-F v02 device on the inside face and the P704 WE trim on the outside face (thru-bolts land on the MEDT44_4 rows, 39-5/8 latch CL from catalog p.15). The PE device carries its own 649 strike, so the placeholder rim strike is not drawn. The 80 Series choices are unchanged (their ETL outside trim is still not modeled).
+- `scripts/check-models.ts` builds the PE8804 exterior and checks the trim is there; the seed model set loads both new models.
+- Version 0.48.0 (0.45.0-0.47.0 are taken by other open branches: QC hinges / Modeled fixes in PR 12, ML2051 local).
+- Goals: 2 assemble per install instructions (trim through the chassis, A8301-1 p.12 step 20a), 5 trust (only Verified Blender models in the opening).
 ## 12/15: McKinney QC4/QC8/QC12 template read (phase 1 of 2, no model change)
 | Goal | Check | Result |
 |---|---|---|

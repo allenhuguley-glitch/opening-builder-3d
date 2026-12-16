@@ -223,7 +223,7 @@ def end_bracket(ctx, n_screws=2):
 STRIKE_649 = "649 strike template 4004K (MDI AADSS1055896)"
 
 
-def strike_649(ctx, fire=False):
+def strike_649(ctx, fire=False, src=None, note=True):
     """649 rim strike for the 8800 (manual p.48 "Not shown: 649 Strike Pack"), sized from template 4004K:
     3.764 high, base 1.184 wide x 0.233 thick, 0.744 overall projection, outer slotted holes 3.000 c-c, inner round
     holes 1.565 c-c, hole centreline 0.485 from the plate edge, A = 2-1/4 from the chassis centreline (8800).
@@ -235,7 +235,7 @@ def strike_649(ctx, fire=False):
     x0, x1 = xs - 0.485, xs - 0.485 + 1.184
     tw = 0.025                           # star washer thickness (ESTIMATE)
     yb = -tw                             # strike base bears on the star washers
-    src = f"{MANUAL} p.48 not shown: strike pack 649; {STRIKE_649}; {INSTR['8800']} p.3"
+    src = src or f"{MANUAL} p.48 not shown: strike pack 649; {STRIKE_649}; {INSTR['8800']} p.3"
     base = box("649 Strike Base", x0, x1, yb - 0.233, yb, -3.764 / 2, 3.764 / 2, fm)
     ctx.add(base, "not shown", "649 strike", "649", src, (2.5, -0.5, 0), internal=False)
     lip = box("649 Strike Catch", x1 - 0.25, x1, yb - 0.744, yb - 0.233, -0.65, 0.65, fm)
@@ -249,9 +249,10 @@ def strike_649(ctx, fire=False):
         for k, z in enumerate((1.565 / 2, -1.565 / 2)):
             s = F.screw(f"649 Strike Inner Screw {k + 1}", "RH", "#10", 0.75, (xs, yb - 0.233, z), (0, 1, 0), M["ss"])
             ctx.add(s, "not shown", "Strike screw #10-24 x 3/4 PH RD HD (inner, fire 12-)", "649", src, (2.5, -2.0, 0), internal=False)
-    ctx.est.append("649 strike: catch shape proportioned from template 4004K views; strike placed with its mounting face in the door "
-                   "face plane (frame and stop geometry come from the Assembly); the skill's latchbolt tip stops 3/16 short of the "
-                   "door edge, so latch-to-strike engagement is not checked")
+    if note:
+        ctx.est.append("649 strike: catch shape proportioned from template 4004K views; strike placed with its mounting face in the door "
+                       "face plane (frame and stop geometry come from the Assembly); the skill's latchbolt tip stops 3/16 short of the "
+                       "door edge, so latch-to-strike engagement is not checked")
 
 
 # ------------------------------------------------------------------ inner parts, proportioned from the manual drawings

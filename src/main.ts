@@ -225,7 +225,7 @@ function sideAssembly(s: HTMLElement) {
     if (v === 'None') spec.lock = null;
     else { const [, ser, fn] = v.split(' '); spec.lock = { id: ser === '8200' ? 'SAR_8200_MortiseLock_LNL' : 'SAR_10X_CylLock_LL', params: { function: fn } }; spec.exit = null; renderSide(); }
   }));
-  const exitOpts = ['None', '8804 Night latch', '8810 Exit only', '8813 Key retracts', '8815 Passage'];
+  const exitOpts = ['None', '8804 Night latch', '8810 Exit only', '8813 Key retracts', '8815 Passage', 'PE8804 Night latch (P704 WE L trim)'];
   s.append(sel('Exit device (Sargent 80)', exitOpts, () => (spec.exit ? String(spec.exit.params.function) : 'None'), (v) => { spec.exit = v === 'None' ? null : { id: 'SAR_80_8800_RimExit', params: { function: v } }; if (spec.exit) { spec.lock = null; renderSide(); } }));
   s.append(sel('Closer (Blender model)', ['None', ...ASSEMBLY_CLOSERS.map((c) => `Sargent ${c}`)], () => (spec.closer ? `Sargent ${spec.closerModel ?? '351 CPS'}` : 'None'), (v) => { spec.closer = v !== 'None'; if (spec.closer) spec.closerModel = v.replace('Sargent ', ''); }));
   s.append(chk('Kick plate (Rockwood K1050)', () => spec.kickPlate, (v) => (spec.kickPlate = v)));
@@ -1070,7 +1070,7 @@ const usable = (n: string) => !!PREBUILT[n] && inspectLoaded({ name: n, manifest
 async function loadSeedModels() {
   const pick = (re: RegExp) => Object.keys(PREBUILT).find((n) => re.test(n) && usable(n));
   const get = async (re: RegExp) => { const n = pick(re); return n ? loadModel(n) : undefined; };
-  MODELS = { hinge: await get(/TA2714-4\.5x4\.5/), lever: await get(/LNL_Lever_RH/), closer: await get(/351-CPS/), kick: await get(/K1050/), threshold: await get(/171A-36/), exit: await get(/^Sargent_8800-F_ExitDevice/) };
+  MODELS = { hinge: await get(/TA2714-4\.5x4\.5/), lever: await get(/LNL_Lever_RH/), closer: await get(/351-CPS/), kick: await get(/K1050/), threshold: await get(/171A-36/), exit: await get(/^Sargent_8800-F_ExitDevice/), exitPE: await get(/^Sargent_PE8800-F_ExitDevice_RHR_v02/), exitTrim: await get(/^Sargent_P704WE-L_Trim_RHR_v02/) };
   const locks: Record<string, LoadedModel> = {};
   for (const n of Object.keys(PREBUILT)) {
     const f = /^Sargent_8200-(\d{4})_LockBody_RH/.exec(n)?.[1] ?? (/^Sargent_10XG05-LL_Lockset_RH/.test(n) ? '10G05' : '');

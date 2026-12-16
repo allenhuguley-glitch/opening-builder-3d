@@ -116,7 +116,17 @@ def build(job):
     pn = job.get("part_number", "")
     coll = bpy.context.scene.collection
     X.lever = _program_lever
-    if kind == "trim":
+    tr = None
+    if kind == "trim" and job.get("trim") == "P704":
+        # P704 WE from the PE80 parts manual p.127 (AADSS1234154) with the program's lever
+        from families import exit_p700_parts as TR
+        design = job.get("lever", "L")
+        parts = X.trim_p700_wex(coll, design, True)
+        for o in parts:
+            _tag(o, pn)                                   # explode directions etc. from RULES; names fixed below
+        parts, tr = TR.complete(parts, coll, design, pn)
+        model = "P704 WE"
+    elif kind == "trim":
         design = job.get("lever", "LNL")
         parts = X.trim_p700_wex(coll, design, job.get("cylinder", True))
         model = "P700 WEx"
@@ -125,9 +135,17 @@ def build(job):
         size = job.get("rail", "F")
         parts = X.device(coll, model, size=size)
     for o in parts:
-        _tag(o, pn)
+        if not o.get("obm_mfr_pn"):
+            _tag(o, pn)
     manual_note = ""
-    if kind == "device" and X.DEVICES[model]["rail"] is X.rail_80:
+    pe = None
+    if kind == "device" and model == "PE8800":
+        # PE80 Parts Manual (AADSS1234154): chassis 68-4263 (p.48), rail PE80W F (p.116), screw pack, 649 strike
+        from families import exit_pe80_parts as PEP
+        parts, pe = PEP.complete(parts, coll, size, pn)
+        manual_note = (f"; {PEP.MANUAL}: chassis 68-4263 (p.48), rail assembly PE80W {size} (p.116); {PEP.INSTR} (p.2 screw chart); "
+                       f"{PEP.TEMPLATE}; {PEP.STRIKE_T}; {PEP.CATALOG} p.15, p.73")
+    elif kind == "device" and X.DEVICES[model]["rail"] is X.rail_80:
         # 80 Series Parts Manual: no exposed link block; add the rail (and 8800 chassis) parts it lists
         from families import exit_80_manual as MAN
         for o in [o for o in parts if o.name.endswith("Pad Link")]:
@@ -146,22 +164,43 @@ def build(job):
             o.data.flip_normals()
     done = locals().get("done")
     est = list(SKILL_ESTIMATES["all"])
+    if pe:
+        est = list(pe.est)
+    if tr:
+        est = list(tr.est)
+        manual_note = (f"; {TR.P127}; {TR.INSTR}; {TR.DEV_INSTR} p.2, p.12; {TR.TEMPLATE}; {TR.CATALOG} p.74, p.78; "
+                       "XC cylinder catalog 90106 (AADSS1004604) p.7")
     if done:
         est += done.est
-    if manual_note:
+    if manual_note and not pe and not tr:
         est.append("inner parts from the parts manual: part numbers and counts from the manual, sizes and positions proportioned from its drawings (it gives no dimensions)")
     published = []
     if kind == "device":
         D = X.DEVICES[model]
         base = model.replace("NB-", "")
-        est += SKILL_ESTIMATES.get(base, []) + (SKILL_ESTIMATES["cvr"] if D.get("lock") == "cvr" else [])
+        if not pe:
+            est += SKILL_ESTIMATES.get(base, []) + (SKILL_ESTIMATES["cvr"] if D.get("lock") == "cvr" else [])
         published.append({"label": "Chassis cover height", "value": D["H"], "tol": 0.03, "measure": {"kind": "size", "node": model + " Chassis Cover", "axis": "z"}})
         if D["wide"]:
             published.append({"label": "Chassis cover width", "value": D["w"], "tol": 0.03, "measure": {"kind": "size", "node": model + " Chassis Cover", "axis": "x"}})
         published.append({"label": "Chassis projection", "value": D["depth"][-1][1], "tol": 0.03, "measure": {"kind": "size", "node": model + " Chassis Cover", "axis": "y"}})
         if any(o.name == "80 Touchpad Insert" for o in parts):
             published.append({"label": f"Touchbar projection, neutral ({CAT80})", "value": PROJ_NEUTRAL, "tol": 0.03, "measure": {"kind": "reach_origin", "node": "80 Touchpad Insert", "axis": "y"}})
-    if kind == "trim":
+        if pe:
+            published = [dict(p, label=p["label"] + " (catalog AADSS1234160 p.73)") for p in published] + [
+                {"label": "Touchbar projection (catalog AADSS1234160 p.15, p.73)", "value": 2.88, "tol": 0.03, "measure": {"kind": "size", "node": "PE80 Rail", "axis": "y"}},
+                {"label": "End cap length 1-11/16 (template MEDT44_4)", "value": 1.6875, "tol": 0.03, "measure": {"kind": "size", "node": "PE80 End Cap", "axis": "x"}},
+                {"label": "End cap height 2-1/8 (template MEDT44_4)", "value": 2.125, "tol": 0.03, "measure": {"kind": "size", "node": "PE80 End Cap", "axis": "z"}},
+                {"label": "649 strike height 3.764 (template MEDT38)", "value": 3.764, "tol": 0.02, "measure": {"kind": "size", "node": "649 Strike Base", "axis": "z"}},
+                {"label": "649 strike width 1.184 (template MEDT38)", "value": 1.184, "tol": 0.02, "measure": {"kind": "size", "node": "649 Strike Base", "axis": "x"}}]
+    if tr:
+        published += [
+            {"label": "Escutcheon width 2.74 (catalog AADSS1234160 p.74)", "value": 2.74, "tol": 0.05, "measure": {"kind": "size", "node": "P704 WE Lever Trim Case", "axis": "x"}},
+            {"label": "Escutcheon height 9.40 (catalog AADSS1234160 p.74)", "value": 9.40, "tol": 0.1, "measure": {"kind": "size", "node": "P704 WE Lever Trim Case", "axis": "z"}},
+            {"label": "Escutcheon projection .885 (catalog AADSS1234160 p.74)", "value": 0.885, "tol": 0.02, "measure": {"kind": "size", "node": "P704 WE Lever Trim Case", "axis": "y"}},
+            {"label": "L lever length from hub CL 4-1/2 + hub radius (catalog p.78; lever-creator L)", "value": 5.0, "tol": 0.05, "measure": {"kind": "size", "node": "L Lever", "axis": "x"}},
+        ]
+    elif kind == "trim":
         published += [
             {"label": "Escutcheon width (catalog p74)", "value": 2.74, "tol": 0.05, "measure": {"kind": "size", "node": "P700 WEx Escutcheon", "axis": "x"}},
             {"label": "Escutcheon height (catalog p74)", "value": 9.40, "tol": 0.1, "measure": {"kind": "size", "node": "P700 WEx Escutcheon", "axis": "z"}},
@@ -174,11 +213,11 @@ def build(job):
     }
     return {
         "family": "exit_80", "part_number": pn, "model": model, "rail": job.get("rail", ""), "hand": job.get("hand", "RH"),
-        "source": "exit-device-creator skill (approved Dec 2026): " + CATALOG_PAGES + manual_note
-                  + (f"; {CAT80}: touchbar 3\" neutral, 2-1/8\" depressed (stroke 7/8\")" if kind == "device" else ""),
+        "source": (("exit-device-creator skill (approved Dec 2026) shapes" + manual_note) if (pe or tr) else ("exit-device-creator skill (approved Dec 2026): " + CATALOG_PAGES + manual_note))
+                  + (f"; {CAT80}: touchbar 3\" neutral, 2-1/8\" depressed (stroke 7/8\")" if kind == "device" and not pe else ""),
         "estimates": est, "motions": {k: v for k, v in motions.items() if any(o.get("obm_moving") == k for o in parts)},
         "published": published,
-        "parts_check": _parts_check(parts, done, job.get("hand", "RH")) if done else None,
+        "parts_check": (TR.parts_check(parts, tr) if tr else PEP.parts_check(parts, pe, job.get("hand", "RH")) if pe else _parts_check(parts, done, job.get("hand", "RH")) if done else None),
     }
 
 
