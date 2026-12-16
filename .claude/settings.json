@@ -50,7 +50,7 @@
       { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.mjs\" prompt" }] }
     ],
     "PreToolUse": [
-      { "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|WebSearch|WebFetch", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.mjs\" pre" }] }
+      { "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|WebSearch|WebFetch|mcp__remote-devices__.*|mcp__.*[Dd]ropbox.*", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.mjs\" pre" }] }
     ],
     "PostToolUse": [
       { "matcher": "Edit|Write|MultiEdit", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.mjs\" post" }] }

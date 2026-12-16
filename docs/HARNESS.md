@@ -35,6 +35,28 @@ asking. State (phase gate, per-session marks) is kept in `.claude/state/` (not c
   the thumbturn, its rose and screw. Next step (person decides): move those parts to the trim files, then make
   3 and 4 failures.
 
+## Guards in every session (render gate step 1, 12/16)
+
+* **Why the hooks were off in cloud threads.** A claude.ai project thread starts Claude Code in `/home/claude`, the
+  folder above the repo, so Claude Code never loads the repo's `.claude/settings.json` (CLAUDE.md still loads, on
+  demand). The git gate was off too until something ran `npm install`.
+* **Fix.** `npm install` runs `.claude/hooks/install-user-hooks.mjs` (`prepare`). On every machine it sets
+  `core.hooksPath` to `.githooks`. In a cloud session only (`CLAUDE_CODE_REMOTE` set) it also copies the hooks and
+  deny rules into the user settings `~/.claude/settings.json`, with absolute paths and `HARNESS_ROOT` pointing at the
+  repo. On the Mac it does nothing more, because Claude Code opens the repo and loads the hooks itself.
+* **Limit.** Claude Code reads hooks when a session starts, so the copy works from the next session. For it to be on
+  from the first message, the cloud environment's setup script must run `cd opening-builder-3d && npm install`
+  (a project setting, not repo code).
+* **"hooks OFF".** Every hook call stamps `.claude/state/hooks-on`. `node .claude/hooks/harness.mjs status` says
+  `hooks ON` when a hook ran in the last 30 minutes. The pre-commit gate (in a Claude session) and `/phase-done`
+  print `hooks OFF` when the guards are not running, so a thread knows.
+* **More tool names.** The PreToolUse matcher also covers the Mac folder tools (`mcp__remote-devices__*`) and the
+  Dropbox tools. For those: no deleting anything under `Opening Builder Models` or `models/`; no writing the person's
+  `_scripts/`; moving a model only into `_rejected`, and only right after a message from the person that approves it
+  ("yes ... _rejected"); a Mac shell command gets the same checks as Bash.
+* **CI.** `build.yml` fails when `npm ci` leaves `core.hooksPath` unset, and runs `scripts/harness-test.mjs`, which
+  feeds the hook known-bad and known-good tool calls under every tool name and checks the matcher routes them.
+
 ## Mac setup
 
 `npm install` (sets `core.hooksPath` to `.githooks`). The MDI is read from

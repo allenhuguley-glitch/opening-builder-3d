@@ -15,6 +15,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # Render gate step 1: npm ci must have turned the git release gate on (package.json "prepare"), and the
+      # Claude Code guards must still block what they block, under every tool name (scripts/harness-test.mjs).
+      - name: Guards on - git hooks path and Claude Code harness self-test
+        run: |
+          test "$(git config core.hooksPath)" = ".githooks" || { echo "core.hooksPath is not .githooks: npm install no longer turns the pre-commit gate on"; exit 1; }
+          node scripts/harness-test.mjs
       - name: Type check
         run: npx tsc -p .
       - name: Scale, mesh, code and install validators + validator self-tests + Blender model checks
@@ -35,10 +41,7 @@ jobs:
           npx tsx scripts/inspector-test.ts
           npx tsx scripts/inspect-models.ts -v
           npx tsx scripts/inspect-models.ts --dir=/tmp/models-check
-      - name: Offline single-file web build
-        run: npm run build:web
-      - uses: actions/upload-artifact@v4
-        with: { name: opening-builder-web, path: dist-web/index.html }
+      # Web and Windows builds removed 12/16 (person: testing phase, only a Mac build is needed).
 
   desktop:
     needs: validate
@@ -51,9 +54,6 @@ jobs:
           - platform: macos-15-intel
             args: --target universal-apple-darwin
             name: mac
-          - platform: windows-latest
-            args: ''
-            name: windows
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -79,6 +79,4 @@ jobs:
           name: opening-builder-${{ matrix.name }}
           path: |
             src-tauri/target/**/release/bundle/dmg/*.dmg
-            src-tauri/target/**/release/bundle/msi/*.msi
-            src-tauri/target/**/release/bundle/nsis/*.exe
           if-no-files-found: warn
