@@ -16,6 +16,13 @@ Builds a true-to-scale 3D lever trim (lever + rose) in Blender through the Blend
    - Extras (lever + rose only, dimension callouts, door plane)
 3. Check that Blender is reachable (`execute_blender_code` with a trivial call). If the connection is refused, ask the user to open Blender and start the MCP add-on server.
 
+## Blade outline source (learned Dec 14, Corbin Russwin ML2000)
+- Trace the blade's front (elevation) outline from a straight-on view, never from catalog photos, which are shot at an angle and make the blade come out tapered and warped.
+- For ASSA ABLOY brands (Sargent, Corbin Russwin), use ASSA ABLOY Design Lab (designlab.frontend-assaabloy.com), which shows each lever on its rose from the front. Design Lab is for visualization only and its camera has some perspective (about 0.04" error), so take the OUTLINE from it and the SIZES (length, rose diameter) from the catalog.
+- Check where the blade sits on the hub. Many levers (Armstrong, Citation, Newport) hang mostly below the hub centre rather than centred on it.
+- After building, lay the model's front outline over the reference picture to check it.
+- Save re-traced outlines as a new version (e.g. a v03 adjustment file). Never overwrite earlier versions.
+
 ## Inputs to read from the cut sheets
 - Lever plan view: overall length (e.g. 5"), projection from door face (e.g. 2-3/8"), and where the tip return ends (e.g. 5/16" off the door)
 - Rose: diameter and thickness (e.g. 2" x 5/16")

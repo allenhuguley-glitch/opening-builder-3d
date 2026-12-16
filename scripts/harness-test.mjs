@@ -41,6 +41,23 @@ expect('delete a model', 'pre', pre('Bash', { command: 'rm models/Sargent_X_v01.
 expect('edit person\'s script', 'pre', pre('Edit', { file_path: path.join(tmp, 'blender/families/dropbox/_scripts/a.py') }), 2);
 expect('web before MDI', 'pre', pre('WebSearch', { query: 'sargent 8200' }), 2);
 
+// Text a command only carries (a commit message, an echo, a heredoc) must not trip a guard (fixed 12/16)
+expect('commit message names main and rm models/', 'pre', pre('Bash', { command: 'git commit -m "Never push to main; rm models/x.glb is blocked; skip -n"' }), 0);
+expect('echo mentions --no-verify', 'pre', pre('Bash', { command: 'echo "do not use git commit --no-verify" && git status' }), 0);
+expect('heredoc commit message', 'pre', pre('Bash', { command: "git commit -F - <<'EOF'\nRemove the phase gate; never git push origin main\nrm models/a.glb\nEOF\ngit log -1" }), 0);
+expect('grep for a guard word', 'pre', pre('Bash', { command: "grep -rn 'gh pr merge' docs/ | head" }), 0);
+expect('push own branch with -u and set-upstream text', 'pre', pre('Bash', { command: 'git -C /tmp/x push -u origin claude/main-cleanup' }), 0);
+expect('commit -am still allowed', 'pre', pre('Bash', { command: 'git commit -am "notes"' }), 0);
+// ...while the real thing is still blocked, however it is written
+expect('commit -n cluster', 'pre', pre('Bash', { command: 'git commit -nm "x"' }), 2);
+expect('push HEAD:main', 'pre', pre('Bash', { command: 'cd repo && git push origin HEAD:main' }), 2);
+expect('force push', 'pre', pre('Bash', { command: 'git push -f origin claude/topic' }), 2);
+expect('skip gate by env', 'pre', pre('Bash', { command: 'REBUILD_NOT_NEEDED=1 git commit -m x' }), 2);
+expect('delete inside bash -c', 'pre', pre('Bash', { command: 'bash -c "rm -f models/Sargent_X_v01.glb"' }), 2);
+expect('git rm a model', 'pre', pre('Bash', { command: 'git rm models/Sargent_X_v01.json' }), 2);
+expect('mv a model', 'pre', pre('Bash', { command: 'mv models/Sargent_X_v01.glb /tmp/' }), 2);
+expect('gh pr merge', 'pre', pre('Bash', { command: 'gh pr merge 12 --squash' }), 2);
+
 // Mac folder tools (Remote Control / device tools)
 expect('Mac shell: push to main', 'pre', pre('mcp__remote-devices__device_run_command', { command: 'git push origin main' }), 2);
 expect('Mac shell: delete Dropbox model', 'pre', pre('mcp__remote-devices__device_run_command', { command: `rm "${MAC}/Sargent_X_v01.glb"` }), 2);

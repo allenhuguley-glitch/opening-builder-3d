@@ -44,3 +44,16 @@ Decided: per-project asset packs only (nothing baked into the Opening Builder). 
 1. Closers (Sargent 351 CPS, Corbin Russwin DC8210): export body + arm pieces in the `closer351` / `arms351` layout.
 2. Lever trim (LNL on 8200 / 10X, P700WEx exit trim) in the `trim8200` layout.
 3. More hinge sizes and makers as their models are built.
+
+## Coverage and open goal (moved from CLAUDE.md 12/16)
+
+- The exporter maps a model only through its `RULES` entry; today that is the TA2714 4-1/2 x 4-1/2 hinge, K1050
+  kick plate, 171A threshold and 8800-F rim exit. `npx tsx scripts/export-ob-pack.ts` and `scripts/obpack-test.ts`
+  show the current list.
+- Only Rejected models are skipped, so Modeled models are exported too (audit 12/16: should be Verified only by
+  default; see docs/INSPECTOR.md "Known gaps").
+- Not exported yet: other hinge sizes and makers, Pemko FM continuous hinges (the tab already takes `conthinge` as a
+  fit product: only a rule is missing), closers, levers and lock bodies, PE8800-F and P704 trim.
+- Open goal: the exporter should cover every modeled product generically, not one rule per model.
+- The newest Opening Builder is the person's copy in Dropbox `/Claude Master`: edit it here, then the person saves it back.
+

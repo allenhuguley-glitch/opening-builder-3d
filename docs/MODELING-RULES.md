@@ -1,13 +1,14 @@
-# Modeling rules (detail for CLAUDE.md)
+# Modeling rules
 
-The person's standing rules, with the date each was set. The person's doc "Opening Builder 3D: goal and rules"
+The one home for the person's modeling rules, with the date each was set (how to work is in CLAUDE.md, the checks
+that enforce these rules in docs/INSPECTOR.md). The person's doc "Opening Builder 3D: goal and rules"
 (https://claude.ai/artifact/S2UuMkaedkffEyz2F82CJK) is the reviewed source; this file mirrors it for Claude Code.
 
 ## Goal
 
 The original goal (12/12) stays in force. Later decisions are dated so nothing drifts.
 
-1. **Cross-platform program**: Mac and Windows installers, plus an offline single-file web build.
+1. **Desktop program**: originally Mac and Windows installers plus an offline web build. Testing phase (12/16): Mac only; the Windows and web builds are paused, and the Mac installer is built only when the person asks.
 2. **Real products from manufacturer data**: catalogs, templates, parts manuals, installation instructions. Only named makers' real products (12/13).
 3. **No AI needed to use it.** Internet is allowed and required for documents (12/13). New product designs are built by Claude (Generate > Build with Claude, Claude Code or API key), validated by the program, approved by the person, then build offline (12/13 2 PM; supersedes "without Claude").
 4. **Viewer for anyone**: turn, explode, x-ray, animate; every part movable and dissectible like the parts manual shows it.
@@ -21,14 +22,21 @@ The original goal (12/12) stays in force. Later decisions are dated so nothing d
 12. **Opening Builder link**: the Opening Builder Hardware tab uses this program's models (12/13), via per-project asset packs.
 13. **Never settle on quality** until proven accurate to the manufacturer, or to a labeled estimate where no document gives a value.
 
-Then the five charter points (12/14), listed in CLAUDE.md.
+### Charter (person 12/14; adds to the goal, never replaces it)
+
+1. **Accuracy**: every model is built to the utmost accuracy the manufacturer documents allow, and checked against them.
+2. **Rejection**: a model that fails point 1 is rejected and removed (removal only with the person's approval).
+3. **Design that prevents errors**: code and structure catch a missing or mis-modeled part automatically.
+4. **Buildable**: each model carries the weight of a finished product: every part, hidden part and fastener.
+5. **Trust**: true to real products, so beginners and experts can trust it like disassembling the product in the field.
 
 Rollback decision (12/13 8:35 PM): skill scripts + parts manuals are the only source of truth; no automatic
 drafting or generic estimates; new products only by Claude with the matching skill + the person's approval.
 
 ## A. Sources
 
-1. Manufacturer documents are the only source of truth. Order: parts manual, installation instructions, template, catalog/cut sheet. Photos and videos confirm shape only.
+0. **MDI first** (12/13): look in the Master Document Index before any other source; search the web only when it has nothing, and record which.
+1. Manufacturer documents are the only source of truth. Order: parts manual, installation instructions, template, catalog/cut sheet. Installation instructions beat the catalog when they differ (e.g. Pemko FM screws). Photos and videos confirm shape only; they never set a dimension.
 2. The parts manual is the source for every part, visible and hidden, including every fastener (12/12). Products with no parts manual use the cut sheet, template, catalog and installation instructions instead (12/14): flat goods (kick plates), extrusions (thresholds, weatherstripping), butt and continuous hinges (no McKinney, Hager or Pemko hinge parts manual exists; Corbin Russwin ML2000 does have one).
 3. Every dimension cites its document and page, and MDI id where there is one (or "not in MDI").
 4. Estimates are listed on the model (shown orange), in two kinds (12/14 4:16 PM):
@@ -69,6 +77,9 @@ drafting or generic estimates; new products only by Claude with the matching ski
 20. A traced drawing is traced sub-pixel (blurred mask, 0.5 level) and lightly smoothed: a raw pixel contour steps
     along shallow edges and shows as ripples on the model.
 
+- **Internal parts need not be smooth** (person 12/16): springs, screws and other fasteners, and flat plates hidden
+  inside a product, are not judged for smooth surfaces. Check 14 still judges every part until that change is made in
+  the Inspector (its own PR; see docs/INSPECTOR.md).
 - QC gap fix (12/15): checks 13-15 apply to EVERY kind (closers, exits, hinges, locks, plates, thresholds), not
   just levers; and check 16: every fastener stays on its part through every animation pose (person: the closer arm
   screw floated). A part carried by another part rides with it; never pose it a second time.
@@ -90,7 +101,7 @@ drafting or generic estimates; new products only by Claude with the matching ski
 
 - MDI first; decode, then gather; parts check on every model.
 - Record what you read (12/15): when a value is read from a document, record the document's MDI id, page and value in the model's source list and in `docs/DOCUMENT-NOTES.md`. Before opening a document, check those notes first, and reopen the document only if the value isn't recorded.
-- Pause after each phase until the person says proceed (12/13, 12/14).
+- Work straight through; no pause after a phase and no "proceed" prompt (person 12/16, replaces the 12/13 and 12/14 pause rule).
 - Make assumptions, label them, ask only when blocked (12/11).
 - When the person points at a page or table ("don't forget the parts in the table"), model every row of it.
 

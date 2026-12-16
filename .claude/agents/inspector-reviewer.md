@@ -1,6 +1,6 @@
 ---
 name: inspector-reviewer
-description: Read-only check of one model against its manufacturer documents (parts manual, install instructions, template, catalog) and the modeling rules. Use after building or changing a model, before the phase ends. Give it the model name.
+description: Read-only check of one model against its manufacturer documents (parts manual, install instructions, template, catalog) and the modeling rules. Use after building or changing a model, before opening the PR. Give it the model name.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---

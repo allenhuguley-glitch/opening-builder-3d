@@ -6,10 +6,15 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      mac_installer:
+        description: Build the Mac installer
+        type: boolean
+        default: true
 
 # CI speed-ups (person 12/16 "Yes"): a newer push to the same branch or PR cancels the run it replaces (tag builds
-# are never cancelled); npm, pip (bpy) and the model rebuild are cached; a docs-only change skips the Blender rebuild
-# and the Mac installer. No gate is weakened: any change outside docs/, renders/ and *.md runs everything.
+# are never cancelled); npm, pip (bpy) and the model rebuild are cached; a docs-only change skips the Blender rebuild.
+# The Mac installer builds only when asked (tag or Run workflow). No gate is weakened: any change outside docs/, renders/ and *.md runs everything.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
@@ -93,8 +98,8 @@ jobs:
 
   desktop:
     needs: validate
-    # a docs-only change cannot change the app; tags always build
-    if: needs.validate.outputs.docs_only != 'true' || startsWith(github.ref, 'refs/tags/')
+    # Mac installer only when asked (person 12/16): a version tag, or Run workflow with "Build the Mac installer"
+    if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.mac_installer)
     strategy:
       fail-fast: false
       matrix:
