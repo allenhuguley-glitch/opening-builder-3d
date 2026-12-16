@@ -1,12 +1,15 @@
-"""Flat protection plates (kick, mop, armor) - e.g. Rockwood K1050. Beveled 3 sides (top + 2 vertical edges),
-.050" stainless; countersunk screw holes with the furnished screws (Rockwood K1050 cut sheet: #6 x 5/8" oval head
-sheet metal screws). Hole layout is an ESTIMATE until checked against a Rockwood drawing."""
+"""Flat protection plates (kick, mop, armor) - e.g. Rockwood K1050, .050" stainless; countersunk screw holes with the
+furnished screws (Rockwood catalog MDI 1014778 p.75 (C1): #6 x 5/8" OH SMS). "All edges come beveled" (same page):
+all four edges are beveled on the room face; the door face stays flat. The catalog gives no bevel size (HVBEV heavy
+bevel is an option, so the standard bevel is the light one) and no hole layout; the Kick/Armor Plate Fastener Prep
+sheet (MDI 1183595) gives drill sizes only."""
 import math
 import bmesh
 from obm_core import finish_mat, prism, tag, boolean, obj_from_bm
 import fasteners as F
 
-SCREW = ("OH", "#6", 0.625, "Rockwood K1050 cut sheet: #6 x 5/8\" oval head sheet metal screws")
+SCREW = ("OH", "#6", 0.625, "Rockwood catalog MDI 1014778 p.75 (C1): #6 x 5/8\" OH SMS (type AB, Fastener Prep MDI 1183595)")
+BEVEL, LAND = 0.125, 0.015   # no document gives it: bevel 1/8" wide down to a .015" edge (catalog: "All edges come beveled")
 
 
 def holes(W, H, edge_x=0.75, edge_z=0.5, max_sp=10.0):
@@ -28,13 +31,26 @@ def _csink(x, z, T, r0, r1, m):
     return obj_from_bm("h", bm, m)
 
 
+def _beveled(W, H, T, b, land, m):
+    """Plate with all four room-face edges beveled: door face W x H at y=0, full size up to y=-land, room face inset by b."""
+    bm = bmesh.new()
+    def ring(y, i):
+        return [bm.verts.new((x, y, z)) for x, z in ((-W / 2 + i, i), (W / 2 - i, i), (W / 2 - i, H - i), (-W / 2 + i, H - i))]
+    rs = [ring(0, 0), ring(-land, 0), ring(-T, b)] if b > 0 else [ring(0, 0), ring(-T, 0)]
+    bm.faces.new(rs[0]); bm.faces.new(rs[-1][::-1])
+    for a, c in zip(rs, rs[1:]):
+        for i in range(4):
+            bm.faces.new((a[i], a[(i + 1) % 4], c[(i + 1) % 4], c[i]))
+    return obj_from_bm("Kick Plate", bm, m)
+
+
 def build(job):
     H, W, T = float(job["height"]), float(job["width"]), float(job.get("thick", 0.05))
     pn = job.get("part_number", "")
     m = finish_mat(job.get("finish", "US32D"))
     # plate lies in the XZ plane (door face), thickness toward -Y (away from door)
-    pts = [(-W / 2, 0), (W / 2, 0), (W / 2, -T), (-W / 2, -T)]
-    o = prism(pts, 0, H, m, "Kick Plate")
+    bev = float(job.get("bevel", BEVEL))   # 0 = square edges
+    o = _beveled(W, H, T, bev, min(LAND, T), m)
     tag(o, "Protection plate", "1", (0, -1.0, 0), "", pn)
     hd, size, ln, src = SCREW
     hr = F.DIA[size] * F.HEADS[hd][0] / 2
@@ -44,9 +60,11 @@ def build(job):
         s = F.screw(f"Plate Screw {k + 1}", hd, size, ln, (x, -T, z), (0, 1, 0), m, wood=True)
         tag(s, "Plate screw #6 x 5/8 oval head SMS", "2", (0, -1.5, 0), "", pn)
         s["obm_source"] = src
-    return {"family": "plate", "part_number": pn, "source": "Rockwood protection plate catalog (ordered size); " + src,
-            "estimates": ["edge bevel not modeled", f"screw hole layout ({len(hl)} holes, 1/2\" from top/bottom, 3/4\" from sides, <= 10\" apart)"],
+    return {"family": "plate", "part_number": pn, "source": "Rockwood catalog MDI 1014778 p.75 (C1): K1050 .050\" stainless, US32D, all edges beveled, ordered size; " + src,
+            "estimates": [f"no document gives it: bevel size ({BEVEL}\" wide to a {LAND}\" edge on all four edges; catalog MDI 1014778 p.75 says only \"All edges come beveled\")",
+                          f"no document gives it: screw hole layout ({len(hl)} holes, 1/2\" from top/bottom, 3/4\" from sides, <= 10\" apart); catalog MDI 1014778 p.75 and Fastener Prep MDI 1183595 give no layout"],
             "published": [
                 {"label": "Height", "value": H, "tol": 0.01, "measure": {"kind": "size", "node": "Kick Plate", "axis": "z"}},
                 {"label": "Width", "value": W, "tol": 0.01, "measure": {"kind": "size", "node": "Kick Plate", "axis": "x"}},
-                {"label": "Thickness", "value": T, "tol": 0.002, "measure": {"kind": "size", "node": "Kick Plate", "axis": "y"}}]}
+                {"label": "Thickness", "value": T, "tol": 0.002, "measure": {"kind": "size", "node": "Kick Plate", "axis": "y"}}],
+            "bevel": {"width": bev if bev > 0 else 0.0, "edge": min(LAND, T) if bev > 0 else T}}
