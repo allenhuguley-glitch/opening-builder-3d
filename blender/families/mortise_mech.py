@@ -95,7 +95,8 @@ def solve(G, F):
     for k in range(0, int(G["key_max"]) + 1):
         a = math.radians(k)
         w = G.get("cam_half_width", 0.0)                  # both corners of the cam tip
-        tips = [(G["cam_tip"] * math.sin(a) + s * w * math.cos(a), 3.875 - G["cam_tip"] * math.cos(a) + s * w * math.sin(a)) for s in (-1, 1)]
+        cz = G.get("cyl_z", 3.875)                        # cylinder centre above the lever (Sargent 8200: 3-7/8)
+        tips = [(G["cam_tip"] * math.sin(a) + s * w * math.cos(a), cz - G["cam_tip"] * math.cos(a) + s * w * math.sin(a)) for s in (-1, 1)]
         while phi < 60:
             inside = False
             for tip in tips:
@@ -294,34 +295,36 @@ def collisions(shapes, movers, skip):
     return out
 
 
-def scenarios(F, P):
-    """The function's truth table (docs/MORTISE-LOCKS.md section 3) as input sweeps with what must move and stay."""
+def scenarios(F, P, roles=None, lock_word="thumbturn"):
+    """The function's truth table (docs/MORTISE-LOCKS.md section 3) as input sweeps with what must move and stay.
+    roles: this lock's part name for each role named below (e.g. Corbin Russwin "Guard Lever" = "Deadlocking Lever")."""
+    rn = (roles or {}).get
     S = []
     locked_base = ({} if P["always_locked"] else {"turn": P["turn_deg"]} if P["lock_by_turn"]
                    else {"key": -P["key_lock"]} if P["lock_by_key"] else None)
     can_lock = locked_base is not None
     if F.get("trim_out"):
         if P["always_locked"]:
-            S.append(("outside lever is always locked", {}, {"lever": P["lever_max"]}, [], ["Latchbolt"]))
+            S.append(("outside lever is always locked", {}, {"lever": P["lever_max"]}, [], [rn("Latchbolt", "Latchbolt")]))
         else:
-            S.append(("outside lever retracts the latch", {}, {"lever": P["lever_max"]}, ["Latchbolt", "Case Hub", "Guard Lever"], ["Cap Hub"]))
+            S.append(("outside lever retracts the latch", {}, {"lever": P["lever_max"]}, [rn("Latchbolt", "Latchbolt"), rn("Case Hub", "Case Hub"), rn("Guard Lever", "Guard Lever")], [rn("Cap Hub", "Cap Hub")]))
             if can_lock:
-                S.append(("outside lever is stopped when locked", locked_base, {"lever": P["lever_max"]}, [], ["Latchbolt"]))
+                S.append(("outside lever is stopped when locked", locked_base, {"lever": P["lever_max"]}, [], [rn("Latchbolt", "Latchbolt")]))
     if F.get("trim_in"):
-        S.append(("inside lever retracts the latch", {}, {"lever_in": P["lever_max"]}, ["Latchbolt", "Cap Hub", "Guard Lever"], ["Case Hub"]))
+        S.append(("inside lever retracts the latch", {}, {"lever_in": P["lever_max"]}, [rn("Latchbolt", "Latchbolt"), rn("Cap Hub", "Cap Hub"), rn("Guard Lever", "Guard Lever")], [rn("Case Hub", "Case Hub")]))
         if can_lock and F.get("trim_out"):
-            S.append(("inside lever works when locked", locked_base, {"lever_in": P["lever_max"]}, ["Latchbolt"], ["Case Hub"]))
+            S.append(("inside lever works when locked", locked_base, {"lever_in": P["lever_max"]}, [rn("Latchbolt", "Latchbolt")], [rn("Case Hub", "Case Hub")]))
     if P["lock_by_turn"]:
-        S.append(("thumbturn locks the outside lever", {}, {"turn": P["turn_deg"]}, ["Locking Piece", "Control Hub"], ["Latchbolt"]))
+        S.append((f"{lock_word} locks the outside lever", {}, {"turn": P["turn_deg"]}, [rn("Locking Piece", "Locking Piece"), rn("Control Hub", "Control Hub")], [rn("Latchbolt", "Latchbolt")]))
     if P["lock_by_key"]:
-        S.append(("key locks the outside lever", {}, {"key": -P["key_lock"]}, ["Locking Piece", "Control Hub"], ["Latchbolt"]))
+        S.append(("key locks the outside lever", {}, {"key": -P["key_lock"]}, [rn("Locking Piece", "Locking Piece"), rn("Control Hub", "Control Hub")], [rn("Latchbolt", "Latchbolt")]))
     if F.get("cyl_out") and F.get("key_retracts", True):
         base = locked_base if (can_lock and not P["always_locked"]) else {}
-        moves = ["Latchbolt", "Cylinder Latch Lever"] + (["Locking Piece"] if base else [])
-        S.append(("key unlocks and retracts the latch" if base else "key retracts the latch", base, {"key": P["key_max"]}, moves, []))
+        moves = [rn("Latchbolt", "Latchbolt"), rn("Cylinder Latch Lever", "Cylinder Latch Lever")] + ([rn("Locking Piece", "Locking Piece")] if base and P["lock_by_key"] else [])
+        S.append(("key unlocks and retracts the latch" if base and P["lock_by_key"] else "key retracts the latch (outside lever locked)" if base else "key retracts the latch", base, {"key": P["key_max"]}, moves, []))
     if F.get("cyl_in"):
-        S.append(("inside key retracts the latch", {}, {"key_in": P["key_max"]}, ["Latchbolt"], []))
-    S.append(("door opens: guard bolt springs out, guard lever drops", {}, {"guard": 1.0}, ["Guard Bolt", "Guard Lever"], ["Latchbolt"]))
+        S.append(("inside key retracts the latch", {}, {"key_in": P["key_max"]}, [rn("Latchbolt", "Latchbolt")], []))
+    S.append(("door opens: guard bolt springs out, guard lever drops", {}, {"guard": 1.0}, [rn("Guard Bolt", "Guard Bolt"), rn("Guard Lever", "Guard Lever")], [rn("Latchbolt", "Latchbolt")]))
     return S
 
 
@@ -330,7 +333,7 @@ def _centroids(shapes):
     return {n: s.world() / IN for n, s in shapes.items()}
 
 
-def check(MECH, P, F, parts, allow=()):
+def check(MECH, P, F, parts, allow=(), roles=None, lock_word="thumbturn"):
     """Run every scenario: truth table + no part passing through another at 6 steps. Returns the manifest's mech.check.
     Parts that move as one rigid piece are not tested against each other; `allow` lists (prefix, prefix) pairs that touch
     by design (a spring's end on its seat or post)."""
@@ -348,7 +351,7 @@ def check(MECH, P, F, parts, allow=()):
     hits = collisions(shapes, movers, skip)
     rows.append({"scenario": "at rest (door closed, latch out)", "pass": not hits, "collisions": hits})
     ok &= not hits
-    for title, base, sweep, must_move, must_stay in scenarios(F, P):
+    for title, base, sweep, must_move, must_stay in scenarios(F, P, roles, lock_word):
         prob, allhits = [], []
         for t in (0.0, 0.1, 0.25, 0.5, 0.75, 1.0):
             I = dict(base); I.update({k: v * t for k, v in sweep.items()})
@@ -393,14 +396,14 @@ def build_mech(MECH, G, L0, F, allow=()):
         P["retract_key"] = [[r[0], 0.0] for r in P["retract_key"]]
         P["keylever"] = [[r[0], 0.0] for r in P["keylever"]]
     parts = bake(MECH, P, L0)
-    chk = check(MECH, P, F, parts, allow)
+    chk = check(MECH, P, F, parts, allow, G.get("roles"), G.get("lock_word", "thumbturn"))
     inputs = {}
     if F.get("trim_out"):
         inputs["lever"] = {"label": "Outside lever (°)", "range": [0, P["lever_max"]]}
     if F.get("trim_in"):
         inputs["lever_in"] = {"label": "Inside lever (°)", "range": [0, P["lever_max"]]}
     if F.get("turn"):
-        inputs["turn"] = {"label": "Thumbturn (°)", "range": [0, P["turn_deg"]]}
+        inputs["turn"] = {"label": G.get("turn_label", "Thumbturn (°)"), "range": [0, P["turn_deg"]]}
     if F.get("cyl_out"):
         inputs["key"] = {"label": "Outside key (°, - locks)" if P["lock_by_key"] or P["lock_by_turn"] else "Outside key (°)",
                          "range": [-P["key_lock"] if P["lock_by_key"] else 0, P["key_max"]]}

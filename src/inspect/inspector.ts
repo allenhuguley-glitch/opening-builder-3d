@@ -133,6 +133,7 @@ export function inspect(input: InspectInput): Inspection {
     });
     docUntagged = [...new Set(comps.filter((c) => !used.has(c.obj)).map((c) => c.comp))];
     for (const d of L.deviations ?? []) block.push(d);
+    for (const f of L.features ?? []) if (f.missing(m as unknown as Record<string, any>)) block.push(f.note);
     F.push({ check: 1, name: 'Parts list read from', status: 'INFO', note: L.sources.join('; ') });
   }
   if (basis === 'none') {
