@@ -8,6 +8,9 @@ import approvals from '../data/overlay-approvals.json';
 /** Check 15: the person's own approval of a model's overlay render (model over its document drawing). Only the person
  *  can approve: each entry names their message. Never add an entry the person did not give (guardrail, 12/15). */
 const OVERLAY_APPROVALS = (approvals as { models: Record<string, { overlay: string; date: string; message: string; glb_sha256: string }> }).models;
+/** Check 15, the other answer: models the person rejected on review (12/16). A rejection holds only for the build it
+ *  names (glb_sha256); it makes the model Rejected, so it must be listed in models/QUARANTINE.json. */
+const PERSON_REJECTIONS = ((approvals as { rejections?: Record<string, { date: string; message: string; reason: string; glb_sha256: string }> }).rejections) ?? {};
 
 /**
  * THE INSPECTOR (box 4 of "Opening Builder 3D: goal and rules").
@@ -236,7 +239,10 @@ export function inspect(input: InspectInput): Inspection {
   // check 15, every model: Verified only with the person's approval of this build's overlay render
   {
     const ok = OVERLAY_APPROVALS[name];
-    if (ok && input.glbHash && ok.glb_sha256 !== input.glbHash) { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'the approval was for a different build of this model (file changed since)' }); block.push('overlay approved for an earlier build; the person must approve this one'); }
+    const no = PERSON_REJECTIONS[name];
+    const sameBuild = (h?: string) => !!h && (input.glbHash ? h === input.glbHash : v === 'release-gate');
+    if (no && sameBuild(no.glb_sha256)) F.push({ check: 15, name: 'Rejected by the person on review', status: 'FAIL', note: `${no.date}: ${no.reason}` });
+    else if (ok && input.glbHash && ok.glb_sha256 !== input.glbHash) { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'the approval was for a different build of this model (file changed since)' }); block.push('overlay approved for an earlier build; the person must approve this one'); }
     // no hash: only a shipped prebuilt file ('release-gate') is taken as the build the approval names; the gate (CI,
     // scripts/inspect-models.ts) hashes that same file
     else if (ok && !input.glbHash && ok.glb_sha256 && v !== 'release-gate') { F.push({ check: 15, name: 'Overlay approved by the person', status: 'WARN', note: 'build not identified (no file hash), so the approval cannot be matched to it' }); block.push('overlay approval not matched to this build'); }

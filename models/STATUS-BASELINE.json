@@ -5,98 +5,93 @@
       "status": "Modeled",
       "failing": [
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "CorbinRusswin_ML2000-ArmstrongInside_Lever_LH_v01": {
-      "status": "Modeled",
+      "status": "Rejected",
       "failing": [
         "13: Plan outline vs drawing (Armstrong_Lever)",
         "14: Surface evenness (Armstrong_Lever)",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "15: Rejected by the person on review"
       ]
     },
     "CorbinRusswin_ML2000-Armstrong_Lever_LH_v04": {
-      "status": "Modeled",
+      "status": "Rejected",
       "failing": [
         "13: Plan outline vs drawing (Armstrong_Lever)",
         "14: Surface evenness (Armstrong_Lever)",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "15: Rejected by the person on review"
       ]
     },
     "CorbinRusswin_ML2000-CitationInside_Lever_LH_v01": {
-      "status": "Modeled",
+      "status": "Rejected",
       "failing": [
         "13: Plan outline vs drawing (Citation_Lever)",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "15: Rejected by the person on review"
       ]
     },
     "CorbinRusswin_ML2000-Citation_Lever_LH_v04": {
-      "status": "Modeled",
+      "status": "Rejected",
       "failing": [
         "13: Plan outline vs drawing (Citation_Lever)",
         "14: Surface evenness (Citation_Lever)",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "15: Rejected by the person on review"
       ]
     },
     "CorbinRusswin_ML2000-LustraInside_Lever_LH_v01": {
       "status": "Modeled",
       "failing": [
         "13: Plan outline vs drawing (Lustra_Lever)",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "CorbinRusswin_ML2000-Lustra_Lever_LH_v02": {
       "status": "Modeled",
       "failing": [
-        "13: Plan outline vs drawing (Lustra_Lever)",
-        "15: Overlay approved by the person"
+        "13: Plan outline vs drawing (Lustra_Lever)"
       ]
     },
     "CorbinRusswin_ML2000-ML2051_LockBody_RH_v02": {
-      "status": "Modeled",
+      "status": "Rejected",
       "failing": [
         "3: Only what the number names",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
+        "15: Rejected by the person on review",
         "16: Fasteners touch a part at rest"
       ]
     },
     "CorbinRusswin_ML2000-NewportInside_Lever_LH_v01": {
-      "status": "Modeled",
+      "status": "Rejected",
       "failing": [
         "13: Plan outline vs drawing (Newport_Lever)",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "15: Rejected by the person on review"
       ]
     },
     "CorbinRusswin_ML2000-Newport_Lever_LH_v04": {
-      "status": "Modeled",
+      "status": "Rejected",
       "failing": [
         "13: Plan outline vs drawing (Newport_Lever)",
-        "15: Overlay approved by the person"
+        "15: Rejected by the person on review"
       ]
     },
     "CorbinRusswin_ML2000-RegisInside_Lever_LH_v01": {
       "status": "Modeled",
       "failing": [
         "13: Plan outline vs drawing (Regis_Lever)",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "CorbinRusswin_ML2000-Regis_Lever_LH_v02": {
       "status": "Modeled",
       "failing": [
-        "13: Plan outline vs drawing (Regis_Lever)",
-        "15: Overlay approved by the person"
+        "13: Plan outline vs drawing (Regis_Lever)"
       ]
     },
     "Hager_BB1279-4.5x4.5_Hinge_NA_v01": {
@@ -104,37 +99,32 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_1502-4.5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [
         "7: MDI id on cited documents",
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_MPB68-5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_MPB79-4.5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_MPB99-5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_T4A3782-4.5x4.5_Hinge_NA_v01": {
@@ -142,8 +132,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_T4A3782-5x4.5_Hinge_NA_v01": {
@@ -151,8 +140,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_T4A3784-4.5x4.5_Hinge_NA_v01": {
@@ -160,23 +148,20 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_T4A3786-4.5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_T4A3786-5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_T4A3789-5x4.5_Hinge_NA_v01": {
@@ -184,8 +169,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_T4A3795-4.5x4.5_Hinge_NA_v01": {
@@ -193,8 +177,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_T4A3795-5x4.5_Hinge_NA_v01": {
@@ -202,8 +185,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_T4A3796-5x4.5_Hinge_NA_v01": {
@@ -211,50 +193,43 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_TA2314-4.5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_TA2714-4.5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_TA2714-5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_TA2714QC12-4.5x4.5_Hinge_NA_v02": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_TA2714QC4-4.5x4.5_Hinge_NA_v02": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_TA2714QC8-4.5x4.5_Hinge_NA_v02": {
       "status": "Modeled",
       "failing": [
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "McKinney_TA2772-4.5x4.5_Hinge_NA_v01": {
@@ -262,8 +237,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_TA2772-5x4.5_Hinge_NA_v01": {
@@ -271,8 +245,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_TA2774-4.5x4.5_Hinge_NA_v01": {
@@ -280,8 +253,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_TA2774-5x4.5_Hinge_NA_v01": {
@@ -289,8 +261,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_TA2895-4.5x4.5_Hinge_NA_v01": {
@@ -298,8 +269,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "McKinney_TA2895-5x4.5_Hinge_NA_v01": {
@@ -307,49 +277,44 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "Pemko_171A-36_Threshold_NA_v01": {
-      "status": "Modeled",
+      "status": "Rejected",
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "15: Rejected by the person on review"
       ]
     },
     "Pemko_FM107HD1_ContHinge_NA_v01": {
       "status": "Modeled",
       "failing": [
         "7: MDI id on cited documents",
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "Pemko_FM119HD1_ContHinge_NA_v01": {
       "status": "Modeled",
       "failing": [
         "7: MDI id on cited documents",
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "Pemko_FM83HD1_ContHinge_NA_v01": {
       "status": "Modeled",
       "failing": [
         "7: MDI id on cited documents",
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "Pemko_FM85HD1_ContHinge_NA_v01": {
       "status": "Modeled",
       "failing": [
         "7: MDI id on cited documents",
-        "13: Outline vs drawing",
-        "15: Overlay approved by the person"
+        "13: Outline vs drawing"
       ]
     },
     "Pemko_FM95HD1_ContHinge_NA_v01": {
@@ -357,8 +322,7 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "Rockwood_K1050-10x34_KickPlate_NA_v02": {
@@ -366,16 +330,14 @@
       "failing": [
         "7: MDI id on cited documents",
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "Sargent_10X-10XG05_LockBody_RH_v01": {
       "status": "Modeled",
       "failing": [
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "Sargent_10XG05-LL_Lockset_RH_v01": {
@@ -384,8 +346,7 @@
         "13: Plan outline vs drawing (Lever_Inside_L)",
         "13: Plan outline vs drawing (Lever_Outside_L)",
         "14: Surface evenness (every part)",
-        "14: Surface evenness (Lever_Outside_L)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (Lever_Outside_L)"
       ]
     },
     "Sargent_281-CPS_Closer_NA_v01": {
@@ -393,7 +354,6 @@
       "failing": [
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -401,8 +361,7 @@
       "status": "Modeled",
       "failing": [
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "Sargent_8200-8204_LockBody_RH_v03": {
@@ -411,7 +370,6 @@
         "3: Only what the number names",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -421,7 +379,6 @@
         "3: Only what the number names",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -431,7 +388,6 @@
         "3: Only what the number names",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -441,7 +397,6 @@
         "3: Only what the number names",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -451,7 +406,6 @@
         "3: Only what the number names",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -461,7 +415,6 @@
         "3: Only what the number names",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -471,7 +424,6 @@
         "3: Only what the number names",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -481,7 +433,6 @@
         "3: Only what the number names",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -490,7 +441,6 @@
       "failing": [
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     },
@@ -546,8 +496,7 @@
       "status": "Modeled",
       "failing": [
         "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
+        "14: Surface evenness (every part)"
       ]
     },
     "Sargent_PE8800-F_ExitDevice_RHR_v02": {
@@ -555,7 +504,6 @@
       "failing": [
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
       ]
     }
