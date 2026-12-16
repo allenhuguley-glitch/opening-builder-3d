@@ -10,7 +10,7 @@ import type { LoadedModel } from '../models/types';
 import { b2t, poseCloser, nn, applyMotion } from '../models/motion';
 
 /** Blender-built models to use in place of the placeholder geometry (loaded by the caller). */
-export type ModelSet = Partial<Record<'hinge' | 'lever' | 'closer' | 'kick' | 'threshold' | 'exit' | 'exitTrim', LoadedModel>> & {
+export type ModelSet = Partial<Record<'hinge' | 'lever' | 'closer' | 'kick' | 'threshold' | 'exit' | 'exitPE' | 'exitTrim', LoadedModel>> & {
   /** Blender lock models by function code ('8205', '10G05', ...): lock-body skills, placed in place of the placeholder lock. */
   locks?: Record<string, LoadedModel>;
   /** Blender closer models by catalog choice ('351 CPS', '281 CPS'); `closer` is the 351 CPS fallback. */
@@ -221,36 +221,42 @@ export function buildOpening(spec: OpeningSpec, models: ModelSet = {}): Assembly
     const er = add(spec.exit.id, { ...spec.exit.params, doorW: W }, 'exit');
     er.built.root.position.set(inch(W), inch(RULES.exitCL.v - undercut), inch(-T / 2));
     doorLocal.add(er.built.root);
-    if (models.exit) {
+    // PE80 functions ("PE8804 ...") use the PE8800 device + P704 WE trim; 80 Series functions use the 8800 device
+    const isPE = String(spec.exit.params.function ?? '').startsWith('PE');
+    const exitModel = isPE ? models.exitPE : models.exit;
+    const trimModel = isPE ? models.exitTrim : undefined;
+    if (exitModel) {
       // Blender exit device (exit-device-creator). Built RHR; this door is hinged at x=0 with the push side at -z,
       // which is the mirror hand, so the model is mirrored in z. x=0 = chassis centreline (backset from lock edge),
       // z=0 = latch centreline, device projects from the inside face.
-      const man = models.exit.manifest as { model?: string } & typeof models.exit.manifest;
+      const man = exitModel.manifest as { model?: string } & typeof exitModel.manifest;
       const model = String(man.model ?? '');
       const backset = /89|83|87|86|84/.test(model) ? 2.75 : /85/.test(model) ? 1.0 : 2.25;
       const latchAFF = model.startsWith('PE') || model.startsWith('NB-PE') ? 39.625 : 41.0;
-      const m = cl(models.exit); tagPart(m, spec.exit.id, 'exit');
-      m.userData.manifest = models.exit.manifest; m.userData.noClash = true;
+      const m = cl(exitModel); tagPart(m, spec.exit.id, 'exit');
+      m.userData.manifest = exitModel.manifest; m.userData.noClash = true;
       m.scale.z = -1; m.position.set(inch(W - backset), inch(latchAFF - undercut), inch(-T / 2));
       doorLocal.remove(er.built.root); doorLocal.add(m);
-      const em = models.exit.manifest;
+      const em = exitModel.manifest;
       parts[parts.length - 1].built = { root: m, anchors: {}, actuate: (a: string, t: number) => { if (a === 'push') { applyMotion(m, em, 'push', t * 0.5); applyMotion(m, em, 'latch', t * 0.75); } } } as BuiltPart;
-      notes.push(`Exit device shown from the Blender ${model} model (exit-device-creator), mirrored for this hand. Latch centreline ${latchAFF}" AFF (${model.startsWith('PE') ? 'skill' : 'ASSUMPTION for 80 Series rim'}).`);
+      notes.push(`Exit device shown from the Blender ${model} model (exit-device-creator), mirrored for this hand. Latch centreline ${latchAFF}" AFF (${model.startsWith('PE') ? 'PE80 catalog AADSS1234160 p.15, 39-5/8' : 'ASSUMPTION for 80 Series rim'}).`);
       const fnCode = String(spec.exit.params.function ?? '');
-      if (models.exitTrim && /^\d{2}10\b/.test(fnCode)) notes.push(`${fnCode.split(' ')[0]} is exit only: no outside trim.`);
-      if (!models.exitTrim && !/^\d{2}10\b/.test(fnCode)) notes.push('Outside trim not shown: the P700 trim model was removed to be remodeled to the PE80 parts manual.');
-      if (models.exitTrim && !/^\d{2}10\b/.test(fnCode)) {
-        const t = cl(models.exitTrim); tagPart(t, 'SAR_P700_WEx', 'exit trim'); t.userData.manifest = models.exitTrim.manifest; t.userData.noClash = true;
+      if (trimModel && /^\d{2}10\b/.test(fnCode)) notes.push(`${fnCode.split(' ')[0]} is exit only: no outside trim.`);
+      if (!trimModel && !/^\d{2}10\b/.test(fnCode)) notes.push(isPE ? 'Outside trim not shown: the P704 WE trim model did not load.' : 'Outside trim not shown: 80 Series outside trim (ETL) is not modeled yet; the P704 WE trim is for the PE80 device.');
+      if (trimModel && !/^\d{2}10\b/.test(fnCode)) {
+        const t = cl(trimModel); tagPart(t, 'SAR_P704_WE', 'exit trim'); t.userData.manifest = trimModel.manifest; t.userData.noClash = true;
         t.scale.z = -1; t.position.set(inch(W - backset), inch(latchAFF - undercut), inch(T / 2));
         doorLocal.add(t);
-        const tm = models.exitTrim.manifest;
-        parts.push({ def: 'SAR_P700_WEx', built: { root: t, anchors: {}, actuate: (a: string, k: number) => { if (a === 'lever') applyMotion(t, tm, 'lever', k * 45); } } as BuiltPart, params: {}, role: 'exit trim' });
+        const tm = trimModel.manifest;
+        parts.push({ def: 'SAR_P704_WE', built: { root: t, anchors: {}, actuate: (a: string, k: number) => { if (a === 'lever') applyMotion(t, tm, 'lever', k * 45); } } as BuiltPart, params: {}, role: 'exit trim' });
       }
     }
-    const S = 0.625;
-    const rs = add('SAR_80_RimStrike', {}, 'rim strike');
-    rs.built.root.position.set(inch(Wo - S), inch(RULES.exitCL.v), 0);
-    root.add(rs.built.root);
+    if (!(isPE && exitModel)) {          // the PE8800 v02 model carries its own 649 strike (template MEDT38)
+      const S = 0.625;
+      const rs = add('SAR_80_RimStrike', {}, 'rim strike');
+      rs.built.root.position.set(inch(Wo - S), inch(RULES.exitCL.v), 0);
+      root.add(rs.built.root);
+    }
   }
   // kick plate
   if (spec.kickPlate) {

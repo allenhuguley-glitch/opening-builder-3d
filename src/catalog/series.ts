@@ -114,6 +114,8 @@ const S8200_TRIM_MORE = P2([['CO', 'CO rose (Studio)'], ['CR', 'CR rose'], ['TO'
   ['E4', 'E4 rose (Studio)'], ['CE', 'CE escutcheon'], ['TE', 'TE escutcheon'], ['LE1', 'LE1 escutcheon'], ['LE2', 'LE2 escutcheon'], ['LE3', 'LE3 escutcheon (concealed cylinder)'],
   ['LE4', 'LE4 escutcheon (concealed cylinder)'], ['LW1', 'LW1 escutcheon'], ['LS', 'LS security escutcheon'], ['WT', 'WT escutcheon'], ['VN1', 'VN1 escutcheon (indicator)'],
   ['FE', 'FE freewheeling trim']]);
+// Standard levers built as LN rose trim files (catalog 90115 p.11; L since v0.41.0, the rest since v0.49.0)
+const SARGENT_STD_LEVERS = ['A', 'B', 'E', 'F', 'J', 'L', 'P', 'W'];
 const S8200_LEVER = [{ code: '', label: '' }, ...LEVERS];
 const S8200_LEVER_MORE = [
   ...P2([['G', 'Gulfport lever (Coastal)'], ['R', 'Rockport lever (Coastal)'], ['S', 'Sanibel lever (Coastal)'], ['Y', 'Yarmouth lever (Coastal)']]),
@@ -171,20 +173,26 @@ const EXIT_SERIES: Series[] = EXIT_FAMILIES.map(([prefix, model, desc, fns]) => 
     { key: 'finish', label: 'Finish', values: F(['10B', '26D', '32D', 'BSP']) },
   ],
   source: 'Sargent PE80 / 80 Series catalog (rail sizes p.73); models from the exit-device-creator skill. Function list is a seed list, confirm.', verified: false,
-  model: (o) => REMODEL[model] ?? ({ family: 'exit_80', kind: 'device', model, rail: o.rail, hand: 'RHR', finish: blenderFinish(o.finish),
+  model: (o) => model === 'PE8800'
+    ? (o.function === '04' && o.rail === 'F' && !o.fire
+      ? { family: 'exit_80', kind: 'device', model, rail: 'F', hand: 'RHR', finish: blenderFinish(o.finish), name: 'Sargent_PE8800-F_ExitDevice_RHR_v02', part_number: `PE8804 F ${o.finish} RHR 649` }
+      : PE8800_ONLY)
+    : ({ family: 'exit_80', kind: 'device', model, rail: o.rail, hand: 'RHR', finish: blenderFinish(o.finish),
     name: `Sargent_${model}-${o.rail}_ExitDevice_RHR_v01`, part_number: '' }),
 }));
 /** Removed 12/14 (person's decision) so they can be remodeled to the parts-manual standard; copies kept in models/_rejected. */
-const REMODEL: Record<string, string> = {
-  PE8800: 'The PE8800 model was removed to be remodeled with every part from the PE80 parts manual (AADSS1234154); not modeled until then.',
-  P700: 'The P700 WEx trim model was removed to be remodeled with every part from the PE80 parts manual (AADSS1234154); not modeled until then.',
-};
+const PE8800_ONLY = 'Only PE8804 F (standard, 36" door) is modeled to the PE80 parts manual (AADSS1234154) so far; other PE8800 functions and rails are not modeled yet.';
+// P704 WE trim with the L lever, remodeled 12/15 to the PE80 parts manual p.127 (AADSS1234154) and P700 install A8312-1 (AADSS1234558).
+// Catalog AADSS1234160 p.15/p.16: trim code WE + lever design letter (e.g. PE8804 F WEL 32D RHR 649); P704 = trim for function 04.
+const P704_ONLY = 'Only the P704 WE trim with the L lever is modeled to the PE80 parts manual so far; other levers and P700 functions are not modeled yet.';
 const EXIT_TRIM: Series = {
-  id: 'Sargent_P700_WEx', manufacturer: 'Sargent', series: 'P700 WEx trim', category: 'Exit devices', description: 'Exit device lever trim, P700 escutcheon (outside trim, its own part)',
-  format: 'ET{lever} P700 WEx {finish}',
+  id: 'Sargent_P700_WE', manufacturer: 'Sargent', series: 'P700 WE trim', category: 'Exit devices', description: 'Exit device lever trim, P700 wide escutcheon (outside trim, its own part)',
+  format: 'P704 WE{lever} {finish}',
   options: [{ key: 'lever', label: 'Lever', values: LEVERS }, { key: 'finish', label: 'Finish', values: F(['10B', '26D', '32D', 'BSP']) }],
-  source: 'Sargent PE80 / 80 Series catalog p.74 (P700 trim); exit-device-creator skill', verified: false,
-  model: () => REMODEL.P700,
+  source: 'Sargent PE80 parts manual AADSS1234154 p.127; catalog AADSS1234160 p.16, p.74, p.78; install A8312-1 AADSS1234558', verified: false,
+  model: (o) => o.lever === 'L'
+    ? { family: 'exit_80', kind: 'trim', trim: 'P704', lever: 'L', hand: 'RHR', finish: blenderFinish(o.finish), name: 'Sargent_P704WE-L_Trim_RHR_v02', part_number: `P704 WEL ${o.finish}` }
+    : P704_ONLY,
 };
 
 
@@ -250,8 +258,8 @@ export const SERIES: Series[] = [
     model: (o) => LOCK_8200_BUILT.includes(o.function)
       ? lockset(`Sargent_8200-${o.function}-${o.trim}${o.lever}_Lockset_RH_v01`, `${o.function} ${o.trim}${o.lever} ${o.finish}`.replace(/\s+/g, ' '),
           { family: 'lock_8200', function: o.function, hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_8200-${o.function}_LockBody_RH_v03`, part_number: `${o.function} (lock body)` },
-          !o.trim ? undefined : o.trim === 'LN' && o.lever === 'L' ? { family: 'lever_trim', lever: 'L', rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: 'Sargent_LNL_Lever_RH_v01', part_number: 'LNL (trim)' } : null,
-          `Sargent ${o.trim}${o.lever} trim (${[...S8200_TRIM, ...S8200_TRIM_MORE].find((t) => t.code === o.trim)?.label ?? o.trim}, ${[...S8200_LEVER, ...S8200_LEVER_MORE].find((t) => t.code === o.lever)?.label ?? o.lever}) is not modeled yet; only LN rose with the L lever is. The lock body is shown without trim.`)
+          !o.trim ? undefined : o.trim === 'LN' && SARGENT_STD_LEVERS.includes(o.lever) ? { family: 'lever_trim', lever: o.lever, ...(o.lever === 'L' ? { rev: 2 } : {}), rose: 'LN', hand: 'RH', finish: blenderFinish(o.finish), name: `Sargent_LN${o.lever}_Lever_RH_v${o.lever === 'L' ? '02' : '01'}`, part_number: `LN${o.lever} (trim)` } : null,
+          `Sargent ${o.trim}${o.lever} trim (${[...S8200_TRIM, ...S8200_TRIM_MORE].find((t) => t.code === o.trim)?.label ?? o.trim}, ${[...S8200_LEVER, ...S8200_LEVER_MORE].find((t) => t.code === o.lever)?.label ?? o.lever}) is not modeled yet; the LN rose with the standard levers A, B, E, F, J, L, P and W is. The lock body is shown without trim.`)
       : `${o.function} is not built yet. Built: ${LOCK_8200_BUILT.join(', ')} (the A4741 p.2 lock body). ${o.function} needs its own parts manual page.`,
   },
   {

@@ -90,8 +90,9 @@ export async function loadModel(name: string, job?: ModelJob): Promise<LoadedMod
   if (c) return { ...c, scene: cloneModel(c.scene) };
   let lm: LoadedModel;
   if (prebuiltFits(name, job)) {
-    const g = await loader.loadAsync(PREBUILT[name].url);
-    lm = { name, scene: prepare(g.scene as THREE.Group, PREBUILT[name].manifest.family), manifest: PREBUILT[name].manifest, origin: 'prebuilt' };
+    const buf = await (await fetch(PREBUILT[name].url)).arrayBuffer();
+    const g = await loader.parseAsync(buf, '');
+    lm = { name, scene: prepare(g.scene as THREE.Group, PREBUILT[name].manifest.family), manifest: PREBUILT[name].manifest, origin: 'prebuilt', glbHash: await sha256(buf) };
   } else {
     if (!job) throw new Error(`No prebuilt model ${name} and no build job`);
     const { glb, manifest } = await generate(job);
@@ -100,6 +101,12 @@ export async function loadModel(name: string, job?: ModelJob): Promise<LoadedMod
   }
   cache.set(key, lm);
   return { ...lm, scene: cloneModel(lm.scene) };
+}
+
+/** sha256 of a file's bytes, hex (the same digest scripts/inspect-models.ts takes in node). */
+export async function sha256(buf: ArrayBuffer): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 export function cloneModel(s: THREE.Group): THREE.Group {
@@ -128,7 +135,7 @@ export async function findBlender(): Promise<string> {
   return invoke<string>('find_blender', { blender: blenderPath() || null });
 }
 
-export { b2t, explode, components, applyMotion, elbow, poseCloser, addShowcase } from './motion';
+export { b2t, explode, components, applyMotion, elbow, poseCloser, poseAll, addShowcase } from './motion';
 
 /** Build again in Blender even if a cached copy exists (used after the document reader changes values). */
 export async function buildFresh(job: ModelJob): Promise<LoadedModel> {

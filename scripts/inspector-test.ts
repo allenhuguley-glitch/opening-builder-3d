@@ -6,10 +6,16 @@ const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + 
 const row = (o: Partial<{ item: string; description: string; part_number: string; qty: number; status: string; objects: string[] }>) =>
   ({ item: '1', description: 'Case', part_number: '68-1', qty: 1, status: 'in model', objects: ['Case'], ...o });
 const pc = (manual: ReturnType<typeof row>[], untagged: string[] = []) => ({ manual, not_in_manual: [], untagged });
-const pass = [{ suite: 'Model', subject: 'x', check: 'Height', status: 'PASS' as const }];
+const pass = [{ suite: 'Model', subject: 'x', check: 'Height', status: 'PASS' as const },
+  { suite: 'Shape', subject: 'x', check: 'Outline vs drawing', status: 'PASS' as const }, { suite: 'Shape', subject: 'x', check: 'Surface evenness (every part)', status: 'PASS' as const },
+  { suite: 'Attach', subject: 'x', check: 'Fasteners stay on their parts in every pose', status: 'PASS' as const }];
+// Check 15: no test may fake the person's overlay approval, so the synthetic model 'x' has none. In the tests of the
+// other checks "Verified" means: nothing but that approval stands in the way.
+const OVERLAY = 'overlay render not approved by the person yet';
 const docVal = [{ label: 'Height', required: true, from: 'document' }];
 const base = { family: 'exit_80', published: [{ label: 'h', value: 1, tol: 0.01, measure: {} }] };
-const run = (man: object, o: object = {}) => inspect({ name: 'x', manifest: man as never, validators: pass, values: docVal, ...o });
+const run0 = (man: object, o: object = {}) => inspect({ name: 'x', manifest: man as never, validators: pass, values: docVal, ...o });
+const run = (man: object, o: object = {}) => { const i = run0(man, o); return i.status === 'Modeled' && i.reasons.length === 1 && i.reasons[0] === OVERLAY ? { ...i, status: 'Verified' as const, reasons: [] } : i; };
 
 ok(run({ ...base, parts_check: pc([row({})]) }).status === 'Verified', 'parts check passes + document values + validators -> Verified');
 ok(run({ ...base }).status === 'Modeled' && run({ ...base }).reasons.includes('parts manual check not run'), 'no parts check -> Modeled, reason given (check 5)');
@@ -78,5 +84,16 @@ function mech() {
   return { kind: 'mortise' as const, params, inputs: {}, parts: {}, check: { pass: true, tol_in: 0.01, rows: [{ scenario: 'x', pass: true, collisions: [] as (string | number)[][] }] } as { pass: boolean; tol_in: number; rows: { scenario: string; pass: boolean; problems?: string[]; collisions: (string | number)[][] }[] },
     selftest: [{ in: I, out: mortiseRule(params, I) }] };
 }
+// QC gap fix (12/15): checks 13-16 hold for every kind
+const okAll = { ...base, parts_check: pc([row({})]) };
+ok(run0(okAll).status === 'Modeled' && run0(okAll).reasons.includes(OVERLAY), 'check 15: every kind needs the person\'s overlay approval (none -> Modeled)');
+ok(run0({ ...okAll, family: 'hinge_5k' }).reasons.includes(OVERLAY), 'check 15 applies to a hinge too');
+ok(run(okAll, { validators: [pass[0]] }).status === 'Modeled' && run(okAll, { validators: [pass[0]] }).reasons.includes('shape checks did not run'), 'checks 13-14 must have run');
+const attachFail = [...pass.slice(0, 3), { suite: 'Attach', subject: 'x', check: 'Fasteners stay on their parts in every pose', status: 'FAIL' as const, measured: 'Arm_Screw leaves Main_Arm: floats' }];
+ok(run(okAll, { validators: attachFail }).status === 'Modeled', 'check 16: a floating fastener -> Modeled (not Rejected)');
+const attachWarn = [...pass, { suite: 'Attach', subject: 'x', check: 'Working parts moving away from a fastener', status: 'WARN' as const, measured: 'piston' }];
+ok(run(okAll, { validators: attachWarn }).status === 'Verified', 'check 16: a working part moving away from a fastener is shown, not blocking');
+const smoothFail = [pass[0], pass[1], { suite: 'Shape', subject: 'x', check: 'Surface evenness (every part)', status: 'FAIL' as const, measured: 'Cover (5 folds)' }, pass[3]];
+ok(run(okAll, { validators: smoothFail }).status === 'Modeled', 'check 14: folds or facets on any part -> Modeled');
 if (fail) { console.log(`${fail} inspector checks failed`); process.exit(1); }
 console.log('all inspector checks pass');

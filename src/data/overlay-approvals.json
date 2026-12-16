@@ -1,0 +1,53 @@
+{
+  "rule": "Check 15 (docs/INSPECTOR.md): a model with a shape check is Verified only after the person approves its overlay render (the model drawn over its document drawing). One entry per model, added only when the person says so in their own words; 'message' is that message's id; 'glb_sha256' is the approved build (a rebuild needs a new approval). Never added by a builder or reviewer on its own.",
+  "models": {
+    "Sargent_LNA_Lever_RH_v01": {
+      "overlay": "renders/sargent-levers/phase3/p11_overlay_before_after_A_B_E_F.png (catalog 90115 MDI 1004639 p.11)",
+      "date": "2026-12-15",
+      "message": "cmsg_019piFviUMETFxXAzcjJkLe8LQyiQTSE3ch4qvhAjRhDuK",
+      "glb_sha256": "f5aa24f5627bdc2f14e2a687beadf80c1e7641f5c716981568e61ca405cc12e0"
+    },
+    "Sargent_LNB_Lever_RH_v01": {
+      "overlay": "renders/sargent-levers/phase3/p11_overlay_before_after_A_B_E_F.png (catalog 90115 MDI 1004639 p.11)",
+      "date": "2026-12-15",
+      "message": "cmsg_019piFviUMETFxXAzcjJkLe8LQyiQTSE3ch4qvhAjRhDuK",
+      "glb_sha256": "0386f659f26224755293e8dcddb26f10ff4125beed6806489d6fc57b0c181987"
+    },
+    "Sargent_LNE_Lever_RH_v01": {
+      "overlay": "renders/sargent-levers/phase3/p11_overlay_before_after_A_B_E_F.png (catalog 90115 MDI 1004639 p.11)",
+      "date": "2026-12-15",
+      "message": "cmsg_019piFviUMETFxXAzcjJkLe8LQyiQTSE3ch4qvhAjRhDuK",
+      "glb_sha256": "647b7df2d678e06238fa267dd5c86c8825f61243067d18cd02bc52504bbde226"
+    },
+    "Sargent_LNF_Lever_RH_v01": {
+      "overlay": "renders/sargent-levers/phase3/p11_overlay_before_after_A_B_E_F.png (catalog 90115 MDI 1004639 p.11)",
+      "date": "2026-12-15",
+      "message": "cmsg_019piFviUMETFxXAzcjJkLe8LQyiQTSE3ch4qvhAjRhDuK",
+      "glb_sha256": "5032b7b7ffa226c00c9fbc16d1e0f415c8acfa999cc539c38eee2816adca5b5c"
+    },
+    "Sargent_LNJ_Lever_RH_v01": {
+      "overlay": "renders/sargent-levers/phase3/p11_overlay_before_after_J_L_P_W.png (catalog 90115 MDI 1004639 p.11)",
+      "date": "2026-12-15",
+      "message": "cmsg_019piFviUMETFxXAzcjJkLe8LQyiQTSE3ch4qvhAjRhDuK",
+      "glb_sha256": "e366d9244f9105fca5c2bf288482094424d7288003b6b53ad04521f816cd955b"
+    },
+    "Sargent_LNL_Lever_RH_v02": {
+      "overlay": "renders/sargent-levers/phase3/p11_overlay_before_after_J_L_P_W.png (catalog 90115 MDI 1004639 p.11)",
+      "date": "2026-12-15",
+      "message": "cmsg_019piFviUMETFxXAzcjJkLe8LQyiQTSE3ch4qvhAjRhDuK",
+      "glb_sha256": "90e8739dc5a883355c045a521208722498186bf3dc7e5f34c63340ad5f8b0e52"
+    },
+    "Sargent_LNP_Lever_RH_v01": {
+      "overlay": "renders/sargent-levers/phase3/p11_overlay_before_after_J_L_P_W.png (catalog 90115 MDI 1004639 p.11)",
+      "date": "2026-12-15",
+      "message": "cmsg_019piFviUMETFxXAzcjJkLe8LQyiQTSE3ch4qvhAjRhDuK",
+      "glb_sha256": "fe3f055272833c421435e23178ab956ca568e21ce86dcc3ce1e9a123f585f40b"
+    },
+    "Sargent_LNW_Lever_RH_v01": {
+      "overlay": "renders/sargent-levers/phase3/p11_overlay_before_after_J_L_P_W.png (catalog 90115 MDI 1004639 p.11)",
+      "date": "2026-12-15",
+      "message": "cmsg_019piFviUMETFxXAzcjJkLe8LQyiQTSE3ch4qvhAjRhDuK",
+      "glb_sha256": "e3b18fb77f3b24ba3b39897bf82773b6ccb54422652dc4a636b2b63eb9020424"
+    }
+  }
+}

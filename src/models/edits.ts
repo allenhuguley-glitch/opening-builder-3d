@@ -2,6 +2,16 @@ import type { LoadedModel, Manifest, ModelJob } from './types';
 import { allResults } from '../research/results';
 import { inspect } from '../inspect/inspector';
 import { evidenceFor } from '../research/evidence';
+import { shapeChecks, smoothChecks } from '../validate/shape';
+import { attachChecks } from '../validate/attach';
+import type { Result } from '../validate/types';
+
+/** Checks 13, 14 and 16 measured on a loaded scene, once per scene (the attach check poses the model). */
+const measured = new WeakMap<object, Result[]>();
+function sceneChecks(m: LoadedModel): Result[] {
+  const c = measured.get(m.scene); if (c) return c;
+  const r = [...shapeChecks(m), ...smoothChecks(m), ...attachChecks(m)]; measured.set(m.scene, r); return r;
+}
 
 /** One value of a model's dimensions table (written by the Blender part builder). */
 export interface ModelValue { key: string; label: string; unit: string; required: boolean; value: unknown; from: string; where: string }
@@ -22,8 +32,11 @@ export function inspectLoaded(m: LoadedModel | { manifest: Manifest; name: strin
   const fin = m.manifest.job?.finish;
   const r = allResults().find((x) => x.name === m.name && (!fin || x.job.finish === fin));
   const validators = r ? [{ suite: 'Model', subject: m.name, check: 'Validators at Generate', status: r.checks.fail ? 'FAIL' as const : 'PASS' as const, measured: `${r.checks.pass} pass, ${r.checks.fail} fail` }]
-    : (m as { origin?: string }).origin === 'prebuilt' ? 'release-gate' as const : undefined;
-  return inspect({ name: m.name, manifest: m.manifest, validators, ...evidenceFor(m.name), values: r?.vals.map((v) => ({ label: v.label, required: v.required, from: v.from, where: v.where })) });
+    : (m as { origin?: string }).origin === 'prebuilt'
+      // the release gate ran the validators; the shape, smoothness and fastener checks (13, 14, 16) run here too so
+      // the app agrees with CI, and the file's hash matches the person's overlay approval (15) to this build
+      ? ('scene' in m && m.scene ? sceneChecks(m as LoadedModel) : 'release-gate' as const) : undefined;
+  return inspect({ name: m.name, manifest: m.manifest, validators, ...evidenceFor(m.name), glbHash: (m as LoadedModel).glbHash, values: r?.vals.map((v) => ({ label: v.label, required: v.required, from: v.from, where: v.where })) });
 }
 
 const baseName = (n: string) => n.replace(/-ALT\d+$/, '');

@@ -44,11 +44,11 @@ export function sizePair(cat: string): [number, number] | null {
 export const RULES: Rule[] = [
   { model: 'McKinney_TA2714-4.5x4.5_Hinge_NA_v01', id: 'MCK-TA2714-450x450', mfr: /MCK|MCKINNEY/, cat: /\bTA\s?2714\b/, kind: 'hinge',
     ok: (c) => { const d = sizePair(c); return !d || (Math.abs(d[0] - 4.5) < 0.01 && Math.abs(d[1] - 4.5) < 0.01); }, note: 'McKinney TA2714 4-1/2 x 4-1/2 only; other sizes keep the built-in hinge' },
-  { model: 'Rockwood_K1050-10x34_KickPlate_NA_v01', id: 'ROC-K1050', mfr: /ROC|ROCKWOOD/, cat: /\bK\s?1050\b/, kind: 'plate',
+  { model: 'Rockwood_K1050-10x34_KickPlate_NA_v02', id: 'ROC-K1050', mfr: /ROC|ROCKWOOD/, cat: /\bK\s?1050\b/, kind: 'plate',
     note: 'flat plate: the tab sizes it to the scheduled width and height' },
   { model: 'Pemko_171A-36_Threshold_NA_v01', id: 'PEM-171A', mfr: /PEM|PEMKO/, cat: /\b171A\b/, kind: 'fit',
     note: 'profile from the 171A model, length from the schedule' },
-  { model: 'Sargent_8800-F_ExitDevice_RHR_v01', id: 'SAR-8800', mfr: /SAR|SARGENT/, cat: /(^|[^A-Z])(?:\d{2}-)?88(?:0\d|1\d)\b/, ok: (c) => !/(PE|HC|WS|NB|LP|LS|LR)88/.test(c), kind: 'exit',
+  { model: 'Sargent_8800-F_ExitDevice_RHR_v02', id: 'SAR-8800', mfr: /SAR|SARGENT/, cat: /(^|[^A-Z])(?:\d{2}-)?88(?:0\d|1\d)\b/, ok: (c) => !/(PE|HC|WS|NB|LP|LS|LR)88/.test(c), kind: 'exit',
     note: '80 Series rim device; rail cut to the schedule length' },
 ];
 

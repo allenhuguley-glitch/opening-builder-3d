@@ -4,6 +4,7 @@
 // Modeled is allowed; a Rejected model passes only when listed in models/QUARANTINE.json (hidden from the program).
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { allModelNames, loadNode } from './models-node';
 import { validateModel } from '../src/validate/model';
 import { inspect } from '../src/inspect/inspector';
@@ -24,7 +25,8 @@ const why: Record<string, number> = {};
 for (const n of dir ? allModelNames(dir) : allModelNames()) {
   if (only && !n.includes(only)) continue;
   const m = dir ? await loadNode(n, dir) : await loadNode(n);
-  const i = inspect({ name: n, manifest: m.manifest, validators: validateModel(m), ...evidenceFor(n) });
+  const glbHash = createHash('sha256').update(fs.readFileSync(path.join(dir ?? path.join(ROOT, 'models'), n + '.glb'))).digest('hex');
+  const i = inspect({ name: n, manifest: m.manifest, validators: validateModel(m), ...evidenceFor(n), glbHash });
   tally[i.status]++;
   for (const r of i.reasons) why[r.replace(/\d+/g, 'N').replace(/ \(.*\)$/, '')] = (why[r.replace(/\d+/g, 'N').replace(/ \(.*\)$/, '')] ?? 0) + 1;
   if (i.status === 'Rejected' && Q[n]) { held++; seenQ.add(n); if (verbose) console.log(`HIDDEN   ${n} (quarantined) - ${i.reasons.join('; ')}`); }

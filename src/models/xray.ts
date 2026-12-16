@@ -20,7 +20,7 @@ export const XRAY_RULES: Record<string, Rule> = {
   lock_8200: { shell: /^(Case|Cap_Plate|Body_Label)$/, casing: /^(Lock_Front|Armor_Front)$/ },
   lock_ml2000: { shell: /^(Case|Case_Cap)$/, casing: /^(Lock_Front|Armor_Front)$/ },
   lock_10x: { shell: /^(Body_Cover|Lock_Body|Latch_Tube|Spring_Housing_(In|Out)|(Inside_|Outside_)?Rose(_Inside|_Outside)?)$/ },
-  exit_80: { shell: /(^80_Rail$|Chassis_Cover$|^80_End_Cap$|^80_Push_Pad$|^Chassis_Blank$)/ },
+  exit_80: { shell: /(^80_Rail$|Chassis_Cover$|^80_End_Cap$|^80_Push_Pad$|^Chassis_Blank$|_Lever_Trim_Case$)/ },
 };
 
 /** Tag the meshes of a loaded model: userData.xray = 'shell' | 'casing'. Set pieces are tagged per piece. */

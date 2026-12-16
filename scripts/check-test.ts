@@ -49,8 +49,10 @@ saveResult({ pn: job.part_number, manufacturer: 'McKinney', name: job.name, stat
 // Verified needs the Inspector's evidence: a catalog/template parts check and only labeled estimates
 const mv: any = { ...m, manifest: { ...m.manifest, estimates: ['no document gives it: tip shape and height'],
   doc_check: { sources: ['McKinney template 55319'], rows: [{ item: '1', description: 'Leaf', part_number: '', qty: 2, status: 'in model', objects: ['Leaf 1', 'Leaf 2'] }], untagged: [] } } };
-const req2 = C.buildRequest(mv, 'pin', 'Pin', []);
-ok(req2.verified, 'Verified model is marked in the request');
+const req0 = C.buildRequest(mv, 'pin', 'Pin', []);
+ok(!req0.verified, 'without the person\'s overlay approval (check 15) the model is not Verified in the request');
+// the alternate path for a Verified model (the test may not fake an approval, so the request is marked by hand)
+const req2 = { ...req0, verified: true };
 const fx2 = C.storeFix(req2, res);
 const a2 = C.approveFix(fx2);
 ok(a2.kind === 'alternate' && a2.job!.name.endsWith('-ALT1') && a2.job!.family_script === fixedScript && D.history('hinge_5k').length === 2, 'approve (Verified): alternate model, family unchanged');

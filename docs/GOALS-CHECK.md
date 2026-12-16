@@ -35,7 +35,7 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | RB | ROLLBACK (person 12/14, every recommendation chosen): skill scripts and parts manuals are the only source of truth | DONE v0.26.0 | blender/build_part.py runs families/<family>.py (the skill scripts) for every product; an approved script version (Check this part, or a family Claude wrote with the matching skill) travels as job.family_script. Removed: automatic drafting (research/draftfamily.ts), metered estimates (research/meter.ts), proposals from documents, the family editor's editing (Script > Part families is view only). Build with Claude writes or extends the skill's script (skills in blender/skills/*.md); a kind with no skill gets a new skill for review. Kept: MDI reading, part-number decoding, lockset trim rules, Reset, animation, Opening Builder export, validators, Check this part, Dimensions edits (person's ALT/version, built from the data transcription proven equal to the script). Catalog lists only the numbers that build a complete model (about 4,240); any other valid number still decodes when typed. Supersedes S9 (drafting), step 5 (metering), step 8 (editing) |
 | S10 | New design: Claude builds the family once, the program checks and reuses it (person's choice 12/13, 2:01 PM) | DONE v0.22.0 (program side) | src/check/newfamily.ts: Generate sends the MDI documents + their text + the same-kind example family to Claude Code (may run Blender to test) or the Claude API; the program refuses a definition without sources, documented checks or valid operations, builds it, checks every documented dimension and the parts manual list, and saves it only on Approve. Not yet run against live Claude. Best 45H waits for dhwsupport.dormakaba.com / bestaccess.com in a new cloud environment. Offline drawing-to-geometry step dropped by the person |
 | S11 | Build with Claude gets the right documents and can read them (Securitron M32 report 12/14) | DONE v0.25.0 | Search words lead with the product code when the series name is descriptive (M32, not "Magnetic locks and strikes"); once any document names the product, documents that only share the kind word are dropped. Each document goes beside the request as the PDF (Claude Code's Read tool shows drawings; API gets document blocks) and as page-by-page text, so no PDF extractor or shell command is needed. Securitron installation instructions count as templates (person 12/14). With no parts manual, the installation instructions' parts list is the breakdown. Catalog Reset button |
-| R1 | Locksets include their trim unless ordered body only, any maker (person 12/13 2:11 PM); separate files placed together | DONE v0.23.0 for Sargent 8200 (L lever) and the ML2000 body; OPEN: Sargent A, B, E, F, J, P, W levers not modeled; Corbin Russwin ML2000 levers: 5 designs in the program as outside + inside trim files (v0.41.0), Dirke/Essex/Princeton to re-trace; 10X set is still one file | catalog `lockset()` + library loadSet: body file + trim file on the body's mounts, only on the sides the function has trim (parts manual), inside = mirror through the door |
+| R1 | Locksets include their trim unless ordered body only, any maker (person 12/13 2:11 PM); separate files placed together | DONE v0.23.0 for Sargent 8200 (L lever) and the ML2000 body; Sargent A, B, E, F, J, P, W levers and L v02 built as LN rose trim files from the traced p.11 plan outlines (v0.49.0: catalog 90115 p.11 sizes, Design Lab heights; Inspector checks 13 outline vs drawing and 14 creases pass; Modeled until the person approves the overlays, check 15); L v01 moved to _rejected (outline off the drawing); Corbin Russwin ML2000 levers: 5 designs in the program as outside + inside trim files (v0.41.0), Dirke/Essex/Princeton to re-trace; 10X set is still one file | catalog `lockset()` + library loadSet: body file + trim file on the body's mounts, only on the sides the function has trim (parts manual), inside = mirror through the door |
 | R2 | Build only what the catalog number names, decoded with the maker's How To Order page (person 12/13 2:15 PM) | DONE v0.24.0 for Sargent 8200 and Corbin Russwin ML2000; OPEN: other series still on seed tables (10X, CL3300, exit devices, the other makers) | Codes read from the catalogs in the built-in browser: Sargent 90115 p.51 (functions p.18-27, roses/escutcheons and levers p.7-13, Gramercy p.52), ML2000 45300 p.77-80 (trim designs p.22-58). `decode()` reads any typed number with every listed code plus the codes kept as `more` (not listed one by one); `valid()` holds the page's rules (lever only with a rose, WT/LS/FE standard levers, Vineyard G/L, lock-only trim keys). Body only: Sargent = no rose/escutcheon code ("8205 26D"); ML2000 = trim key ("ML2055 LL 626"). scripts/howtoorder-test.ts |
 | S9 | Generate drafts a new family when none exists; MDI first (person 12/13 1:28 PM) | DONE v0.21.0 | src/research/draftfamily.ts; MDI records in docindex.ts parseMdi. Draft keeps the starting family's shapes; its part numbers are removed until the new maker's parts manual is read |
 
@@ -221,8 +221,81 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Design that prevents errors (charter 3) | mortise_mech inside test | 5 skew rays, none at 45 deg (a 45 deg ray ran along cylinder edges and counted wrong) |
 | Release gate | npm test, npm run inspect | pass; 52 Verified / 7 Modeled / 0 Rejected (v02 bodies moved to models/_rejected with the person's approval) |
 
+## v0.49.0 (12/15): Sargent A, B, E, F, J, L, P, W levers; shape checks
+
+| Goal / rule | Checked against | Result |
+|---|---|---|
+| Accuracy (charter 1): shape, not just sizes (person 12/15) | catalog 90115 (MDI 1004639) p.11 plan drawings, traced and fitted to the printed sizes | all 8 levers within 0.020-0.042" of the drawing outline (check 13); printed sizes and drawings disagree by up to 0.129" (A), recorded and shown on the overlays |
+| Smooth surfaces (person 12/15 "uneven spots") | check 14, before/after renders | rebuilt from the plan outline (heightfield over the traced outline): no fold or crease; phase-2 B, E, P had 84-151° folds |
+| L lever (person 12/15: "the outline doesn't line up") | check 13 | L v01 0.425" off the drawing and a 174° fold: moved to models/_rejected (person: "Yes, clean these up"); L v02 passes |
+| Design that prevents errors (charter 3) | checks 13-15 re-run on every model | CR ML2000 levers and the 10X lockset levers have no drawing outline yet: Modeled until traced; guardrails in MODELING-RULES E |
+| Release gate | npm test, npm run inspect | pass; 48 Verified / 18 Modeled / 0 Rejected (the person approved the 8 Sargent lever overlays 12/15 2:38 PM; check 15 passes) |
+
+## v0.50.0 (12/15): QC gap fix, Inspector checks 13-16 on every kind
+
+| Goal / rule | Checked against | Result |
+|---|---|---|
+| Accuracy (charter 1): shape, not just sizes, for every kind | checks 13 and 15 on all 66 models | no kind other than the Sargent levers has a drawing outline yet: all Modeled until traced and approved |
+| Smooth surfaces (person 12/15) | check 14 on every part of every model | 58 models show folds or flats somewhere (springs, adapter plates, closer covers, screws, 8200 cases) |
+| Moving parts stay together (person 12/15: closer arm screw floats) | check 16, every pose of every animation | closer arm screw fixed (351, 281 pass); after the phase-3 measurement fix (screws through walls and bolts in nut bores count as touching) all 66 models pass; a left-behind pivot screw still fails |
+| Release gate | npm test, npm run inspect | pass; 0 Verified / 66 Modeled / 0 Rejected |
+## PE8800-F + P700 remodel, phase 1 (12/15): PE80 documents read and recorded
+| Goal | Check | Result |
+|---|---|---|
+| MDI first (rule) | MDI file not reachable from the cloud container (Dropbox download host blocked); ids found by web search, PDFs from storage.googleapis.com | PE80 parts manual AADSS1234154, PE80 catalog AADSS1234160, PE8800 install A8301-1 AADSS1234574, P700 install A8312-1 AADSS1234558; confirm in the MDI on the Mac |
+| Parts manual (rule) | PE80 manual p.48 chassis 68-4263 (20 items + 68-2143 + 649), p.116 rail PE80W F (18 items), p.127 P704 WE trim (9 items + thru bolts, backplate, connecting screws) | 12 rows added to DOCUMENT-NOTES; no model built yet |
+
+## PE8800-F + P700 remodel, phase 2 (12/15): PE8804 F device rebuilt as v02
+| Goal | Check | Result |
+|---|---|---|
+| Parts manual (rule) | PE80 manual p.48 chassis 68-4263 items 1-20 + 68-2143 + 649; p.116 rail PE80W F items 1-18; quantities from the manual tables (MANUAL_QTY), a missing item shows MISSING | all in model or "not in this part number (53- only)"; trim thru-bolts and cylinder screws listed as "in the P704 WE trim file" |
+| Every fastener | screw chart A8301-1 p.2: 4 #10-24 x 3/4 FH chassis (MEDT44_4 holes), 2 #10-24 x 3/4 RH end cap plate, 6 #8-32 x 5/16 OH (4 cover + 2 end cap), 649: 2 OH outer + 2 RH inner + washers | in model |
+| Design that prevents errors (charter 3) | independent review found a strike screw at the origin (stale matrix before bake) | fixed: view layer updated before bake |
+| Release gate | npx tsx scripts/inspect-models.ts | PE8800-F v02 Verified; 53 Verified / 7 Modeled / 0 Rejected |
+
+## PE8800-F + P700 remodel, phase 3 (12/15): P704 WE trim with the L lever rebuilt as v02
+
+- New `Sargent_P704WE-L_Trim_RHR_v02` (part number P704 WEL 32D, trim for PE8804 F WEL): builder `blender/families/exit_p700_parts.py`.
+- Every PE80 manual p.127 item is a tagged part: case PE-0630, bushing insert, cap nut, 3 #4-40 x 3/16 FH (2 on the retainer plate, 1 on the hub plate, per A8312-1 p.3-4), lower hub plate, spindle, retainer plate, L lever (rigid for 04), rim cylinder 11-34 (head 1-11/32 x 1/8, body 1-1/16, tailpiece, per catalog 90106 p.7), backplate, 2 connecting screws, 2 thru-bolts 1/4-20 x 2-3/8 on the MEDT20_4 holes.
+- Inspector: Verified [parts manual]. Catalog: `P704 WE{lever}` with lever L maps to this model; other levers not modeled yet.
+- Goals: 1 accuracy (values cite manual / template / catalog pages), 3 parts check, 4 every part and fastener. Estimates labeled `no document gives it:`.
+
+## v0.48.0 (12/15): PE8800-F + P700 remodel, phase 4: ship (local); 54 Verified / 7 Modeled / 0 Rejected
+
+- Assembly: new exit choice "PE8804 Night latch (P704 WE L trim)" puts the PE8800-F v02 device on the inside face and the P704 WE trim on the outside face (thru-bolts land on the MEDT44_4 rows, 39-5/8 latch CL from catalog p.15). The PE device carries its own 649 strike, so the placeholder rim strike is not drawn. The 80 Series choices are unchanged (their ETL outside trim is still not modeled).
+- `scripts/check-models.ts` builds the PE8804 exterior and checks the trim is there; the seed model set loads both new models.
+- Version 0.48.0 (0.45.0-0.47.0 are taken by other open branches: QC hinges / Modeled fixes in PR 12, ML2051 local).
+- Goals: 2 assemble per install instructions (trim through the chassis, A8301-1 p.12 step 20a), 5 trust (only Verified Blender models in the opening).
+## 12/15: McKinney QC4/QC8/QC12 template read (phase 1 of 2, no model change)
+| Goal | Check | Result |
+|---|---|---|
+| MDI first, record what you read (12/15) | MDI lists three TA2714 4-1/2 QC templates: 55438 QC 2-12 wires (1253376), 55450 QC x MM 2-8 (1253377), 55462 QC x MM 10-12 (1253378); all read, 4 rows in DOCUMENT-NOTES | 55450 is the magnetic monitoring version; plain QC4/8/12 use 55438, which also covers QC12 (the old "12-wire template not in MDI" note was wrong). Inspector source lists now cite 55438 + install instructions 51536 (1010839) + catalog p.69 |
+| Accuracy (charter 1) | 55438: eyelet center E 1.125 from the end, F .688 from the leaf's outer edge (= 1.562 from the pin) | v01 puts it 1.15 / 1.25 from the pin: about 5/16" off. Eyelet diameter: no document gives it (template, instructions and catalog checked). Rebuild as v02 is phase 2 |
+| Release gate | npm run inspect | unchanged: 52 Verified / 7 Modeled / 0 Rejected |
+
+## v0.45.0 (12/15): McKinney QC4/QC8/QC12 v02, eyelet to template 55438; 3 Verified (phase 2 of 2)
+| Goal | Check | Result |
+|---|---|---|
+| Accuracy (charter 1) | template 55438 (MDI 1253376): eyelet E 1.125 from the end, F .688 from the leaf edge | hinge_qc.py replaces the eyelet line of the person's script (left unchanged) with the template values; measured in the .blend: 1.562 from the pin, 1.125 from the end |
+| Design that prevents errors (charter 3) | two new published checks per QC model (eyelet E; eyelet to eyelet = 2 x (W/2 - F)); hinge_qc.py asserts the script's eyelet line is still the one it replaces | PASS 1.1250 / 3.1240 on all three |
+| Labels | eyelet size, lead routing, connector sizes: `no document gives it:` (template, instructions 51536, catalog p.69 checked) | QC4, QC8, QC12 Verified |
+| Found | barrel D: 55319 says .603, the QC templates say .585 for the same TA2714 | recorded in DOCUMENT-NOTES; models keep .603; open for the person |
+| Release gate | npm test, npm run inspect | pass; 55 Verified / 4 Modeled / 0 Rejected (v01 QC hinges moved to models/_rejected with the person's approval) |
+
+## 12/15: last 4 Modeled models, phase 1 (person: "do that before merging")
+| Model | Check | Result |
+|---|---|---|
+| Rockwood K1050 | catalog MDI 1014778 p.75: all edges beveled; no size, no hole layout (Fastener Prep MDI 1183595 checked) | plate.py + definition v2 bevel all four room-face edges (1/8" to a .015" edge, `no document gives it`); the Inspector's bevel rule now reads the manifest (`features`), so a square-edged plate is still caught. K1050 v02 Verified; v01 stays until the person approves moving it to _rejected |
+| Sargent 8800-F | catalog MDI 1004788 p.10 / p.73: touchbar 3" neutral, 2-1/8" depressed | model: pad 2-7/8" out, stroke 1/2". Rebuild as v02 is next (phase 2) |
+| Hager BB1279 | MDI has no Hager template | blocked: hagerco.com not reachable from the cloud session |
+| CR ML2051 | 14 values default, mechanism not checked | phase 3: template T30600-13 (MDI 1059160) values + mechanism, like the 8200 bodies |
+| Hager BB1279 (12/15, person saved T311 to Dropbox) | Hager template T311 Rev. '96: hole layout, E 39/64, F 1-7/8 | same as the model; estimate relabeled `note` (checked). BB1279 Verified; 57 Verified / 2 Modeled / 0 Rejected |
+| Sargent 8800-F (phase 2) | catalog MDI 1004788 p.10 / p.73 | exit_80.py: push stroke 7/8" (3 -> 2-1/8), new published check: touchbar 3" neutral PASS 3.000; pad-end shape relabeled `no document gives it`. v02 Verified; v01 moved to models/_rejected (person approved) |
+| CR ML2051 (phase 3, part 1) | template T30600-13 (MDI 1059160) + catalog MDI 1006326 p.3 | all 14 required values now cite the document (all equal the old defaults, so the geometry is unchanged and the name stays v01). Still Modeled: no mechanism (check 12) and the cylinder size (cylinder template not read) |
+| CR ML2051 (phase 3, part 2: mechanism, v02) | parts manual MDI 1048101 p.26 (ML2051 table) + p.27 (exploded view); catalog MDI 1006326 p.6 (function F04) | parts list updated to the current manual (stop 853F497, latchbolt 864F107, toggle 851F617, toggle spring 857F478 now its own item). Hollow case; hub lever, latch tail, deadlocking lever, auxiliary latch, toggle + toggle-action stop, cylinder cam and cylinder latch lever drive each other through mortise_mech (roles map CR names to the shared truth table). All 8 scenarios pass the x-ray check. Person 12/15: mortise internals are NOT exact, drawn like the 8200 for now, to be redone from the person's photos (docs/MORTISE-LOCKS.md). Still Modeled: cylinder size `not read yet` (cylinder template). lock_ml2000 definition retired (stale) |
+
 ## 12/15: CLAUDE.md section on how this program feeds the Opening Builder (docs only)
 | Goal | Check | Result |
 |---|---|---|
 | Future sessions know the Opening Builder link | read src/export/obpack.ts, scripts/export-ob-pack.ts, scripts/patch-opening-builder-pack-slots.cjs, src/main.ts, reference/opening-builder/ | CLAUDE.md section added; OPENING-BUILDER-HARDWARE.md fixed (v73 copy listed; PE88xx rule was removed in v0.35.0) |
-| Asset pack export for every modeled product | RULES in obpack.ts | OPEN: 4 of 59 models exported (TA2714 4.5x4.5, K1050, 171A, 8800-F); list of what is not exported is in CLAUDE.md |
+| Asset pack export for every modeled product | RULES in obpack.ts | OPEN: 4 of 68 models exported (TA2714 4.5x4.5, K1050 v02, 171A, 8800-F v02); list of what is not exported is in CLAUDE.md |

@@ -30,6 +30,8 @@ export interface DocList {
   rows: DocRow[];
   /** documented features the model does not show (keep it from Verified) */
   deviations?: string[];
+  /** documented features checked against the model's manifest: the note blocks Verified when `missing` is true */
+  features?: { note: string; missing: (manifest: Record<string, any>) => boolean }[];
 }
 
 const CAT = 'McKinney catalog MDI 1010289';
@@ -81,14 +83,14 @@ export const DOC_LISTS: DocList[] = [
   // ---- full mortise, five knuckle, 8 holes 1/2 x 12-24 FH ----
   hinge({ models: /^McKinney_TA2[73]14-4\.5x4\.5_Hinge/, template: 'template 55319 (MDI 1254032)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8 }),
   hinge({ models: /^McKinney_TA2714-5x4\.5_Hinge/, template: 'template 55320 (MDI 1253258)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8 }),
-  hinge({ models: /^McKinney_TA2714QC4-/, template: 'template 55450 QC x MM 2-8 wires (MDI 1253377)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8, qc: 4 }),
-  hinge({ models: /^McKinney_TA2714QC8-/, template: 'template 55450 QC x MM 2-8 wires (MDI 1253377)', page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8, qc: 8 }),
-  hinge({ models: /^McKinney_TA2714QC12-/, template: `${CAT} p.37 (QC 12 wire offered; 12-wire TA2714 template not in MDI, 55450 used for holes)`, page: `${CAT} p.37`, bearings: TA2, jamb: FM8, door: DM8, qc: 12 }),
+  hinge({ models: /^McKinney_TA2714QC4-/, template: 'template 55438 QC 2-12 wires (MDI 1253376)', page: `${CAT} p.37`, extraSources: ['QC install instructions 51536 (MDI 1010839) p.1', `${CAT} p.69 (EH-1)`], bearings: TA2, jamb: FM8, door: DM8, qc: 4 }),
+  hinge({ models: /^McKinney_TA2714QC8-/, template: 'template 55438 QC 2-12 wires (MDI 1253376)', page: `${CAT} p.37`, extraSources: ['QC install instructions 51536 (MDI 1010839) p.1', `${CAT} p.69 (EH-1)`], bearings: TA2, jamb: FM8, door: DM8, qc: 8 }),
+  hinge({ models: /^McKinney_TA2714QC12-/, template: 'template 55438 QC 2-12 wires (MDI 1253376)', page: `${CAT} p.37`, extraSources: ['QC install instructions 51536 (MDI 1010839) p.1', `${CAT} p.69 (EH-1)`], bearings: TA2, jamb: FM8, door: DM8, qc: 12 }),
   hinge({ models: /^McKinney_T4A3786-4\.5x4\.5/, template: 'template 55331 (MDI 1253264)', page: `${CAT} p.40`, bearings: T4A, jamb: FM8, door: DM8 }),
   hinge({ models: /^McKinney_T4A3786-5x4\.5/, template: 'template 55332 (MDI 1253265)', page: `${CAT} p.40`, bearings: T4A, jamb: FM8, door: DM8 }),
   hinge({ models: /^McKinney_MPB(68|99)-5x4\.5/, template: 'template 55434 (MDI 1253365)', page: `${CAT} p.46`, bearings: { qty: 0, label: 'Bearings (MacPro heavy weight bearing hinge)', wrongName: MP_BEARING }, jamb: FM8, door: DM8 }),
   hinge({ models: /^McKinney_MPB79-4\.5x4\.5/, template: 'template 55432 (MDI 1253363)', page: `${CAT} p.45`, bearings: { qty: 0, label: 'Bearings (MacPro standard weight bearing hinge)', wrongName: MP_BEARING }, jamb: FM8, door: DM8 }),
-  hinge({ models: /^Hager_BB1279-4\.5x4\.5/, template: 'Hager commercial hinge catalog p.17 (not in MDI: hagerco.com 2016_hager_catalog_commhinges_rev5)', page: 'Hager catalog p.17', bearings: { qty: 2, label: 'Ball bearings ("Two ball bearings")' }, jamb: FM8, door: DM8 }),
+  hinge({ models: /^Hager_BB1279-4\.5x4\.5/, template: 'Hager template T311 Rev. 96 (person\'s Dropbox copy, Claude Master/T-311.pdf; not in MDI); Hager commercial hinge catalog p.17 (hagerco.com 2016_hager_catalog_commhinges_rev5)', page: 'Hager catalog p.17', bearings: { qty: 2, label: 'Ball bearings ("Two ball bearings")' }, jamb: FM8, door: DM8 }),
   // ---- swing clear full mortise (NRP set screw standard) ----
   hinge({ models: /^McKinney_TA2895-4\.5x4\.5/, template: 'template 55353 (MDI 1253270)', page: `${CAT} p.43`, bearings: TA2, jamb: FM8, door: DM8, nrp: true }),
   hinge({ models: /^McKinney_TA2895-5x4\.5/, template: 'template 55354 (MDI 1253271)', page: `${CAT} p.43`, bearings: TA2, jamb: FM8, door: DM8, nrp: true }),
@@ -128,7 +130,7 @@ export const DOC_LISTS: DocList[] = [
   { models: /^Rockwood_K1050-/, basis: 'catalog/template/instructions', sources: ['Rockwood catalog MDI 1014778 p.75 (C1)', 'Kick/Armor Plate Fastener Prep MDI 1183595'], rows: [
     { item: '1', description: 'Metal door plate K1050, .050"', qty: 1, match: /^Protection plate/, source: 'MDI 1014778 p.75' },
     { item: '2', description: 'Screw #6 x 5/8 OH sheet metal (type AB)', qty: 0, match: /^Plate screw #6 x 5\/8/, source: 'MDI 1014778 p.75; MDI 1183595' },
-  ], deviations: ['Rockwood catalog MDI 1014778 p.75: "All edges come beveled"; the model\'s edges are square'] },
+  ], features: [{ note: 'Rockwood catalog MDI 1014778 p.75: "All edges come beveled"; the model\'s edges are square', missing: (m) => !(Number(m.bevel?.width) > 0) }] },
 
   // ---- Corbin Russwin ML2000 lever x rose trim (MDI parts manual 1048101 p.55 "Lever or Knob x Rose"): outside and inside are separate files ----
   { models: /^CorbinRusswin_ML2000-(Armstrong|Citation|Lustra|Newport|Regis)_Lever/, basis: 'parts manual', sources: ['Corbin Russwin ML2000 Mortise Lock Parts Manual 45556-11/26, locks made after Jan 2016 (MDI 1048101) p.55, p.57-58, p.69, p.71, p.74-76', 'Sectional trim installation instructions FM475 (MDI 1060532) p.3-4'], rows: [
@@ -155,8 +157,8 @@ export const DOC_LISTS: DocList[] = [
     { item: 'C', description: 'Cylinder and collar', qty: 0, match: /cylinder|collar/i, source: 'MDI 1048101 p.54', notModeled: 'not in this part number (lever trim without cylinder)' },
   ] },
   // ---- SARGENT LN rose, L lever (outside lever and rose assembly) ----
-  { models: /^Sargent_LNL_Lever/, basis: 'parts manual', sources: ['SARGENT 7800/8200 installation instructions parts list (MDI 1055246)', 'Trim Mounting Kit A5759B (MDI 1055239)'], rows: [
-    { item: '10', description: 'Outside lever handle (L)', qty: 1, match: /^Lever/, source: 'MDI 1055246 p.1 item 10' },
+  { models: /^Sargent_LN[ABEFJLPW]_Lever/, basis: 'parts manual', sources: ['SARGENT 7800/8200 installation instructions parts list (MDI 1055246)', 'Trim Mounting Kit A5759B (MDI 1055239)', 'SARGENT 8200 catalog 90115 (MDI 1004639) p.11 (lever sizes)'], rows: [
+    { item: '10', description: 'Outside lever handle (A, B, E, F, J, L, P or W)', qty: 1, match: /^Lever/, source: 'MDI 1055246 p.1 item 10; MDI 1004639 p.11' },
     { item: '3', description: 'Rose (LN)', qty: 1, match: /^Rose$/, source: 'MDI 1055246 p.1 item 3' },
     { item: '8', description: 'Adapter and plate assembly', qty: 1, match: /adapter and plate|adapter plate$|mounting plate/i, source: 'MDI 1055246 item 8; A5759B B.10' },
     { item: 'G', description: 'Machine screws #8-32 x 5/8', qty: 2, match: /#8-32/, source: 'MDI 1055246 step 8; A5759B A.3' },
