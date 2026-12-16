@@ -247,6 +247,7 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Rules cover every tool that reaches the models | Mac folder tools, Dropbox tools | matcher + guards: no deletes, no writes to `_scripts`, moves only into `_rejected` after the person's OK; `scripts/harness-test.mjs` 21 cases pass |
 | A lost Verified never passes quietly (plan gap 3; person's choice: fail, plan default ASSUMPTION) | `models/STATUS-BASELINE.json`, 68 models | CI fails on a status drop, a newly failing check, a lost approval (check 15), a missing or unlisted model, or an unrecorded gain; `scripts/baseline-test.ts` 11 cases; a PR that lowers the baseline lists each drop as a warning |
 | Testing phase: Mac build only (person 12/16) | `.github/workflows/build.yml` | Windows installer and web build removed |
+| Faster CI, no gate weakened (person 12/16 "Yes") | `.github/workflows/build.yml` | a newer push cancels the run it replaces (not tags); npm + pip (bpy) cached; the model rebuild is reused when `blender/` and the bpy version are unchanged (the Inspector still runs on it); docs-only changes (docs/, renders/, *.md) skip the Blender steps and the Mac installer but still run npm test and the release gate; the duplicate Inspector run on the shipped models (already in npm test) removed |
 | Release gate | npm test, npm run inspect | pass; 0 Verified / 68 Modeled / 0 Rejected, every model matches the baseline |
 
 ## PE8800-F + P700 remodel, phase 1 (12/15): PE80 documents read and recorded
