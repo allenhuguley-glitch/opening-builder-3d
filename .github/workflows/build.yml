@@ -7,41 +7,94 @@ on:
   pull_request:
   workflow_dispatch:
 
+# CI speed-ups (person 12/16 "Yes"): a newer push to the same branch or PR cancels the run it replaces (tag builds
+# are never cancelled); npm, pip (bpy) and the model rebuild are cached; a docs-only change skips the Blender rebuild
+# and the Mac installer. No gate is weakened: any change outside docs/, renders/ and *.md runs everything.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
       - uses: actions/checkout@v4
+      # docs_only=true only when every changed file is under docs/ or renders/ or is a .md file. Tags, manual runs,
+      # a first push and anything unreadable count as a full change.
+      - name: What changed (docs only?)
+        id: scope
+        run: |
+          base=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then base="${{ github.event.pull_request.base.sha }}";
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ startsWith(github.ref, 'refs/tags/') }}" = "false" ]; then base="${{ github.event.before }}"; fi
+          docs=false
+          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ] && git fetch -q --depth=1 origin "$base"; then
+            files=$(git diff --name-only "$base" HEAD) || files=""
+            if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -qvE '^(docs/|renders/)|\.md$'; then docs=true; fi
+            printf 'changed files:\n%s\n' "$files"
+          fi
+          echo "docs_only=$docs" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # Render gate step 1: npm ci must have turned the git release gate on (package.json "prepare"). The Claude Code
+      # guard self-test (scripts/harness-test.mjs) runs inside npm test.
+      - name: Guards on - git hooks path
+        run: |
+          test "$(git config core.hooksPath)" = ".githooks" || { echo "core.hooksPath is not .githooks: npm install no longer turns the pre-commit gate on"; exit 1; }
       - name: Type check
         run: npx tsc -p .
-      - name: Scale, mesh, code and install validators + validator self-tests + Blender model checks
+      # npm test ends with the Inspector self-test, the guard self-test and the RELEASE GATE on the shipped models
+      # (scripts/inspect-models.ts: Rejected, status set outside src/inspect/, and the no-regression baseline).
+      - name: Validators, self-tests, model checks, release gate on the shipped models
         run: npm test
       - uses: actions/setup-python@v5
+        if: steps.scope.outputs.docs_only != 'true'
         with: { python-version: '3.13' }
-      - name: Prove the dimension tables match the skill scripts, then rebuild the Blender models from the skill scripts
+      - uses: actions/cache@v4
+        if: steps.scope.outputs.docs_only != 'true'
+        with:
+          path: ~/.cache/pip
+          key: pip-bpy-${{ runner.os }}-py313-v1
+      - name: Prove the dimension tables match the skill scripts
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
           pip install bpy
+          echo "BPY_VERSION=$(python -c 'import bpy; print(bpy.app.version_string)')" >> "$GITHUB_ENV"
           python blender/prove_definitions.py
           python blender/check_key_order.py
+      # The rebuild only depends on blender/ (scripts + definitions) and the bpy version: an unchanged key reuses the
+      # last rebuild. The Inspector still runs on it below, so Inspector changes are always checked against it.
+      - name: Restore the last rebuild of the same scripts
+        id: rebuild-cache
+        if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/cache@v4
+        with:
+          path: /tmp/models-check
+          key: rebuild-${{ runner.os }}-bpy${{ env.BPY_VERSION }}-${{ hashFiles('blender/**/*.py', 'blender/definitions/**') }}
+      - name: Rebuild the Blender models from the skill scripts
+        if: steps.scope.outputs.docs_only != 'true' && steps.rebuild-cache.outputs.cache-hit != 'true'
+        run: |
           python blender/build_seed_models.py /tmp/models-check
           ls -la /tmp/models-check
-      # RELEASE GATE (box 8): the Inspector runs on the shipped models and on the fresh rebuild. Any Rejected
-      # model, or a status set anywhere but src/inspect/, fails the build, so the desktop installers never build.
-      - name: Release gate - Inspector on shipped models and on the rebuild
+      # RELEASE GATE (box 8) on the rebuild: no Rejected model, and RENDER GATE STEP 2 (no-regression) against
+      # models/STATUS-BASELINE.json on every check but 15 (a rebuild has a new file hash).
+      - name: Release gate - Inspector on the rebuild
+        if: steps.scope.outputs.docs_only != 'true'
+        run: npx tsx scripts/inspect-models.ts --dir=/tmp/models-check
+      - name: No-regression baseline - show what this PR lowers
+        if: github.event_name == 'pull_request'
         run: |
-          npx tsx scripts/inspector-test.ts
-          npx tsx scripts/inspect-models.ts -v
-          npx tsx scripts/inspect-models.ts --dir=/tmp/models-check
-      - name: Offline single-file web build
-        run: npm run build:web
-      - uses: actions/upload-artifact@v4
-        with: { name: opening-builder-web, path: dist-web/index.html }
+          git fetch -q --depth=1 origin "${{ github.base_ref }}"
+          npx tsx scripts/baseline-diff.ts FETCH_HEAD
+      # Web and Windows builds removed 12/16 (person: testing phase, only a Mac build is needed).
 
   desktop:
     needs: validate
+    # a docs-only change cannot change the app; tags always build
+    if: needs.validate.outputs.docs_only != 'true' || startsWith(github.ref, 'refs/tags/')
     strategy:
       fail-fast: false
       matrix:
@@ -51,9 +104,6 @@ jobs:
           - platform: macos-15-intel
             args: --target universal-apple-darwin
             name: mac
-          - platform: windows-latest
-            args: ''
-            name: windows
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -79,6 +129,4 @@ jobs:
           name: opening-builder-${{ matrix.name }}
           path: |
             src-tauri/target/**/release/bundle/dmg/*.dmg
-            src-tauri/target/**/release/bundle/msi/*.msi
-            src-tauri/target/**/release/bundle/nsis/*.exe
           if-no-files-found: warn
