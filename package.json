@@ -1,6 +1,6 @@
 {
   "name": "opening-builder",
-  "version": "0.48.0",
+  "version": "0.49.0",
   "description": "Opening Builder 3D: door, frame and hardware 3D builder, viewer and validator",
   "scripts": {
     "dev": "vite",
@@ -8,7 +8,7 @@
     "build:web": "vite build --mode single",
     "validate": "tsx scripts/validate-all.ts",
     "selftest": "tsx scripts/validator-selftest.ts",
-    "test": "tsx scripts/closer-anim-test.ts && tsx scripts/xray-test.ts && tsx scripts/lever-motion-test.ts && tsx scripts/mortise-test.ts && tsx scripts/obpack-test.ts && tsx scripts/edits-test.ts && tsx scripts/definitions-test.ts && tsx scripts/sync-test.ts && tsx scripts/family-editor-test.ts && tsx scripts/check-test.ts && tsx scripts/research-test.ts && tsx scripts/newfamily-test.ts && tsx scripts/howtoorder-test.ts && tsx scripts/validate-all.ts && tsx scripts/validator-selftest.ts && tsx scripts/check-models.ts && tsx scripts/inspector-test.ts && tsx scripts/inspect-models.ts",
+    "test": "tsx scripts/closer-anim-test.ts && tsx scripts/xray-test.ts && tsx scripts/lever-motion-test.ts && tsx scripts/mortise-test.ts && tsx scripts/obpack-test.ts && tsx scripts/edits-test.ts && tsx scripts/definitions-test.ts && tsx scripts/sync-test.ts && tsx scripts/family-editor-test.ts && tsx scripts/check-test.ts && tsx scripts/research-test.ts && tsx scripts/newfamily-test.ts && tsx scripts/howtoorder-test.ts && tsx scripts/validate-all.ts && tsx scripts/validator-selftest.ts && tsx scripts/check-models.ts && tsx scripts/shape-test.ts && tsx scripts/inspector-test.ts && tsx scripts/inspect-models.ts",
     "inspect": "tsx scripts/inspect-models.ts -v",
     "prepare": "git config core.hooksPath .githooks || true",
     "tauri": "tauri",

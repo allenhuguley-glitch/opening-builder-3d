@@ -2,6 +2,7 @@ import type { LoadedModel, Manifest, ModelJob } from './types';
 import { allResults } from '../research/results';
 import { inspect } from '../inspect/inspector';
 import { evidenceFor } from '../research/evidence';
+import { shapeChecks } from '../validate/shape';
 
 /** One value of a model's dimensions table (written by the Blender part builder). */
 export interface ModelValue { key: string; label: string; unit: string; required: boolean; value: unknown; from: string; where: string }
@@ -22,7 +23,9 @@ export function inspectLoaded(m: LoadedModel | { manifest: Manifest; name: strin
   const fin = m.manifest.job?.finish;
   const r = allResults().find((x) => x.name === m.name && (!fin || x.job.finish === fin));
   const validators = r ? [{ suite: 'Model', subject: m.name, check: 'Validators at Generate', status: r.checks.fail ? 'FAIL' as const : 'PASS' as const, measured: `${r.checks.pass} pass, ${r.checks.fail} fail` }]
-    : (m as { origin?: string }).origin === 'prebuilt' ? 'release-gate' as const : undefined;
+    : (m as { origin?: string }).origin === 'prebuilt'
+      // the release gate ran the validators; the shape checks (13-15) run here too so the app agrees with CI
+      ? ('scene' in m && m.scene ? shapeChecks(m as LoadedModel) : 'release-gate' as const) : undefined;
   return inspect({ name: m.name, manifest: m.manifest, validators, ...evidenceFor(m.name), values: r?.vals.map((v) => ({ label: v.label, required: v.required, from: v.from, where: v.where })) });
 }
 

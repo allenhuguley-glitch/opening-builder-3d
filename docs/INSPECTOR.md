@@ -18,6 +18,9 @@ a manifest with a `status` or `verified` key is Rejected, and the stored Generat
 | 7 MDI id on cited documents | `source` names an MDI id or "not in MDI" | WARN only while the 40 models are checked |
 | 10 Estimate kinds | each estimate starts "no document gives it:" or "not read yet:" | unlabeled counts as "not read yet": **Modeled** |
 | 12 Parts work together | mortise lock bodies (lock_8200, lock_ml2000) carry `mech` from blender/families/mortise_mech.py: every truth-table scenario of the function passes and no part passes more than 0.01" into another; the viewer rule (src/models/mortise.ts) gives the Blender rule's numbers | no mechanism: **Modeled**; a failed scenario or a rule mismatch: **Rejected** |
+| 13 Plan outline vs drawing | lever handles (`HANDLE_NODES` in `src/validate/shape.ts`): the handle's exported triangles seen from above against the drawing outline in `src/data/*-outlines.json` (traced by `scripts/trace-*.py`, scaled to the printed sizes; numbers win over the drawing and the move is reported). Gap ≤ 0.06" beyond v = 0.6" (the shank inside the rose is skipped) | gap too big, or no outline recorded for the handle: **Modeled** |
+| 14 Surface evenness | lever handles: no two neighbouring faces turn more than 60° (crease or fold) beyond v = 0.35" | **Modeled** with the count and the worst spot |
+| 15 Overlay approved by the person | any model with check 13/14: an entry in `src/data/overlay-approvals.json` naming the person's message | **Modeled** until the person approves |
 | 11 Quarantine | any hard failure | Rejected: hidden from Library list (shown under Rejected), Catalog badge, Assembly and asset pack |
 
 Allowed "not modeled" reasons: not in this part number, optional, alternate of a modeled item, not a solid part,
@@ -63,3 +66,31 @@ every caller of the Inspector (program, gate, asset pack export).
 8 Verified (Pemko 171A, Sargent 10XG05 body and 10XG05-LL, 281-CPS, 351-CPS, 8204, 8205, 8237),
 24 Modeled, 22 Rejected and hidden (models/QUARANTINE.json): DC8210, 5 CR ML2000 levers, Sargent LNL,
 5 Pemko FM HD1, McKinney 1502, TA2772 x2, T4A3782 x2, T4A3796, TA2774 x2, T4A3784, T4A3789.
+
+## Shape checks and guardrails (v0.49.0, person 12/15)
+
+Lesson: the Sargent L lever passed every size check and was Verified while its outline missed the catalog p.11
+drawing, and the first A, B, E, F, J, P, W levers had folds the person could see. Sizes alone don't prove a shape.
+
+* Checks 13-15 above. Code: `src/validate/shape.ts` (results in suite `Shape`), mapped in `src/inspect/inspector.ts`.
+  A failure drops the model to **Modeled**, never Rejected (it is still the right product, not yet proven to look
+  like it).
+* Phase 2 levers (before the fix) all fail 13 (gaps 0.09-0.36"); B, E and P also fail 14 (84-151° folds); L v01
+  fails both (0.425" gap, 174° fold). The rebuilt levers pass both (gaps 0.020-0.042"; largest turn under 45°).
+* Re-run on every model at v0.49.0: the Corbin Russwin ML2000 levers (outside and inside) and the 10XG05 lockset
+  levers have no drawing outline recorded yet, so they are Modeled; Armstrong, Citation and the 10X outside lever
+  also fail 14.
+
+**Guardrails** (also in docs/MODELING-RULES.md E):
+1. outline vs drawing; 2. smoothness; 3. no Verified without the person's approval of the overlay render;
+4. every new check is re-run on all Verified models, failures drop to Modeled;
+5. **inspectors and reviewers never loosen a check, a tolerance, a reference outline, a node list or a label to make
+   a model pass, and never add an approval the person did not give.** They report the failure.
+
+
+Closed after the reviewer's pass (12/15): a lever family missing from `HANDLE_NODES`, or a handle part not found,
+fails check 13 (never skipped silently); open or seam edges on a handle fail check 14; the app runs checks 13-15 on
+prebuilt models too (it no longer takes the release gate's word for them); an approval names the approved build's
+`glb_sha256`, so a rebuild needs a new approval. Known limits: the builder and check 13 use the same traced outline,
+so a bad trace is caught only by the person's overlay approval (check 15); bar heights (elevation) are not compared
+with a document by any check yet.
