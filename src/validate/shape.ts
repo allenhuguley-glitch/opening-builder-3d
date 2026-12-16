@@ -160,7 +160,10 @@ export function shapeChecks(m: LoadedModel): Result[] {
   if (!nodes.length) {
     if ((HANDLE_NODES[fam] && !HANDLE_OPTIONAL.has(fam)) || (!HANDLE_NODES[fam] && /lever/i.test(fam))) return [{ suite: 'Shape', subject: m.manifest.part_number || m.name, check: 'Plan outline vs drawing', status: 'FAIL',
       measured: HANDLE_NODES[fam] ? 'no handle part found under the names this family uses' : `family ${fam} is not in the handle list (src/validate/shape.ts HANDLE_NODES)` }];
-    return [];
+    // every other kind (closers, exits, hinges, locks, plates, thresholds): check 13 needs a drawing outline too
+    // (QC gap fix, person 12/15). Until one is traced and recorded the shape is not compared with a document.
+    return [{ suite: 'Shape', subject: m.manifest.part_number || m.name, check: 'Outline vs drawing', status: 'WARN',
+      measured: 'no document drawing outline recorded for this model yet: shape not compared with a document' }];
   }
   m.scene.updateMatrixWorld(true);
   const subj = m.manifest.part_number || m.name; const out: Result[] = [];
@@ -185,4 +188,79 @@ export function shapeChecks(m: LoadedModel): Result[] {
       measured: (c.over ? `${c.over} creased edges, worst ${c.worst.toFixed(0)}° at (${c.at.map((x) => x.toFixed(2)).join(', ')})"` : `largest turn ${c.worst.toFixed(0)}°`) + (c.open ? `; ${c.open} open or seam edges (not one closed surface)` : '') });
   }
   return out;
+}
+
+/**
+ * Check 14 for every kind (QC gap fix, person 12/15): visible surfaces are smooth where the model says they are smooth.
+ * Blender exports a surface meant to look round with shared (smoothed) normals across its edges; a sharp edge is
+ * exported with split normals. On a smoothed edge the two faces may not turn so far that it shows:
+ *  - a fold: the faces turn more than FOLD_DEG (the shading smears dark across what should be a curve: a lump or kink)
+ *  - faceting: the flat faces stand off the true curve by more than FACET_IN (sagitta between the two face centres),
+ *    so the outline shows flats.
+ * Measured on the exported triangles and normals. GUARDRAIL: never loosen FOLD_DEG or FACET_IN to make a model pass.
+ */
+export const FOLD_DEG = 60;
+export const FACET_IN = 0.005;
+// FACET_IN: 0.005" is about the width of a hairline at arm's length on a 2" part; a cylinder's flats are visible above it.
+export interface SmoothFinding { part: string; folds: number; facets: number; worstDeg: number; worstSag: number }
+export function smoothness(m: LoadedModel): SmoothFinding[] {
+  m.scene.updateMatrixWorld(true);
+  const out: SmoothFinding[] = [];
+  const partOf = (o: THREE.Object3D) => { let x: THREE.Object3D | null = o; while (x && !x.userData.obm_component) x = x.parent; return x; };
+  const v = new THREE.Vector3();
+  m.scene.traverse((o) => {
+    const mesh = o as THREE.Mesh; if (!mesh.isMesh) return;
+    const part = partOf(mesh); if (!part) return;               // the showcase door and frame are not the product
+    const g = mesh.geometry; const p = g.getAttribute('position'), nr = g.getAttribute('normal'); if (!nr) return;
+    const idx = g.index; const n = idx ? idx.count : p.count; const at = (i: number) => (idx ? idx.getX(i) : i);
+    const P = (i: number) => v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld).divideScalar(IN).toArray();
+    const key = (q: number[]) => q.map((x) => Math.round(x * 20000)).join(',');
+    const faces: { n: number[]; v: number[][] }[] = [];
+    const edges = new Map<string, { f: number; i: number; j: number }[]>();
+    for (let t = 0; t + 2 < n; t += 3) {
+      const ids = [at(t), at(t + 1), at(t + 2)]; const [a, b, c] = ids.map(P);
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const fn = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(...fn);
+      if (l < 1e-12) continue;
+      const fi = faces.push({ n: fn.map((x) => x / l), v: [a, b, c] }) - 1;
+      const ks = [a, b, c].map(key);
+      for (let k = 0; k < 3; k++) { const i = ids[k], j = ids[(k + 1) % 3]; const e = ks[k] < ks[(k + 1) % 3] ? ks[k] + '|' + ks[(k + 1) % 3] : ks[(k + 1) % 3] + '|' + ks[k];
+        const arr = edges.get(e) ?? edges.set(e, []).get(e)!; arr.push(ks[k] < ks[(k + 1) % 3] ? { f: fi, i, j } : { f: fi, i: j, j: i }); }
+    }
+    const same = (x: number, y: number) => Math.abs(nr.getX(x) - nr.getX(y)) + Math.abs(nr.getY(x) - nr.getY(y)) + Math.abs(nr.getZ(x) - nr.getZ(y)) < 1e-3;
+    let folds = 0, facets = 0, worstDeg = 0, worstSag = 0;
+    for (const es of edges.values()) {
+      if (es.length !== 2) continue;
+      const [e1, e2] = es; if (!(same(e1.i, e2.i) && same(e1.j, e2.j))) continue;   // a sharp edge by design
+      const n1 = faces[e1.f].n, n2 = faces[e2.f].n;
+      const ang = Math.acos(Math.max(-1, Math.min(1, n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2])));
+      // facet width across the shared edge (each face's far corner to the edge line); the narrower face sets the
+      // flat's width s, and a flat of width s on a curve turning `ang` per flat stands off it by (s/2)·tan(ang/4)
+      const A = P(e1.i).slice(), B = P(e1.j).slice();
+      const width = (f: { v: number[][] }) => Math.max(...f.v.map((q) => {
+        const ab = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], aq = [q[0] - A[0], q[1] - A[1], q[2] - A[2]];
+        const cr = [ab[1] * aq[2] - ab[2] * aq[1], ab[2] * aq[0] - ab[0] * aq[2], ab[0] * aq[1] - ab[1] * aq[0]];
+        return Math.hypot(...cr) / (Math.hypot(...ab) || 1);
+      }));
+      const sag = (Math.min(width(faces[e1.f]), width(faces[e2.f])) / 2) * Math.tan(ang / 4);
+      const deg = ang * 180 / Math.PI;
+      if (deg > FOLD_DEG) folds++; else if (sag > FACET_IN) facets++;
+      worstDeg = Math.max(worstDeg, deg); if (deg <= FOLD_DEG) worstSag = Math.max(worstSag, sag);
+    }
+    const name = part.name;
+    const prev = out.find((x) => x.part === name);
+    if (prev) { prev.folds += folds; prev.facets += facets; prev.worstDeg = Math.max(prev.worstDeg, worstDeg); prev.worstSag = Math.max(prev.worstSag, worstSag); }
+    else out.push({ part: name, folds, facets, worstDeg, worstSag });
+  });
+  return out;
+}
+export function smoothChecks(m: LoadedModel): Result[] {
+  const subj = m.manifest.part_number || m.name;
+  const S = smoothness(m); if (!S.length) return [];
+  const bad = S.filter((s) => s.folds || s.facets).sort((a, b) => (b.folds + b.facets) - (a.folds + a.facets));
+  const sag = Math.max(...S.map((s) => s.worstSag)), deg = Math.max(...S.map((s) => s.worstDeg));
+  return [{ suite: 'Shape', subject: subj, check: 'Surface evenness (every part)', status: bad.length ? 'FAIL' : 'PASS',
+    expected: `on smooth surfaces: no fold over ${FOLD_DEG}°, no facet standing off the curve over ${FACET_IN}"`,
+    measured: bad.length ? `${bad.length} of ${S.length} parts: ` + bad.slice(0, 5).map((s) => `${s.part} (${[s.folds ? `${s.folds} folds` : '', s.facets ? `${s.facets} facets` : ''].filter(Boolean).join(', ')})`).join('; ') + (bad.length > 5 ? '; …' : '')
+      : `${S.length} parts; largest facet ${sag.toFixed(4)}", largest smooth turn ${deg.toFixed(0)}°` }];
 }

@@ -18,9 +18,10 @@ a manifest with a `status` or `verified` key is Rejected, and the stored Generat
 | 7 MDI id on cited documents | `source` names an MDI id or "not in MDI" | WARN only while the 40 models are checked |
 | 10 Estimate kinds | each estimate starts "no document gives it:" or "not read yet:" | unlabeled counts as "not read yet": **Modeled** |
 | 12 Parts work together | mortise lock bodies (lock_8200, lock_ml2000) carry `mech` from blender/families/mortise_mech.py: every truth-table scenario of the function passes and no part passes more than 0.01" into another; the viewer rule (src/models/mortise.ts) gives the Blender rule's numbers | no mechanism: **Modeled**; a failed scenario or a rule mismatch: **Rejected** |
-| 13 Plan outline vs drawing | lever handles (`HANDLE_NODES` in `src/validate/shape.ts`): the handle's exported triangles seen from above against the drawing outline in `src/data/*-outlines.json` (traced by `scripts/trace-*.py`, scaled to the printed sizes; numbers win over the drawing and the move is reported). Gap ≤ 0.06" beyond v = 0.6" (the shank inside the rose is skipped) | gap too big, or no outline recorded for the handle: **Modeled** |
-| 14 Surface evenness | lever handles: no two neighbouring faces turn more than 60° (crease or fold) beyond v = 0.35" | **Modeled** with the count and the worst spot |
-| 15 Overlay approved by the person | any model with check 13/14: an entry in `src/data/overlay-approvals.json` naming the person's message | **Modeled** until the person approves |
+| 13 Outline vs drawing | every model. Lever handles (`HANDLE_NODES` in `src/validate/shape.ts`): the handle's exported triangles seen from above against the drawing outline in `src/data/*-outlines.json` (traced by `scripts/trace-*.py`, scaled to the printed sizes; numbers win over the drawing and the move is reported). Gap ≤ 0.06" beyond v = 0.6". Every other kind: a traced drawing outline must be recorded (none yet, 12/15) | gap too big, or no outline recorded: **Modeled** |
+| 14 Surface evenness | lever handles: no two neighbouring faces turn more than 60° beyond v = 0.35". Every part of every model (`smoothChecks`): on edges exported smooth (shared normals) no fold over 60° and no flat standing off the curve more than 0.005" (facet width across the edge x tan(turn/4)) | **Modeled** with the parts and counts |
+| 15 Overlay approved by the person | every model: an entry in `src/data/overlay-approvals.json` naming the person's message and the approved build's `glb_sha256` | **Modeled** until the person approves this build |
+| 16 Fasteners stay on their parts | every model with a screw, bolt, nut, washer, pin, rivet or stud (latch bolts and deadbolts are working parts, not fasteners): within 0.015" of a part at rest, and through every pose the viewer plays (each animation at 1/4, 1/2, 3/4, full, then all at once, posed by `poseAll`) it never comes off every part it touched, nor off the part that carries it (its parent) by more than 0.01". A working part moving away from a fastener that stays on another part is shown as WARN (`src/validate/attach.ts`) | **Modeled** |
 | 11 Quarantine | any hard failure | Rejected: hidden from Library list (shown under Rejected), Catalog badge, Assembly and asset pack |
 
 Allowed "not modeled" reasons: not in this part number, optional, alternate of a modeled item, not a solid part,
@@ -94,3 +95,27 @@ prebuilt models too (it no longer takes the release gate's word for them); an ap
 `glb_sha256`, so a rebuild needs a new approval. Known limits: the builder and check 13 use the same traced outline,
 so a bad trace is caught only by the person's overlay approval (check 15); bar heights (elevation) are not compared
 with a document by any check yet.
+
+
+## QC gap fix: checks 13-16 on every kind (v0.50.0, person 12/15)
+
+Lesson: checks 13-15 covered lever handles only, so 40 hinges, closers, lock bodies, FM hinges and the threshold
+stayed Verified on sizes alone; and the person saw the closer's arm screw float off the arms while the door swung.
+
+* Check 13 now asks every model for a drawing outline; check 15 asks every model for the person's overlay approval
+  (matched to the build by `glb_sha256`; the app hashes the file it loads, CI hashes the shipped file).
+* Check 14 runs on every part of every model (folds and faceting on smooth surfaces).
+* Check 16 (new): fasteners stay on their parts at rest and through every animation pose. The viewer and the check
+  pose models through one function, `poseAll` (src/models/motion.ts).
+* Fixed: `poseCloser` posed the arm screw (a child of the main arm) a second time in body coordinates, so it floated
+  up to 1/2" off the arm and spindle (351 and 281 CPS). A part carried by another now just rides with it.
+* Re-run on every model: **0 Verified / 66 Modeled / 0 Rejected**. Every model now lacks a drawing outline (13) or
+  the person's approval (15); 58 fail 14 somewhere.
+* Check 16 measurement corrected in phase 3 (12/15): "touching" first compared only surface to surface, so a screw
+  passing through a wall, or a bolt threaded into a nut's bore, read as 0.02-0.33" away (17 models wrongly listed as
+  having a fastener touching nothing). It now also counts one part's edge passing through the other's face, and a
+  point of one inside the other. All 66 models pass check 16; the closer test proves it still catches an elbow pivot
+  screw left behind (`scripts/closer-anim-test.ts`).
+* Known limits: check 16 cannot tell a working part that should carry a fastener from one sliding past it unless the
+  file parents the fastener to it (reported as WARN); check 14 judges smoothness from the exported normals, so an
+  edge meant to be sharp but exported smooth counts as a fold (that is a shading fault too).

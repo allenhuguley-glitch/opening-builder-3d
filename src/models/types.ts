@@ -34,5 +34,7 @@ export interface MortiseMech {
   check: { pass: boolean; tol_in: number; rows: { scenario: string; pass: boolean; problems?: string[]; collisions: (string | number)[][] }[] };
   selftest: { in: Record<string, number>; out: Record<string, number> }[];
 }
-export interface LoadedModel { name: string; scene: THREE.Group; manifest: Manifest; origin: 'prebuilt' | 'generated' }
+export interface LoadedModel { name: string; scene: THREE.Group; manifest: Manifest; origin: 'prebuilt' | 'generated';
+  /** sha256 (hex) of the .glb file the scene came from: the person's overlay approval (check 15) holds for that build only. */
+  glbHash?: string }
 

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { LoadedModel } from '../models/types';
 import { fmtIn } from '../core/units';
 import type { Result } from './types';
-import { shapeChecks } from './shape';
+import { shapeChecks, smoothChecks } from './shape';
+import { attachChecks } from './attach';
 
 /**
  * Independent check of a Blender-generated model: measures the exported glTF triangles in the program
@@ -59,7 +60,8 @@ export function validateModel(m: LoadedModel): Result[] {
       measured: miss.length ? 'missing: ' + miss.map((r) => `${r.item} ${r.description} ${r.part_number}`).join('; ') : `${pc.manual.filter((r) => r.status === 'in model').length} in model, ${pc.manual.filter((r) => r.status.startsWith('not modeled')).length} not modeled (reason given)`,
       note: pc.untagged.length ? 'parts not matched to the manual: ' + pc.untagged.join(', ') : undefined });
   }
-  out.push(...shapeChecks(m));
+  out.push(...shapeChecks(m), ...smoothChecks(m));   // checks 13, 14
+  out.push(...attachChecks(m));                       // check 16
   if (m.manifest.estimates?.length) out.push({ suite: 'Model', subject: subj, check: 'Estimated (not published) dimensions', status: 'INFO', note: m.manifest.estimates.join('; ') });
   return out;
 }

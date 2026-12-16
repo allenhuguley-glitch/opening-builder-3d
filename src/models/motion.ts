@@ -29,6 +29,16 @@ export function components(scene: THREE.Object3D) {
   return [...rows.values()].sort((a, b) => a.item.localeCompare(b.item, undefined, { numeric: true }));
 }
 
+/** Put every working part where `values` says (motion name -> manifest units; CLOSER key = closer door angle).
+ *  Explode is reset first: moving parts pose from their base. The viewer and the Inspector's animation check
+ *  (src/validate/attach.ts, check 16) both pose models through this one function. */
+export function poseAll(scene: THREE.Object3D, manifest: Manifest, values: Record<string, number>, closerKey = '__closer') {
+  explode(scene, 0);
+  for (const [k, v] of Object.entries(values)) {
+    if (k === closerKey) poseCloser(scene, manifest, v); else applyMotion(scene, manifest, k, v);
+  }
+}
+
 /** Rotate all nodes tagged with a motion (hinge swing, lever) about the manifest axis. */
 export function applyMotion(scene: THREE.Object3D, manifest: Manifest, motion: string, deg: number) {
   const m = manifest.motions?.[motion]; if (!m) return;
@@ -130,6 +140,9 @@ export function poseCloser(scene: THREE.Object3D, man: Manifest, deg: number, H:
   const qTurn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), wrap);
   const inner = (o: THREE.Object3D): boolean => {        // door-local pose of the hidden body parts
     const base = o.userData.basePos as THREE.Vector3, bq = (o.userData.baseQuat as THREE.Quaternion) ?? new THREE.Quaternion();
+    // a part carried by another (the arm screw is a child of the main arm) already moves with it: posing it again in
+    // body coordinates made it float off the arm (person 12/15; Inspector check 16 now catches this)
+    if (o.parent?.userData.obm_component) return false;
     if (CLOSER_TURNS.has(o.name)) {
       o.position.copy(base).sub(S0).applyQuaternion(qTurn).add(S0).setY(base.y);
       o.quaternion.copy(qTurn).multiply(bq);

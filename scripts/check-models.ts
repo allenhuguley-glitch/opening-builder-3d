@@ -8,8 +8,9 @@ registerBuiltins();
 let fails = 0;
 for (const n of allModelNames()) {
   const m = await loadNode(n);
-  // Shape results (checks 13-15) are reported here and make the model Modeled in the Inspector; they don't fail the run
-  for (const r of validateModel(m)) { if (r.status === 'FAIL' || process.argv.includes('-v')) console.log(r.status === 'FAIL' && r.suite === 'Shape' ? 'SHAPE' : r.status, n, r.check, r.expected ?? '', r.measured ?? '', r.note ?? ''); if (r.status === 'FAIL' && r.suite !== 'Shape') fails++; }
+  // Shape and fastener results (checks 13-16) are reported here and make the model Modeled in the Inspector; they don't fail the run
+  const soft = (r: { suite: string }) => r.suite === 'Shape' || r.suite === 'Attach';
+  for (const r of validateModel(m)) { if (r.status === 'FAIL' || process.argv.includes('-v')) console.log(r.status === 'FAIL' && soft(r) ? r.suite.toUpperCase() : r.status, n, r.check, r.expected ?? '', r.measured ?? '', r.note ?? ''); if (r.status === 'FAIL' && !soft(r)) fails++; }
 }
 const ms = await seedModelSet();
 for (const t of Object.keys(PRESETS)) {
