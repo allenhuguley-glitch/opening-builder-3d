@@ -15,7 +15,7 @@ H0, H1 = 0.48, 0.38
 D0, D1 = 0.74, 0.50
 NW = D0                      # neck width along the lever = bar depth at the elbow
 RC = 0.30; RI = 0.10         # outer corner radius, inner corner fillet
-EDGE = 0.17; FLARE = H0 / 2; FLARE_X = NW / 2; V0 = 0.25
+EDGE = 0.17; CONE_R0 = 0.64; CONE_R1 = 0.25; CONE_END = 0.40; V0 = 0.25
 XB = NW / 2                  # back of the neck (+X); tip at XB - L
 XT = XB - L
 
@@ -68,15 +68,12 @@ def bar(m):
     return ob
 
 def flare(m):
-    """Revolved neck foot: FLARE radius at the rose, easing into the bar."""
-    bm = bmesh.new(); seg = 128; prof = []
-    for i in range(21):
-        t = i / 20; v = V0 + 0.70 * t
-        e = 1 - math.sin(t * math.pi / 2)                    # concave fillet profile
-        rx = (NW / 2 - 0.02) + (FLARE_X - NW / 2 + 0.02) * e # oval foot, wide like the bar depth
-        rz = (H0 / 2 - 0.02) + (FLARE - H0 / 2 + 0.02) * e
-        prof.append((v, rx, rz))
-    rings = [[bm.verts.new((rx * math.cos(a) * IN, -v * IN, rz * math.sin(a) * IN)) for a in [2 * math.pi * k / seg for k in range(seg)]] for v, rx, rz in prof]
+    """Conical neck: wide at the rose, narrowing to the flat bar top at the corner."""
+    bm = bmesh.new(); seg = 128; R0, R1 = CONE_R0, CONE_R1; vend = PROJ - CONE_END
+    rings = []
+    for i in range(25):
+        t = i / 24; v = V0 + (vend - V0) * t; r = R0 + (R1 - R0) * t
+        rings.append([bm.verts.new((r * math.cos(a) * IN, -v * IN, r * math.sin(a) * IN)) for a in [2 * math.pi * k / seg for k in range(seg)]])
     for r0, r1 in zip(rings, rings[1:]):
         for k in range(seg): bm.faces.new((r0[k], r0[(k + 1) % seg], r1[(k + 1) % seg], r1[k]))
     bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
@@ -94,7 +91,7 @@ def build(m):
     vg = b.vertex_groups.new(name="junction")               # where the flare meets the bar
     for v in b.data.vertices:
         y = -v.co.y / IN
-        if V0 + 0.05 < y < V0 + 0.90:
+        if V0 + 0.05 < y < V0 + 1.40:
             vg.add([v.index], max(0.0, 1 - abs(y - (V0 + 0.45)) / 0.3), "REPLACE")
     md = b.modifiers.new("j", "SMOOTH"); md.factor = 1.0; md.iterations = 30; md.vertex_group = "junction"; _apply(b, md)
     b.data.materials.clear(); b.data.materials.append(m)
