@@ -15,7 +15,7 @@ H0, H1 = 0.48, 0.38
 D0, D1 = 0.74, 0.50
 NW = D0                      # neck width along the lever = bar depth at the elbow
 RC = 0.30; RI = 0.10         # outer corner radius, inner corner fillet
-EDGE = 0.17; FLARE = 0.50; FLARE_X = 0.68; V0 = 0.25
+EDGE = 0.17; FLARE = H0 / 2; FLARE_X = NW / 2; V0 = 0.25
 XB = NW / 2                  # back of the neck (+X); tip at XB - L
 XT = XB - L
 
