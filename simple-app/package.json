@@ -1,0 +1,23 @@
+{
+  "name": "opening-builder-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Opening Builder Viewer: approved hardware models by category, a 3D viewer and a parts list with dimensions",
+  "scripts": {
+    "models": "node scripts/prepare-models.mjs",
+    "dev": "npm run models && vite",
+    "build": "npm run models && tsc -p . && vite build",
+    "tauri": "tauri",
+    "mac": "tauri build --bundles dmg"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.2"
+  }
+}

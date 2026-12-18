@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Window only; the app reads nothing outside itself",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
