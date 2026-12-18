@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A simple, lean harness</title>
+<meta name="claude:search" content="A visual guide to building a simple, lean Claude Code harness: rules file, one guard hook, a git pre-commit gate, one command and CI. Diagrams show the flow of a tool call, the file layout and what to build first. Also called guardrails, hooks setup or agent harness.">
+<style>
+:root{--bg:#fafaf7;--fg:#1f2328;--mut:#5b636b;--line:#c9cdd2;--card:#fff;--ok:#1a7f4b;--bad:#c4321f;--acc:#2455c3;--code:#f0f1ee}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e8eaed;--mut:#9aa3ad;--line:#3a4048;--card:#1e2125;--ok:#4cc38a;--bad:#ff7b66;--acc:#7da3ff;--code:#101214}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.9rem;margin:.2em 0}
+h2{font-size:1.3rem;margin:2em 0 .4em}
+p.lead{color:var(--mut);font-size:1.05rem;margin-top:0}
+figure{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+figcaption{color:var(--mut);font-size:.9rem;margin-top:6px}
+svg{width:100%;height:auto;display:block;color:var(--fg)}
+svg text{font:12.5px system-ui,sans-serif;fill:currentColor}
+svg .b{font-weight:600}
+svg .m{fill:var(--mut)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,monospace}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+.tag{display:inline-block;padding:0 7px;border-radius:99px;font-size:.8rem;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>A simple, lean harness</h1>
+<p class="lead">A harness is the small set of rules and automatic checks around Claude so it cannot do the few things you never want. Lean means: only block what has hurt you, keep everything else open.</p>
+
+<h2>1. The idea in one picture</h2>
+<figure>
+<svg viewBox="0 0 820 200" role="img" aria-label="Claude proposes a tool call, a guard hook checks it, it is either blocked with a reason or allowed to run, and the git gate and CI check again later.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="10" y="70" width="120" height="60" rx="8" fill="none" stroke="currentColor"/>
+<text x="70" y="97" text-anchor="middle" class="b">Claude</text><text x="70" y="114" text-anchor="middle" class="m">wants to act</text>
+<line x1="130" y1="100" x2="205" y2="100" stroke="currentColor" marker-end="url(#a)"/>
+<text x="168" y="92" text-anchor="middle" class="m">tool call</text>
+<rect x="210" y="60" width="140" height="80" rx="8" fill="none" stroke="var(--acc)" stroke-width="2"/>
+<text x="280" y="92" text-anchor="middle" class="b">Guard hook</text><text x="280" y="110" text-anchor="middle" class="m">PreToolUse</text><text x="280" y="125" text-anchor="middle" class="m">~30 lines</text>
+<line x1="350" y1="80" x2="440" y2="40" stroke="var(--bad)" stroke-width="2" marker-end="url(#a)"/>
+<text x="388" y="48" class="m" text-anchor="middle" style="fill:var(--bad)">exit 2</text>
+<rect x="445" y="15" width="170" height="50" rx="8" fill="none" stroke="var(--bad)" stroke-width="2"/>
+<text x="530" y="38" text-anchor="middle" class="b">Blocked</text><text x="530" y="54" text-anchor="middle" class="m">reason goes back to Claude</text>
+<line x1="350" y1="120" x2="440" y2="160" stroke="var(--ok)" stroke-width="2" marker-end="url(#a)"/>
+<text x="392" y="160" class="m" text-anchor="middle" style="fill:var(--ok)">exit 0</text>
+<rect x="445" y="135" width="170" height="50" rx="8" fill="none" stroke="var(--ok)" stroke-width="2"/>
+<text x="530" y="158" text-anchor="middle" class="b">Runs</text><text x="530" y="174" text-anchor="middle" class="m">edit, command, commit</text>
+<line x1="615" y1="160" x2="670" y2="160" stroke="currentColor" marker-end="url(#a)"/>
+<rect x="675" y="120" width="135" height="80" rx="8" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+<text x="742" y="148" text-anchor="middle" class="b">Second net</text><text x="742" y="165" text-anchor="middle" class="m">pre-commit gate</text><text x="742" y="180" text-anchor="middle" class="m">then CI</text>
+</svg>
+<figcaption>Every action passes one guard. A block returns its reason to Claude, which then fixes its own plan. Git and CI catch what slips through.</figcaption>
+</figure>
+
+<h2>2. The whole harness is five pieces</h2>
+<figure>
+<svg viewBox="0 0 820 250" role="img" aria-label="Five pieces stacked from soft to hard: rules file, guard hook, one command, pre-commit gate, CI. Cost to build rises slowly, strength of enforcement rises fast.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g>
+<rect x="10" y="10" width="560" height="38" rx="6" fill="none" stroke="currentColor"/><text x="24" y="34"><tspan class="b">1 CLAUDE.md</tspan> <tspan class="m">: the rules in plain words (advice)</tspan></text>
+<rect x="10" y="58" width="560" height="38" rx="6" fill="none" stroke="currentColor"/><text x="24" y="82"><tspan class="b">2 Guard hook</tspan> <tspan class="m">: blocks bad tool calls (enforced in session)</tspan></text>
+<rect x="10" y="106" width="560" height="38" rx="6" fill="none" stroke="currentColor"/><text x="24" y="130"><tspan class="b">3 One command</tspan> <tspan class="m">: /inspect, a repeatable check</tspan></text>
+<rect x="10" y="154" width="560" height="38" rx="6" fill="none" stroke="currentColor"/><text x="24" y="178"><tspan class="b">4 Pre-commit gate</tspan> <tspan class="m">: tests must pass to commit (enforced)</tspan></text>
+<rect x="10" y="202" width="560" height="38" rx="6" fill="none" stroke="currentColor"/><text x="24" y="226"><tspan class="b">5 CI</tspan> <tspan class="m">: same tests on every push (cannot be skipped)</tspan></text>
+</g>
+<line x1="610" y1="30" x2="610" y2="225" stroke="currentColor" marker-end="url(#a2)"/>
+<text x="625" y="34" class="m">soft</text><text x="625" y="228" class="m">hard</text>
+<text x="625" y="125" class="m">build in this order,</text><text x="625" y="141" class="m">stop when it is enough</text>
+</svg>
+<figcaption>Build top to bottom. Pieces 1 and 2 give most of the value. Add 3 to 5 only when a real mistake shows you need them.</figcaption>
+</figure>
+
+<h2>3. The files (lean version)</h2>
+<figure>
+<svg viewBox="0 0 820 230" role="img" aria-label="File tree with six files and what each does.">
+<g font-family="ui-monospace,Menlo,monospace">
+<text x="14" y="26" class="b">repo/</text>
+<text x="34" y="52">CLAUDE.md</text><text x="300" y="52" class="m" style="font-family:system-ui">rules, under one page</text>
+<text x="34" y="78">.claude/settings.json</text><text x="300" y="78" class="m" style="font-family:system-ui">wires the hook, lists allowed commands</text>
+<text x="34" y="104">.claude/hooks/guard.mjs</text><text x="300" y="104" class="m" style="font-family:system-ui">the guard (the only code you write)</text>
+<text x="34" y="130">.claude/commands/inspect.md</text><text x="300" y="130" class="m" style="font-family:system-ui">one slash command</text>
+<text x="34" y="156">.githooks/pre-commit</text><text x="300" y="156" class="m" style="font-family:system-ui">runs tests before every commit</text>
+<text x="34" y="182">.github/workflows/ci.yml</text><text x="300" y="182" class="m" style="font-family:system-ui">runs the same tests on push</text>
+</g>
+<line x1="20" y1="34" x2="20" y2="178" stroke="var(--line)"/>
+</svg>
+<figcaption>Six files. This repo's full harness (docs/HARNESS.md) has more hooks; the lean one is a subset of it.</figcaption>
+</figure>
+
+<h2>4. The code</h2>
+<p><b>.claude/settings.json</b> wires one hook to Bash and file edits:</p>
+<pre>{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash|Edit|Write",
+        "hooks": [{ "type": "command",
+                    "command": "node .claude/hooks/guard.mjs" }] }
+    ]
+  }
+}</pre>
+<p><b>.claude/hooks/guard.mjs</b> reads the tool call from stdin and blocks by exiting 2:</p>
+<pre>import { readFileSync } from "node:fs";
+const call = JSON.parse(readFileSync(0, "utf8"));
+const cmd  = call.tool_input?.command ?? "";
+const file = call.tool_input?.file_path ?? "";
+
+const rules = [
+  [/git push.*\b(main|master)\b/,  "Never push to main. Push a claude/ branch."],
+  [/--no-verify/,                  "Do not skip the pre-commit gate."],
+  [/rm\s+.*models\//,              "Never delete models. Quarantine them."],
+  [/gh pr merge/,                  "Never merge. Open a draft PR."],
+];
+for (const [re, why] of rules) if (re.test(cmd)) block(why);
+if (/blender\/families\/dropbox\/_scripts\//.test(file))
+  block("These are the person's scripts. Do not edit.");
+
+function block(why) { console.error(why); process.exit(2); }</pre>
+<p><b>.githooks/pre-commit</b> (turn on once with <code>git config core.hooksPath .githooks</code>):</p>
+<pre>#!/bin/sh
+npx tsc -p . &amp;&amp; npm test</pre>
+
+<h2>5. Which rule belongs where</h2>
+<table>
+<tr><th>Kind of rule</th><th>Put it in</th><th>Why</th></tr>
+<tr><td>Style, order of work, "prefer X"</td><td>CLAUDE.md</td><td>Judgement calls. Advice is enough.</td></tr>
+<tr><td>Never do this (push to main, delete models)</td><td>Guard hook</td><td>Costly if broken once. Must be automatic.</td></tr>
+<tr><td>Work must be correct (tests, Inspector)</td><td>Pre-commit and CI</td><td>Checks the result, not the attempt.</td></tr>
+<tr><td>Repeated check you type often</td><td>Slash command</td><td>One word instead of a paragraph.</td></tr>
+</table>
+
+<h2>6. Keep it lean</h2>
+<figure>
+<svg viewBox="0 0 820 150" role="img" aria-label="Loop: a mistake happens, add one rule that blocks it, then stop until the next real mistake.">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="170" height="55" rx="8" fill="none" stroke="var(--bad)" stroke-width="2"/><text x="105" y="70" text-anchor="middle" class="b">A real mistake</text><text x="105" y="87" text-anchor="middle" class="m">happens once</text>
+<line x1="190" y1="72" x2="250" y2="72" stroke="currentColor" marker-end="url(#a3)"/>
+<rect x="255" y="45" width="190" height="55" rx="8" fill="none" stroke="var(--acc)" stroke-width="2"/><text x="350" y="70" text-anchor="middle" class="b">Add one line</text><text x="350" y="87" text-anchor="middle" class="m">to the guard or tests</text>
+<line x1="445" y1="72" x2="505" y2="72" stroke="currentColor" marker-end="url(#a3)"/>
+<rect x="510" y="45" width="170" height="55" rx="8" fill="none" stroke="var(--ok)" stroke-width="2"/><text x="595" y="70" text-anchor="middle" class="b">Run on a real task</text><text x="595" y="87" text-anchor="middle" class="m">did it block only that?</text>
+<path d="M595 100 V135 H105 V100" fill="none" stroke="currentColor" stroke-dasharray="5 4" marker-end="url(#a3)"/>
+<text x="350" y="128" text-anchor="middle" class="m">wait for the next mistake. Do not add rules "just in case".</text>
+</svg>
+<figcaption>The harness grows only from mistakes you have seen. Each rule is one line you can explain.</figcaption>
+</figure>
+<ul>
+<li>A hook that blocks too much teaches Claude to work around it. Block narrowly and say why in the message.</li>
+<li>Give each block message a next step ("push a claude/ branch"), so Claude can recover alone.</li>
+<li>Test the guard with a known-bad and a known-good call before trusting it.</li>
+<li>Hooks load when a session starts, so restart after editing <code>settings.json</code>.</li>
+</ul>
+</main>
+</body>
+</html>
