@@ -39,8 +39,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      # Render gate step 1: npm ci must have turned the git release gate on (package.json "prepare"). The Claude Code
-      # guard self-test (scripts/harness-test.mjs) runs inside npm test.
+      # npm ci must have turned the git release gate on (package.json "prepare"). The guard self-test
+      # (scripts/guard-test.mjs) runs inside npm test.
       - name: Guards on - git hooks path
         run: |
           test "$(git config core.hooksPath)" = ".githooks" || { echo "core.hooksPath is not .githooks: npm install no longer turns the pre-commit gate on"; exit 1; }

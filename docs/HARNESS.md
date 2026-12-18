@@ -1,63 +1,37 @@
-# Claude Code harness (v0.40.0)
+# Harness (lean, fresh start 12/18)
 
-What is turned on when Claude Code opens this repo on the Mac. Everything lives in `.claude/` and `.githooks/`;
-`npm install` turns the git hooks on, and the session-start hook turns them back on if they were switched off.
-Hook numbers follow the hooks draft (https://claude.ai/artifact/FDgDbAeFquNy89vuq5DRVx).
+Five pieces. Visual guide: `docs/lean-harness.html`. Add a rule only after a real mistake, one line at a time.
 
-## Always on (`.claude/settings.json` -> `.claude/hooks/harness.mjs`)
+| # | Piece | File | Kind |
+|---|---|---|---|
+| 1 | Rules in plain words | `CLAUDE.md` | advice |
+| 2 | Guard hook (one PreToolUse hook, ~30 lines) | `.claude/settings.json`, `.claude/hooks/guard.mjs` | enforced in the session |
+| 3 | Commands and agent | `.claude/commands/inspect.md`, `note.md`, `.claude/agents/inspector-reviewer.md` | on request |
+| 4 | Pre-commit gate | `.githooks/pre-commit` (turned on by `npm install`) | enforced at commit |
+| 5 | CI | `.github/workflows/build.yml` runs `npm test`, which includes the guard self-test | enforced on push |
 
-| When | What it does |
-|---|---|
-| Session start | One line: Inspector counts, branch, phase gate state. Warns when on `main`. |
-| Before a web search or fetch (hook 6, MDI first) | Blocked until `npm run mdi -- <maker> <terms>` has run in the session. That command prints the matching `docs/DOCUMENT-NOTES.md` rows (values already read) and the Master Document Index records, so a document is reopened only when the value isn't recorded. |
-| `/phase-done <next phase>` (hook 8, phase gate) | Closes the gate: edits, commits, pushes and Blender builds are blocked until the person's message contains "proceed". Reading, tests and the Inspector still work. |
-| After a family script edit (hook 9) | Reminds once: rebuild, re-render and inspect the models that script builds. The git pre-commit hook enforces it (`scripts/check-rebuilt.mjs`): a staged `blender/families/<x>.py` needs its models' `.glb` + `.json` staged too, including families that import it. |
-| Guards | Blocked: pushing to `main`, plain force-push, merging a PR, skipping the pre-commit gate (`--no-verify`, `REBUILD_NOT_NEEDED=1`, person only), deleting or moving a model (quarantine it instead), editing `blender/families/dropbox/_scripts/`. |
+## What the guard blocks (`.claude/hooks/guard.mjs`)
 
-Permissions: tests, the Inspector, `npm run mdi`, Blender builds, git add/commit/branch and draft PRs run without
-asking. State (phase gate, per-session marks) is kept in `.claude/state/` (not committed).
+Exit 2 = blocked, and the reason goes back to Claude. Rules live in the `RULES` list at the top of the file.
 
-## Commands and agent
+* push to `main`/`master`, force-push
+* skipping the pre-commit gate (`--no-verify`, `commit -n`, `REBUILD_NOT_NEEDED=`)
+* merging a PR
+* deleting or moving anything under `models/` (quarantine it instead)
+* editing `blender/families/dropbox/_scripts/` (the person's scripts)
 
-* `/inspect [model]`: runs the Inspector and summarizes in a few lines.
-* `/note <product> | <document (MDI id)> | <page> | <value>`: adds a row to `docs/DOCUMENT-NOTES.md` (rule 12/15).
-* `/phase-done <next phase>`: ends a phase, reports, pauses for "proceed".
-* `inspector-reviewer` agent (Opus, read-only): checks one model against its documents and the rules.
+`.claude/settings.json` also keeps the `permissions` allow and deny lists (the deny list repeats the same bans).
+Self-test: `node scripts/guard-test.mjs` (13 cases, part of `npm test`).
 
-## Inspector checks 3 and 4 (`src/inspect/partnumber.ts`)
+## What was dropped from the old harness (12/18)
 
-* 3, only what the number names: a body-only number (`(lock body)`, ML2000 `LL`) carries no trim parts (levers,
-  roses, escutcheons, thumbturns, parts "with lever trim"); option parts (53-, WS-, 12-, 16-, 59-) only when named.
-* 4, locksets include trim unless body only: a lockset number that names trim has a lever (or knob) and a rose
-  (or escutcheon).
-* Both are WARN for now (status unchanged), like checks 1 and 2 at rollout. At v0.40.0 check 3 warns on
-  9 lock bodies: ML2051 and the eight 8200 bodies carry lever spindles marked "with lever trim", and 8205 also
-  the thumbturn, its rose and screw. Next step (person decides): move those parts to the trim files, then make
-  3 and 4 failures.
+These are now **advice in CLAUDE.md only**, no longer enforced: MDI first before a web search (`npm run mdi` still
+works), pause after each phase (`/phase-done` and the edit lock are gone), the "rebuild after a family script edit"
+reminder (the pre-commit `check-rebuilt.mjs` still enforces it), the Mac folder and Dropbox tool rules, the cloud
+user-settings installer and the `hooks OFF` warning. The old files are in git history before this change.
 
-## Guards in every session (render gate step 1, 12/16)
+## Limits
 
-* **Why the hooks were off in cloud threads.** A claude.ai project thread starts Claude Code in `/home/claude`, the
-  folder above the repo, so Claude Code never loads the repo's `.claude/settings.json` (CLAUDE.md still loads, on
-  demand). The git gate was off too until something ran `npm install`.
-* **Fix.** `npm install` runs `.claude/hooks/install-user-hooks.mjs` (`prepare`). On every machine it sets
-  `core.hooksPath` to `.githooks`. In a cloud session only (`CLAUDE_CODE_REMOTE` set) it also copies the hooks and
-  deny rules into the user settings `~/.claude/settings.json`, with absolute paths and `HARNESS_ROOT` pointing at the
-  repo. On the Mac it does nothing more, because Claude Code opens the repo and loads the hooks itself.
-* **Limit.** Claude Code reads hooks when a session starts, so the copy works from the next session. For it to be on
-  from the first message, the cloud environment's setup script must run `cd opening-builder-3d && npm install`
-  (a project setting, not repo code).
-* **"hooks OFF".** Every hook call stamps `.claude/state/hooks-on`. `node .claude/hooks/harness.mjs status` says
-  `hooks ON` when a hook ran in the last 30 minutes. The pre-commit gate (in a Claude session) and `/phase-done`
-  print `hooks OFF` when the guards are not running, so a thread knows.
-* **More tool names.** The PreToolUse matcher also covers the Mac folder tools (`mcp__remote-devices__*`) and the
-  Dropbox tools. For those: no deleting anything under `Opening Builder Models` or `models/`; no writing the person's
-  `_scripts/`; moving a model only into `_rejected`, and only right after a message from the person that approves it
-  ("yes ... _rejected"); a Mac shell command gets the same checks as Bash.
-* **CI.** `build.yml` fails when `npm ci` leaves `core.hooksPath` unset, and runs `scripts/harness-test.mjs`, which
-  feeds the hook known-bad and known-good tool calls under every tool name and checks the matcher routes them.
-
-## Mac setup
-
-`npm install` (sets `core.hooksPath` to `.githooks`). The MDI is read from
-`~/Library/CloudStorage/Dropbox/Claude Master/Master Document Index.html`; set `MDI=/other/path` if it moves.
+* Claude Code reads hooks when a session starts. A cloud thread that starts above the repo folder never loads
+  `.claude/settings.json`, so the guard does not run there; the git pre-commit gate and CI still do.
+* Add a rule: put one `[regex, reason]` line in `RULES`, add a good and a bad case to `scripts/guard-test.mjs`.

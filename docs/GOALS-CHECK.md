@@ -310,3 +310,11 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 |---|---|---|
 | Future sessions know the Opening Builder link | read src/export/obpack.ts, scripts/export-ob-pack.ts, scripts/patch-opening-builder-pack-slots.cjs, src/main.ts, reference/opening-builder/ | CLAUDE.md section added; OPENING-BUILDER-HARDWARE.md fixed (v73 copy listed; PE88xx rule was removed in v0.35.0) |
 | Asset pack export for every modeled product | RULES in obpack.ts | OPEN: 4 of 68 models exported (TA2714 4.5x4.5, K1050 v02, 171A, 8800-F v02); list of what is not exported is in CLAUDE.md |
+
+## Lean harness, fresh start (12/18; docs/HARNESS.md, docs/lean-harness.html)
+
+* Replaced the 147-line `harness.mjs` (6 hooks, phase gate, cloud installer) with one guard hook, `.claude/hooks/guard.mjs`:
+  no push to main, no force-push, no merge, no model deletes or moves, no edits to `_scripts/`, no skipping the pre-commit gate.
+* Self-test `scripts/guard-test.mjs` (13 cases) replaces `scripts/harness-test.mjs`; it runs inside `npm test`.
+* Now advice only (not enforced): MDI first, pause after each phase. Pre-commit `check-rebuilt.mjs` still enforces rebuilds.
+* No model changes; Inspector counts unchanged.

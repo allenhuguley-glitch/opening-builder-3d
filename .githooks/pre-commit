@@ -2,11 +2,6 @@
 # Release gate, local layer (installed by `npm install` via core.hooksPath): when a commit touches models,
 # builder scripts or the Inspector, run the Inspector before the commit is saved. A changed family script must
 # come with its rebuilt models (hook 9, scripts/check-rebuilt.mjs).
-# Render gate step 1: in a Claude Code session, say loudly when the Claude guards (.claude/settings.json) never ran.
-if [ -n "$CLAUDECODE" ]; then
-  st=$(node .claude/hooks/harness.mjs status 2>/dev/null)
-  case "$st" in "hooks ON") ;; *) echo "pre-commit: WARNING $st" >&2 ;; esac
-fi
 changed=$(git diff --cached --name-only)
 echo "$changed" | grep -qE '^(models/|blender/|src/inspect/|src/validate/)' || exit 0
 node scripts/check-rebuilt.mjs || exit 1

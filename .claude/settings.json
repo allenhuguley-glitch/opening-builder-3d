@@ -13,7 +13,6 @@
       "Bash(npx tsx scripts/*)",
       "Bash(python3 blender/*)",
       "Bash(blender *)",
-      "Bash(node .claude/hooks/harness.mjs pause*)",
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",
@@ -43,17 +42,16 @@
     ]
   },
   "hooks": {
-    "SessionStart": [
-      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.mjs\" session", "timeout": 60 }] }
-    ],
-    "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.mjs\" prompt" }] }
-    ],
     "PreToolUse": [
-      { "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|WebSearch|WebFetch|mcp__remote-devices__.*|mcp__.*[Dd]ropbox.*", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.mjs\" pre" }] }
-    ],
-    "PostToolUse": [
-      { "matcher": "Edit|Write|MultiEdit", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness.mjs\" post" }] }
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\""
+          }
+        ]
+      }
     ]
   }
 }
