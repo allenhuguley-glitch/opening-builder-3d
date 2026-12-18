@@ -23,6 +23,9 @@ person's doc "Opening Builder 3D: goal and rules" (https://claude.ai/artifact/S2
 
 ## Modeling rules (always)
 
+**New models follow [docs/MODELING-METHOD.md](docs/MODELING-METHOD.md) (person, 12/18/2026).** Where a rule in this file
+disagrees with it (phase pauses, Verified/Modeled status, per-model PRs), the method wins.
+
 Full list with dates and examples: [docs/MODELING-RULES.md](docs/MODELING-RULES.md).
 
 - **MDI first.** Look in the Master Document Index before any other source; search the web only when it has nothing, and record which.
