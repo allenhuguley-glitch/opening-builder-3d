@@ -19,3 +19,9 @@ npm run dev        # or: try it in the browser at http://localhost:1430
 
 `npm run models` (runs automatically) copies the approved models from `../models` and refuses any whose file
 changed since it was approved.
+
+## Animate and X-ray
+Two buttons above the 3D view. **Animate** plays the motions the model already defines (hinge swing, lever turn, latch,
+push bar, closer arm) and loops until pressed again. **X-ray** makes covers and cases see-through. Each is greyed out for a
+model that has nothing to play or nothing hidden inside. The motion and x-ray code in `simple-app/src/engine/` is a copy of
+`src/models/` (animate, motion, mortise, types, xray) so the app stays self-contained.

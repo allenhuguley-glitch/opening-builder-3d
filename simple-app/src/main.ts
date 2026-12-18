@@ -2,10 +2,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { Animator, actionsFor, type Action } from './engine/animate';
+import { poseAll } from './engine/motion';
+import { tagXray, xrayMaterial } from './engine/xray';
+import type { Manifest } from './engine/types';
 import './style.css';
 
 interface Part { name: string; component: string; item: string; dims_in: [number, number, number] | null }
-interface Entry { file: string; model: string; category: string; title: string; part_number: string; parts: Part[] }
+interface Entry { file: string; manifest: string; model: string; category: string; title: string; part_number: string; parts: Part[] }
 
 const CATEGORY_ORDER = ['Butt hinges', 'Continuous hinges', 'Locks', 'Levers', 'Exit devices', 'Closers', 'Protection plates'];
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -38,7 +42,6 @@ function resize() {
 }
 new ResizeObserver(resize).observe(viewEl);
 resize();
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
 
 function frame(o: THREE.Object3D) {
   const box = new THREE.Box3().setFromObject(o);
@@ -62,6 +65,66 @@ function message(text: string) {
   viewEl.appendChild(d);
 }
 
+// ---- Animate (plays the motions the model already defines) and X-ray (covers see-through) ----
+const animBtn = $<HTMLButtonElement>('animate'), xrayBtn = $<HTMLButtonElement>('xray');
+let animator: Animator | null = null;
+let xrayOn = false;
+let model: THREE.Object3D | null = null;
+
+function resetModel() {
+  animator = null; model = null; xrayOn = false;
+  animBtn.disabled = xrayBtn.disabled = true;
+  animBtn.classList.remove('on'); xrayBtn.classList.remove('on');
+  animBtn.title = xrayBtn.title = '';
+}
+function setupModel(scene: THREE.Object3D, man: Manifest) {
+  model = scene;
+  scene.traverse((o) => {
+    const ud = o.userData;
+    if (ud.obm_component) ud.component = ud.obm_component;
+    ud.basePos = o.position.clone();
+    ud.baseQuat = o.quaternion.clone();
+  });
+  tagXray(scene, man.family);
+  let tagged = false;
+  scene.traverse((o) => { if (o.userData.xray) tagged = true; });
+  xrayBtn.disabled = !tagged;
+  xrayBtn.title = tagged ? 'See through the covers to the parts inside' : 'This model has nothing hidden inside to show';
+  const actions: Action[] = actionsFor(man);
+  if (actions.length) {
+    animator = new Animator(actions, (values) => poseAll(scene, man, values));
+    animBtn.disabled = false;
+    animBtn.title = actions.map((a) => a.open).join(', ');
+  } else animBtn.title = 'This model has no motion data';
+}
+function applyXray() {
+  model?.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !o.userData.xray) return;
+    if (xrayOn) {
+      o.userData.origMat ??= m.material;
+      const orig = o.userData.origMat as THREE.Material | THREE.Material[];
+      m.material = Array.isArray(orig) ? orig.map((x) => xrayMaterial(x, o.userData.xray)) : xrayMaterial(orig, o.userData.xray);
+    } else if (o.userData.origMat) m.material = o.userData.origMat;
+  });
+}
+animBtn.addEventListener('click', () => {
+  if (!animator) return;
+  const on = !animator.loop;
+  if (on) animator.setLoop(true); else animator.stop();
+  animBtn.classList.toggle('on', on);
+  animBtn.textContent = on ? 'Stop' : 'Animate';
+});
+xrayBtn.addEventListener('click', () => { xrayOn = !xrayOn; xrayBtn.classList.toggle('on', xrayOn); applyXray(); });
+let last = performance.now();
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  animator?.step(Math.min((now - last) / 1000, 0.1));
+  last = now;
+  controls.update();
+  renderer.render(scene, camera);
+});
+
 // ---- Parts tab: every part of the model with its overall size ----
 const fmt = (v: number) => v.toFixed(3);
 function showParts(e: Entry) {
@@ -81,14 +144,16 @@ async function select(e: Entry, button: HTMLElement) {
   $('title').innerHTML = `${esc(e.title)}<small>${esc(e.part_number)}</small>`;
   showParts(e);
   const token = ++loadToken;
+  resetModel();
   content.clear();
   message('Loading...');
   try {
-    const gltf = await loader.loadAsync(e.file);
+    const [gltf, man] = await Promise.all([loader.loadAsync(e.file), fetch(e.manifest).then((r) => r.json() as Promise<Manifest>)]);
     if (token !== loadToken) return;
     content.add(gltf.scene);
     frame(gltf.scene);
     message('');
+    setupModel(gltf.scene, man);
   } catch (err) {
     if (token === loadToken) message(`This model did not load: ${err instanceof Error ? err.message : err}`);
   }

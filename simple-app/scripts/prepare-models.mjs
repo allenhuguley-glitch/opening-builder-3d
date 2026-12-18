@@ -21,13 +21,14 @@ for (const k of keep) {
   const hash = createHash('sha256').update(readFileSync(glb)).digest('hex');
   if (hash !== k.glb_sha256) { skipped.push(`${k.model}: file changed since it was approved`); continue; }
   copyFileSync(glb, join(out, `${k.model}.glb`));
+  copyFileSync(man, join(out, `${k.model}.json`));
   const m = JSON.parse(readFileSync(man, 'utf8'));
   const [maker, series, , hand] = k.model.split('_');
   const parts = Object.entries(m.geometry ?? {}).map(([name, g]) => ({
     name, component: g.component ?? '', item: g.item ?? '', dims_in: g.dims_in ?? null,
   }));
   catalog.push({
-    file: `models/${k.model}.glb`, model: k.model, category: k.category,
+    file: `models/${k.model}.glb`, manifest: `models/${k.model}.json`, model: k.model, category: k.category,
     title: `${MAKERS[maker] ?? maker} ${series}${hand && hand !== 'NA' ? ` ${hand}` : ''}`,
     part_number: m.part_number ?? '', parts,
   });
