@@ -8,14 +8,16 @@ on:
   workflow_dispatch:
 
 # CI speed-ups (person 12/16 "Yes"): a newer push to the same branch or PR cancels the run it replaces (tag builds
-# are never cancelled); npm, pip (bpy) and the model rebuild are cached; a docs-only change skips the Blender rebuild
-# and the Mac installer. No gate is weakened: any change outside docs/, renders/ and *.md runs everything.
+# are never cancelled); npm, pip (bpy) and the model rebuild are cached; a docs-only change skips the Blender rebuild. No gate is weakened: any change outside docs/, renders/ and *.md runs everything.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
-  validate:
+  # Speed (12/18): the checks run as parallel jobs instead of one long line, the Blender rebuild builds one model
+  # per CPU core, and the Mac installer builds only for a release tag or a manual run. Every check that ran before
+  # still runs, on the same files.
+  scope:
     runs-on: ubuntu-latest
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
@@ -36,6 +38,11 @@ jobs:
             printf 'changed files:\n%s\n' "$files"
           fi
           echo "docs_only=$docs" | tee -a "$GITHUB_OUTPUT"
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -50,16 +57,25 @@ jobs:
       # (scripts/inspect-models.ts: Rejected, status set outside src/inspect/, and the no-regression baseline).
       - name: Validators, self-tests, model checks, release gate on the shipped models
         run: npm test
+      - name: No-regression baseline - show what this PR lowers
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch -q --depth=1 origin "${{ github.base_ref }}"
+          npx tsx scripts/baseline-diff.ts FETCH_HEAD
+
+  blender:
+    needs: scope
+    if: needs.scope.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        if: steps.scope.outputs.docs_only != 'true'
         with: { python-version: '3.13' }
       - uses: actions/cache@v4
-        if: steps.scope.outputs.docs_only != 'true'
         with:
           path: ~/.cache/pip
           key: pip-bpy-${{ runner.os }}-py313-v1
       - name: Prove the dimension tables match the skill scripts
-        if: steps.scope.outputs.docs_only != 'true'
         run: |
           pip install bpy
           echo "BPY_VERSION=$(python -c 'import bpy; print(bpy.app.version_string)')" >> "$GITHUB_ENV"
@@ -69,32 +85,29 @@ jobs:
       # last rebuild. The Inspector still runs on it below, so Inspector changes are always checked against it.
       - name: Restore the last rebuild of the same scripts
         id: rebuild-cache
-        if: steps.scope.outputs.docs_only != 'true'
         uses: actions/cache@v4
         with:
           path: /tmp/models-check
           key: rebuild-${{ runner.os }}-bpy${{ env.BPY_VERSION }}-${{ hashFiles('blender/**/*.py', 'blender/definitions/**') }}
       - name: Rebuild the Blender models from the skill scripts
-        if: steps.scope.outputs.docs_only != 'true' && steps.rebuild-cache.outputs.cache-hit != 'true'
+        if: steps.rebuild-cache.outputs.cache-hit != 'true'
         run: |
           python blender/build_seed_models.py /tmp/models-check
           ls -la /tmp/models-check
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
       # RELEASE GATE (box 8) on the rebuild: no Rejected model, and RENDER GATE STEP 2 (no-regression) against
       # models/STATUS-BASELINE.json on every check but 15 (a rebuild has a new file hash).
       - name: Release gate - Inspector on the rebuild
-        if: steps.scope.outputs.docs_only != 'true'
         run: npx tsx scripts/inspect-models.ts --dir=/tmp/models-check
-      - name: No-regression baseline - show what this PR lowers
-        if: github.event_name == 'pull_request'
-        run: |
-          git fetch -q --depth=1 origin "${{ github.base_ref }}"
-          npx tsx scripts/baseline-diff.ts FETCH_HEAD
       # Web and Windows builds removed 12/16 (person: testing phase, only a Mac build is needed).
 
   desktop:
-    needs: validate
-    # a docs-only change cannot change the app; tags always build
-    if: needs.validate.outputs.docs_only != 'true' || startsWith(github.ref, 'refs/tags/')
+    needs: [validate, blender]
+    # The Mac installer (~10 min) builds only when asked for: a release tag (v*) or a manual run (Actions > build >
+    # Run workflow). Person 12/16: "Mac installer only when I want to test the app". PRs and pushes to main skip it.
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
