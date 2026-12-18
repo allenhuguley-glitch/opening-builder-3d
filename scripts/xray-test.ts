@@ -22,7 +22,10 @@ for (const n of allModelNames()) {
   if (!inside.length && fam === 'hinge_pemko_fm') inside.push(...solids.filter((s) => /Leaf$/.test(s.name) && new THREE.Box3().setFromObject(s).intersectsBox(box)));
   ok(shells.length > 0 && inside.length > 0, `${n}: ${shells.length} see-through, ${inside.length} solid parts inside them`);
 }
-for (const f of Object.keys(XRAY_RULES)) ok(seen.has(f), `rules for ${f} used by a seed model`);
+// Families whose only model was removed (person's 12/16 review rejected it; removed from main 12/18). Their rules stay for the remodel;
+// once a new model of the family is on main, take it off this list.
+const NO_MODEL_NOW = new Set(['lock_ml2000']);
+for (const f of Object.keys(XRAY_RULES)) ok(seen.has(f) !== NO_MODEL_NOW.has(f), NO_MODEL_NOW.has(f) ? `${f}: no model on main yet (remove it from NO_MODEL_NOW once one is)` : `rules for ${f} used by a seed model`);
 // closer: spindle turns, piston slides toward the spring end, spring shortens
 for (const n of ['Sargent_351-CPS_Closer_NA_v01', 'Sargent_281-CPS_Closer_NA_v01']) {
   const m = await loadNode(n);

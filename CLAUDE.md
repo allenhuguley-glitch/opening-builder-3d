@@ -95,7 +95,7 @@ Full notes: [docs/OPENING-BUILDER-HARDWARE.md](docs/OPENING-BUILDER-HARDWARE.md)
   tab's own placement, sizing, handing and Real World swing are reused. Slots need v73, made by
   `node scripts/patch-opening-builder-pack-slots.cjs <v72.html> <out.html>`; older versions ignore slots.
 - **Exported today (main, v0.50.0): 4 of 68 models.** McKinney TA2714 4-1/2 x 4-1/2 hinge v01 (slot `hinge`; other sizes
-  stay built-in), Rockwood K1050 kick plate v02 (`plate`), Pemko 171A threshold v01 (fit), Sargent 8800-F rim exit v02
+  stay built-in), Rockwood K1050 kick plate v02 (`plate`), Sargent 8800-F rim exit v02
   (`exit`; PE/HC/WS/NB/LP/LS/LR 88xx excluded). Status doesn't matter (all 68 are Modeled today); only Rejected is skipped.
 - **Not exported yet**: every other hinge (TA2714 5x4.5, TA2314/2772/2774/2895, QC, T4A, MPB, 1502, Hager BB1279),
   Pemko FM continuous hinges (the tab already takes `conthinge` as a fit product: only a rule is missing), closers
@@ -130,7 +130,7 @@ render you ship. CI (push to any branch) runs all of the above, rebuilds every m
 ## Files and naming
 
 - Model files: `MFR_Series-Part_Kind_Hand_vNN` (e.g. `Sargent_8200_LockBody8205_RH_v03`, `McKinney_TA2714-4.5x4.5_Hinge_NA_v01`). `.glb` + `.json` manifest (+ `.blend`) in `models/`. Hand `NA` when not handed; LH/RH and inside/outside trim are separate files. Finishes are materials, not separate models.
-- Rejected models: `models/QUARANTINE.json` (hidden) or `models/_rejected/` (removed with approval, to remodel).
+- Rejected models: `models/QUARANTINE.json` (hidden), or removed from `models/` with the person's approval (12/18: the 8 models rejected in the 12/16 review and every old version in `models/_rejected/` were removed; they stay in git history).
 
 ## Where things live (on the Mac)
 

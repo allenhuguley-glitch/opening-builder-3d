@@ -9,41 +9,6 @@
         "15: Overlay approved by the person"
       ]
     },
-    "CorbinRusswin_ML2000-ArmstrongInside_Lever_LH_v01": {
-      "status": "Modeled",
-      "failing": [
-        "13: Plan outline vs drawing (Armstrong_Lever)",
-        "14: Surface evenness (Armstrong_Lever)",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
-      ]
-    },
-    "CorbinRusswin_ML2000-Armstrong_Lever_LH_v04": {
-      "status": "Modeled",
-      "failing": [
-        "13: Plan outline vs drawing (Armstrong_Lever)",
-        "14: Surface evenness (Armstrong_Lever)",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
-      ]
-    },
-    "CorbinRusswin_ML2000-CitationInside_Lever_LH_v01": {
-      "status": "Modeled",
-      "failing": [
-        "13: Plan outline vs drawing (Citation_Lever)",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
-      ]
-    },
-    "CorbinRusswin_ML2000-Citation_Lever_LH_v04": {
-      "status": "Modeled",
-      "failing": [
-        "13: Plan outline vs drawing (Citation_Lever)",
-        "14: Surface evenness (Citation_Lever)",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
-      ]
-    },
     "CorbinRusswin_ML2000-LustraInside_Lever_LH_v01": {
       "status": "Modeled",
       "failing": [
@@ -56,31 +21,6 @@
       "status": "Modeled",
       "failing": [
         "13: Plan outline vs drawing (Lustra_Lever)",
-        "15: Overlay approved by the person"
-      ]
-    },
-    "CorbinRusswin_ML2000-ML2051_LockBody_RH_v02": {
-      "status": "Modeled",
-      "failing": [
-        "3: Only what the number names",
-        "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
-        "16: Fasteners touch a part at rest"
-      ]
-    },
-    "CorbinRusswin_ML2000-NewportInside_Lever_LH_v01": {
-      "status": "Modeled",
-      "failing": [
-        "13: Plan outline vs drawing (Newport_Lever)",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
-      ]
-    },
-    "CorbinRusswin_ML2000-Newport_Lever_LH_v04": {
-      "status": "Modeled",
-      "failing": [
-        "13: Plan outline vs drawing (Newport_Lever)",
         "15: Overlay approved by the person"
       ]
     },
@@ -303,15 +243,6 @@
       ]
     },
     "McKinney_TA2895-5x4.5_Hinge_NA_v01": {
-      "status": "Modeled",
-      "failing": [
-        "7: MDI id on cited documents",
-        "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
-      ]
-    },
-    "Pemko_171A-36_Threshold_NA_v01": {
       "status": "Modeled",
       "failing": [
         "7: MDI id on cited documents",

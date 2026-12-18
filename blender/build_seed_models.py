@@ -3,14 +3,8 @@
 import sys, os, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 JOBS = [
-    {"family": "lever_cr_ml2000", "design": "Armstrong", "hand": "LH", "part_number": "ASA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Armstrong_Lever_LH_v04"},
-    {"family": "lever_cr_ml2000", "design": "Armstrong", "hand": "LH", "side": "inside", "part_number": "ASA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-ArmstrongInside_Lever_LH_v01"},
-    {"family": "lever_cr_ml2000", "design": "Citation", "hand": "LH", "part_number": "CSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Citation_Lever_LH_v04"},
-    {"family": "lever_cr_ml2000", "design": "Citation", "hand": "LH", "side": "inside", "part_number": "CSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-CitationInside_Lever_LH_v01"},
     {"family": "lever_cr_ml2000", "design": "Lustra", "hand": "LH", "part_number": "LSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Lustra_Lever_LH_v02"},
     {"family": "lever_cr_ml2000", "design": "Lustra", "hand": "LH", "side": "inside", "part_number": "LSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-LustraInside_Lever_LH_v01"},
-    {"family": "lever_cr_ml2000", "design": "Newport", "hand": "LH", "part_number": "NSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Newport_Lever_LH_v04"},
-    {"family": "lever_cr_ml2000", "design": "Newport", "hand": "LH", "side": "inside", "part_number": "NSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-NewportInside_Lever_LH_v01"},
     {"family": "lever_cr_ml2000", "design": "Regis", "hand": "LH", "part_number": "RSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-Regis_Lever_LH_v02"},
     {"family": "lever_cr_ml2000", "design": "Regis", "hand": "LH", "side": "inside", "part_number": "RSA 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-RegisInside_Lever_LH_v01"},
     {"family": "hinge_pemko_fm", "length": 83, "part_number": "CFM83HD1", "finish": "628", "name": "Pemko_FM83HD1_ContHinge_NA_v01"},
@@ -58,8 +52,6 @@ JOBS = [
     {"family": "exit_80", "kind": "device", "model": "PE8800", "rail": "F", "hand": "RHR", "part_number": "PE8804 F 32D RHR 649", "finish": "US32D", "name": "Sargent_PE8800-F_ExitDevice_RHR_v02"},
     {"family": "exit_80", "kind": "trim", "trim": "P704", "lever": "L", "hand": "RHR", "part_number": "P704 WEL 32D", "finish": "US32D", "name": "Sargent_P704WE-L_Trim_RHR_v02"},
     {"family": "closer_281", "arm": "CPS", "hold_open": 105, "part_number": "281 CPS EN", "finish": "EN", "name": "Sargent_281-CPS_Closer_NA_v01"},
-    {"family": "lock_ml2000", "function": "ML2051", "hand": "RH", "part_number": "ML2051 (lock body) 626", "finish": "US26D", "name": "CorbinRusswin_ML2000-ML2051_LockBody_RH_v02",
-     "param_sources": {"backset": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: 2-3/4 backset"}, "throw": {"from": "document", "where": "Corbin Russwin ML2000 catalog (MDI 1006326) p.3: latchbolt 3/4 throw"}, "front_h": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: front 8 (203.2)"}, "front_w": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: front mortise 1-1/4 +.015 (G, 1-3/4 door)"}, "front_screws": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: front screws 7-1/4 (184.2)"}, "lock_cl": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: CL lock 1-1/2 (38.1) above CL knob/lever"}, "latch_below": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: CL latch bolt 7/32 (5.6) below CL lock"}, "cyl_above": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: CL cylinder 3-5/8 (92.1) above CL knob/lever"}, "turn_below_cyl": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: turnpiece 1-3/16 (30.2) below CL cylinder"}, "mortise_d": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: mortise *4-1/2 (114) deep"}, "mortise_h": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: mortise 5-5/8 (142.9) high"}, "mortise_w": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: mortise J 1-1/16 (27) wide, 1-3/4 door"}, "strike_h": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: strike 4-7/8 (123.8)"}, "strike_screws": {"from": "document", "where": "Corbin Russwin template T30600-13 12/23 (MDI 1059160) sheet 1: strike screws 4-1/8 (104.8)"}}},
     {"family": "closer_dc8000", "mount": "parallel", "arm": "688F95", "part_number": "DC8210 688F95 689", "finish": "689", "name": "CorbinRusswin_DC8210-688F95_Closer_NA_v01"},
     {"family": "lock_8200", "function": "8204", "hand": "RH", "part_number": "8204 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8204_LockBody_RH_v03"},
     {"family": "lock_8200", "function": "8205", "hand": "RH", "part_number": "8205 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8205_LockBody_RH_v03"},
@@ -71,7 +63,6 @@ JOBS = [
     {"family": "lock_8200", "function": "8238", "hand": "RH", "part_number": "8238 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8238_LockBody_RH_v03"},
     {"family": "lock_10x", "kind": "body", "function": "10XG05", "hand": "RH", "part_number": "10XG05 (lock body) 26D", "finish": "US26D", "name": "Sargent_10X-10XG05_LockBody_RH_v01"},
     {"family": "lock_10x", "kind": "set", "function": "10XG05", "hand": "RH", "part_number": "10XG05 LL 26D", "finish": "US26D", "name": "Sargent_10XG05-LL_Lockset_RH_v01"},
-    {"family": "threshold", "length": 36, "part_number": "171A x 36", "finish": "689", "name": "Pemko_171A-36_Threshold_NA_v01"},
 ]
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "models")
 os.makedirs(out, exist_ok=True)

@@ -5,7 +5,7 @@ import { loadNode } from './models-node';
 import { shapeChecks } from '../src/validate/shape';
 let pass = 0, fail = 0;
 const ok = (c: boolean, m: string) => { if (c) pass++; else fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); };
-const REJ = path.join(import.meta.dirname, '..', 'models', '_rejected');
+const REJ = path.join(import.meta.dirname, 'fixtures'); // the old v01, kept only as this test's bad example
 const old = shapeChecks(await loadNode('Sargent_LNL_Lever_RH_v01', REJ));
 ok(old.some((r) => r.check === 'Plan outline vs drawing' && r.status === 'FAIL'), 'L v01: outline off the p.11 drawing is caught');
 ok(old.some((r) => /^Surface evenness/.test(r.check) && r.status === 'FAIL'), 'L v01: fold is caught');

@@ -180,7 +180,7 @@ const EXIT_SERIES: Series[] = EXIT_FAMILIES.map(([prefix, model, desc, fns]) => 
     : ({ family: 'exit_80', kind: 'device', model, rail: o.rail, hand: 'RHR', finish: blenderFinish(o.finish),
     name: `Sargent_${model}-${o.rail}_ExitDevice_RHR_v01`, part_number: '' }),
 }));
-/** Removed 12/14 (person's decision) so they can be remodeled to the parts-manual standard; copies kept in models/_rejected. */
+/** Removed 12/14 (person's decision) so they can be remodeled to the parts-manual standard; copies are in git history (models/_rejected, removed 12/18). */
 const PE8800_ONLY = 'Only PE8804 F (standard, 36" door) is modeled to the PE80 parts manual (AADSS1234154) so far; other PE8800 functions and rails are not modeled yet.';
 // P704 WE trim with the L lever, remodeled 12/15 to the PE80 parts manual p.127 (AADSS1234154) and P700 install A8312-1 (AADSS1234558).
 // Catalog AADSS1234160 p.15/p.16: trim code WE + lever design letter (e.g. PE8804 F WEL 32D RHR 649); P704 = trim for function 04.
