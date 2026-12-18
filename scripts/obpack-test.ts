@@ -13,7 +13,7 @@ ok(L['MCK|TA2714 4-1/2 X 4-1/2'] === 'MCK-TA2714-450x450', 'hinge 4-1/2 mapped')
 ok(!L['MCK|TA2714 5 X 4-1/2 NRP'] && pack.unmapped.length === 1, '5 x 4-1/2 hinge left to the built-in shape');
 ok(L['SAR|12-8813 ETL'] === 'SAR-8800' && !L['SAR|PE8813 ETL'], 'exit devices mapped (PE8800 removed for remodeling)');
 ok(!L['SAR|HC8810'] && !L['SAR|351 CPS'], 'HC8810 and closer not mapped');
-ok(L['ROC|K1050 10 X 34'] === 'ROC-K1050' && L['PEM|171A 36'] === 'PEM-171A', 'plate and threshold mapped');
+ok(L['ROC|K1050 10 X 34'] === 'ROC-K1050' && !L['PEM|171A 36'], 'plate mapped; threshold left to the built-in shape (171A model rejected 12/16)');
 ok(JSON.stringify(sizePair('TA2714 4-1/2 X 4-1/2')) === '[4.5,4.5]' && JSON.stringify(sizePair('5 x 4.5')) === '[5,4.5]', 'sizePair');
 const man = Object.fromEntries((pack.manifest as { id: string; bbox: { min: number[]; max: number[] } }[]).map((r) => [r.id, r.bbox]));
 const near = (a: number, b: number, t: number) => Math.abs(a - b) <= t;
