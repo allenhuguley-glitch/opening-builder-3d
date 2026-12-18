@@ -1,6 +1,9 @@
 name: viewer-mac
-# Builds the Opening Builder Viewer .dmg. Runs only when started by hand (Actions tab > viewer-mac > Run workflow).
-on: workflow_dispatch
+# Builds the Opening Builder Viewer .dmg when simple-app changes, or by hand (Actions tab > viewer-mac > Run workflow).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['simple-app/**', '.github/workflows/viewer-mac.yml']
 jobs:
   mac:
     runs-on: macos-15-intel

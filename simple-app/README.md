@@ -5,8 +5,8 @@ selected model with its dimensions. It shows only the 52 models approved in the 
 (`keep-list.json`). Nothing else: no checks, no phases, no editing.
 
 ## Get the app (no tools needed)
-1. On GitHub: Actions tab > **viewer-mac** > **Run workflow** (pick this branch). About 10 minutes.
-2. Open the finished run, download **opening-builder-viewer-mac**, unzip, open the `.dmg`, drag the app to Applications.
+1. On GitHub: the PR's **viewer-mac** check builds it automatically (about 10 minutes). After merge, Actions tab > **viewer-mac** > Run workflow.
+2. Open the finished run (PR > Checks > viewer-mac > Artifacts), download **opening-builder-viewer-mac**, unzip, open the `.dmg`, drag the app to Applications.
 3. First launch: right-click the app > Open (it is not signed by Apple).
 
 ## Or build it on the Mac (needs Node 22 and Rust)
