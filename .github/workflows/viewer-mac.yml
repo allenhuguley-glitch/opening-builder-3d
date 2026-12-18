@@ -1,0 +1,23 @@
+name: viewer-mac
+# Builds the Opening Builder Viewer .dmg when simple-app changes, or by hand (Actions tab > viewer-mac > Run workflow).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['simple-app/**', '.github/workflows/viewer-mac.yml']
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    defaults: { run: { working-directory: simple-app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: 'aarch64-apple-darwin,x86_64-apple-darwin' }
+      - run: npm install
+      - run: npx tauri build --target universal-apple-darwin --bundles dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opening-builder-viewer-mac
+          path: simple-app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error

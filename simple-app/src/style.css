@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1d2328; }
+body { display: flex; }
+#sidebar { width: 280px; flex: none; overflow-y: auto; background: #f4f6f8; border-right: 1px solid #d6dbe0; }
+#sidebar h1 { font-size: 15px; margin: 14px 14px 6px; }
+details { margin: 0 6px 4px; }
+summary { cursor: pointer; padding: 6px 8px; font-weight: 600; border-radius: 6px; }
+summary span { color: #6b7680; font-weight: 400; }
+.item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 10px 5px 22px; border-radius: 6px; cursor: pointer; font: inherit; color: inherit; }
+.item:hover { background: #e5e9ed; }
+.item.on { background: #2f6fde; color: #fff; }
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid #d6dbe0; }
+#title { font-weight: 600; }
+#title small { font-weight: 400; color: #6b7680; margin-left: 8px; }
+nav button { font: inherit; padding: 5px 14px; border: 1px solid #c3cad1; background: #fff; cursor: pointer; }
+nav button:first-child { border-radius: 6px 0 0 6px; }
+nav button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+nav button.on { background: #2f6fde; border-color: #2f6fde; color: #fff; }
+#view { flex: 1; position: relative; min-height: 0; }
+#view canvas { display: block; }
+#view .msg { position: absolute; inset: 0; display: grid; place-items: center; color: #6b7680; }
+#parts { flex: 1; overflow: auto; padding: 10px 14px; }
+#parts[hidden], #view[hidden] { display: none; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid #e3e7eb; white-space: nowrap; }
+th { position: sticky; top: 0; background: #fff; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.c { white-space: normal; }
+p.note { color: #6b7680; }
+#tools { margin-left: auto; margin-right: 16px; display: flex; gap: 6px; }
+#tools button { font: inherit; padding: 5px 14px; border: 1px solid #c3cad1; border-radius: 6px; background: #fff; cursor: pointer; }
+#tools button.on { background: #2f6fde; border-color: #2f6fde; color: #fff; }
+#tools button:disabled { opacity: .45; cursor: default; }

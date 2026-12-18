@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opening Builder Viewer</title>
+</head>
+<body>
+  <aside id="sidebar"><h1>Models</h1><div id="list"></div></aside>
+  <main>
+    <header>
+      <div id="title">Pick a model</div>
+      <div id="tools"><button id="animate" disabled>Animate</button><button id="xray" disabled>X-ray</button></div>
+      <nav><button data-tab="view" class="on">3D view</button><button data-tab="parts">Parts</button></nav>
+    </header>
+    <section id="view"></section>
+    <section id="parts" hidden></section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
