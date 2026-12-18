@@ -66,13 +66,37 @@ const box = (pts: THREE.Vector3[]) => new THREE.Box3().setFromPoints(pts);
 /** Smallest distance (inches) from any of the points to the part's surface; Infinity beyond `limit`. */
 function gap1(pts: THREE.Vector3[], T: { t: THREE.Triangle; b: THREE.Box3 }[], limit: number): number {
   const pb = box(pts).expandByScalar(limit);
-  const near = T.filter((x) => x.b.intersectsBox(pb)); if (!near.length) return Infinity;
+  // Same answer as checking every triangle whose box meets pb (the minimum over them, Infinity when there are none);
+  // the tree only skips groups whose box is already no closer than the best distance found, which the per-triangle
+  // test below would skip one by one anyway.
+  const root = treeOf(T);
   let best = Infinity; const c = new THREE.Vector3();
-  for (const p of pts) for (const x of near) {
-    if (x.b.distanceToPoint(p) >= best) continue;
-    x.t.closestPointToPoint(p, c); const d = c.distanceTo(p); if (d < best) { best = d; if (best === 0) return 0; }
-  }
+  const visit = (n: Node, p: THREE.Vector3): boolean => {
+    if (!n.b.intersectsBox(pb) || n.b.distanceToPoint(p) >= best) return false;
+    if (n.kids) { const [a, b] = n.kids[0].b.distanceToPoint(p) <= n.kids[1].b.distanceToPoint(p) ? n.kids : [n.kids[1], n.kids[0]]; return visit(a, p) || visit(b, p); }
+    for (const x of n.items!) {
+      if (!x.b.intersectsBox(pb) || x.b.distanceToPoint(p) >= best) continue;
+      x.t.closestPointToPoint(p, c); const d = c.distanceTo(p); if (d < best) { best = d; if (best === 0) return true; }
+    }
+    return false;
+  };
+  for (const p of pts) if (visit(root, p)) return 0;
   return best;
+}
+/** A box tree over a part's triangles (built once per triangle list), so the nearest-point search skips far groups. */
+interface Node { b: THREE.Box3; kids?: [Node, Node]; items?: { t: THREE.Triangle; b: THREE.Box3 }[] }
+const trees = new WeakMap<object, Node>();
+function treeOf(T: { t: THREE.Triangle; b: THREE.Box3 }[]): Node {
+  let r = trees.get(T); if (r) return r;
+  const build = (items: { t: THREE.Triangle; b: THREE.Box3 }[]): Node => {
+    const b = new THREE.Box3(); for (const x of items) b.union(x.b);
+    if (items.length <= 8) return { b, items };
+    const s = b.getSize(new THREE.Vector3()); const ax = s.x >= s.y && s.x >= s.z ? 'x' : s.y >= s.z ? 'y' : 'z';
+    const mid = (x: { b: THREE.Box3 }) => x.b.min[ax] + x.b.max[ax];
+    const sorted = [...items].sort((p, q) => mid(p) - mid(q)); const h = sorted.length >> 1;
+    return { b, kids: [build(sorted.slice(0, h)), build(sorted.slice(h))] };
+  };
+  r = build(T); trees.set(T, r); return r;
 }
 
 /** The poses the viewer can show: each animation at 1/4, 1/2, 3/4 and full travel, then all of them at once. */
@@ -83,7 +107,13 @@ function inside(p: THREE.Vector3, T: { t: THREE.Triangle; b: THREE.Box3 }[]): bo
   let votes = 0; const hit = new THREE.Vector3();
   for (const d of dirs) {
     const ray = new THREE.Ray(p, d); let n = 0;
-    for (const x of T) { if (!ray.intersectsBox(x.b)) continue; if (ray.intersectTriangle(x.t.a, x.t.b, x.t.c, false, hit)) n++; }
+    // the box tree only skips groups of triangles whose combined box the ray misses (it misses each of theirs too)
+    const walk = (k: Node) => {
+      if (!ray.intersectsBox(k.b)) return;
+      if (k.kids) { walk(k.kids[0]); walk(k.kids[1]); return; }
+      for (const x of k.items!) { if (!ray.intersectsBox(x.b)) continue; if (ray.intersectTriangle(x.t.a, x.t.b, x.t.c, false, hit)) n++; }
+    };
+    walk(treeOf(T));
     if (n % 2 === 1) votes++;
   }
   return votes >= 2;
@@ -162,10 +192,19 @@ export function attachChecks(m: LoadedModel): Result[] {
   // at rest: which parts each fastener touches
   const hosts = new Map<Part, { p: Part; d0: number }[]>();
   const loose: string[] = [];
+  // Speed only (results unchanged): each part's rest triangles are built once, not once per fastener, and a part whose
+  // box is farther than TOUCH_TOL from the fastener's points is skipped, since gap() can only return Infinity for it.
+  const restT = new Map<Part, { T: ReturnType<typeof tris>; b: THREE.Box3 }>();
+  const restOf = (p: Part) => { let r = restT.get(p); if (!r) { const T = tris(meshes.get(p)!); const b = new THREE.Box3(); for (const x of T) b.union(x.b); r = { T, b }; restT.set(p, r); } return r; };
   for (const f of F) {
     const fm = meshes.get(f)!; if (!fm.length) continue;
     const pts = points(fm), fT = tris(fm); const hs: { p: Part; d0: number }[] = [];
-    for (const o of others(f)) { const om = meshes.get(o)!; if (!om.length) continue; const d = gap(pts, fT, tris(om), TOUCH_TOL); if (d <= TOUCH_TOL) hs.push({ p: o, d0: d }); }
+    const reach = box(pts).expandByScalar(TOUCH_TOL);
+    for (const o of others(f)) {
+      const om = meshes.get(o)!; if (!om.length) continue;
+      const r = restOf(o); if (!r.b.intersectsBox(reach)) continue;
+      const d = gap(pts, fT, r.T, TOUCH_TOL); if (d <= TOUCH_TOL) hs.push({ p: o, d0: d });
+    }
     if (!hs.length) loose.push(f.node.name); else hosts.set(f, hs);
   }
   const out: Result[] = [];

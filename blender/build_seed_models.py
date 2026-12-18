@@ -76,15 +76,28 @@ JOBS = [
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "models")
 os.makedirs(out, exist_ok=True)
 py = sys.executable
-for j in JOBS:
+# Each job is its own Blender process writing only to its own tmp_<name> folder, so they run side by side
+# (one per CPU core; OBM_JOBS=1 builds one at a time). Results are printed in the list's order; any failure stops
+# the run with that job's log, as before.
+from concurrent.futures import ThreadPoolExecutor
+def build(j):
     p = os.path.join(out, j["name"] + ".job.json")
     json.dump(j, open(p, "w"))
     r = subprocess.run([py, os.path.join(HERE, "build_part.py"), p, out + "/tmp_" + j["name"]], capture_output=True, text=True)
-    ok = "OBM_OK" in r.stdout
-    print(("ok   " if ok else "FAIL ") + j["name"])
-    if not ok:
-        print(r.stdout[-2000:], r.stderr[-2000:]); sys.exit(1)
-    for ext in (".glb", ".json"):
-        os.replace(os.path.join(out, "tmp_" + j["name"], j["name"] + ext), os.path.join(out, j["name"] + ext))
     os.remove(p)
-    import shutil; shutil.rmtree(os.path.join(out, "tmp_" + j["name"]))
+    return j, r
+workers = int(os.environ.get("OBM_JOBS") or os.cpu_count() or 1)
+failed = False
+with ThreadPoolExecutor(max_workers=workers) as ex:
+    for j, r in ex.map(build, JOBS):
+        ok = "OBM_OK" in r.stdout
+        print(("ok   " if ok else "FAIL ") + j["name"], flush=True)
+        if not ok:
+            print(r.stdout[-2000:], r.stderr[-2000:]); failed = True; break
+        for ext in (".glb", ".json"):
+            os.replace(os.path.join(out, "tmp_" + j["name"], j["name"] + ext), os.path.join(out, j["name"] + ext))
+        import shutil; shutil.rmtree(os.path.join(out, "tmp_" + j["name"]))
+    if failed:
+        ex.shutdown(cancel_futures=True)
+if failed:
+    sys.exit(1)
