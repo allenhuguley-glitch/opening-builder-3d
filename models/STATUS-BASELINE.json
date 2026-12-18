@@ -370,6 +370,15 @@
         "15: Overlay approved by the person"
       ]
     },
+    "Rockwood_K1050-10x34_KickPlate_NA_v03": {
+      "status": "Modeled",
+      "failing": [
+        "7: MDI id on cited documents",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person"
+      ]
+    },
     "Sargent_10X-10XG05_LockBody_RH_v01": {
       "status": "Modeled",
       "failing": [

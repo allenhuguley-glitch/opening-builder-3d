@@ -1,0 +1,206 @@
+{
+  "family": "plate",
+  "part_number": "K1050 10 x 34 US32D",
+  "source": "Rockwood catalog MDI 1014778 p.75 (C1): K1050 .050\" stainless, US32D, all edges beveled, ordered size; Rockwood catalog MDI 1014778 p.75 (C1): #6 x 5/8\" OH SMS (type AB, Fastener Prep MDI 1183595)",
+  "estimates": [
+    "no document gives it: pencil bevel 0.0156\" wide x 0.0156\" deep on all four room-face edges (person 12/18/2026: \"just a very small pencil bevel\"; catalog MDI 1014778 p.75 and K1050 cut sheet say only \"All edges come beveled\")",
+    "no document gives it: screw hole layout (10 holes, 1/2\" from top/bottom, 3/4\" from sides, <= 10\" apart); catalog MDI 1014778 p.75 and Fastener Prep MDI 1183595 give no layout"
+  ],
+  "published": [
+    {
+      "label": "Height",
+      "value": 10.0,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Kick Plate",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Width",
+      "value": 34.0,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Kick Plate",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Thickness",
+      "value": 0.05,
+      "tol": 0.002,
+      "measure": {
+        "kind": "size",
+        "node": "Kick Plate",
+        "axis": "y"
+      }
+    }
+  ],
+  "bevel": {
+    "width": 0.015625,
+    "edge": 0.034375
+  },
+  "built_from": "skill script families/plate.py",
+  "values": [
+    {
+      "key": "height",
+      "label": "Height",
+      "unit": "in",
+      "required": true,
+      "value": 10,
+      "from": "ordered",
+      "where": "K1050 10 x 34 US32D"
+    },
+    {
+      "key": "width",
+      "label": "Width",
+      "unit": "in",
+      "required": true,
+      "value": 34,
+      "from": "ordered",
+      "where": "K1050 10 x 34 US32D"
+    },
+    {
+      "key": "thick",
+      "label": "Thickness",
+      "unit": "in",
+      "required": false,
+      "value": 0.05,
+      "from": "default",
+      "where": "definition default"
+    },
+    {
+      "key": "bevel",
+      "label": "Edge bevel width (0 = square edges)",
+      "unit": "in",
+      "required": false,
+      "value": 0.015625,
+      "from": "ordered",
+      "where": "K1050 10 x 34 US32D"
+    }
+  ],
+  "job": {
+    "family": "plate",
+    "height": 10,
+    "width": 34,
+    "bevel": 0.015625,
+    "edge": 0.034375,
+    "part_number": "K1050 10 x 34 US32D",
+    "finish": "US32D",
+    "name": "Rockwood_K1050-10x34_KickPlate_NA_v03"
+  },
+  "geometry": {
+    "Kick Plate": {
+      "non_manifold": 0,
+      "dims_in": [
+        34.0,
+        0.05,
+        10.0
+      ],
+      "component": "Protection plate",
+      "item": "1"
+    },
+    "Plate Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    },
+    "Plate Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    },
+    "Plate Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    },
+    "Plate Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    },
+    "Plate Screw 5": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    },
+    "Plate Screw 6": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    },
+    "Plate Screw 7": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    },
+    "Plate Screw 8": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    },
+    "Plate Screw 9": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    },
+    "Plate Screw 10": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.2691,
+        0.2691,
+        0.6411
+      ],
+      "component": "Plate screw #6 x 5/8 oval head SMS",
+      "item": "2"
+    }
+  }
+}

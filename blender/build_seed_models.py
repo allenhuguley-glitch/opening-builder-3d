@@ -54,6 +54,7 @@ JOBS = [
     {"family": "lever_trim", "lever": "W", "rose": "LN", "hand": "RH", "part_number": "LNW 26D (trim)", "finish": "US26D", "name": "Sargent_LNW_Lever_RH_v01"},
     {"family": "closer_351", "arm": "CPS", "part_number": "351 CPS EN", "finish": "EN", "hold_open": 105, "name": "Sargent_351-CPS_Closer_NA_v01"},
     {"family": "plate", "height": 10, "width": 34, "part_number": "K1050 10 x 34 US32D", "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v02"},
+    {"family": "plate", "height": 10, "width": 34, "bevel": 1 / 64, "edge": 0.05 - 1 / 64, "part_number": "K1050 10 x 34 US32D", "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v03"},
     {"family": "exit_80", "kind": "device", "model": "8800", "rail": "F", "hand": "RHR", "part_number": "8804F 32D", "finish": "US32D", "name": "Sargent_8800-F_ExitDevice_RHR_v02"},
     {"family": "exit_80", "kind": "device", "model": "PE8800", "rail": "F", "hand": "RHR", "part_number": "PE8804 F 32D RHR 649", "finish": "US32D", "name": "Sargent_PE8800-F_ExitDevice_RHR_v02"},
     {"family": "exit_80", "kind": "trim", "trim": "P704", "lever": "L", "hand": "RHR", "part_number": "P704 WEL 32D", "finish": "US32D", "name": "Sargent_P704WE-L_Trim_RHR_v02"},
