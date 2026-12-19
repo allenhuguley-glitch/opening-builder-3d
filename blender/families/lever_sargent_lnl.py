@@ -5,7 +5,7 @@ the lever is the visual hull of two outlines that are each read from a source, n
   plan     (u, v): the catalog's own L plan drawing, 8200 catalog 90115 (AADSS1004639 / MDI 1004639) p.11, traced from the
                    page at display resolution: length 5, projection 2-3/8, tip 5/16 from the door (numbers win; the drawing
                    is not to scale up/down, so the vertical scale is set from the two printed heights).
-  elevation (u, w): the lever's front view, read off Sargent's ASSA ABLOY Design Lab viewer (shape only, 12/19/2026), with the
+  elevation (u, w): the lever's front view, read off the person's straight-on front view of the LNL lever (uploaded 12/19/2026; shape only), scaled so the lever is the
                    viewer's camera angle and depth shift taken out (docs/reference/sargent-lnl-lever/README.md). Every
                    elevation value is "no document gives it".
   hull = plan prism ∩ elevation prism, edges rounded, joined to the round shank (plan stem width 1.12 = 2 x 0.56).
@@ -27,7 +27,7 @@ SPECS = {
     "LNL": dict(
         length=5.0, proj=2.375, tip=0.3125,      # catalog p.11, L lever plan drawing
         shank_r=SHANK_R, bar_inner_v=2.012,       # inner face of the bar, read off the same drawing (drawing height scale set by the printed 2-3/8 and 5/16)
-        rose="LN",
+        rose="LN", rose_dia=2.0,   # catalog p.11 LN rose 2 (the person's straight-on view shows 2.77 across: job option rose_dia=2.75 draws it that size)
         # plan outline of the bar (u, v) inches, traced from the p.11 drawing (stem removed: it is the round shank)
         plan=[
         (0.032, 2.307), (0.007, 2.226), (0.011, 2.134), (0.046, 2.061), (0.117, 2.024), (0.211, 2.014),
@@ -52,19 +52,19 @@ SPECS = {
         (0.830, 2.375), (0.730, 2.375), (0.630, 2.375), (0.529, 2.375), (0.429, 2.375), (0.329, 2.375),
         (0.229, 2.374), (0.134, 2.367), (0.057, 2.336)
         ],
-        # elevation (u, w) inches about the hub axis (w = 0 is the rose center): top and bottom edges of the bar, Design Lab
-        top=[(0.55, 0.218), (1.0, 0.222), (1.5, 0.257), (2.0, 0.299), (2.5, 0.335), (3.0, 0.367), (3.5, 0.392), (4.0, 0.411), (4.5, 0.424), (5.1, 0.431)],
-        bot=[(0.55, -0.872), (1.0, -0.870), (1.5, -0.858), (2.0, -0.825), (2.5, -0.779), (3.0, -0.717), (3.5, -0.637), (4.0, -0.540), (4.5, -0.440), (5.1, -0.400)],
-        hub_end_r=0.545, edge_r=0.045,
+        # elevation (u, w) inches about the hub axis (w = 0 is the rose center): top and bottom edges of the bar, person's straight-on front view
+        top=[(0.56, 0.510), (1.0, 0.545), (1.5, 0.565), (2.0, 0.573), (2.5, 0.573), (3.0, 0.560), (3.5, 0.547), (4.0, 0.515), (4.5, 0.477), (5.1, 0.420)],
+        bot=[(0.56, -0.554), (1.0, -0.575), (1.5, -0.597), (2.0, -0.611), (2.5, -0.611), (3.0, -0.599), (3.5, -0.579), (4.0, -0.547), (4.5, -0.503), (5.1, -0.440)],
+        hub_end_a=0.55, neck_r=0.47, edge_r=0.045,
         source=CAT + " p.11: L lever 5 long x 2-3/8 projection, tip 5/16 from the door (plan drawing traced); LN rose 2 dia x 5/16 (p.11); "
-               "bar heights from the ASSA ABLOY Design Lab front view (shape only)",
+               "bar heights from the person's straight-on front view (shape only)",
         estimates=[
-            "no document gives it: bar height (elevation top and bottom edges) read off the ASSA ABLOY Design Lab front view (shape only) at a scale of 101 px/in set so the lever is the catalog's 5 in long; accurate to about 0.04 in",
-            "no document gives it: the round hub end of the bar (radius 0.545, about the shank axis) and the bar's hang below the hub axis, from the Design Lab view",
+            "no document gives it: bar height (elevation top and bottom edges) read off the person's straight-on front view (shape only) at 156.2 px/in, which makes the lever the catalog's 5 in long; accurate to about 0.03 in. Where the rose hides the edges (first 1.5 in) they are interpolated",
+            "no document gives it: the hub end of the bar is a half ellipse (0.55 across, about the catalog's half stem width, x 0.532 high; the picture shows 0.50) centered on the rose/shank axis, from the front view; the neck behind it (r 0.47) is hidden",
             "no document gives it: bar plan thickness (0.36 in at the shank, 0.13 in at the tip) taken off the p.11 plan drawing, whose drawn vertical scale is stretched; only the printed 2-3/8 and 5/16 heights are exact",
             "no document gives it: edge rounding 0.045 in on the bar and shank (the catalog shows a soft edge but no radius)",
             "no document gives it: LN rose edge rounding 0.06 in and the 5/8 in center bore (hidden under the lever)",
-            "no document gives it: Design Lab draws the LN rose about 2.7 in across against the lever; the catalog's LN rose is 2 in (p.11) and the Studio Collection catalog p.22 prints 2-1/8 in. The catalog 2 in is used."],
+            "no document gives it: the person's straight-on view shows the rose 2.77 in across against the 5 in lever (the catalog's 2-3/4 O rose size), but the catalog prints LN rose 2 in (p.11; Studio Collection catalog p.22 prints 2-1/8). The catalog 2 in is used; job option rose_dia=2.75 draws the picture's size"],
     ),
 }
 
@@ -104,22 +104,22 @@ def _prism_xz(pts, y0, y1, name, m):
 
 def elevation_outline(S):
     """closed (x, z) outline of the bar seen from the front: top curve, square tip end, bottom curve, half-round hub end"""
-    r0, top, bot, r = S["shank_r"], S["top"], S["bot"], S["hub_end_r"]
-    u0 = r0; zc = (_curve(top, u0) + _curve(bot, u0)) / 2
+    r0, top, bot, a_ = S["shank_r"], S["top"], S["bot"], S["hub_end_a"]
+    u0 = r0; zc = (_curve(top, u0) + _curve(bot, u0)) / 2; b_ = (_curve(top, u0) - _curve(bot, u0)) / 2
     us = [u0 + (S["length"] + 0.2 - u0) * i / 120 for i in range(121)]
     pts = [(r0 - u, _curve(top, u)) for u in us]                      # top, hub to tip
     pts += [(r0 - u, _curve(bot, u)) for u in us[::-1]]               # bottom, tip to hub
     for k in range(1, 24):                                          # half circle about the shank axis, bottom to top
         a = math.pi * k / 24
-        pts.append((r * math.sin(a), zc - r * math.cos(a)))
+        pts.append((a_ * math.sin(a), zc - b_ * math.cos(a)))
     return pts
 
 
 def build(job):
-    S = SPECS[job.get("spec", "LNL")]; R = LT.ROSES[S["rose"]]
+    S = SPECS[job.get("spec", "LNL")]; R = dict(LT.ROSES[S["rose"]]); R["dia"] = float(job.get("rose_dia", S["rose_dia"]))
     pn = job.get("part_number", ""); hand = job.get("hand", "RH")
     m = finish_mat(job.get("finish", "US26D"))
-    sr = S["shank_r"]
+    sr = S["shank_r"]; nr = S["neck_r"]
     # --- rose (LN): turned disc, filleted outer edge, center bore for the 5/8-18 lever hub
     rose = revolve([(0.3125, 0), (R["dia"] / 2, 0), (R["dia"] / 2, -R["thick"]), (0.3125, -R["thick"])], "Rose", m, 128, 'Y')
     bevel(rose, 0.06, 6, 40)
@@ -131,7 +131,7 @@ def build(job):
     boolean(bar, elev, 'INTERSECT')
     bevel(bar, S["edge_r"], 4, 35)
     # --- round shank from the rose face to the bar's outer face, outer rim filleted
-    shank = revolve([(0.0005, -R["thick"]), (sr, -R["thick"]), (sr, -(S["bar_inner_v"] + 0.16)), (0.0005, -(S["bar_inner_v"] + 0.16))], "shank", m, 128, 'Y')
+    shank = revolve([(0.0005, -R["thick"]), (nr, -R["thick"]), (nr, -(S["bar_inner_v"] + 0.16)), (0.0005, -(S["bar_inner_v"] + 0.16))], "shank", m, 128, 'Y')
     bevel(shank, 0.06, 5, 40)
     boolean(bar, shank, 'UNION')
     bevel(bar, 0.04, 4, 30)

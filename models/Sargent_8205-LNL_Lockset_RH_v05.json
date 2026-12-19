@@ -9,7 +9,7 @@
     "outside": true,
     "inside": true
   },
-  "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v04.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593); function: SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt); trim: SARGENT 7800/8200 Series Mortise Lock Catalog 90115 (AADSS1004639 / MDI 1004639) p.11: L lever 5 long x 2-3/8 projection, tip 5/16 from the door (plan drawing traced); LN rose 2 dia x 5/16 (p.11); bar heights from the ASSA ABLOY Design Lab front view (shape only); Sargent LN rose cut sheet (2\" x 5/16\"); trim parts list: SARGENT 7800/8200 installation instructions A7772-8 (MDI 1055246) p.1",
+  "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v04.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593); function: SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt); trim: SARGENT 7800/8200 Series Mortise Lock Catalog 90115 (AADSS1004639 / MDI 1004639) p.11: L lever 5 long x 2-3/8 projection, tip 5/16 from the door (plan drawing traced); LN rose 2 dia x 5/16 (p.11); bar heights from the person's straight-on front view (shape only); Sargent LN rose cut sheet (2\" x 5/16\"); trim parts list: SARGENT 7800/8200 installation instructions A7772-8 (MDI 1055246) p.1",
   "estimates": [
     "no document gives it: cylinder collar 0.325 thick (spring collar), set so the #41 cylinder's cam lands at the case middle; the cylinder itself is to Sargent cylinder catalog 90106 (AADSS1004604) p.7: 1-1/8 under the head, body 1-5/32 dia, head 1-11/32 dia x 1/8",
     "internal part shapes have no published sizes: drawn from the parts manual exploded view (skill)",
@@ -20,12 +20,12 @@
     "no document gives it: lever turn 30 deg, thumbturn 90 deg, key 30 deg to lock or unlock and 110 deg to retract the latch",
     "LH is a mirror of the skill's RH model",
     "the strike plate and its screws are left out: they mount on the frame (person 12/19). The guard bolt rests where the closed door's strike holds it",
-    "trim: no document gives it: bar height (elevation top and bottom edges) read off the ASSA ABLOY Design Lab front view (shape only) at a scale of 101 px/in set so the lever is the catalog's 5 in long; accurate to about 0.04 in",
-    "trim: no document gives it: the round hub end of the bar (radius 0.545, about the shank axis) and the bar's hang below the hub axis, from the Design Lab view",
+    "trim: no document gives it: bar height (elevation top and bottom edges) read off the person's straight-on front view (shape only) at 156.2 px/in, which makes the lever the catalog's 5 in long; accurate to about 0.03 in. Where the rose hides the edges (first 1.5 in) they are interpolated",
+    "trim: no document gives it: the hub end of the bar is a half ellipse (0.55 across, about the catalog's half stem width, x 0.532 high; the picture shows 0.50) centered on the rose/shank axis, from the front view; the neck behind it (r 0.47) is hidden",
     "trim: no document gives it: bar plan thickness (0.36 in at the shank, 0.13 in at the tip) taken off the p.11 plan drawing, whose drawn vertical scale is stretched; only the printed 2-3/8 and 5/16 heights are exact",
     "trim: no document gives it: edge rounding 0.045 in on the bar and shank (the catalog shows a soft edge but no radius)",
     "trim: no document gives it: LN rose edge rounding 0.06 in and the 5/8 in center bore (hidden under the lever)",
-    "trim: no document gives it: Design Lab draws the LN rose about 2.7 in across against the lever; the catalog's LN rose is 2 in (p.11) and the Studio Collection catalog p.22 prints 2-1/8 in. The catalog 2 in is used.",
+    "trim: no document gives it: the person's straight-on view shows the rose 2.77 in across against the 5 in lever (the catalog's 2-3/4 O rose size), but the catalog prints LN rose 2 in (p.11; Studio Collection catalog p.22 prints 2-1/8). The catalog 2 in is used; job option rose_dia=2.75 draws the picture's size",
     "trim: no document gives it: rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)",
     "trim: no document gives it: adapter and plate outline, collar and thickness (A5759B: 'shape will vary with the trim design'); sized to sit under the 2\" LN rose",
     "trim: no document gives it: cap nut and washer sizes (fit to the 5/8-18 lever hub, A5759B)",
@@ -8973,7 +8973,7 @@
     "part_number": "8205-LNL 26D",
     "trim_part_number": "LNL 26D (trim)",
     "finish": "US26D",
-    "name": "Sargent_8205-LNL_Lockset_RH_v04",
+    "name": "Sargent_8205-LNL_Lockset_RH_v05",
     "trim_family": "lever_sargent_lnl",
     "trim_spec": "LNL"
   },
@@ -9541,9 +9541,9 @@
     "Outside Lever": {
       "non_manifold": 0,
       "dims_in": [
-        5.0,
+        4.99,
         2.0629,
-        1.432
+        1.184
       ],
       "component": "Lever (L)",
       "item": "2"
@@ -9551,9 +9551,9 @@
     "Inside Lever": {
       "non_manifold": 0,
       "dims_in": [
-        5.0,
+        4.99,
         2.0629,
-        1.432
+        1.184
       ],
       "component": "Lever (L)",
       "item": "2"
