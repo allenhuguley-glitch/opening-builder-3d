@@ -11,10 +11,10 @@ with elevation prism (the person's straight-on Design Lab front view, shape only
 Door face = plane Y=0, trim projects toward -Y; rose and shank concentric at x=0, z=0; u runs from the shank back edge (0) to the
 tip (5); world x = SHANK_R - u, so a RH lever points toward -X.
 Job: {"family": "lever_sargent_lna", "lever": "A", "rose": "LN", "hand": "RH", "part_number": "LNA 26D (trim)",
-      "finish": "US26D", "name": "Sargent_LNA_Lever_RH_v04"}
+      "finish": "US26D", "name": "Sargent_LNA_Lever_RH_v05"}
 """
 import math, bpy
-from obm_core import finish_mat, revolve, boolean, bevel, tag
+from obm_core import finish_mat, revolve, boolean, bevel, tag, obj_from_bm
 from families import lever_trim as LT
 from families import lever_sargent_lnl as LNL
 
@@ -26,6 +26,21 @@ SPECS = {
         length=5.0, proj=2.9375, tip=1.9375,       # catalog p.11, A lever plan
         shank_r=SHANK_R, bar_inner_v=1.9375,
         rose="LN", rose_dia=2.0,
+        path=[
+        (0.507, 0.309), (0.507, 0.373), (0.507, 0.438), (0.507, 0.503), (0.507, 0.569), (0.507, 0.636),
+        (0.507, 0.704), (0.507, 0.773), (0.507, 0.842), (0.507, 0.912), (0.505, 0.983), (0.502, 1.054),
+        (0.502, 1.126), (0.502, 1.199), (0.502, 1.272), (0.502, 1.346), (0.502, 1.42), (0.502, 1.495),
+        (0.502, 1.57), (0.503, 1.646), (0.514, 1.722), (0.526, 1.797), (0.541, 1.873), (0.56, 1.949),
+        (0.581, 2.024), (0.605, 2.099), (0.635, 2.174), (0.685, 2.236), (0.751, 2.281), (0.825, 2.312),
+        (0.902, 2.332), (0.98, 2.347), (1.058, 2.36), (1.137, 2.371), (1.216, 2.383), (1.295, 2.391),
+        (1.374, 2.398), (1.453, 2.399), (1.533, 2.397), (1.612, 2.39), (1.691, 2.388), (1.771, 2.388),
+        (1.85, 2.388), (1.93, 2.388), (2.01, 2.388), (2.089, 2.388), (2.168, 2.388), (2.248, 2.388),
+        (2.328, 2.388), (2.407, 2.388), (2.487, 2.388), (2.566, 2.388), (2.646, 2.388), (2.725, 2.388),
+        (2.805, 2.388), (2.884, 2.388), (2.964, 2.388), (3.043, 2.388), (3.123, 2.388), (3.202, 2.388),
+        (3.282, 2.388), (3.361, 2.388), (3.441, 2.388), (3.52, 2.388), (3.6, 2.388), (3.679, 2.388),
+        (3.759, 2.388), (3.838, 2.388), (3.918, 2.389), (3.997, 2.397), (4.076, 2.407), (4.155, 2.41),
+        (4.235, 2.412), (4.314, 2.41), (4.393, 2.416), (4.472, 2.412), (4.551, 2.419)
+        ],
         plan=[
         (1.317, 2.934), (1.228, 2.93), (1.138, 2.915), (1.039, 2.915), (0.959, 2.897), (0.87, 2.886),
         (0.78, 2.867), (0.711, 2.838), (0.631, 2.812), (0.562, 2.783), (0.492, 2.75), (0.427, 2.711),
@@ -58,14 +73,14 @@ SPECS = {
         # elevation (u, w) inches about the hub axis (w = 0 is the rose center): person's straight-on front view
         top=[(0.5, 0.416), (0.75, 0.422), (1.0, 0.45), (1.25, 0.479), (1.5, 0.505), (1.75, 0.523), (2.0, 0.533), (2.25, 0.541), (2.5, 0.546), (2.75, 0.545), (3.0, 0.535), (3.25, 0.513), (3.5, 0.478), (3.75, 0.435), (4.0, 0.383), (4.25, 0.325), (4.5, 0.258), (4.75, 0.179), (4.9, 0.139)],
         bot=[(0.5, -0.404), (0.75, -0.321), (1.0, -0.231), (1.25, -0.145), (1.5, -0.072), (1.75, -0.013), (2.0, 0.057), (2.25, 0.091), (2.5, 0.106), (2.75, 0.11), (3.0, 0.109), (3.25, 0.105), (3.5, 0.099), (3.75, 0.085), (4.0, 0.055), (4.25, 0.021), (4.5, -0.012), (4.75, -0.046), (4.9, -0.054)],
-        hub_end_a=0.50, thin=0.88, neck_r=0.42, edge_r=0.04,
+        hub_end_a=0.50, thin=0.88, lift=0.03, neck_r=0.42, edge_r=0.09,
         source=CAT + " p.11: A lever 5 long x 2-15/16 projection, tip 1-15/16 from the door (plan drawing traced); LN rose 2 dia x 5/16 (p.11); "
                "bar heights from the person's straight-on front view (shape only)",
         estimates=[
             "no document gives it: the person asked 12/19 for a slightly thinner lever: the bar height is 12% less than the picture's (thin=0.88, about its center line, fading to the full size at the hub), and the tip end is rounded (half ellipse 0.1 in long). The values below are the picture's before thinning: bar height (elevation top and bottom edges) read off the person's straight-on front view (shape only) at 167.8 px/in, which makes the lever the catalog's 5 in long; accurate to about 0.03 in. The bar rises above the hub axis and returns down at the tip, as the picture shows",
             "no document gives it: the hub end of the bar is a half ellipse (0.50 across, the catalog stem half width, which makes the lever the catalog's 5 in long; the picture shows 0.45, so it overshoots the picture's hub end by about 0.05 in; x 0.43 high, read from the picture) centered on the rose/shank axis; the neck behind it (r 0.42) is hidden",
             "no document gives it: the plan's vertical scale is stretched; v is rescaled so the bar's inner face is the printed 1-15/16 and its outer face the printed 2-15/16. The bar's plan thickness (about 1.0 in) and the tip shape between them come from the traced drawing, not from a printed number",
-            "no document gives it: edge rounding 0.04 in on the bar and shank (the catalog shows a soft edge but no radius)",
+            "no document gives it: edge rounding 0.09 in on the bar (10 segments; the person's angled Design Lab picture shows fully rounded, tube-like edges, which the angled picture confirms but does not measure) and 0.03 in where the shank joins",
             "no document gives it: LN rose edge rounding 0.06 in and the 5/8 in center bore (hidden under the lever)",
             "no document gives it: the person's picture (Design Lab, standard L rose) shows the rose about 2.55 in across against the 5 in lever; the catalog prints LN rose 2 in (p.11) and standard L rose 3-1/2 (p.11). The catalog 2 in LN rose is used (person 12/19: the catalog is correct); job option rose_dia=2.55 draws the picture's size"],
     ),
@@ -131,6 +146,65 @@ def _smooth_plan(pts, step=0.02, sigma=0.30, passes=2):
     return [(float(a), float(b)) for a, b in Q]
 
 
+def _sweep_bar(S, m):
+    """The lever as one swept tube with an elliptical cross-section (fully rounded edges, no flat faces):
+    centerline = the catalog plan drawing's own centerline (traced, smoothed); plan half-width a = the distance from the centerline to
+    the (smoothed, rescaled) plan outline, so the tube touches the printed outer and inner faces; half-height b and center height from the
+    straight-on picture's top and bottom edges at the same u (thinned by S["thin"]). Ends in a half-ellipsoid tip cap."""
+    import numpy as np, bmesh
+    r0 = S["shank_r"]; ft0, fb0 = _spline(S["top"]), _spline(S["bot"]); k = S.get("thin", 1.0)
+    def wt(u):
+        t = min(max((u - r0) / 1.0, 0.0), 1.0); return t * t * (3 - 2 * t)
+    def hz(u):
+        u = max(u, r0); t0, b0 = ft0(u), fb0(u); c = (t0 + b0) / 2; h = (t0 - b0) / 2 * (1 - (1 - k) * wt(u)); return c, h
+    # centerline: resample evenly, smooth (Gaussian over arc length), keep the ends
+    P = np.array(S["path"], float); seg = np.hypot(*np.diff(P, axis=0).T); cum = np.concatenate([[0], np.cumsum(seg)])
+    n = 400; t = np.linspace(0, cum[-1], n); C = np.stack([np.interp(t, cum, P[:, c]) for c in (0, 1)], 1)
+    sg = 0.12 / (cum[-1] / n); kk = int(3 * sg); w = np.exp(-0.5 * (np.arange(-kk, kk + 1) / sg) ** 2); w /= w.sum()
+    Cs = np.stack([np.convolve(np.concatenate([np.repeat(C[:1, c], kk) * 0 + C[0, c] - (C[kk:0:-1, c] - C[0, c]), C[:, c], C[-1, c] + (C[-1, c] - C[-2:-kk - 2:-1, c])]), w, 'valid') for c in (0, 1)], 1)
+    # plan half-width: distance to the plan outline
+    O = np.array(_smooth_plan(S["plan"]), float); osg = np.hypot(*(np.roll(O, -1, 0) - O).T)
+    dense = np.concatenate([O[i] + (O[(i + 1) % len(O)] - O[i]) * np.linspace(0, 1, max(2, int(osg[i] / 0.01)))[:, None] for i in range(len(O))])
+    a = np.array([np.min(np.hypot(*(dense - c).T)) for c in Cs])
+    a = np.convolve(np.pad(a, (kk, kk), mode='edge'), w, 'valid')
+    # tangent and in-plan normal
+    T = np.gradient(Cs, axis=0); T /= np.hypot(T[:, 0], T[:, 1])[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1)
+    # inside a bend the tube must be narrower than the bend's radius of curvature or the rings cross (a pinch): clamp
+    ds = np.hypot(*np.diff(Cs, axis=0).T).mean(); dT = np.gradient(T, axis=0) / ds; kap = np.hypot(dT[:, 0], dT[:, 1])
+    a = np.minimum(a, 0.8 / np.maximum(kap, 1e-6)); a = np.convolve(np.pad(a, (kk, kk), mode='edge'), w, 'valid')
+    # the smoothed centerline rides slightly low: lift it so the outer face reaches the printed projection
+    Cs[:, 1] += S.get("lift", 0.0) * np.clip((Cs[:, 0] - 0.8) / 0.6, 0, 1)
+    # end cap: extend along the end tangent so the tip reaches the printed length; start: flat end hidden inside the rose
+    ue = Cs[-1, 0] + a[-1] * 0.0; ext = S["length"] - (Cs[-1, 0] + 0.0)
+    M = 48; th = np.linspace(0, 2 * np.pi, M, endpoint=False)
+    rings = []
+    def ring(c, tn, nn, aa, bb, zc, kscale=1.0):
+        pts = []
+        for q in th:
+            pu = c[0] + nn[0] * aa * math.cos(q) * kscale; pv = c[1] + nn[1] * aa * math.cos(q) * kscale
+            pts.append((r0 - pu, -pv, zc + bb * math.sin(q) * kscale))
+        return pts
+    for i in range(n):
+        zc, h = hz(Cs[i, 0]); rings.append(ring(Cs[i], T[i], N[i], a[i], h, zc))
+    # tip: the centerline runs on along its end tangent to the printed length; the plan end is a circle (half-width a falls as a
+    # quarter circle) and the height follows the picture's table, closing blunt like the picture's rounded tip
+    ue = Cs[-1, 0]; L = (S["length"] - ue) / max(T[-1, 0], 0.5); nc = 24; ae = a[-1]
+    for j in range(1, nc):
+        f = j / nc; c = Cs[-1] + T[-1] * L * f; zc, h = hz(c[0]); aa = ae * math.sqrt(1 - f * f) if False else ae * (1 - f ** 2.2) ** (1 / 2.2)
+        rings.append(ring(c, T[-1], N[-1], aa, h * (1 - f ** 6) ** 0.5, zc))
+    c = Cs[-1] + T[-1] * L; zc, h = hz(c[0])
+    apex = (r0 - c[0], -c[1], zc)
+    bm = bmesh.new(); V = [[bm.verts.new(p) for p in rg] for rg in rings]; ap = bm.verts.new(apex)
+    for i in range(len(V) - 1):
+        for j in range(M):
+            bm.faces.new((V[i][j], V[i][(j + 1) % M], V[i + 1][(j + 1) % M], V[i + 1][j]))
+    for j in range(M):
+        bm.faces.new((V[-1][j], V[-1][(j + 1) % M], ap))
+    bm.faces.new(V[0][::-1])
+    bar = obj_from_bm("Lever", bm, m)
+    return bar
+
+
 def build(job):
     S = SPECS[job.get("spec", "LNA")]; R = dict(LT.ROSES[S["rose"]]); R["dia"] = float(job.get("rose_dia", S["rose_dia"]))
     pn = job.get("part_number", ""); hand = job.get("hand", "RH")
@@ -139,21 +213,10 @@ def build(job):
     rose = revolve([(0.3125, 0), (R["dia"] / 2, 0), (R["dia"] / 2, -R["thick"]), (0.3125, -R["thick"])], "Rose", m, 128, 'Y')
     bevel(rose, 0.06, 6, 40)
     tag(rose, "Rose", "1", (0, -1.2, 0), "", pn)
-    plan = [(sr - u, -v) for u, v in _smooth_plan(S["plan"])]
-    bar = LNL._prism_xy(plan, -2.0, 2.0, "Lever", m)
-    elev = LNL._prism_xz(elevation_outline(S), -3.7, 0.2, "elev", m)
-    boolean(bar, elev, 'INTERSECT')
-    bevel(bar, S["edge_r"], 4, 35)
-    shank = revolve([(0.0005, -R["thick"]), (nr, -R["thick"]), (nr, -(S["bar_inner_v"] + 0.16)), (0.0005, -(S["bar_inner_v"] + 0.16))], "shank", m, 128, 'Y')
-    bevel(shank, 0.06, 5, 40)
-    boolean(bar, shank, 'UNION')
-    bevel(bar, 0.04, 4, 30)
+    bar = _sweep_bar(S, m)
     bar.data.materials.clear(); bar.data.materials.append(m)
     for p in bar.data.polygons:
         p.material_index = 0; p.use_smooth = True
-    es = bar.modifiers.new("es", 'EDGE_SPLIT'); es.split_angle = math.radians(35)
-    with bpy.context.temp_override(object=bar, active_object=bar):
-        bpy.ops.object.modifier_apply(modifier=es.name)
     tag(bar, "Lever (A)", "2", (0, -2.5, 0), "lever", pn)
     LL = dict(length=S["length"], proj=S["proj"], tip=S["tip"], source=S["source"], estimates=list(S["estimates"]))
     man = LT._finish(job, LL, R, rose, bar, pn, hand, "A")

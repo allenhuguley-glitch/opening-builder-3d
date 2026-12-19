@@ -7,7 +7,7 @@
     "no document gives it: the person asked 12/19 for a slightly thinner lever: the bar height is 12% less than the picture's (thin=0.88, about its center line, fading to the full size at the hub), and the tip end is rounded (half ellipse 0.1 in long). The values below are the picture's before thinning: bar height (elevation top and bottom edges) read off the person's straight-on front view (shape only) at 167.8 px/in, which makes the lever the catalog's 5 in long; accurate to about 0.03 in. The bar rises above the hub axis and returns down at the tip, as the picture shows",
     "no document gives it: the hub end of the bar is a half ellipse (0.50 across, the catalog stem half width, which makes the lever the catalog's 5 in long; the picture shows 0.45, so it overshoots the picture's hub end by about 0.05 in; x 0.43 high, read from the picture) centered on the rose/shank axis; the neck behind it (r 0.42) is hidden",
     "no document gives it: the plan's vertical scale is stretched; v is rescaled so the bar's inner face is the printed 1-15/16 and its outer face the printed 2-15/16. The bar's plan thickness (about 1.0 in) and the tip shape between them come from the traced drawing, not from a printed number",
-    "no document gives it: edge rounding 0.04 in on the bar and shank (the catalog shows a soft edge but no radius)",
+    "no document gives it: edge rounding 0.09 in on the bar (10 segments; the person's angled Design Lab picture shows fully rounded, tube-like edges, which the angled picture confirms but does not measure) and 0.03 in where the shank joins",
     "no document gives it: LN rose edge rounding 0.06 in and the 5/8 in center bore (hidden under the lever)",
     "no document gives it: the person's picture (Design Lab, standard L rose) shows the rose about 2.55 in across against the 5 in lever; the catalog prints LN rose 2 in (p.11) and standard L rose 3-1/2 (p.11). The catalog 2 in LN rose is used (person 12/19: the catalog is correct); job option rose_dia=2.55 draws the picture's size",
     "no document gives it: rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)",
@@ -133,7 +133,7 @@
     "hand": "RH",
     "part_number": "LNA 26D (trim)",
     "finish": "US26D",
-    "name": "Sargent_LNA_Lever_RH_v04"
+    "name": "Sargent_LNA_Lever_RH_v05"
   },
   "geometry": {
     "Rose": {
@@ -149,9 +149,9 @@
     "Lever": {
       "non_manifold": 0,
       "dims_in": [
-        5.0,
-        2.6215,
-        0.9402
+        4.9995,
+        2.6179,
+        0.9236
       ],
       "component": "Lever (A)",
       "item": "2"

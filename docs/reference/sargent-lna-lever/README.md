@@ -26,3 +26,10 @@ The traced plan outline had pixel steps and the edge table had one bad reading n
 
 ## v04 (person 12/19: tip rounded, lever slightly thinner)
 Tip end is a half ellipse (0.1 in long) in the front view; the bar height is 88% of the picture's (thin=0.88 about the bar's center line, fading to full size at the hub). The "thinner" reading is a guess (front-view height, not top-view depth, because the printed projection and tip heights fix the depth). Tell me if depth was meant.
+
+## v05 (12/19): smooth round bar
+Person: "Revise. Notice the smoothness of the edges" (angled Design Lab photo: round tube, round neck, rounded tip).
+- Lever is now a swept oval section along the catalog p.11 centerline; plan width from the catalog top view, front-view height from the straight-on picture, 12% thinner, blunt rounded tip. No sharp edges anywhere.
+- Guesses (`no document gives it:`): oval section (character from the angled photo, not measured), 12% thinning, tip shape, hub end 0.50 in across, 0.03 in lift of the centerline to reach catalog projection 2-15/16, rose 2 in (catalog) vs ~2.55 in in the picture.
+- Not shown: green overlay (the silhouette rasterizer gave a jagged outline); compare side by side in lna_v05_vs_front_view.png.
+- v04 removed (not approved). keep-list.json untouched.
