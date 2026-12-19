@@ -11,7 +11,7 @@ with elevation prism (the person's straight-on Design Lab front view, shape only
 Door face = plane Y=0, trim projects toward -Y; rose and shank concentric at x=0, z=0; u runs from the shank back edge (0) to the
 tip (5); world x = SHANK_R - u, so a RH lever points toward -X.
 Job: {"family": "lever_sargent_lna", "lever": "A", "rose": "LN", "hand": "RH", "part_number": "LNA 26D (trim)",
-      "finish": "US26D", "name": "Sargent_LNA_Lever_RH_v02"}
+      "finish": "US26D", "name": "Sargent_LNA_Lever_RH_v03"}
 """
 import math, bpy
 from obm_core import finish_mat, revolve, boolean, bevel, tag
@@ -74,6 +74,26 @@ SPECS = {
 }
 
 
+def _smooth_plan(pts, step=0.02, sigma=0.09, passes=2):
+    """The traced plan is a pixel polyline with small steps. Resample the closed outline evenly, then smooth it (Gaussian over
+    arc length) so the lever surface has no facets or bands. The printed extremes (outer face 2-15/16, inner face 1-15/16,
+    length 5) are restored after smoothing by a linear rescale of the smoothed extent."""
+    import numpy as np
+    P = np.array(pts, float); n = len(P)
+    seg = np.hypot(*(np.roll(P, -1, 0) - P).T); L = seg.sum(); cum = np.concatenate([[0], np.cumsum(seg)])
+    m = int(L / step); t = np.linspace(0, L, m, endpoint=False)
+    Q = np.stack([np.interp(t, cum, np.append(P[:, k], P[0, k])) for k in (0, 1)], 1)
+    k = int(3 * sigma / step); w = np.exp(-0.5 * (np.arange(-k, k + 1) * step / sigma) ** 2); w /= w.sum()
+    for _ in range(passes):
+        Q = np.stack([np.convolve(np.concatenate([Q[-k:, c], Q[:, c], Q[:k, c]]), w, 'valid') for c in (0, 1)], 1)
+    for c, lo, hi in ((0, P[:, 0].min(), P[:, 0].max()), (1, None, P[:, 1].max())):
+        if lo is None:
+            Q[:, c] = Q[:, c] * (hi / Q[:, c].max()) if False else Q[:, c] + (hi - Q[:, c].max()) * (Q[:, c] - Q[:, c].min()) / (Q[:, c].max() - Q[:, c].min())
+        else:
+            Q[:, c] = lo + (Q[:, c] - Q[:, c].min()) * (hi - lo) / (Q[:, c].max() - Q[:, c].min())
+    return [(float(a), float(b)) for a, b in Q]
+
+
 def build(job):
     S = SPECS[job.get("spec", "LNA")]; R = dict(LT.ROSES[S["rose"]]); R["dia"] = float(job.get("rose_dia", S["rose_dia"]))
     pn = job.get("part_number", ""); hand = job.get("hand", "RH")
@@ -82,7 +102,7 @@ def build(job):
     rose = revolve([(0.3125, 0), (R["dia"] / 2, 0), (R["dia"] / 2, -R["thick"]), (0.3125, -R["thick"])], "Rose", m, 128, 'Y')
     bevel(rose, 0.06, 6, 40)
     tag(rose, "Rose", "1", (0, -1.2, 0), "", pn)
-    plan = [(sr - u, -v) for u, v in S["plan"]]
+    plan = [(sr - u, -v) for u, v in _smooth_plan(S["plan"])]
     bar = LNL._prism_xy(plan, -2.0, 2.0, "Lever", m)
     elev = LNL._prism_xz(LNL.elevation_outline(S), -3.7, 0.2, "elev", m)
     boolean(bar, elev, 'INTERSECT')

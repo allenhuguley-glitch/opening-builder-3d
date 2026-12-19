@@ -1,6 +1,6 @@
-# Sargent LNA lever (A lever on the LN rose), v02, built 12/19/2026
+# Sargent LNA lever (A lever on the LN rose), v03, built 12/19/2026
 
-Model: `models/Sargent_LNA_Lever_RH_v02` (the older `_v01` is untouched). Script: `blender/families/lever_sargent_lna.py`
+Model: `models/Sargent_LNA_Lever_RH_v03` (the older `_v01` is untouched; v02 was the unsmoothed draft, replaced by v03 (smoothed plan outline) before approval). Script: `blender/families/lever_sargent_lna.py`
 (reuses the helpers of `lever_sargent_lnl.py`). Method: `blender/skills/lever-creator.md` (straight-on picture sets the shape, catalog sets the dimensions).
 
 ## Sources
@@ -19,4 +19,4 @@ Length 5.000, projection 2.934 (printed 2.9375, tolerance 0.02), rose 2.0 x 0.31
 - Edge rounding 0.04 (bar), 0.06 (rose): guesses.
 - Rose: the picture shows about 2.55 in across (Design Lab standard L rose); the catalog prints LN rose 2 in and standard L rose 3-1/2 in (p.11). Catalog LN 2 in used (person: the catalog is correct); job option `rose_dia=2.55` draws the picture's size.
 
-`lna_v02_vs_front_view.png`: the person's picture / my render / my outline on the picture / with rose circles. `lna_v02_render.png`: my render.
+`lna_v03_vs_front_view.png`: the person's picture / my render / my outline on the picture / with rose circles. `lna_v03_render.png`: my render.
