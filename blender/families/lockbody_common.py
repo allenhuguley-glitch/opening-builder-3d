@@ -16,9 +16,16 @@ SKILL_10X = os.path.join(HERE, "lockbody_sargent_10x_v02.py")
 TRIM_PARTS = os.path.join(HERE, "trim_parts.py")
 
 
-def run_skill(path):
+def run_skill(path, patches=()):
+    """patches: (old, new) text replacements applied to the skill script before it runs; each old must occur exactly once.
+    The script file itself stays unchanged (approved models built from it rebuild the same)."""
     g = {"__name__": "obm_skill", "KEYWAY_SRC": TRIM_PARTS, "HELPERS_SRC": SKILL_8205}
-    exec(compile(open(path).read(), path, "exec"), g)
+    src = open(path).read()
+    for old, new in patches:
+        if src.count(old) != 1:
+            raise ValueError(f"skill patch does not match exactly once in {os.path.basename(path)}: {old[:60]}")
+        src = src.replace(old, new)
+    exec(compile(src, path, "exec"), g)
     root, G = g["build"]()
     return g, root, G
 

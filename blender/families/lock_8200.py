@@ -188,7 +188,14 @@ def build(job):
         raise ValueError(f"{fn} is not built yet. Built: {', '.join(FUNCTIONS)} (same A4741 p.2 lock body). Others need their parts manual page.")
     F = FUNCTIONS[fn]
     pn = job.get("part_number", "")
-    g, _root, _G = C.run_skill(C.SKILL_8205_V4)
+    patches = []
+    if job.get("armor_hole", True) is False:
+        # person 12/19/2026: no hole in the face plate between the latchbolt and the top screw. The skill cut the
+        # cylinder clamp screw hole through both fronts; the clamp screw is tightened (install instructions step 5) before
+        # the outside (armor) front goes on (step 13), so only the lock front underneath has the hole.
+        patches.append(('cyl("o","X",(0.875,3.875),0.11,-3,-2,m,24))',
+                        '*([] if name == "Armor Front" else [cyl("o","X",(0.875,3.875),0.11,-3,-2,m,24)]))'))
+    g, _root, _G = C.run_skill(C.SKILL_8205_V4, patches)
     mounts = C.flatten("Sargent_8205_RH")
     _apply_function(F, g)
     if job.get("strike", True) is False:   # person 12/19/2026: the strike is fastened to the frame, not part of the lock body model
@@ -235,6 +242,9 @@ def build(job):
     est = list(ESTIMATES)
     if job.get("strike", True) is False:
         est = [e.replace("held in by the strike (door closed)", "held in, door closed (the strike itself is on the frame, not drawn)") for e in est]
+    if job.get("armor_hole", True) is False:
+        est.append("note: the cylinder clamp screw hole is in the lock front only; the armor front covers it (SARGENT 7800/8200 install instructions: clamp screw step 5, outside front step 13; person 12/19/2026)")
+    if job.get("strike", True) is False:
         est.append("note: strike not drawn: the ANSI curved lip strike and its 2 screws (strike template AADSS1055593) fasten to the frame, so they are not part of the lock body model (person 12/19/2026)")
     if not (F["trim_out"] and F["trim_in"]):
         est.append("one-side trim: the Trim One Side Kit is chosen by the trim (82-3208 for CO, CR, LN, O, TO and TR roses; 82-3209 for CE, LE1 and TE escutcheons; 82-4611 for all trim except PT or FE), so it belongs with the trim and is not drawn on this body-only model (install instructions A7772-8, MDI 1055246 p.2)")

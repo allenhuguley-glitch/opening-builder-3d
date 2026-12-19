@@ -19,6 +19,7 @@
     "no document gives it: how the internal parts touch (hub fingers on the latch tail lug, hub lug against the locking piece, control hub slot and locking piece pin, guard lever, cylinder latch lever pad and nose, spring seats). The parts manual draws the parts but gives no sizes or contact points; they are placed so the parts drive each other (docs/MORTISE-LOCKS.md)",
     "no document gives it: lever turn 30 deg, thumbturn 90 deg, key 30 deg to lock or unlock and 110 deg to retract the latch",
     "LH is a mirror of the skill's RH model",
+    "note: the cylinder clamp screw hole is in the lock front only; the armor front covers it (SARGENT 7800/8200 install instructions: clamp screw step 5, outside front step 13; person 12/19/2026)",
     "note: strike not drawn: the ANSI curved lip strike and its 2 screws (strike template AADSS1055593) fasten to the frame, so they are not part of the lock body model (person 12/19/2026)"
   ],
   "published": [
@@ -8277,6 +8278,7 @@
     "function": "8237",
     "hand": "RH",
     "strike": false,
+    "armor_hole": false,
     "part_number": "8237 (lock body) 26D",
     "finish": "US26D",
     "name": "Sargent_8200-8237_LockBody_RH_v04"
