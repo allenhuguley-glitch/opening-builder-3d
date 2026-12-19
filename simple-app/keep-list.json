@@ -1,5 +1,5 @@
 {
- "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json). The app build refuses a model whose file no longer matches the approved file.",
+ "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 the person approved 12/19/2026 (PR 28). The app build refuses a model whose file no longer matches the approved file.",
  "models": [
   {
    "model": "McKinney_1502-4.5x4.5_Hinge_NA_v01",
@@ -257,9 +257,9 @@
    "glb_sha256": "3966167308a24f175b104cb4c533372d04935cfd6f8bb16cf3345a1dcd81bc5c"
   },
   {
-   "model": "Rockwood_K1050-10x34_KickPlate_NA_v02",
+   "model": "Rockwood_K1050-10x34_KickPlate_NA_v03",
    "category": "Protection plates",
-   "glb_sha256": "4c18d0185ba261e578995ac557089f164f25fa77c51fe73228c2dcc8c7bce25c"
+   "glb_sha256": "8f815e9b56da5f32c9ea5f461f68616ef7d986f5637b858bd84a94dd1cb2b438"
   }
  ]
 }
