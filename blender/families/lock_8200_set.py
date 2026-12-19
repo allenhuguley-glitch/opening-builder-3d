@@ -25,6 +25,10 @@ def build(job):
     models = os.path.join(here, "..", "..", "models")
     bpy.ops.wm.open_mainfile(filepath=os.path.join(models, body_name + ".blend"))
     man = json.load(open(os.path.join(models, body_name + ".json")))
+    # person 12/19: the strike plate mounts on the frame, so it is not part of the lock (nor of this set)
+    for o in list(bpy.context.scene.objects):
+        if o.name.startswith("Strike"):
+            bpy.data.objects.remove(o, do_unlink=True)
     before = {o.name for o in bpy.context.scene.objects}
     # the body file is not rebuilt: its own parts are only given an x-ray tag (a property, no geometry change)
     for o in bpy.context.scene.objects:
@@ -71,6 +75,13 @@ def build(job):
             bpy.data.objects.remove(o, do_unlink=True)
     bpy.context.view_layer.update()
     man = dict(man)
+    man["published"] = [r for r in man["published"] if "trike" not in json.dumps(r)]
+    man["parts_check"]["not_in_manual"] = [r for r in man["parts_check"].get("not_in_manual", []) if not r.get("item", "").startswith("S")]
+    for sec in ("manual",):
+        for r in man["parts_check"].get(sec, []):
+            r["objects"] = [n for n in r.get("objects", []) if not n.startswith("Strike")]
+    man["estimates"] = [e for e in man["estimates"] if "trike" not in e or "guard bolt" in e]
+    man["estimates"].append("the strike plate and its screws are left out: they mount on the frame (person 12/19). The guard bolt rests where the closed door's strike holds it")
     man.pop("built_from", None); man.pop("job", None); man.pop("geometry", None)
     man["family"] = "lock_8200"
     man["kind"] = "set"

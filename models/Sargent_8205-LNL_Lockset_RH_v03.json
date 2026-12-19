@@ -19,6 +19,7 @@
     "no document gives it: how the internal parts touch (hub fingers on the latch tail lug, hub lug against the locking piece, control hub slot and locking piece pin, guard lever, cylinder latch lever pad and nose, spring seats). The parts manual draws the parts but gives no sizes or contact points; they are placed so the parts drive each other (docs/MORTISE-LOCKS.md)",
     "no document gives it: lever turn 30 deg, thumbturn 90 deg, key 30 deg to lock or unlock and 110 deg to retract the latch",
     "LH is a mirror of the skill's RH model",
+    "the strike plate and its screws are left out: they mount on the frame (person 12/19). The guard bolt rests where the closed door's strike holds it",
     "trim: no document gives it: plan outline between the catalog's printed sizes, traced from the p.11 plan drawing (sub-pixel, scaled to its own dimension lines, then fitted to the printed length, projection and tip: numbers win, the move is in src/data/sargent-lever-outlines.json; 0.10 fillet in the inside corner); edge rounding across the bar to the traced half-width",
     "trim: no document gives it: bar height (elevation) from the L v01 photo fit (lever-creator)",
     "trim: no document gives it: bar section squareness (edge radius), tip end shape and the half-round hub end, from the ASSA ABLOY Design Lab front view (shape only)",
@@ -151,50 +152,6 @@
         "node": "Case",
         "axis": "z",
         "cmp": "max"
-      }
-    },
-    {
-      "label": "Strike centerline above lock front centerline (7057, strike: 3/8)",
-      "value": 0.375,
-      "tol": 0.02,
-      "measure": {
-        "kind": "dist",
-        "a": "Strike Plate",
-        "b": "Armor Front",
-        "axis": "z"
-      }
-    },
-    {
-      "label": "Strike height (strike template: 4-7/8)",
-      "value": 4.875,
-      "tol": 0.02,
-      "measure": {
-        "kind": "size",
-        "node": "Strike Plate",
-        "axis": "z"
-      }
-    },
-    {
-      "label": "Strike screws apart (strike template: 4-1/8)",
-      "value": 4.125,
-      "tol": 0.02,
-      "measure": {
-        "kind": "dist",
-        "a": "Strike Screw 0",
-        "b": "Strike Screw 1",
-        "axis": "z"
-      }
-    },
-    {
-      "label": "Strike lip from screw centers (strike template: 1-1/4)",
-      "value": 1.25,
-      "tol": 0.02,
-      "measure": {
-        "kind": "extent",
-        "node": "Strike Plate",
-        "side": "max",
-        "from": 0.875,
-        "axis": "y"
       }
     },
     {
@@ -8968,25 +8925,6 @@
           "Turn Paddle",
           "Turn Spindle"
         ]
-      },
-      {
-        "item": "S1",
-        "description": "ANSI curved lip strike 4-7/8 x 1-1/4",
-        "part_number": "",
-        "source": "SARGENT ANSI curved lip strike template (AADSS1055593)",
-        "objects": [
-          "Strike Plate"
-        ]
-      },
-      {
-        "item": "S2",
-        "description": "Strike screw #12-24 x 3/4",
-        "part_number": "",
-        "source": "SARGENT ANSI curved lip strike template (AADSS1055593)",
-        "objects": [
-          "Strike Screw 0",
-          "Strike Screw 1"
-        ]
       }
     ],
     "untagged": []
@@ -9029,11 +8967,11 @@
     "hand": "RH",
     "lever": "L",
     "rose": "LN",
-    "trim_rev": 3,
+    "trim_rev": 4,
     "part_number": "8205-LNL 26D",
     "trim_part_number": "LNL 26D (trim)",
     "finish": "US26D",
-    "name": "Sargent_8205-LNL_Lockset_RH_v02"
+    "name": "Sargent_8205-LNL_Lockset_RH_v03"
   },
   "geometry": {
     "Case": {
@@ -9576,36 +9514,6 @@
       "component": "Thumbturn spindle",
       "item": "K4"
     },
-    "Strike Plate": {
-      "non_manifold": 0,
-      "dims_in": [
-        0.265,
-        1.88,
-        4.875
-      ],
-      "component": "ANSI curved lip strike 4-7/8 x 1-1/4",
-      "item": "S1"
-    },
-    "Strike Screw 0": {
-      "non_manifold": 0,
-      "dims_in": [
-        0.75,
-        0.38,
-        0.38
-      ],
-      "component": "Strike screw #12-24 x 3/4",
-      "item": "S2"
-    },
-    "Strike Screw 1": {
-      "non_manifold": 0,
-      "dims_in": [
-        0.75,
-        0.38,
-        0.38
-      ],
-      "component": "Strike screw #12-24 x 3/4",
-      "item": "S2"
-    },
     "Outside Rose": {
       "non_manifold": 0,
       "dims_in": [
@@ -9631,7 +9539,7 @@
       "dims_in": [
         5.0,
         2.2305,
-        1.1375
+        1.1287
       ],
       "component": "Lever (L)",
       "item": "2"
@@ -9641,7 +9549,7 @@
       "dims_in": [
         5.0,
         2.2305,
-        1.1375
+        1.1287
       ],
       "component": "Lever (L)",
       "item": "2"

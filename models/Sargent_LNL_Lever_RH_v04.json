@@ -127,12 +127,12 @@
   "job": {
     "family": "lever_trim_l3",
     "lever": "L",
-    "rev": 3,
+    "rev": 4,
     "rose": "LN",
     "hand": "RH",
     "part_number": "LNL 26D (trim)",
     "finish": "US26D",
-    "name": "Sargent_LNL_Lever_RH_v03"
+    "name": "Sargent_LNL_Lever_RH_v04"
   },
   "geometry": {
     "Rose": {
@@ -150,7 +150,7 @@
       "dims_in": [
         5.0,
         2.2305,
-        1.1375
+        1.1287
       ],
       "component": "Lever (L)",
       "item": "2"

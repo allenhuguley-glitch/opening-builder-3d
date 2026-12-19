@@ -485,7 +485,7 @@
         "16: Working parts moving away from a fastener"
       ]
     },
-    "Sargent_8205-LNL_Lockset_RH_v02": {
+    "Sargent_8205-LNL_Lockset_RH_v03": {
       "status": "Modeled",
       "failing": [
         "10: Estimates labeled",
@@ -540,7 +540,7 @@
         "14: Surface evenness (every part)"
       ]
     },
-    "Sargent_LNL_Lever_RH_v03": {
+    "Sargent_LNL_Lever_RH_v04": {
       "status": "Modeled",
       "failing": [
         "14: Surface evenness (every part)",
