@@ -87,7 +87,8 @@ def build(job):
         for r in man["parts_check"].get(sec, []):
             r["objects"] = [n for n in r.get("objects", []) if not n.startswith("Strike")]
     man["estimates"] = [e for e in man["estimates"] if "trike" not in e or "guard bolt" in e]
-    man["estimates"].append("the strike plate and its screws are left out: they mount on the frame (person 12/19). The guard bolt rests where the closed door's strike holds it")
+    if not any("strike not drawn" in e for e in man["estimates"]):
+        man["estimates"].append("the strike plate and its screws are left out: they mount on the frame (person 12/19). The guard bolt rests where the closed door's strike holds it")
     man.pop("built_from", None); man.pop("job", None); man.pop("geometry", None)
     man["family"] = "lock_8200"
     man["kind"] = "set"

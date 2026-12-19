@@ -1,5 +1,5 @@
 {
- "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v06 the person approved 12/19/2026 (PR 31), and the Sargent LNA lever v06 the person approved 12/19/2026 (PR 32). The app build refuses a model whose file no longer matches the approved file.",
+ "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v06 the person approved 12/19/2026 (PR 31), and the Sargent LNA lever v06 the person approved 12/19/2026 (PR 32), and the Sargent 8205-LNL lockset v06 the person approved 12/19/2026 (PR 33). The app build refuses a model whose file no longer matches the approved file.",
  "models": [
   {
    "model": "McKinney_1502-4.5x4.5_Hinge_NA_v01",
@@ -270,6 +270,11 @@
    "model": "Rockwood_K1050-10x34_KickPlate_NA_v03",
    "category": "Protection plates",
    "glb_sha256": "8f815e9b56da5f32c9ea5f461f68616ef7d986f5637b858bd84a94dd1cb2b438"
+  },
+  {
+   "model": "Sargent_8205-LNL_Lockset_RH_v06",
+   "category": "Locks",
+   "glb_sha256": "2d7d1c724e0e64b968f03dfd07a8ecf0e96b505a75114f0f1c80712e5b6d1e7e"
   }
  ]
 }

@@ -9,20 +9,26 @@
     "outside": true,
     "inside": true
   },
-  "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v04.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593); function: SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt); trim: SARGENT 8200 catalog 90115 (MDI 1004639) p.11: L lever 5.0 long x 2.375 projection, tip 0.3125 from the door; plan traced from the p.11 drawing; heights: L v01 photo fit (lever-creator); Sargent LN rose cut sheet (2\" x 5/16\"); rev 3: front-view shape from Design Lab (shape only); trim parts list: SARGENT 7800/8200 installation instructions A7772-8 (MDI 1055246) p.1",
+  "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v04.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593); function: SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt); trim: SARGENT 7800/8200 Series Mortise Lock Catalog 90115 (AADSS1004639 / MDI 1004639) p.11: L lever 5 long x 2-3/8 projection, tip 5/16 from the door (plan drawing traced); LN rose 2 dia x 5/16 (p.11); bar heights from the person's straight-on front view (shape only); Sargent LN rose cut sheet (2\" x 5/16\"); trim parts list: SARGENT 7800/8200 installation instructions A7772-8 (MDI 1055246) p.1",
   "estimates": [
     "no document gives it: cylinder collar 0.325 thick (spring collar), set so the #41 cylinder's cam lands at the case middle; the cylinder itself is to Sargent cylinder catalog 90106 (AADSS1004604) p.7: 1-1/8 under the head, body 1-5/32 dia, head 1-11/32 dia x 1/8",
     "internal part shapes have no published sizes: drawn from the parts manual exploded view (skill)",
     "case 4-3/32 deep x 5-31/32 high x 27/32 thick, latch 1\" high 11/32 below front center, guard bolt 1/2 projection: skill values (template A8399), fit checked against template 7057",
     "armor front screws 6-3/8 apart: skill value, not on template 7057",
-    "guard bolt is shown held in by the strike (door closed), as the skill draws it",
+    "guard bolt is shown held in, door closed (the strike itself is on the frame, not drawn), as the skill draws it",
     "no document gives it: how the internal parts touch (hub fingers on the latch tail lug, hub lug against the locking piece, control hub slot and locking piece pin, guard lever, cylinder latch lever pad and nose, spring seats). The parts manual draws the parts but gives no sizes or contact points; they are placed so the parts drive each other (docs/MORTISE-LOCKS.md)",
     "no document gives it: lever turn 30 deg, thumbturn 90 deg, key 30 deg to lock or unlock and 110 deg to retract the latch",
     "LH is a mirror of the skill's RH model",
+    "no document gives it: case screw positions scaled from the lockbody drawing, SARGENT 7800/8200 catalog 90115 (12/26) p.6 (drawn, not dimensioned); deadlatch face 5/8 wide per the same page",
+    "no document gives it: every cap opening, the hex stud and the control hub hole are measured from the lockbody drawing at its printed scale, SARGENT 7800/8200 catalog 90115 (12/26) p.6 (drawn, not dimensioned; person 12/19/2026: draw all holes and screws)",
+    "note: the cylinder clamp screw hole is in the lock front only; the armor front covers it (SARGENT 7800/8200 install instructions: clamp screw step 5, outside front step 13; person 12/19/2026)",
     "the strike plate and its screws are left out: they mount on the frame (person 12/19). The guard bolt rests where the closed door's strike holds it",
-    "trim: no document gives it: plan outline between the catalog's printed sizes, traced from the p.11 plan drawing (sub-pixel, scaled to its own dimension lines, then fitted to the printed length, projection and tip: numbers win, the move is in src/data/sargent-lever-outlines.json; 0.10 fillet in the inside corner); edge rounding across the bar to the traced half-width",
-    "trim: no document gives it: bar height (elevation) from the L v01 photo fit (lever-creator)",
-    "trim: no document gives it: bar section squareness (edge radius), tip end shape and the half-round hub end, from the ASSA ABLOY Design Lab front view (shape only)",
+    "trim: no document gives it: bar height (elevation top and bottom edges) read off the person's straight-on front view (shape only) at 156.2 px/in, which makes the lever the catalog's 5 in long; accurate to about 0.03 in. Where the rose hides the edges (first 1.5 in) they are interpolated",
+    "trim: no document gives it: the hub end of the bar is a half ellipse (0.55 across, about the catalog's half stem width, x 0.532 high; the picture shows 0.50) centered on the rose/shank axis, from the front view; the neck behind it (r 0.47) is hidden",
+    "trim: no document gives it: bar plan thickness (0.36 in at the shank, 0.13 in at the tip) taken off the p.11 plan drawing, whose drawn vertical scale is stretched; only the printed 2-3/8 and 5/16 heights are exact",
+    "trim: no document gives it: edge rounding 0.045 in on the bar and shank (the catalog shows a soft edge but no radius)",
+    "trim: no document gives it: LN rose edge rounding 0.06 in and the 5/8 in center bore (hidden under the lever)",
+    "trim: no document gives it: the person's straight-on view shows the rose 2.77 in across against the 5 in lever (the catalog's 2-3/4 O rose size), but the catalog prints LN rose 2 in (p.11; Studio Collection catalog p.22 prints 2-1/8). The catalog 2 in is used; job option rose_dia=2.75 draws the picture's size",
     "trim: no document gives it: rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)",
     "trim: no document gives it: adapter and plate outline, collar and thickness (A5759B: 'shape will vary with the trim design'); sized to sit under the 2\" LN rose",
     "trim: no document gives it: cap nut and washer sizes (fit to the 5/8-18 lever hub, A5759B)",
@@ -8609,6 +8615,7 @@
         "status": "in model",
         "objects": [
           "Case",
+          "Cap Hex Stud",
           "Lock Front",
           "Latch Seat",
           "Guard Pivot",
@@ -8930,7 +8937,7 @@
     "untagged": []
   },
   "kind": "set",
-  "body_file": "Sargent_8200-8205_LockBody_RH_v03",
+  "body_file": "Sargent_8200-8205_LockBody_RH_v04",
   "trim_file_basis": "lever_trim L rev 2 + LN rose (same build as Sargent_LNL_Lever_RH_v02), mirrored to +X and onto both sides",
   "trim_parts": [
     "Outside Rose",
@@ -8962,7 +8969,7 @@
   "job": {
     "family": "lock_8200_set",
     "kind": "set",
-    "body": "Sargent_8200-8205_LockBody_RH_v03",
+    "body": "Sargent_8200-8205_LockBody_RH_v04",
     "function": "8205",
     "hand": "RH",
     "lever": "L",
@@ -8970,8 +8977,9 @@
     "part_number": "8205-LNL 26D",
     "trim_part_number": "LNL 26D (trim)",
     "finish": "US26D",
-    "name": "Sargent_8205-LNL_Lockset_RH_v03",
-    "trim_rev": 4
+    "name": "Sargent_8205-LNL_Lockset_RH_v06",
+    "trim_family": "lever_sargent_lnl",
+    "trim_spec": "LNL"
   },
   "geometry": {
     "Case": {
@@ -8993,6 +9001,16 @@
       ],
       "component": "Cap 82-0024",
       "item": "2"
+    },
+    "Cap Hex Stud": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.334,
+        0.06,
+        0.2893
+      ],
+      "component": "Case Assembly: hex stud on the cap face (drawn on catalog 90115 p.6) 82-4174",
+      "item": "1"
     },
     "Cap Screw 0": {
       "non_manifold": 0,
@@ -9158,7 +9176,7 @@
       "non_manifold": 0,
       "dims_in": [
         0.95,
-        0.55,
+        0.625,
         0.34
       ],
       "component": "Guard Bolt Assembly (auxiliary deadlatch) 82-2029",
@@ -9537,9 +9555,9 @@
     "Outside Lever": {
       "non_manifold": 0,
       "dims_in": [
-        5.0,
-        2.2305,
-        1.1287
+        4.99,
+        2.0629,
+        1.184
       ],
       "component": "Lever (L)",
       "item": "2"
@@ -9547,9 +9565,9 @@
     "Inside Lever": {
       "non_manifold": 0,
       "dims_in": [
-        5.0,
-        2.2305,
-        1.1287
+        4.99,
+        2.0629,
+        1.184
       ],
       "component": "Lever (L)",
       "item": "2"
