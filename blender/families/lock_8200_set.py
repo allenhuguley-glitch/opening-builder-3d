@@ -36,7 +36,13 @@ def build(job):
             o["obm_xray"] = BODY_XRAY[o.name]
     tjob = dict(job, family="lever_trim", lever=job.get("lever", "L"), rev=int(job.get("trim_rev", 2)), rose=job.get("rose", "LN"), hand="RH",
                 part_number=job["trim_part_number"], name=job["name"])
-    tman = (lever_trim_l3 if int(job.get("trim_rev", 2)) >= 3 else lever_trim).build(tjob)
+    if job.get("trim_family"):     # a lever from its own family script (e.g. lever_sargent_lnl); the spec comes from the job's "spec"
+        import importlib
+        tfam = importlib.import_module("families." + job["trim_family"])
+        tjob = dict(tjob, family=job["trim_family"], spec=job.get("trim_spec", "LNL"))
+        tman = tfam.build(tjob)
+    else:
+        tman = (lever_trim_l3 if int(job.get("trim_rev", 2)) >= 3 else lever_trim).build(tjob)
     new = [o for o in bpy.context.scene.objects if o.name not in before]
     bpy.context.view_layer.update()
     # the body's own spindles (82-0368 stand-ins in the skill) are kept; the trim's spindle would double them
