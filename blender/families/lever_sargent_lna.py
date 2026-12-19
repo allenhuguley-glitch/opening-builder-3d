@@ -56,10 +56,8 @@ SPECS = {
         (1.436, 2.915), (1.347, 2.925)
         ],
         # elevation (u, w) inches about the hub axis (w = 0 is the rose center): person's straight-on front view
-        top=[(0.5, 0.420), (0.7, 0.425), (1.0, 0.451), (1.25, 0.480), (1.5, 0.506), (2.0, 0.537), (2.5, 0.546), (3.0, 0.538),
-             (3.5, 0.481), (4.0, 0.382), (4.4, 0.289), (4.7, 0.196), (4.9, 0.126), (4.98, 0.089), (5.2, 0.060)],
-        bot=[(0.5, -0.432), (0.7, -0.343), (1.0, -0.234), (1.25, -0.140), (1.5, -0.064), (2.0, 0.067), (2.5, 0.112), (3.0, 0.109),
-             (3.5, 0.097), (4.0, 0.058), (4.4, 0.000), (4.7, -0.042), (4.9, -0.069), (4.98, -0.059), (5.2, -0.050)],
+        top=[(0.5, 0.416), (0.75, 0.422), (1.0, 0.45), (1.25, 0.479), (1.5, 0.505), (1.75, 0.523), (2.0, 0.533), (2.25, 0.541), (2.5, 0.546), (2.75, 0.545), (3.0, 0.535), (3.25, 0.513), (3.5, 0.478), (3.75, 0.435), (4.0, 0.383), (4.25, 0.325), (4.5, 0.258), (4.75, 0.179), (5.0, 0.113), (5.2, 0.075)],
+        bot=[(0.5, -0.404), (0.75, -0.321), (1.0, -0.231), (1.25, -0.145), (1.5, -0.072), (1.75, -0.013), (2.0, 0.057), (2.25, 0.091), (2.5, 0.106), (2.75, 0.11), (3.0, 0.109), (3.25, 0.105), (3.5, 0.099), (3.75, 0.085), (4.0, 0.055), (4.25, 0.021), (4.5, -0.012), (4.75, -0.046), (5.0, -0.06), (5.2, -0.066)],
         hub_end_a=0.50, neck_r=0.42, edge_r=0.04,
         source=CAT + " p.11: A lever 5 long x 2-15/16 projection, tip 1-15/16 from the door (plan drawing traced); LN rose 2 dia x 5/16 (p.11); "
                "bar heights from the person's straight-on front view (shape only)",
@@ -74,7 +72,34 @@ SPECS = {
 }
 
 
-def _smooth_plan(pts, step=0.02, sigma=0.09, passes=2):
+def _spline(tab):
+    """natural cubic spline (C2: smooth in reflections) through a (u, w) table; returns f(u)"""
+    import numpy as np
+    x = np.array([a for a, _ in tab], float); y = np.array([b for _, b in tab], float); n = len(x)
+    h = np.diff(x); A = np.zeros((n, n)); r = np.zeros(n); A[0, 0] = A[-1, -1] = 1
+    for i in range(1, n - 1):
+        A[i, i - 1] = h[i - 1]; A[i, i] = 2 * (h[i - 1] + h[i]); A[i, i + 1] = h[i]
+        r[i] = 3 * ((y[i + 1] - y[i]) / h[i] - (y[i] - y[i - 1]) / h[i - 1])
+    c = np.linalg.solve(A, r); b = (y[1:] - y[:-1]) / h - h * (2 * c[:-1] + c[1:]) / 3; d = (c[1:] - c[:-1]) / (3 * h)
+    def f(u):
+        u = min(max(u, x[0]), x[-1]); k = min(max(int(np.searchsorted(x, u) - 1), 0), n - 2); t = u - x[k]
+        return float(y[k] + b[k] * t + c[k] * t * t + d[k] * t ** 3)
+    return f
+
+
+def elevation_outline(S):
+    """closed (x, z) front outline: top and bottom edges as C2 splines, half-ellipse hub end on the shank axis"""
+    r0, a_ = S["shank_r"], S["hub_end_a"]; ft, fb = _spline(S["top"]), _spline(S["bot"])
+    zc = (ft(r0) + fb(r0)) / 2; b_ = (ft(r0) - fb(r0)) / 2
+    us = [r0 + (S["length"] + 0.2 - r0) * i / 160 for i in range(161)]
+    pts = [(r0 - u, ft(u)) for u in us] + [(r0 - u, fb(u)) for u in us[::-1]]
+    for k in range(1, 32):
+        a = math.pi * k / 32
+        pts.append((a_ * math.sin(a), zc - b_ * math.cos(a)))
+    return pts
+
+
+def _smooth_plan(pts, step=0.02, sigma=0.30, passes=2):
     """The traced plan is a pixel polyline with small steps. Resample the closed outline evenly, then smooth it (Gaussian over
     arc length) so the lever surface has no facets or bands. The printed extremes (outer face 2-15/16, inner face 1-15/16,
     length 5) are restored after smoothing by a linear rescale of the smoothed extent."""
@@ -104,7 +129,7 @@ def build(job):
     tag(rose, "Rose", "1", (0, -1.2, 0), "", pn)
     plan = [(sr - u, -v) for u, v in _smooth_plan(S["plan"])]
     bar = LNL._prism_xy(plan, -2.0, 2.0, "Lever", m)
-    elev = LNL._prism_xz(LNL.elevation_outline(S), -3.7, 0.2, "elev", m)
+    elev = LNL._prism_xz(elevation_outline(S), -3.7, 0.2, "elev", m)
     boolean(bar, elev, 'INTERSECT')
     bevel(bar, S["edge_r"], 4, 35)
     shank = revolve([(0.0005, -R["thick"]), (nr, -R["thick"]), (nr, -(S["bar_inner_v"] + 0.16)), (0.0005, -(S["bar_inner_v"] + 0.16))], "shank", m, 128, 'Y')
