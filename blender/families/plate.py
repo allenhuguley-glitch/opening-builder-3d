@@ -10,6 +10,8 @@ import fasteners as F
 
 SCREW = ("OH", "#6", 0.625, "Rockwood catalog MDI 1014778 p.75 (C1): #6 x 5/8\" OH SMS (type AB, Fastener Prep MDI 1183595)")
 BEVEL, LAND = 0.125, 0.015   # no document gives it: bevel 1/8" wide down to a .015" edge (catalog: "All edges come beveled")
+# Square edges (person 12/19/2026: "just remove the bevel from the kick plate"): jobs pass {"bevel": 0}. This departs
+# from the catalog (MDI 1014778 p.75: "All edges come beveled") by the person's choice; the manifest says so.
 
 
 def holes(W, H, edge_x=0.75, edge_z=0.5, max_sp=10.0):
@@ -50,7 +52,8 @@ def build(job):
     m = finish_mat(job.get("finish", "US32D"))
     # plate lies in the XZ plane (door face), thickness toward -Y (away from door)
     bev = float(job.get("bevel", BEVEL))   # 0 = square edges
-    o = _beveled(W, H, T, bev, min(LAND, T), m)
+    land = min(float(job.get("edge", LAND)), T)   # straight edge left on the door side under the bevel
+    o = _beveled(W, H, T, bev, land, m)
     tag(o, "Protection plate", "1", (0, -1.0, 0), "", pn)
     hd, size, ln, src = SCREW
     hr = F.DIA[size] * F.HEADS[hd][0] / 2
@@ -61,10 +64,12 @@ def build(job):
         tag(s, "Plate screw #6 x 5/8 oval head SMS", "2", (0, -1.5, 0), "", pn)
         s["obm_source"] = src
     return {"family": "plate", "part_number": pn, "source": "Rockwood catalog MDI 1014778 p.75 (C1): K1050 .050\" stainless, US32D, all edges beveled, ordered size; " + src,
-            "estimates": [f"no document gives it: bevel size ({BEVEL}\" wide to a {LAND}\" edge on all four edges; catalog MDI 1014778 p.75 says only \"All edges come beveled\")",
+            "estimates": [(f"no document gives it: bevel size ({BEVEL}\" wide to a {LAND}\" edge on all four edges; catalog MDI 1014778 p.75 says only \"All edges come beveled\")"
+                           if bev > 0 else
+                           "no document gives it: square edges, no bevel, by the person's choice 12/19/2026 (\"just remove the bevel\"); catalog MDI 1014778 p.75 says \"All edges come beveled\" but gives no bevel size"),
                           f"no document gives it: screw hole layout ({len(hl)} holes, 1/2\" from top/bottom, 3/4\" from sides, <= 10\" apart); catalog MDI 1014778 p.75 and Fastener Prep MDI 1183595 give no layout"],
             "published": [
                 {"label": "Height", "value": H, "tol": 0.01, "measure": {"kind": "size", "node": "Kick Plate", "axis": "z"}},
                 {"label": "Width", "value": W, "tol": 0.01, "measure": {"kind": "size", "node": "Kick Plate", "axis": "x"}},
                 {"label": "Thickness", "value": T, "tol": 0.002, "measure": {"kind": "size", "node": "Kick Plate", "axis": "y"}}],
-            "bevel": {"width": bev if bev > 0 else 0.0, "edge": min(LAND, T) if bev > 0 else T}}
+            "bevel": {"width": bev if bev > 0 else 0.0, "edge": land if bev > 0 else T}}
