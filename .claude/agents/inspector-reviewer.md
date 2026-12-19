@@ -25,5 +25,5 @@ Inputs: the model name (models/<name>.json + .glb) and, if given, the documents 
    plainly if the overlay is missing or the person has not approved it (then it is not Verified).
 6. GUARDRAIL: you never loosen a check, tolerance, reference outline, node list or label, and never add an approval,
    to make a model pass. If a model fails, report the failure; that is the job.
-7. Report in at most 15 lines: PASS/FAIL per rule, each problem with the document, page and value that shows it,
-   and anything you could not check (and why). Don't restate what the Inspector already printed.
+7. Report PASS/FAIL per rule, each problem with the document, page and value that shows it, and anything you
+   could not check (and why). The person scans this, so leave out what the Inspector already printed.

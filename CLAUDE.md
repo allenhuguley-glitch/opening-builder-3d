@@ -6,7 +6,7 @@ new in the session, the person wins (then update this file in the same branch).
 
 ## What this program is
 
-A Mac + Windows program (testing phase 12/16: CI builds the Mac app only) (Tauri 2 + TypeScript + three.js, Blender as the 3D engine) that builds **real, named
+A Mac + Windows program (Tauri 2 + TypeScript + three.js, Blender as the 3D engine; CI currently builds the Mac app only) that builds **real, named
 manufacturers'** door, frame and hardware products in 3D, true to scale and true to their documents, assembles
 openings per installation instructions, checks code compliance, and lets anyone view, explode, x-ray and animate
 them. It is not a generic part designer. Internet is allowed (to fetch documents); no AI is needed to run it.
@@ -50,9 +50,9 @@ Full list with dates and examples: [docs/MODELING-RULES.md](docs/MODELING-RULES.
 
 ## How to work
 
-- **Pause after each phase** and wait for the person to say "proceed". Say what the next phase is and stop Use `/phase-done <next phase>`: it locks edits until the person says "proceed".
-- **Cloud threads** (the person works only in Claude cloud + git, 12/16): the project's cloud environment runs `npm install`, which turns on the git gate and the Claude guards. If a commit or `/phase-done` prints `hooks OFF`, run `npm install` and say so in the report.
-- **No-regression gate**: CI fails when any model loses status or a check it passed (`models/STATUS-BASELINE.json`). Only rewrite it (`npm run baseline`) when the drop is meant, and name every lowered model in the report; the PR lists them for the person.
+- **No phase pauses** (person 12/18, per [docs/MODELING-METHOD.md](docs/MODELING-METHOD.md)): work through the task and report at the end.
+- **Cloud threads** (the person works only in Claude cloud + git, 12/16): the project's cloud environment runs `npm install`, which turns on the git gate and the Claude guards. If a commit prints `hooks OFF`, run `npm install` and say so in the report.
+- **Status ladder and no-regression baseline retired** (person 12/18): new models are approved by sheet, not by Verified/Modeled status. Existing models keep the status the Inspector gives them.
 - **Harness** ([docs/HARNESS.md](docs/HARNESS.md)): `npm run mdi -- <maker> <terms>` before any web search (notes + MDI in one step), `/note` to record a value, `/inspect`, the `inspector-reviewer` agent. Hooks block pushes to main, merges, model deletes and skipping the pre-commit gate.
 - **Make assumptions, label them `ASSUMPTION`, ask only when blocked.** The person prefers few questions.
 - **One family or product per branch.** Before starting, check that the task isn't already open elsewhere (open PRs, the project notes). See [docs/WORKFLOW.md](docs/WORKFLOW.md).
@@ -94,9 +94,9 @@ Full notes: [docs/OPENING-BUILDER-HARDWARE.md](docs/OPENING-BUILDER-HARDWARE.md)
   (`slot` + `set` in the same layout and anchor as the tab's built-in `hwmesh.<slot>`: hinge, plate, exit), so the
   tab's own placement, sizing, handing and Real World swing are reused. Slots need v73, made by
   `node scripts/patch-opening-builder-pack-slots.cjs <v72.html> <out.html>`; older versions ignore slots.
-- **Exported today (main, v0.50.0): 4 of 68 models.** McKinney TA2714 4-1/2 x 4-1/2 hinge v01 (slot `hinge`; other sizes
+- **Exported today: 4 models** (see `RULES` in `src/export/obpack.ts` for the current list). McKinney TA2714 4-1/2 x 4-1/2 hinge v01 (slot `hinge`; other sizes
   stay built-in), Rockwood K1050 kick plate v02 (`plate`), Pemko 171A threshold v01 (fit), Sargent 8800-F rim exit v02
-  (`exit`; PE/HC/WS/NB/LP/LS/LR 88xx excluded). Status doesn't matter (all 68 are Modeled today); only Rejected is skipped.
+  (`exit`; PE/HC/WS/NB/LP/LS/LR 88xx excluded). Status doesn't matter; only Rejected is skipped.
 - **Not exported yet**: every other hinge (TA2714 5x4.5, TA2314/2772/2774/2895, QC, T4A, MPB, 1502, Hager BB1279),
   Pemko FM continuous hinges (the tab already takes `conthinge` as a fit product: only a rule is missing), closers
   (351, 281, DC8210: need the `closer351` / `arms351` layout), levers and lock bodies (Sargent LNL + A-W, 8200, 10X,
@@ -140,24 +140,17 @@ render you ship. CI (push to any branch) runs all of the above, rebuilds every m
 - **Opening Builder** (separate HTML app, Hardware tab uses our asset pack): `reference/opening-builder/`; saved copy in Dropbox `/Claude Master`.
 - Reading maker PDFs and videos (Sargent / Corbin Russwin view-pdf, YouTube transcripts): [docs/MODELING-RULES.md](docs/MODELING-RULES.md#reading-documents).
 
-## Status (12/15) and open work
+## Open work
 
-`main` = v0.43.0: **51 Verified / 8 Modeled / 0 Rejected** (`npm run inspect` is always the current truth). PRs 9 and 10
-merged 12/15 (LNL + CR ML2000 levers; 8200 lock bodies with a working mechanism, Inspector check 12, notes for every
-mortise lock in [docs/MORTISE-LOCKS.md](docs/MORTISE-LOCKS.md)); PR 8 closed (its LNL work came in through PR 9).
-Merged 12/15: PR #4 (DC8210 rebuild), #5 (this file), #6 (hooks 6, 8, 9 and Inspector checks 3, 4).
+`npm run inspect` is the truth for status counts.
 PR #7 (Blender MCP bridge, branch `claude/epic-goldberg-mgfei0`) is open from another session; **do not touch it**.
 Job list with ready prompts: the person's "Claude Code console" page (https://claude.ai/artifact/RukU6GoSPBaqcAmQYhY5H9).
 
 Open, in the person's recommended order, one per session after checking it isn't taken:
-1. (done in v0.41.0) Sargent LNL lever.
-2. (done in v0.41.0) Corbin Russwin ML2000 levers; still open: re-trace Dirke/Essex/Princeton (CR parts manual is MDI 1048101; its lever x rose page is p.55).
-3. (done in v0.43.0) Sargent 8200 lock bodies 8206/8213/8231/8236 Verified (trim one side kit read, A7772-8 MDI 1055246 p.2); v0.44.0: all 8 rebuilt as v03 with the #41 cylinder to catalog 90106 p.7, so the 8238's two cylinders fit.
-4. (done in v0.45.0) McKinney QC4/8/12 eyelets: template 55438 (MDI 1253376), not 55450 (that is QC x MM).
-5. Sargent 8800-F: 2 values not read yet; chassis table 68-4261/68-6075 + 649 strike + 68-2143 screw pack.
-6. Rockwood K1050 beveled edges (catalog MDI 1014778 p.75). 7. Hager BB1279: 1 value. 8. ML2051 lock body: 14 sizes not from a document.
-PE8800-F and P700 trim: done in v0.48.0 (PE8804 F device + P704 WE L trim, both Verified to PE80 manual AADSS1234154; other PE functions, rails and levers not modeled yet).
+1. Corbin Russwin ML2000 levers: re-trace Dirke/Essex/Princeton (CR parts manual is MDI 1048101; its lever x rose page is p.55).
+2. Sargent 8800-F: 2 values not read yet; chassis table 68-4261/68-6075 + 649 strike + 68-2143 screw pack.
+3. Rockwood K1050 beveled edges (catalog MDI 1014778 p.75). 4. Hager BB1279: 1 value. 5. ML2051 lock body: 14 sizes not from a document.
 New work: asset pack export for every modeled product;
 Sargent A/B/E/F/J/P/W levers; door and frame (no skill yet: a new kind needs the person's approval).
 
-When talking to the person: short messages in plain words, pause after each phase, few questions.
+When talking to the person: short messages in plain words, few questions.

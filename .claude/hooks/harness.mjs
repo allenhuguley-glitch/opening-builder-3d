@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 // Claude Code harness for Opening Builder 3D (docs/HARNESS.md). One script, one job per hook event:
-//   session  SessionStart      one status line: branch, Inspector counts, phase gate, git hooks on
-//   prompt   UserPromptSubmit  "proceed" opens the phase gate (hook 8)
-//   pre      PreToolUse        guards (push to main, merge, delete models, person's scripts), phase gate (8), MDI first (6)
+//   session  SessionStart      one status line: branch, Inspector counts, git hooks on
+//   prompt   UserPromptSubmit  records the person's OK to move old copies to _rejected
+//   pre      PreToolUse        guards (push to main, merge, delete models, person's scripts), MDI first (6)
 //   post     PostToolUse       rebuild reminder after a family script edit (9)
-//   pause    (run by /phase-done) closes the phase gate until the person says proceed
-//   status   prints "hooks ON" or "hooks OFF" (used by /phase-done and the git pre-commit hook)
+//   status   prints "hooks ON" or "hooks OFF" (used by the git pre-commit hook)
 // ROOT: HARNESS_ROOT (set by the cloud install, .claude/hooks/install-user-hooks.mjs, because cloud sessions start
 // in the folder above the repo) or CLAUDE_PROJECT_DIR (the Mac, where Claude Code opens the repo itself).
 // Kept quiet on purpose: it prints only when it blocks or has something new to say, so it costs few tokens.
@@ -15,7 +14,6 @@ import { execSync } from 'node:child_process';
 
 const ROOT = process.env.HARNESS_ROOT || process.env.CLAUDE_PROJECT_DIR || process.cwd();
 const STATE = path.join(ROOT, '.claude', 'state');
-const LOCK = path.join(STATE, 'phase-lock.json');
 const mode = process.argv[2];
 const sh = (c) => { try { return execSync(c, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
 const readIn = () => { try { return JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { return {}; } };
@@ -23,7 +21,6 @@ const mark = (name) => { fs.mkdirSync(STATE, { recursive: true }); fs.writeFileS
 const has = (name) => fs.existsSync(path.join(STATE, name));
 const block = (msg) => { process.stderr.write(msg + '\n'); process.exit(2); };
 const context = (event, text) => { process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text } })); process.exit(0); };
-const lock = () => { try { return JSON.parse(fs.readFileSync(LOCK, 'utf8')); } catch { return null; } };
 const sid = (i) => String(i.session_id || 'nosession').replace(/[^\w-]/g, '');
 
 // "hooks ON" = a PreToolUse hook ran in the last 30 minutes (every guarded tool call stamps hooks-on).
@@ -33,15 +30,6 @@ const hooksOn = () => { try { return Date.now() - fs.statSync(path.join(STATE, '
 const OFF_MSG = 'hooks OFF: the Claude Code guards in .claude/settings.json are not running in this session. In a cloud session run `npm install` (it installs them for the cloud), then restart the session; see docs/HARNESS.md.';
 if (mode === 'status') {
   console.log(hooksOn() ? 'hooks ON' : OFF_MSG);
-  process.exit(0);
-}
-
-if (mode === 'pause') {
-  if (!hooksOn()) console.log(OFF_MSG);
-  fs.mkdirSync(STATE, { recursive: true });
-  const next = process.argv.slice(3).join(' ') || '(next phase not named)';
-  fs.writeFileSync(LOCK, JSON.stringify({ next, at: new Date().toISOString() }));
-  console.log(`Phase gate closed. Next phase: ${next}. Edits, commits and builds stay locked until the person says "proceed".`);
   process.exit(0);
 }
 
@@ -55,8 +43,6 @@ if (mode === 'session') {
   else { const line = sh('npx tsx scripts/inspect-models.ts').split('\n').find((l) => l.startsWith('Inspector:')); if (line) out.push(line); }
   const branch = sh('git rev-parse --abbrev-ref HEAD');
   if (branch) out.push(`branch ${branch}${branch === 'main' ? ' (make a claude/<topic> branch before changing anything)' : ''}`);
-  const L = lock();
-  if (L) out.push(`PAUSED after a phase, waiting for the person to say "proceed" (next: ${L.next})`);
   console.log('Harness: ' + out.join(' | '));
   process.exit(0);
 }
@@ -66,10 +52,6 @@ if (mode === 'prompt') {
   // The person's OK to move old copies to _rejected must come in this message (rule: their OK each time).
   if (/\b(approve[sd]?|yes|ok(ay)?|go ahead)\b/i.test(p) && /_rejected|reject/i.test(p)) mark(`reject-ok-${sid(input)}`);
   else fs.rmSync(path.join(STATE, `reject-ok-${sid(input)}`), { force: true });
-  if (lock() && /\bproceed\b/i.test(p) && !/\b(don'?t|do not|not|never)\s+proceed\b/i.test(p)) {
-    const L = lock(); fs.rmSync(LOCK, { force: true });
-    context('UserPromptSubmit', `Phase gate opened by the person. Next phase: ${L.next}`);
-  }
   process.exit(0);
 }
 
@@ -117,13 +99,6 @@ if (mode === 'pre') {
   }
   if (EDIT.test(tool) && rel.startsWith('blender/families/dropbox/_scripts/'))
     block("Blocked: blender/families/dropbox/_scripts/ holds unchanged copies of the person's scripts. Change the skill script in blender/families/ instead.");
-
-  // ---- hook 8: phase gate ----
-  const L = lock();
-  if (L) {
-    const changes = EDIT.test(tool) || (tool === 'Bash' && /\bgit\s+(commit|push|add|merge|rebase|reset|cherry-pick|stash)\b|\bnpm\s+run\s+models\b|build_part\.py|build_seed_models\.py|\bblender\b|(^|[;&|]\s*)(rm|mv|cp)\s/.test(cmd));
-    if (changes) block(`Paused after a phase: waiting for the person to say "proceed" (next: ${L.next}). Reading, tests and the Inspector are still allowed. Tell the person what the next phase is and stop.`);
-  }
 
   // ---- hook 6: MDI first ----
   if (/^(WebSearch|WebFetch)$/.test(tool) && !has(`mdi-${sid(input)}`))

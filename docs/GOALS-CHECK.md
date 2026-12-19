@@ -310,3 +310,11 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 |---|---|---|
 | Future sessions know the Opening Builder link | read src/export/obpack.ts, scripts/export-ob-pack.ts, scripts/patch-opening-builder-pack-slots.cjs, src/main.ts, reference/opening-builder/ | CLAUDE.md section added; OPENING-BUILDER-HARDWARE.md fixed (v73 copy listed; PE88xx rule was removed in v0.35.0) |
 | Asset pack export for every modeled product | RULES in obpack.ts | OPEN: 4 of 68 models exported (TA2714 4.5x4.5, K1050 v02, 171A, 8800-F v02); list of what is not exported is in CLAUDE.md |
+
+## 12/18: phase pauses and no-regression baseline retired (person, per docs/MODELING-METHOD.md)
+
+| Item | Change |
+|---|---|
+| Phase gate (hook 8) | removed `/phase-done`, the `pause` mode and phase lock in `.claude/hooks/harness.mjs`, and its permission entry |
+| No-regression gate | removed `models/STATUS-BASELINE.json`, `scripts/status-baseline.ts`, `baseline-test.ts`, `baseline-diff.ts`, `npm run baseline` and the CI step |
+| CLAUDE.md | status block and done-list trimmed; output-line caps in the reviewer agent and commands rewritten |
