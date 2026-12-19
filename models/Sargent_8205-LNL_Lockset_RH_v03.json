@@ -8967,11 +8967,11 @@
     "hand": "RH",
     "lever": "L",
     "rose": "LN",
-    "trim_rev": 4,
     "part_number": "8205-LNL 26D",
     "trim_part_number": "LNL 26D (trim)",
     "finish": "US26D",
-    "name": "Sargent_8205-LNL_Lockset_RH_v03"
+    "name": "Sargent_8205-LNL_Lockset_RH_v03",
+    "trim_rev": 4
   },
   "geometry": {
     "Case": {
