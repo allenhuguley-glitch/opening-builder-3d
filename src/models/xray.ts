@@ -14,6 +14,7 @@ export const XRAY_RULES: Record<string, Rule> = {
   hinge_qc: LEAVES,
   hinge_pemko_fm: { shell: /^Cap$/ },
   lever_trim: { shell: /^Rose$/ },
+  lever_sargent_lnl: { shell: /^Rose$/ },
   closer_351: { shell: /^Cover(_Ledge)?$/, casing: /^Closer_Body$/ },
   closer_281: { shell: /^Cover(_Ledge)?$/, casing: /^Closer_Body$/ },
   closer_dc8000: { shell: /^Cover$/, casing: /^Closer_Body$/ },
@@ -25,10 +26,12 @@ export const XRAY_RULES: Record<string, Rule> = {
 
 /** Tag the meshes of a loaded model: userData.xray = 'shell' | 'casing'. Set pieces are tagged per piece. */
 export function tagXray(scene: THREE.Object3D, family?: string) {
-  const r = family ? XRAY_RULES[family] : undefined; if (!r) return;
+  const r = family ? XRAY_RULES[family] : undefined;
   scene.traverse((o) => {
     const n = o.name.replace(/^(Outside|Inside)[ _]/, '');   // set trim pieces are renamed "<side> <name>"
-    const k = r.shell?.test(n) ? 'shell' : r.casing?.test(n) ? 'casing' : '';
+    // a part's own tag from the family script (glTF extra obm_xray) wins over the name patterns above
+    const own = o.userData.obm_xray === 'shell' || o.userData.obm_xray === 'casing' ? o.userData.obm_xray as 'shell' | 'casing' : '';
+    const k = own || (r?.shell?.test(n) ? 'shell' : r?.casing?.test(n) ? 'casing' : '');
     if (!k) return;
     // the part's own mesh(es); screws and other parts parented to it keep their own look
     o.traverse((c) => { if ((c as THREE.Mesh).isMesh && (c === o || !c.userData.obm_component)) c.userData.xray = k; });

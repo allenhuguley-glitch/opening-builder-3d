@@ -600,6 +600,26 @@
         "16: Working parts moving away from a fastener"
       ]
     },
+    "Sargent_8205-LNL_Lockset_RH_v03": {
+      "status": "Modeled",
+      "failing": [
+        "10: Estimates labeled",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
+    "Sargent_8205-LNL_Lockset_RH_v05": {
+      "status": "Modeled",
+      "failing": [
+        "10: Estimates labeled",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
     "Sargent_8800-F_ExitDevice_RHR_v02": {
       "status": "Modeled",
       "failing": [
@@ -643,6 +663,22 @@
       "status": "Modeled",
       "failing": [
         "14: Surface evenness (every part)"
+      ]
+    },
+    "Sargent_LNL_Lever_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "14: Surface evenness (every part)",
+        "14: Surface evenness (Lever)",
+        "15: Overlay approved by the person"
+      ]
+    },
+    "Sargent_LNL_Lever_RH_v06": {
+      "status": "Modeled",
+      "failing": [
+        "13: Plan outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person"
       ]
     },
     "Sargent_LNP_Lever_RH_v01": {
