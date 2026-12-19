@@ -28,3 +28,9 @@ Bar heights from the picture (about 0.02 in), hub end as a half circle 0.54 in, 
 Inspector check 14 fails on this model with 26 folds on the lever and 9 on the adapter plate (the shared kit). The same check fails on the LNP v01, LNW v01 and LNL v06 models, so the cause is in the shared lever pipeline (the shank junction and face shading), not this lever's outline. The glTF normals look shared across edges that the geometry bends by more than 60 degrees. Fixing that needs its own change; the check itself is not to be loosened.
 Check 13 (plan outline) is not wired for the `lever_sargent_lnp` family in `src/validate/shape.ts` (HANDLE_NODES), the same as the LNA v04 model.
 Check 15 (overlay approval): not yet approved by the person.
+
+## v03 (12/19): plan outline smoothed
+- Spec `LNP3` in `lever_sargent_lnp.py`: the v02 plan resampled by arc length, Gaussian-smoothed (sigma 0.04 in, wrap-around), with the printed length span, projection and tip kept. Elevation and everything else as v02.
+- Renders: `lnp_v03_preview_front.png`, `lnp_v03_preview_34.png`. The side banding in the three-quarter view is gone; faint vertical bands remain on the front view near the middle and the hub.
+- Inspector: lever length 5.4781 at first (tip shortened by smoothing) fixed by restoring the span to 5.487. Folds rose from 26 (v02) to 101 on the lever: the check counts edges, not what the eye sees, and smoothing the plan did not reduce it. Not approved; check 14 still fails.
+- v02 is untouched. Not approved: overlay (check 15) pending the person.

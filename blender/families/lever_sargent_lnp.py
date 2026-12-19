@@ -19,6 +19,28 @@ from families import lever_sargent_lnl as LNL
 
 CAT = "SARGENT 7800/8200 Series Mortise Lock Catalog 90115 (AADSS1004639 / MDI 1004639)"
 
+def smooth_plan(pts, sigma=0.04, step=0.01):
+    """closed plan outline: resample by arc length, Gaussian-smooth (wrap-around), then restore the printed extents
+    (projection = max v, tip = min v of the bar, back edge = min u). Removes the pixel steps of the trace (v03)."""
+    import numpy as np
+    P = np.array(pts, float); Q = np.vstack([P, P[:1]])
+    seg = np.hypot(*np.diff(Q, axis=0).T); s_ = np.concatenate([[0], np.cumsum(seg)])
+    n = max(int(s_[-1] / step), 50); t = np.linspace(0, s_[-1], n, endpoint=False)
+    X = np.interp(t, s_, Q[:, 0]); Y = np.interp(t, s_, Q[:, 1])
+    k = max(1, int(round(sigma / (s_[-1] / n)))); w = np.exp(-0.5 * (np.arange(-3 * k, 3 * k + 1) / k) ** 2); w /= w.sum()
+    def circ(a):
+        ext = np.concatenate([a[-3 * k:], a, a[:3 * k]]); return np.convolve(ext, w, mode='valid')
+    X2, Y2 = circ(X), circ(Y)
+    # restore extents: back edge (min u), tip (min v at the tip), projection (max v)
+    u0, u1 = min(p[0] for p in pts), max(p[0] for p in pts)
+    X2 = X2 - X2.min(); X2 = X2 * ((u1 - u0) / X2.max()) + u0   # keep the printed length span (tip to back edge)
+    Y2 = Y2 * (2.5 / Y2.max())
+    return [(round(float(a), 4), round(float(b), 4)) for a, b in zip(X2, Y2)]
+
+def pts_min_u(pts):
+    return min(p[0] for p in pts)
+
+
 SPECS = {
     "LNP": dict(
         length=5.5, proj=2.5, tip=0.3125,       # catalog p.11, P lever plan drawing
@@ -164,6 +186,8 @@ SPECS = {
         ],
     ),
 }
+# v03: the same P lever with the traced plan outline smoothed (smooth_plan); v02 stays as built
+SPECS["LNP3"] = dict(SPECS["LNP"], plan=smooth_plan(SPECS["LNP"]["plan"]))
 
 
 def build(job):
