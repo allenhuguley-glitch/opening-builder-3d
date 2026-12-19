@@ -10,10 +10,8 @@ import fasteners as F
 
 SCREW = ("OH", "#6", 0.625, "Rockwood catalog MDI 1014778 p.75 (C1): #6 x 5/8\" OH SMS (type AB, Fastener Prep MDI 1183595)")
 BEVEL, LAND = 0.125, 0.015   # no document gives it: bevel 1/8" wide down to a .015" edge (catalog: "All edges come beveled")
-# Pencil bevel (person 12/18/2026: "just a very small pencil bevel on the edges"): a 1/64" x 45 deg edge break on the
-# room face. Jobs pass {"bevel": PENCIL, "edge": T - PENCIL}. No document gives the size (catalog MDI 1014778 p.75 and the
-# K1050 cut sheet say only "All edges come beveled"; HVBEV heavy bevel is the option).
-PENCIL = 1 / 64
+# Square edges (person 12/19/2026: "just remove the bevel from the kick plate"): jobs pass {"bevel": 0}. This departs
+# from the catalog (MDI 1014778 p.75: "All edges come beveled") by the person's choice; the manifest says so.
 
 
 def holes(W, H, edge_x=0.75, edge_z=0.5, max_sp=10.0):
@@ -67,8 +65,8 @@ def build(job):
         s["obm_source"] = src
     return {"family": "plate", "part_number": pn, "source": "Rockwood catalog MDI 1014778 p.75 (C1): K1050 .050\" stainless, US32D, all edges beveled, ordered size; " + src,
             "estimates": [(f"no document gives it: bevel size ({BEVEL}\" wide to a {LAND}\" edge on all four edges; catalog MDI 1014778 p.75 says only \"All edges come beveled\")"
-                           if "edge" not in job else
-                           f"no document gives it: pencil bevel {bev:.4f}\" wide x {T - land:.4f}\" deep on all four room-face edges (person 12/18/2026: \"just a very small pencil bevel\"; catalog MDI 1014778 p.75 and K1050 cut sheet say only \"All edges come beveled\")"),
+                           if bev > 0 else
+                           "no document gives it: square edges, no bevel, by the person's choice 12/19/2026 (\"just remove the bevel\"); catalog MDI 1014778 p.75 says \"All edges come beveled\" but gives no bevel size"),
                           f"no document gives it: screw hole layout ({len(hl)} holes, 1/2\" from top/bottom, 3/4\" from sides, <= 10\" apart); catalog MDI 1014778 p.75 and Fastener Prep MDI 1183595 give no layout"],
             "published": [
                 {"label": "Height", "value": H, "tol": 0.01, "measure": {"kind": "size", "node": "Kick Plate", "axis": "z"}},
