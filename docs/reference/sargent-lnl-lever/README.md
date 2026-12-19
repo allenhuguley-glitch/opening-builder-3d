@@ -1,6 +1,6 @@
 # Sargent LNL lever, v06 (rebuilt from scratch 12/19/2026; current version v06)
 
-Model: `models/Sargent_LNL_Lever_RH_v06` (lever + LN rose + the shared Sargent LN trim kit); lockset `Sargent_8205-LNL_Lockset_RH_v05` uses it.
+Model: `models/Sargent_LNL_Lever_RH_v06` (lever + LN rose + the shared Sargent LN trim kit); lockset `Sargent_8205-LNL_Lockset_RH_v06` uses it.
 Script: `blender/families/lever_sargent_lnl.py` (new, standalone, no code from the earlier lever scripts). Person's request 12/19: start over, check the catalog dimensions, use the Design Lab website for a good front view.
 
 ## Sizes (SARGENT 7800/8200 catalog 90115, MDI 1004639, p.11)

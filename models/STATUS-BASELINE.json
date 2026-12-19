@@ -600,26 +600,6 @@
         "16: Working parts moving away from a fastener"
       ]
     },
-    "Sargent_8205-LNL_Lockset_RH_v03": {
-      "status": "Modeled",
-      "failing": [
-        "10: Estimates labeled",
-        "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
-        "16: Working parts moving away from a fastener"
-      ]
-    },
-    "Sargent_8205-LNL_Lockset_RH_v05": {
-      "status": "Modeled",
-      "failing": [
-        "10: Estimates labeled",
-        "13: Outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person",
-        "16: Working parts moving away from a fastener"
-      ]
-    },
     "Sargent_8205-LNL_Lockset_RH_v06": {
       "status": "Modeled",
       "failing": [
