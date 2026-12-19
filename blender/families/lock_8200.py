@@ -191,6 +191,10 @@ def build(job):
     g, _root, _G = C.run_skill(C.SKILL_8205_V4)
     mounts = C.flatten("Sargent_8205_RH")
     _apply_function(F, g)
+    if job.get("strike", True) is False:   # person 12/19/2026: the strike is fastened to the frame, not part of the lock body model
+        for o in list(bpy.context.scene.objects):
+            if o.type == "MESH" and o.name.startswith("Strike"):
+                bpy.data.objects.remove(o, do_unlink=True)
     if not F["turn"]:
         mounts.pop("Turn", None)
     if F["cyl_in"]:
@@ -229,6 +233,9 @@ def build(job):
         if all(m[k] in names for k in ("node", "a", "b") if k in m):
             published.append(dict(label=l, value=v, tol=t, measure=m))
     est = list(ESTIMATES)
+    if job.get("strike", True) is False:
+        est = [e.replace("held in by the strike (door closed)", "held in, door closed (the strike itself is on the frame, not drawn)") for e in est]
+        est.append("note: strike not drawn: the ANSI curved lip strike and its 2 screws (strike template AADSS1055593) fasten to the frame, so they are not part of the lock body model (person 12/19/2026)")
     if not (F["trim_out"] and F["trim_in"]):
         est.append("one-side trim: the Trim One Side Kit is chosen by the trim (82-3208 for CO, CR, LN, O, TO and TR roses; 82-3209 for CE, LE1 and TE escutcheons; 82-4611 for all trim except PT or FE), so it belongs with the trim and is not drawn on this body-only model (install instructions A7772-8, MDI 1055246 p.2)")
     if F["cyl_in"]:
