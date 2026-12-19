@@ -1,275 +1,275 @@
 {
-  "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json). The app build refuses a model whose file no longer matches the approved file.",
-  "models": [
-    {
-      "model": "McKinney_1502-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "8929ddb81610aff05269f8c67ce3d0904299ac8b88b986a7f3c03ab9bc4c08b7"
-    },
-    {
-      "model": "McKinney_T4A3782-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "26409f9fef124c1bf2d8c50dd118c52a8c7d9b43482daab533f25dff5a8d83de"
-    },
-    {
-      "model": "McKinney_T4A3782-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "b56bdb3169291ad58888a638bfdb94fe64ec004f65feb0c9c939c57d9239782d"
-    },
-    {
-      "model": "McKinney_T4A3784-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "8ebfaa44def60af38743a7fc4df1edd3f683737f7cbc4a71e67a018890e7cd6e"
-    },
-    {
-      "model": "McKinney_T4A3789-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "ee185752276f2a3cd8d974a8e018717d0312acb1be58473bd01ab87e6c98dda6"
-    },
-    {
-      "model": "McKinney_T4A3795-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "97c97865af384685eac306089c8e051836b9862b3f45a4516aaf042ef6e8b061"
-    },
-    {
-      "model": "McKinney_T4A3795-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "90be923094f5720c25d729149d076f029f5eff8b48a5f57ac8d974a16f23acc9"
-    },
-    {
-      "model": "McKinney_T4A3796-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "22421df4d8c8152a136af12b8cb8526cd7ddc5e6a14266bb1b6fdef99b7ad40d"
-    },
-    {
-      "model": "McKinney_TA2772-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "626981c8b48bbfd92c707c123f55cd2a3c94e4535a8bebd1f89d97d7d7fedee5"
-    },
-    {
-      "model": "McKinney_TA2772-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "5ec2e12f46fa64cba88ced3d66cb77b2399e51231addb2be881222bcb8dba015"
-    },
-    {
-      "model": "McKinney_TA2774-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "144c3ffd63831ccbdf2c97943c85743e89b1bbfe9e4e2433fbdb067a89fb03b2"
-    },
-    {
-      "model": "McKinney_TA2774-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "f395d5dfee4eeb843a8b7074dc6c227ffe2f02877cac15749138012d6775713b"
-    },
-    {
-      "model": "McKinney_TA2895-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "fc4a49cbe2876a6a3b746c6ef8c09c165b2b25db9bccc30170f51afc23107df0"
-    },
-    {
-      "model": "McKinney_TA2895-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "87cc674b6ac31d9d970e15e30f991890c0bb3b74d1fd865726236697da800799"
-    },
-    {
-      "model": "Hager_BB1279-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "ce604fefce048c0313c43900ae08ebfa993cb96800b21081ba4dfd3bf9cba083"
-    },
-    {
-      "model": "McKinney_MPB68-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "26333b8a8b4bb1809929407ba23471d448a28f2ecda3935374e57511508ade91"
-    },
-    {
-      "model": "McKinney_MPB79-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "366410e15618b150fe71db36decf68f49a2ca8711166cdb0b9006cae5d72ee06"
-    },
-    {
-      "model": "McKinney_MPB99-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "3c93f881c5ec5296561d135908620ac5f1d65ab3b9b76ebb622417e0c8060b22"
-    },
-    {
-      "model": "McKinney_T4A3786-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "f7ee79e6c07cea27c7a9a08177ac313de030fa2c15887e49b60682ea53ca5365"
-    },
-    {
-      "model": "McKinney_T4A3786-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "89ede6025b368802426bbee02d169724f8db6732cafa81e55adb15c585cf8646"
-    },
-    {
-      "model": "McKinney_TA2314-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "5630dc90c12e535db67b0703914253e08f04f90bdb18f53ea68a4eec009ffa9e"
-    },
-    {
-      "model": "McKinney_TA2714-4.5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "e1a37ed72dd0ddc64436a9c1375f6044c1b921b44758ffea254336f0ec371851"
-    },
-    {
-      "model": "McKinney_TA2714-5x4.5_Hinge_NA_v01",
-      "category": "Butt hinges",
-      "glb_sha256": "aab694339e076e65e904684eb1a82a4364aa14b260cd7e76f1a578faa870c6fe"
-    },
-    {
-      "model": "Pemko_FM107HD1_ContHinge_NA_v01",
-      "category": "Continuous hinges",
-      "glb_sha256": "ffbfa95c93b1aaca581ef73d5df5e9e761134bd7152f942b2d55c65f52a3a60a"
-    },
-    {
-      "model": "Pemko_FM119HD1_ContHinge_NA_v01",
-      "category": "Continuous hinges",
-      "glb_sha256": "2e32d75de81efd9f1a19924c50394d27e57532e979e38cf9324a993918e82dff"
-    },
-    {
-      "model": "Pemko_FM83HD1_ContHinge_NA_v01",
-      "category": "Continuous hinges",
-      "glb_sha256": "4fe943dcbeec34ebcf74c1e3aeb3f1613bf1f3b8085f2bf19d0fb7b64f179aa7"
-    },
-    {
-      "model": "Pemko_FM85HD1_ContHinge_NA_v01",
-      "category": "Continuous hinges",
-      "glb_sha256": "1130b3eb81364feb27f1bf4c012fb90ef46ef713bae349ad752e66a8bc6690e0"
-    },
-    {
-      "model": "Pemko_FM95HD1_ContHinge_NA_v01",
-      "category": "Continuous hinges",
-      "glb_sha256": "2ad32f84608f083f3bc0ad25449ed6c6b3aa2375029f1864ebf091a0c0c2606c"
-    },
-    {
-      "model": "McKinney_TA2714QC12-4.5x4.5_Hinge_NA_v02",
-      "category": "Butt hinges",
-      "glb_sha256": "299a0fbc3252b7bcd0276b3278720d485d13a5ea88b1c1dcca2784402e59fe46"
-    },
-    {
-      "model": "McKinney_TA2714QC4-4.5x4.5_Hinge_NA_v02",
-      "category": "Butt hinges",
-      "glb_sha256": "7c08cdc66a5c0c6694a93e25c223c224081c0a72a28898a90042adcb93e446d8"
-    },
-    {
-      "model": "McKinney_TA2714QC8-4.5x4.5_Hinge_NA_v02",
-      "category": "Butt hinges",
-      "glb_sha256": "244a16110da6c15f2825450b0cdebf472e7707a62832a085c56df6b31ae3cbde"
-    },
-    {
-      "model": "CorbinRusswin_ML2000-LustraInside_Lever_LH_v01",
-      "category": "Levers",
-      "glb_sha256": "6aef38649489a8718251e078ee9e8ed9dadeb3d2093ee8e292d9cd92ede429a3"
-    },
-    {
-      "model": "CorbinRusswin_ML2000-Lustra_Lever_LH_v02",
-      "category": "Levers",
-      "glb_sha256": "b420c8c3195bbb4220b3f647168249a761a0f730cf9c96f0ad2ddd8e84b9655d"
-    },
-    {
-      "model": "CorbinRusswin_ML2000-RegisInside_Lever_LH_v01",
-      "category": "Levers",
-      "glb_sha256": "5227bc5440a47979927b398db28f860e09b30f403f5970e2e473bf256dd3c4f2"
-    },
-    {
-      "model": "CorbinRusswin_ML2000-Regis_Lever_LH_v02",
-      "category": "Levers",
-      "glb_sha256": "35d4ad757578ff254c00fcda415bb1c73a8d84db1a7cbb02c97fd6e3841534d3"
-    },
-    {
-      "model": "Sargent_LNL_Lever_RH_v06",
-      "category": "Levers",
-      "glb_sha256": "3c7f311f430d11f9a5b532dc79b310edaf87d533de41a547bfd42ff13f2e4fcf"
-    },
-    {
-      "model": "Sargent_LNA_Lever_RH_v06",
-      "category": "Levers",
-      "glb_sha256": "a0f25ef21c891a817965f71de2f0cc8268708ae190bf6132848984105c3ddf55"
-    },
-    {
-      "model": "Sargent_8200-8204_LockBody_RH_v03",
-      "category": "Locks",
-      "glb_sha256": "e38fb35ee45f0f5affb22f650f708e86da7cd6016e77006de889bfa6510bdd74"
-    },
-    {
-      "model": "Sargent_8200-8205_LockBody_RH_v03",
-      "category": "Locks",
-      "glb_sha256": "21313115db3b9497847e2af8c611e3eea5a0151b546b13e2147e06e7f75376d3"
-    },
-    {
-      "model": "Sargent_8200-8206_LockBody_RH_v03",
-      "category": "Locks",
-      "glb_sha256": "8d37d042b32591ec1992aed69362253b8934dcfa6be6806264464dc9b686be38"
-    },
-    {
-      "model": "Sargent_8200-8213_LockBody_RH_v03",
-      "category": "Locks",
-      "glb_sha256": "664e8f9bfc87d58036058db437dab996771c3ae9b707bc8b7221355e2eab9d4d"
-    },
-    {
-      "model": "Sargent_8200-8231_LockBody_RH_v03",
-      "category": "Locks",
-      "glb_sha256": "56b49a9c4d99760cf170e61de6d69d0675d1bd3d935f21d163b6830bfcaf9c77"
-    },
-    {
-      "model": "Sargent_8200-8236_LockBody_RH_v03",
-      "category": "Locks",
-      "glb_sha256": "055f44fe8e5c5f50d1a53a1f412497c5aa9a1d008a8e2c08fabdec845f9a5b60"
-    },
-    {
-      "model": "Sargent_8200-8237_LockBody_RH_v03",
-      "category": "Locks",
-      "glb_sha256": "fd7232bffa8f889d91e52458febac60a537a4d755f0e67e3dee292f47adfcff9"
-    },
-    {
-      "model": "Sargent_8200-8238_LockBody_RH_v03",
-      "category": "Locks",
-      "glb_sha256": "fdb85e94617c080bbdcd556d33086b2ed562bc855d012ff67480c1f92d4f4e9e"
-    },
-    {
-      "model": "Sargent_10X-10XG05_LockBody_RH_v01",
-      "category": "Locks",
-      "glb_sha256": "c12b0435bda50db31d6c9e87b56234b2fd6a5fcbb8129322476656bc099686f8"
-    },
-    {
-      "model": "Sargent_10XG05-LL_Lockset_RH_v01",
-      "category": "Locks",
-      "glb_sha256": "f20a68d831273f1ab135acb72f91a934779906e165ea50fb6d6f8e4fa18606eb"
-    },
-    {
-      "model": "Sargent_8800-F_ExitDevice_RHR_v02",
-      "category": "Exit devices",
-      "glb_sha256": "a7899ad48c765ec161e39a88c143dbc85a3f2de19486b6d5ad778d8511c7bd2e"
-    },
-    {
-      "model": "Sargent_P704WE-L_Trim_RHR_v02",
-      "category": "Exit devices",
-      "glb_sha256": "56a9dfeea1ac831842935812ae95f0486815b0d3e57e79b75335adc90041e1ad"
-    },
-    {
-      "model": "Sargent_PE8800-F_ExitDevice_RHR_v02",
-      "category": "Exit devices",
-      "glb_sha256": "2108751d877f7232dea5ac3797315ba88a56b567d67d3efbfd2b5c3285fd3fc3"
-    },
-    {
-      "model": "CorbinRusswin_DC8210-688F95_Closer_NA_v01",
-      "category": "Closers",
-      "glb_sha256": "b6ed6dc30afa89105dafde93385e09d338bcb07fa0d2a05030889d95e187498a"
-    },
-    {
-      "model": "Sargent_281-CPS_Closer_NA_v01",
-      "category": "Closers",
-      "glb_sha256": "ee8ff749b3a9f1a96a4cc2092b79834d1c8012715956d11974399db8eb7b2fea"
-    },
-    {
-      "model": "Sargent_351-CPS_Closer_NA_v01",
-      "category": "Closers",
-      "glb_sha256": "3966167308a24f175b104cb4c533372d04935cfd6f8bb16cf3345a1dcd81bc5c"
-    },
-    {
-      "model": "Rockwood_K1050-10x34_KickPlate_NA_v02",
-      "category": "Protection plates",
-      "glb_sha256": "4c18d0185ba261e578995ac557089f164f25fa77c51fe73228c2dcc8c7bce25c"
-    }
-  ]
+ "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json). The app build refuses a model whose file no longer matches the approved file.",
+ "models": [
+  {
+   "model": "McKinney_1502-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "8929ddb81610aff05269f8c67ce3d0904299ac8b88b986a7f3c03ab9bc4c08b7"
+  },
+  {
+   "model": "McKinney_T4A3782-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "26409f9fef124c1bf2d8c50dd118c52a8c7d9b43482daab533f25dff5a8d83de"
+  },
+  {
+   "model": "McKinney_T4A3782-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "b56bdb3169291ad58888a638bfdb94fe64ec004f65feb0c9c939c57d9239782d"
+  },
+  {
+   "model": "McKinney_T4A3784-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "8ebfaa44def60af38743a7fc4df1edd3f683737f7cbc4a71e67a018890e7cd6e"
+  },
+  {
+   "model": "McKinney_T4A3789-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "ee185752276f2a3cd8d974a8e018717d0312acb1be58473bd01ab87e6c98dda6"
+  },
+  {
+   "model": "McKinney_T4A3795-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "97c97865af384685eac306089c8e051836b9862b3f45a4516aaf042ef6e8b061"
+  },
+  {
+   "model": "McKinney_T4A3795-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "90be923094f5720c25d729149d076f029f5eff8b48a5f57ac8d974a16f23acc9"
+  },
+  {
+   "model": "McKinney_T4A3796-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "22421df4d8c8152a136af12b8cb8526cd7ddc5e6a14266bb1b6fdef99b7ad40d"
+  },
+  {
+   "model": "McKinney_TA2772-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "626981c8b48bbfd92c707c123f55cd2a3c94e4535a8bebd1f89d97d7d7fedee5"
+  },
+  {
+   "model": "McKinney_TA2772-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "5ec2e12f46fa64cba88ced3d66cb77b2399e51231addb2be881222bcb8dba015"
+  },
+  {
+   "model": "McKinney_TA2774-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "144c3ffd63831ccbdf2c97943c85743e89b1bbfe9e4e2433fbdb067a89fb03b2"
+  },
+  {
+   "model": "McKinney_TA2774-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "f395d5dfee4eeb843a8b7074dc6c227ffe2f02877cac15749138012d6775713b"
+  },
+  {
+   "model": "McKinney_TA2895-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "fc4a49cbe2876a6a3b746c6ef8c09c165b2b25db9bccc30170f51afc23107df0"
+  },
+  {
+   "model": "McKinney_TA2895-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "87cc674b6ac31d9d970e15e30f991890c0bb3b74d1fd865726236697da800799"
+  },
+  {
+   "model": "Hager_BB1279-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "ce604fefce048c0313c43900ae08ebfa993cb96800b21081ba4dfd3bf9cba083"
+  },
+  {
+   "model": "McKinney_MPB68-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "26333b8a8b4bb1809929407ba23471d448a28f2ecda3935374e57511508ade91"
+  },
+  {
+   "model": "McKinney_MPB79-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "366410e15618b150fe71db36decf68f49a2ca8711166cdb0b9006cae5d72ee06"
+  },
+  {
+   "model": "McKinney_MPB99-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "3c93f881c5ec5296561d135908620ac5f1d65ab3b9b76ebb622417e0c8060b22"
+  },
+  {
+   "model": "McKinney_T4A3786-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "f7ee79e6c07cea27c7a9a08177ac313de030fa2c15887e49b60682ea53ca5365"
+  },
+  {
+   "model": "McKinney_T4A3786-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "89ede6025b368802426bbee02d169724f8db6732cafa81e55adb15c585cf8646"
+  },
+  {
+   "model": "McKinney_TA2314-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "5630dc90c12e535db67b0703914253e08f04f90bdb18f53ea68a4eec009ffa9e"
+  },
+  {
+   "model": "McKinney_TA2714-4.5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "e1a37ed72dd0ddc64436a9c1375f6044c1b921b44758ffea254336f0ec371851"
+  },
+  {
+   "model": "McKinney_TA2714-5x4.5_Hinge_NA_v01",
+   "category": "Butt hinges",
+   "glb_sha256": "aab694339e076e65e904684eb1a82a4364aa14b260cd7e76f1a578faa870c6fe"
+  },
+  {
+   "model": "Pemko_FM107HD1_ContHinge_NA_v01",
+   "category": "Continuous hinges",
+   "glb_sha256": "ffbfa95c93b1aaca581ef73d5df5e9e761134bd7152f942b2d55c65f52a3a60a"
+  },
+  {
+   "model": "Pemko_FM119HD1_ContHinge_NA_v01",
+   "category": "Continuous hinges",
+   "glb_sha256": "2e32d75de81efd9f1a19924c50394d27e57532e979e38cf9324a993918e82dff"
+  },
+  {
+   "model": "Pemko_FM83HD1_ContHinge_NA_v01",
+   "category": "Continuous hinges",
+   "glb_sha256": "4fe943dcbeec34ebcf74c1e3aeb3f1613bf1f3b8085f2bf19d0fb7b64f179aa7"
+  },
+  {
+   "model": "Pemko_FM85HD1_ContHinge_NA_v01",
+   "category": "Continuous hinges",
+   "glb_sha256": "1130b3eb81364feb27f1bf4c012fb90ef46ef713bae349ad752e66a8bc6690e0"
+  },
+  {
+   "model": "Pemko_FM95HD1_ContHinge_NA_v01",
+   "category": "Continuous hinges",
+   "glb_sha256": "2ad32f84608f083f3bc0ad25449ed6c6b3aa2375029f1864ebf091a0c0c2606c"
+  },
+  {
+   "model": "McKinney_TA2714QC12-4.5x4.5_Hinge_NA_v02",
+   "category": "Butt hinges",
+   "glb_sha256": "299a0fbc3252b7bcd0276b3278720d485d13a5ea88b1c1dcca2784402e59fe46"
+  },
+  {
+   "model": "McKinney_TA2714QC4-4.5x4.5_Hinge_NA_v02",
+   "category": "Butt hinges",
+   "glb_sha256": "7c08cdc66a5c0c6694a93e25c223c224081c0a72a28898a90042adcb93e446d8"
+  },
+  {
+   "model": "McKinney_TA2714QC8-4.5x4.5_Hinge_NA_v02",
+   "category": "Butt hinges",
+   "glb_sha256": "244a16110da6c15f2825450b0cdebf472e7707a62832a085c56df6b31ae3cbde"
+  },
+  {
+   "model": "CorbinRusswin_ML2000-LustraInside_Lever_LH_v01",
+   "category": "Levers",
+   "glb_sha256": "6aef38649489a8718251e078ee9e8ed9dadeb3d2093ee8e292d9cd92ede429a3"
+  },
+  {
+   "model": "CorbinRusswin_ML2000-Lustra_Lever_LH_v02",
+   "category": "Levers",
+   "glb_sha256": "b420c8c3195bbb4220b3f647168249a761a0f730cf9c96f0ad2ddd8e84b9655d"
+  },
+  {
+   "model": "CorbinRusswin_ML2000-RegisInside_Lever_LH_v01",
+   "category": "Levers",
+   "glb_sha256": "5227bc5440a47979927b398db28f860e09b30f403f5970e2e473bf256dd3c4f2"
+  },
+  {
+   "model": "CorbinRusswin_ML2000-Regis_Lever_LH_v02",
+   "category": "Levers",
+   "glb_sha256": "35d4ad757578ff254c00fcda415bb1c73a8d84db1a7cbb02c97fd6e3841534d3"
+  },
+  {
+   "model": "Sargent_LNL_Lever_RH_v06",
+   "category": "Levers",
+   "glb_sha256": "3c7f311f430d11f9a5b532dc79b310edaf87d533de41a547bfd42ff13f2e4fcf"
+  },
+  {
+   "model": "Sargent_LNA_Lever_RH_v06",
+   "category": "Levers",
+   "glb_sha256": "a0f25ef21c891a817965f71de2f0cc8268708ae190bf6132848984105c3ddf55"
+  },
+  {
+   "model": "Sargent_8200-8204_LockBody_RH_v03",
+   "category": "Locks",
+   "glb_sha256": "e38fb35ee45f0f5affb22f650f708e86da7cd6016e77006de889bfa6510bdd74"
+  },
+  {
+   "model": "Sargent_8200-8205_LockBody_RH_v03",
+   "category": "Locks",
+   "glb_sha256": "21313115db3b9497847e2af8c611e3eea5a0151b546b13e2147e06e7f75376d3"
+  },
+  {
+   "model": "Sargent_8200-8206_LockBody_RH_v03",
+   "category": "Locks",
+   "glb_sha256": "8d37d042b32591ec1992aed69362253b8934dcfa6be6806264464dc9b686be38"
+  },
+  {
+   "model": "Sargent_8200-8213_LockBody_RH_v03",
+   "category": "Locks",
+   "glb_sha256": "664e8f9bfc87d58036058db437dab996771c3ae9b707bc8b7221355e2eab9d4d"
+  },
+  {
+   "model": "Sargent_8200-8231_LockBody_RH_v03",
+   "category": "Locks",
+   "glb_sha256": "56b49a9c4d99760cf170e61de6d69d0675d1bd3d935f21d163b6830bfcaf9c77"
+  },
+  {
+   "model": "Sargent_8200-8236_LockBody_RH_v03",
+   "category": "Locks",
+   "glb_sha256": "055f44fe8e5c5f50d1a53a1f412497c5aa9a1d008a8e2c08fabdec845f9a5b60"
+  },
+  {
+   "model": "Sargent_8200-8237_LockBody_RH_v03",
+   "category": "Locks",
+   "glb_sha256": "fd7232bffa8f889d91e52458febac60a537a4d755f0e67e3dee292f47adfcff9"
+  },
+  {
+   "model": "Sargent_8200-8238_LockBody_RH_v03",
+   "category": "Locks",
+   "glb_sha256": "fdb85e94617c080bbdcd556d33086b2ed562bc855d012ff67480c1f92d4f4e9e"
+  },
+  {
+   "model": "Sargent_10X-10XG05_LockBody_RH_v01",
+   "category": "Locks",
+   "glb_sha256": "c12b0435bda50db31d6c9e87b56234b2fd6a5fcbb8129322476656bc099686f8"
+  },
+  {
+   "model": "Sargent_10XG05-LL_Lockset_RH_v01",
+   "category": "Locks",
+   "glb_sha256": "f20a68d831273f1ab135acb72f91a934779906e165ea50fb6d6f8e4fa18606eb"
+  },
+  {
+   "model": "Sargent_8800-F_ExitDevice_RHR_v02",
+   "category": "Exit devices",
+   "glb_sha256": "a7899ad48c765ec161e39a88c143dbc85a3f2de19486b6d5ad778d8511c7bd2e"
+  },
+  {
+   "model": "Sargent_P704WE-L_Trim_RHR_v02",
+   "category": "Exit devices",
+   "glb_sha256": "56a9dfeea1ac831842935812ae95f0486815b0d3e57e79b75335adc90041e1ad"
+  },
+  {
+   "model": "Sargent_PE8800-F_ExitDevice_RHR_v02",
+   "category": "Exit devices",
+   "glb_sha256": "2108751d877f7232dea5ac3797315ba88a56b567d67d3efbfd2b5c3285fd3fc3"
+  },
+  {
+   "model": "CorbinRusswin_DC8210-688F95_Closer_NA_v01",
+   "category": "Closers",
+   "glb_sha256": "b6ed6dc30afa89105dafde93385e09d338bcb07fa0d2a05030889d95e187498a"
+  },
+  {
+   "model": "Sargent_281-CPS_Closer_NA_v01",
+   "category": "Closers",
+   "glb_sha256": "ee8ff749b3a9f1a96a4cc2092b79834d1c8012715956d11974399db8eb7b2fea"
+  },
+  {
+   "model": "Sargent_351-CPS_Closer_NA_v01",
+   "category": "Closers",
+   "glb_sha256": "3966167308a24f175b104cb4c533372d04935cfd6f8bb16cf3345a1dcd81bc5c"
+  },
+  {
+   "model": "Rockwood_K1050-10x34_KickPlate_NA_v02",
+   "category": "Protection plates",
+   "glb_sha256": "4c18d0185ba261e578995ac557089f164f25fa77c51fe73228c2dcc8c7bce25c"
+  }
+ ]
 }
