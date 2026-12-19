@@ -195,6 +195,16 @@ def build(job):
         # the outside (armor) front goes on (step 13), so only the lock front underneath has the hole.
         patches.append(('cyl("o","X",(0.875,3.875),0.11,-3,-2,m,24))',
                         '*([] if name == "Armor Front" else [cyl("o","X",(0.875,3.875),0.11,-3,-2,m,24)]))'))
+    if job.get("catalog_p6", False):
+        # person 12/19/2026: match the lockbody drawing on SARGENT 7800/8200 catalog 90115 (12/26) p.6. Every dimensioned
+        # value there already matched (front 8 x 1-1/4, case 5-31/32 x 4-3/32 x 27/32, backset 2-3/4, front CL 1-51/64,
+        # cylinder 3-7/8, latch 11/32 and deadlatch 1-3/16 below the front CL, through-bolts 27/64 x 5/8, mount screws 7-1/4,
+        # front screws 7/16 in, front 7/32). Changed to the drawing: the 4 corner case screws move to where p.6 draws
+        # them (scaled, no dimension given; the 5th screw of parts manual item 3 stays), and the deadlatch face is 5/8 wide.
+        patches.append(("SCREWS = [(-2.22,4.50),(1.02,4.50),(0.98,1.95),(-2.22,-0.88),(1.02,-0.88)]",
+                        "SCREWS = [(-2.17,4.25),(0.80,4.39),(0.98,1.95),(-2.32,-0.34),(0.83,-0.66)]"))
+        patches.append(('prism("Guard Bolt", [(-2.3,0.60),(-2.85,0.60),(-3.04,0.66),(-3.18,0.80),(-3.25,1.00),(-3.25,1.15),(-2.3,1.15)]',
+                        'prism("Guard Bolt", [(-2.3,0.5625),(-2.85,0.5625),(-3.04,0.63),(-3.18,0.78),(-3.25,1.00),(-3.25,1.1875),(-2.3,1.1875)]'))
     g, _root, _G = C.run_skill(C.SKILL_8205_V4, patches)
     mounts = C.flatten("Sargent_8205_RH")
     _apply_function(F, g)
@@ -242,6 +252,8 @@ def build(job):
     est = list(ESTIMATES)
     if job.get("strike", True) is False:
         est = [e.replace("held in by the strike (door closed)", "held in, door closed (the strike itself is on the frame, not drawn)") for e in est]
+    if job.get("catalog_p6", False):
+        est.append("no document gives it: case screw positions scaled from the lockbody drawing, SARGENT 7800/8200 catalog 90115 (12/26) p.6 (drawn, not dimensioned); deadlatch face 5/8 wide per the same page")
     if job.get("armor_hole", True) is False:
         est.append("note: the cylinder clamp screw hole is in the lock front only; the armor front covers it (SARGENT 7800/8200 install instructions: clamp screw step 5, outside front step 13; person 12/19/2026)")
     if job.get("strike", True) is False:
