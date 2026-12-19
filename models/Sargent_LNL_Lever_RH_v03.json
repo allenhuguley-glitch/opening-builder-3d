@@ -1,0 +1,269 @@
+{
+  "family": "lever_trim",
+  "part_number": "LNL 26D (trim)",
+  "hand": "RH",
+  "source": "SARGENT 8200 catalog 90115 (MDI 1004639) p.11: L lever 5.0 long x 2.375 projection, tip 0.3125 from the door; plan traced from the p.11 drawing; heights: L v01 photo fit (lever-creator); Sargent LN rose cut sheet (2\" x 5/16\"); rev 3: front-view shape from Design Lab (shape only)",
+  "estimates": [
+    "no document gives it: plan outline between the catalog's printed sizes, traced from the p.11 plan drawing (sub-pixel, scaled to its own dimension lines, then fitted to the printed length, projection and tip: numbers win, the move is in src/data/sargent-lever-outlines.json; 0.10 fillet in the inside corner); edge rounding across the bar to the traced half-width",
+    "no document gives it: bar height (elevation) from the L v01 photo fit (lever-creator)",
+    "no document gives it: bar section squareness (edge radius), tip end shape and the half-round hub end, from the ASSA ABLOY Design Lab front view (shape only)",
+    "no document gives it: rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)",
+    "no document gives it: adapter and plate outline, collar and thickness (A5759B: 'shape will vary with the trim design'); sized to sit under the 2\" LN rose",
+    "no document gives it: cap nut and washer sizes (fit to the 5/8-18 lever hub, A5759B)",
+    "no document gives it: mounting post diameter and head; length to suit a 1-3/4\" door (1055246 footnote)",
+    "no document gives it: spindle 82-0368 length (from the lever's 1.482 square hole to the lock hub at mid-door)",
+    "no document gives it: spindle spring coil size (fits the lever's .3445 spring bore, A5759B)",
+    "no document gives it: bar section squareness (edge radius), tip end shape and the half-round hub end, from the ASSA ABLOY Design Lab front view (shape only)"
+  ],
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Lever length",
+      "value": 5.0,
+      "tol": 0.02,
+      "measure": {
+        "kind": "size",
+        "node": "Lever",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Projection from door",
+      "value": 2.375,
+      "tol": 0.02,
+      "measure": {
+        "kind": "reach_origin",
+        "node": "Lever",
+        "axis": "y"
+      }
+    },
+    {
+      "label": "Rose diameter",
+      "value": 2.0,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Rose",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Rose thickness",
+      "value": 0.3125,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Rose",
+        "axis": "y"
+      }
+    }
+  ],
+  "values": [
+    {
+      "key": "length",
+      "label": "Lever length",
+      "unit": "in",
+      "required": true,
+      "value": 5.0,
+      "from": "document",
+      "where": "SARGENT 8200 catalog 90115 (MDI 1004639) p.11 (length, projection, tip from the door face)"
+    },
+    {
+      "key": "proj",
+      "label": "Projection from door",
+      "unit": "in",
+      "required": true,
+      "value": 2.375,
+      "from": "document",
+      "where": "SARGENT 8200 catalog 90115 (MDI 1004639) p.11 (length, projection, tip from the door face)"
+    },
+    {
+      "key": "tip",
+      "label": "Tip from door face",
+      "unit": "in",
+      "required": true,
+      "value": 0.3125,
+      "from": "document",
+      "where": "SARGENT 8200 catalog 90115 (MDI 1004639) p.11 (length, projection, tip from the door face)"
+    },
+    {
+      "key": "rose_dia",
+      "label": "LN rose diameter",
+      "unit": "in",
+      "required": true,
+      "value": 2.0,
+      "from": "document",
+      "where": "SARGENT 8200 catalog 90115 (MDI 1004639) p.11 (LN rose 2 x 5/16)"
+    },
+    {
+      "key": "rose_thick",
+      "label": "LN rose thickness",
+      "unit": "in",
+      "required": true,
+      "value": 0.3125,
+      "from": "document",
+      "where": "SARGENT 8200 catalog 90115 (MDI 1004639) p.11 (LN rose 2 x 5/16)"
+    }
+  ],
+  "built_from": "skill script families/lever_trim_l3.py",
+  "job": {
+    "family": "lever_trim_l3",
+    "lever": "L",
+    "rev": 3,
+    "rose": "LN",
+    "hand": "RH",
+    "part_number": "LNL 26D (trim)",
+    "finish": "US26D",
+    "name": "Sargent_LNL_Lever_RH_v03"
+  },
+  "geometry": {
+    "Rose": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.0,
+        0.3125,
+        2.0
+      ],
+      "component": "Rose",
+      "item": "1"
+    },
+    "Lever": {
+      "non_manifold": 0,
+      "dims_in": [
+        5.0,
+        2.2305,
+        1.1375
+      ],
+      "component": "Lever (L)",
+      "item": "2"
+    },
+    "Spindle": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3125,
+        2.357,
+        0.3125
+      ],
+      "component": "Spindle 82-0368, 5/16 square",
+      "item": "5"
+    },
+    "Adapter and Plate": {
+      "non_manifold": 0,
+      "dims_in": [
+        1.7,
+        0.22,
+        1.7
+      ],
+      "component": "Adapter and plate assembly",
+      "item": "8"
+    },
+    "Washer 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.84,
+        0.03,
+        0.84
+      ],
+      "component": "Washer 01-0079",
+      "item": "7"
+    },
+    "Washer 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.84,
+        0.03,
+        0.84
+      ],
+      "component": "Washer 01-0079",
+      "item": "7"
+    },
+    "Cap Nut": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.8,
+        0.0325,
+        0.8
+      ],
+      "component": "Cap nut 82-0184",
+      "item": "6"
+    },
+    "Mounting Post 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.38,
+        1.78,
+        0.38
+      ],
+      "component": "Mounting post 81-0723",
+      "item": "9"
+    },
+    "Mounting Post 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.38,
+        1.78,
+        0.38
+      ],
+      "component": "Mounting post 81-0723",
+      "item": "9"
+    },
+    "Spindle Spring 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3,
+        0.3,
+        0.3099
+      ],
+      "component": "Spindle spring (outside trim pack)",
+      "item": "12"
+    },
+    "Spindle Spring 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3,
+        0.3,
+        0.3099
+      ],
+      "component": "Spindle spring (outside trim pack)",
+      "item": "12"
+    },
+    "Rose Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3198,
+        0.3198,
+        0.645
+      ],
+      "component": "Adapter plate screw #8-32 x 5/8 (inside trim pack, into the mounting posts)",
+      "item": "G"
+    },
+    "Rose Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.3198,
+        0.3198,
+        0.645
+      ],
+      "component": "Adapter plate screw #8-32 x 5/8 (inside trim pack, into the mounting posts)",
+      "item": "G"
+    }
+  }
+}

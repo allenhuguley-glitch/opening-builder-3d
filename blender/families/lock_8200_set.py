@@ -19,7 +19,7 @@ BODY_XRAY = {"Case": "shell", "Cap Plate": "shell", "Body Label": "shell", "Lock
 def build(job):
     import os, json
     from obm_core import IN
-    from families import lever_trim
+    from families import lever_trim, lever_trim_l3
     body_name = job["body"]
     here = os.path.dirname(os.path.abspath(__file__))
     models = os.path.join(here, "..", "..", "models")
@@ -30,9 +30,9 @@ def build(job):
     for o in bpy.context.scene.objects:
         if o.type == "MESH" and o.name in BODY_XRAY:
             o["obm_xray"] = BODY_XRAY[o.name]
-    tjob = dict(job, family="lever_trim", lever=job.get("lever", "L"), rev=2, rose=job.get("rose", "LN"), hand="RH",
+    tjob = dict(job, family="lever_trim", lever=job.get("lever", "L"), rev=int(job.get("trim_rev", 2)), rose=job.get("rose", "LN"), hand="RH",
                 part_number=job["trim_part_number"], name=job["name"])
-    tman = lever_trim.build(tjob)
+    tman = (lever_trim_l3 if int(job.get("trim_rev", 2)) >= 3 else lever_trim).build(tjob)
     new = [o for o in bpy.context.scene.objects if o.name not in before]
     bpy.context.view_layer.update()
     # the body's own spindles (82-0368 stand-ins in the skill) are kept; the trim's spindle would double them

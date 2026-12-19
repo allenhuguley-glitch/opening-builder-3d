@@ -9,7 +9,7 @@
     "outside": true,
     "inside": true
   },
-  "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v04.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593); function: SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt); trim: SARGENT 8200 catalog 90115 (MDI 1004639) p.11: L lever 5.0 long x 2.375 projection, tip 0.3125 from the door; plan traced from the p.11 drawing; heights: L v01 photo fit (lever-creator); Sargent LN rose cut sheet (2\" x 5/16\"); trim parts list: SARGENT 7800/8200 installation instructions A7772-8 (MDI 1055246) p.1",
+  "source": "mortise-lockbody-creator skill, script lockbody_sargent_8205_v04.py; parts: SARGENT 8200 Lockbody Parts Manual A4741 07/2026 (AADSS1014667), manual p.2; dimensions: SARGENT template 7057 (8200 & 7800 door prep, rel. 09-May-19); SARGENT ANSI curved lip strike template (AADSS1055593); function: SARGENT 7800/8200 Series catalog (Functions & Descriptions, single cylinder without deadbolt); trim: SARGENT 8200 catalog 90115 (MDI 1004639) p.11: L lever 5.0 long x 2.375 projection, tip 0.3125 from the door; plan traced from the p.11 drawing; heights: L v01 photo fit (lever-creator); Sargent LN rose cut sheet (2\" x 5/16\"); rev 3: front-view shape from Design Lab (shape only); trim parts list: SARGENT 7800/8200 installation instructions A7772-8 (MDI 1055246) p.1",
   "estimates": [
     "no document gives it: cylinder collar 0.325 thick (spring collar), set so the #41 cylinder's cam lands at the case middle; the cylinder itself is to Sargent cylinder catalog 90106 (AADSS1004604) p.7: 1-1/8 under the head, body 1-5/32 dia, head 1-11/32 dia x 1/8",
     "internal part shapes have no published sizes: drawn from the parts manual exploded view (skill)",
@@ -21,6 +21,7 @@
     "LH is a mirror of the skill's RH model",
     "trim: no document gives it: plan outline between the catalog's printed sizes, traced from the p.11 plan drawing (sub-pixel, scaled to its own dimension lines, then fitted to the printed length, projection and tip: numbers win, the move is in src/data/sargent-lever-outlines.json; 0.10 fillet in the inside corner); edge rounding across the bar to the traced half-width",
     "trim: no document gives it: bar height (elevation) from the L v01 photo fit (lever-creator)",
+    "trim: no document gives it: bar section squareness (edge radius), tip end shape and the half-round hub end, from the ASSA ABLOY Design Lab front view (shape only)",
     "trim: no document gives it: rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)",
     "trim: no document gives it: adapter and plate outline, collar and thickness (A5759B: 'shape will vary with the trim design'); sized to sit under the 2\" LN rose",
     "trim: no document gives it: cap nut and washer sizes (fit to the 5/8-18 lever hub, A5759B)",
@@ -9028,10 +9029,11 @@
     "hand": "RH",
     "lever": "L",
     "rose": "LN",
+    "trim_rev": 3,
     "part_number": "8205-LNL 26D",
     "trim_part_number": "LNL 26D (trim)",
     "finish": "US26D",
-    "name": "Sargent_8205-LNL_Lockset_RH_v01"
+    "name": "Sargent_8205-LNL_Lockset_RH_v02"
   },
   "geometry": {
     "Case": {
