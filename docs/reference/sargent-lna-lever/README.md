@@ -33,3 +33,6 @@ Person: "Revise. Notice the smoothness of the edges" (angled Design Lab photo: r
 - Guesses (`no document gives it:`): oval section (character from the angled photo, not measured), 12% thinning, tip shape, hub end 0.50 in across, 0.03 in lift of the centerline to reach catalog projection 2-15/16, rose 2 in (catalog) vs ~2.55 in in the picture.
 - Not shown: green overlay (the silhouette rasterizer gave a jagged outline); compare side by side in lna_v05_vs_front_view.png.
 - v04 removed (not approved). keep-list.json untouched.
+
+## v06 (12/19): thicker again
+Person: "Smoothing it made it too thin". v06 = v05 with the thinning removed and the bar height raised 22% over the table read from the picture, so the rendered bar matches the picture's measured bar height (about 57 to 62 px against 61 to 67 px at 167.8 px/in). Round edges kept. The 22% is a guess (`no document gives it:`). v05 removed (not approved).

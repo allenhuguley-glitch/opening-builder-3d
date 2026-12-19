@@ -133,7 +133,7 @@
     "hand": "RH",
     "part_number": "LNA 26D (trim)",
     "finish": "US26D",
-    "name": "Sargent_LNA_Lever_RH_v05"
+    "name": "Sargent_LNA_Lever_RH_v06"
   },
   "geometry": {
     "Rose": {
@@ -151,7 +151,7 @@
       "dims_in": [
         4.9995,
         2.6179,
-        0.9236
+        0.998
       ],
       "component": "Lever (A)",
       "item": "2"
