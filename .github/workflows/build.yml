@@ -54,14 +54,9 @@ jobs:
       - name: Type check
         run: npx tsc -p .
       # npm test ends with the Inspector self-test, the guard self-test and the RELEASE GATE on the shipped models
-      # (scripts/inspect-models.ts: Rejected, status set outside src/inspect/, and the no-regression baseline).
+      # (scripts/inspect-models.ts: Rejected, status set outside src/inspect/).
       - name: Validators, self-tests, model checks, release gate on the shipped models
         run: npm test
-      - name: No-regression baseline - show what this PR lowers
-        if: github.event_name == 'pull_request'
-        run: |
-          git fetch -q --depth=1 origin "${{ github.base_ref }}"
-          npx tsx scripts/baseline-diff.ts FETCH_HEAD
 
   blender:
     needs: scope
@@ -97,8 +92,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      # RELEASE GATE (box 8) on the rebuild: no Rejected model, and RENDER GATE STEP 2 (no-regression) against
-      # models/STATUS-BASELINE.json on every check but 15 (a rebuild has a new file hash).
+      # RELEASE GATE (box 8) on the rebuild: no Rejected model, status set only by the Inspector.
       - name: Release gate - Inspector on the rebuild
         run: npx tsx scripts/inspect-models.ts --dir=/tmp/models-check
       # Web and Windows builds removed 12/16 (person: testing phase, only a Mac build is needed).

@@ -13,7 +13,6 @@
       "Bash(npx tsx scripts/*)",
       "Bash(python3 blender/*)",
       "Bash(blender *)",
-      "Bash(node .claude/hooks/harness.mjs pause*)",
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",

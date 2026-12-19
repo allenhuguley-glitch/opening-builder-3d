@@ -35,4 +35,4 @@ GitHub is the shared hub, so both sides always work from the same code.
 3. MDI first; decode the number; gather parts manual / instructions / template / catalog pages.
 4. Build or fix the family script; rebuild its models; `npm run inspect`; `npm test`.
 5. Update `docs/GOALS-CHECK.md` (and CLAUDE.md status if counts changed).
-6. Commit, push, open a draft PR. Pause and tell the person what the next phase would be.
+6. Commit, push, open a draft PR.

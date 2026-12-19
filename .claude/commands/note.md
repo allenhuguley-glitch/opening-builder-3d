@@ -10,4 +10,4 @@ source list and in docs/DOCUMENT-NOTES.md.
    `npm run mdi -- <maker> <terms>`; if the document is not in the MDI, write "not in MDI" and the URL.
 2. If a row for the same document, page and value is already there, don't add a duplicate.
 3. Make sure the model's manifest `source` (or the family script that writes it) cites the same MDI id and page.
-Reply in one line.
+Confirm in one line.

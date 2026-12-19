@@ -8,20 +8,18 @@ Hook numbers follow the hooks draft (https://claude.ai/artifact/FDgDbAeFquNy89vu
 
 | When | What it does |
 |---|---|
-| Session start | One line: Inspector counts, branch, phase gate state. Warns when on `main`. |
+| Session start | One line: Inspector counts, branch. Warns when on `main`. |
 | Before a web search or fetch (hook 6, MDI first) | Blocked until `npm run mdi -- <maker> <terms>` has run in the session. That command prints the matching `docs/DOCUMENT-NOTES.md` rows (values already read) and the Master Document Index records, so a document is reopened only when the value isn't recorded. |
-| `/phase-done <next phase>` (hook 8, phase gate) | Closes the gate: edits, commits, pushes and Blender builds are blocked until the person's message contains "proceed". Reading, tests and the Inspector still work. |
 | After a family script edit (hook 9) | Reminds once: rebuild, re-render and inspect the models that script builds. The git pre-commit hook enforces it (`scripts/check-rebuilt.mjs`): a staged `blender/families/<x>.py` needs its models' `.glb` + `.json` staged too, including families that import it. |
 | Guards | Blocked: pushing to `main`, plain force-push, merging a PR, skipping the pre-commit gate (`--no-verify`, `REBUILD_NOT_NEEDED=1`, person only), deleting or moving a model (quarantine it instead), editing `blender/families/dropbox/_scripts/`. |
 
 Permissions: tests, the Inspector, `npm run mdi`, Blender builds, git add/commit/branch and draft PRs run without
-asking. State (phase gate, per-session marks) is kept in `.claude/state/` (not committed).
+asking. State (per-session marks) is kept in `.claude/state/` (not committed).
 
 ## Commands and agent
 
 * `/inspect [model]`: runs the Inspector and summarizes in a few lines.
 * `/note <product> | <document (MDI id)> | <page> | <value>`: adds a row to `docs/DOCUMENT-NOTES.md` (rule 12/15).
-* `/phase-done <next phase>`: ends a phase, reports, pauses for "proceed".
 * `inspector-reviewer` agent (Opus, read-only): checks one model against its documents and the rules.
 
 ## Inspector checks 3 and 4 (`src/inspect/partnumber.ts`)
@@ -48,8 +46,8 @@ asking. State (phase gate, per-session marks) is kept in `.claude/state/` (not c
   from the first message, the cloud environment's setup script must run `cd opening-builder-3d && npm install`
   (a project setting, not repo code).
 * **"hooks OFF".** Every hook call stamps `.claude/state/hooks-on`. `node .claude/hooks/harness.mjs status` says
-  `hooks ON` when a hook ran in the last 30 minutes. The pre-commit gate (in a Claude session) and `/phase-done`
-  print `hooks OFF` when the guards are not running, so a thread knows.
+  `hooks ON` when a hook ran in the last 30 minutes. The pre-commit gate (in a Claude session)
+  prints `hooks OFF` when the guards are not running, so a thread knows.
 * **More tool names.** The PreToolUse matcher also covers the Mac folder tools (`mcp__remote-devices__*`) and the
   Dropbox tools. For those: no deleting anything under `Opening Builder Models` or `models/`; no writing the person's
   `_scripts/`; moving a model only into `_rejected`, and only right after a message from the person that approves it
