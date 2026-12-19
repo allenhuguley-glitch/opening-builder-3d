@@ -370,6 +370,15 @@
         "15: Overlay approved by the person"
       ]
     },
+    "Rockwood_K1050-10x34_KickPlate_NA_v03": {
+      "status": "Modeled",
+      "failing": [
+        "7: MDI id on cited documents",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person"
+      ]
+    },
     "Sargent_10X-10XG05_LockBody_RH_v01": {
       "status": "Modeled",
       "failing": [
@@ -378,7 +387,25 @@
         "15: Overlay approved by the person"
       ]
     },
+    "Sargent_10X-10XG05_LockBody_RH_v02": {
+      "status": "Modeled",
+      "failing": [
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person"
+      ]
+    },
     "Sargent_10XG05-LL_Lockset_RH_v01": {
+      "status": "Modeled",
+      "failing": [
+        "13: Plan outline vs drawing (Lever_Inside_L)",
+        "13: Plan outline vs drawing (Lever_Outside_L)",
+        "14: Surface evenness (every part)",
+        "14: Surface evenness (Lever_Outside_L)",
+        "15: Overlay approved by the person"
+      ]
+    },
+    "Sargent_10XG05-LL_Lockset_RH_v02": {
       "status": "Modeled",
       "failing": [
         "13: Plan outline vs drawing (Lever_Inside_L)",
@@ -415,10 +442,32 @@
         "16: Working parts moving away from a fastener"
       ]
     },
+    "Sargent_8200-8204_LockBody_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "3: Only what the number names",
+        "10: Estimates labeled",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
     "Sargent_8200-8205_LockBody_RH_v03": {
       "status": "Modeled",
       "failing": [
         "3: Only what the number names",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
+    "Sargent_8200-8205_LockBody_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "3: Only what the number names",
+        "10: Estimates labeled",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
         "15: Overlay approved by the person",
@@ -435,10 +484,32 @@
         "16: Working parts moving away from a fastener"
       ]
     },
+    "Sargent_8200-8206_LockBody_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "3: Only what the number names",
+        "10: Estimates labeled",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
     "Sargent_8200-8213_LockBody_RH_v03": {
       "status": "Modeled",
       "failing": [
         "3: Only what the number names",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
+    "Sargent_8200-8213_LockBody_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "3: Only what the number names",
+        "10: Estimates labeled",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
         "15: Overlay approved by the person",
@@ -455,10 +526,32 @@
         "16: Working parts moving away from a fastener"
       ]
     },
+    "Sargent_8200-8231_LockBody_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "3: Only what the number names",
+        "10: Estimates labeled",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
     "Sargent_8200-8236_LockBody_RH_v03": {
       "status": "Modeled",
       "failing": [
         "3: Only what the number names",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
+    "Sargent_8200-8236_LockBody_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "3: Only what the number names",
+        "10: Estimates labeled",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
         "15: Overlay approved by the person",
@@ -475,10 +568,32 @@
         "16: Working parts moving away from a fastener"
       ]
     },
+    "Sargent_8200-8237_LockBody_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "3: Only what the number names",
+        "10: Estimates labeled",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
     "Sargent_8200-8238_LockBody_RH_v03": {
       "status": "Modeled",
       "failing": [
         "3: Only what the number names",
+        "13: Outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person",
+        "16: Working parts moving away from a fastener"
+      ]
+    },
+    "Sargent_8200-8238_LockBody_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "3: Only what the number names",
+        "10: Estimates labeled",
         "13: Outline vs drawing",
         "14: Surface evenness (every part)",
         "15: Overlay approved by the person",

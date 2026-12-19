@@ -20,8 +20,9 @@ M = MANUAL
 LOCKBODY_PN = {("std", "2"): "10-3588", ("fw", "2"): "10-3589", ("std", "2-1/4"): "10-3670", ("fw", "2-1/4"): "10-3671"}
 
 
-def manual_items(kind, body_pn):
+def manual_items(kind, body_pn, strike=True):
     trim = True if kind == "set" else "trim, in the lock set file"
+    frame = True if strike else "fastens to the frame: a separate file (frame hardware), not part of this lock model (person 12/19/2026)"
     return [
         ("1", "Lockbody with Mounting Plate (10XG05, includes finished button)", body_pn, 1, True),
         ("2", "Latch, deadlocking, 1-1/8 front, 2-3/4 backset, 1/2 throw", "10-3192", 1, True),
@@ -31,9 +32,9 @@ def manual_items(kind, body_pn):
         ("6", "Cylinder (fixed core, 6-pin; tailpiece pack 10-3629)", "C10X-1", 1, True),
         ("7", "Cylinder Spacer (fixed core)", "10-1278", 1, True),
         ("8", "Lever, L (push/turn button, fixed core cylinder)", "10-1127", 2, trim),
-        ("9", "Strike, 4-7/8 ANSI curved lip", "808", 1, True),
+        ("9", "Strike, 4-7/8 ANSI curved lip", "808", 1, frame),
         ("10", "Strike Box", "77-1141", 1, "optional (WBS- option), not ordered"),
-        ("11", "Latch & Strike Screws (screw pack)", "10-1224", 4, True),
+        ("11", "Latch & Strike Screws (screw pack)" if strike else "Latch Screws (screw pack; the 2 strike screws go with the strike on the frame)", "10-1224", 4 if strike else 2, True),
         ("12", "Throughbolt Screws (screw pack)", "10-1224", 2, True),
     ]
 
@@ -130,6 +131,11 @@ def build(job):
             o = bpy.data.objects.get(n)
             if o:
                 bpy.data.objects.remove(o, do_unlink=True)
+    strike = job.get("strike", True) is not False
+    if not strike:   # person 12/19/2026: the strike is fastened to the frame, not part of the lock model
+        for o in list(bpy.context.scene.objects):
+            if o.type == "MESH" and o.name.startswith("Strike"):
+                bpy.data.objects.remove(o, do_unlink=True)
     repaired = C.repair()
     C.set_finish(job.get("finish", "US26D"))
     used, missing = C.tag_parts(rules(body_pn), pn)
@@ -144,8 +150,9 @@ def build(job):
     return {
         "family": "lock_10x", "part_number": pn, "function": fn, "kind": kind, "hand": job.get("hand", "RH"),
         "source": f"cylindrical-lockbody-creator skill, script lockbody_sargent_10x_v02.py; parts: {MANUAL}; dimensions: {TEMPLATE}; {CATALOG}",
-        "estimates": ESTIMATES,
-        "published": published(kind),
+        "estimates": ESTIMATES if strike else [e.replace("held in by the strike (door closed)", "held in, door closed (the strike itself is on the frame, not drawn)") for e in ESTIMATES]
+                     + ["note: strike not drawn: the 808 strike and its 2 screws (A8287 p.9) fasten to the frame, so they are not part of this model (person 12/19/2026)"],
+        "published": [p for p in published(kind) if strike or "Strike" not in str(p)],
         "motions": {
             "lever": {"type": "rotate", "axis": [0, 1, 0], "origin": [0, 0, 0], "range_deg": [0, 40]},
             "latch": {"type": "translate", "axis": [lx, 0, 0], "range_in": [0, 0.5]},
@@ -154,5 +161,5 @@ def build(job):
         },
         "mounts": mounts,
         "repaired_meshes": repaired,
-        "parts_check": C.parts_check(manual_items(kind, body_pn), used, missing),
+        "parts_check": C.parts_check(manual_items(kind, body_pn, strike), used, missing),
     }
