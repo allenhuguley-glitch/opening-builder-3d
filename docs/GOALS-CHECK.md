@@ -310,3 +310,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 |---|---|---|
 | Future sessions know the Opening Builder link | read src/export/obpack.ts, scripts/export-ob-pack.ts, scripts/patch-opening-builder-pack-slots.cjs, src/main.ts, reference/opening-builder/ | CLAUDE.md section added; OPENING-BUILDER-HARDWARE.md fixed (v73 copy listed; PE88xx rule was removed in v0.35.0) |
 | Asset pack export for every modeled product | RULES in obpack.ts | OPEN: 4 of 68 models exported (TA2714 4.5x4.5, K1050 v02, 171A, 8800-F v02); list of what is not exported is in CLAUDE.md |
+
+## 12/19: Sargent LNP lever v02 (P lever on the LN rose), from the person's straight-on front view
+| Goal | Check | Result |
+|---|---|---|
+| Shape from a straight-on picture, dimensions from the catalog | overlay: model edges vs the person's picture at 11 stations | within 0.011 in; catalog 5-1/2 length, 2-1/2 projection, 5/16 tip, LN rose 2 x 5/16 used |
+| Accuracy and rejection | Inspector (npm run inspect) | Modeled: check 14 fails (26 folds on the lever, 9 on the shared adapter; same failure as LNP v01, LNW v01, LNL v06); check 13 not wired for this family; check 15 awaits the person's overlay approval |
+| Conflicts shown, not hidden | docs/reference/sargent-lnp-lever/README.md | rose picture 3.05 in vs catalog 2 in; hub centre 0.66 in (picture) vs 0.54 in (catalog plan) |

@@ -53,6 +53,7 @@ JOBS = [
     {"family": "lever_trim", "lever": "F", "rose": "LN", "hand": "RH", "part_number": "LNF 26D (trim)", "finish": "US26D", "name": "Sargent_LNF_Lever_RH_v01"},
     {"family": "lever_trim", "lever": "J", "rose": "LN", "hand": "RH", "part_number": "LNJ 26D (trim)", "finish": "US26D", "name": "Sargent_LNJ_Lever_RH_v01"},
     {"family": "lever_trim", "lever": "P", "rose": "LN", "hand": "RH", "part_number": "LNP 26D (trim)", "finish": "US26D", "name": "Sargent_LNP_Lever_RH_v01"},
+    {"family": "lever_sargent_lnp", "spec": "LNP", "lever": "P", "rose": "LN", "hand": "RH", "part_number": "LNP 26D (trim)", "finish": "US26D", "name": "Sargent_LNP_Lever_RH_v02"},
     {"family": "lever_trim", "lever": "W", "rose": "LN", "hand": "RH", "part_number": "LNW 26D (trim)", "finish": "US26D", "name": "Sargent_LNW_Lever_RH_v01"},
     {"family": "closer_351", "arm": "CPS", "part_number": "351 CPS EN", "finish": "EN", "hold_open": 105, "name": "Sargent_351-CPS_Closer_NA_v01"},
     {"family": "plate", "height": 10, "width": 34, "part_number": "K1050 10 x 34 US32D", "finish": "US32D", "name": "Rockwood_K1050-10x34_KickPlate_NA_v02"},
