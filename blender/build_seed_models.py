@@ -63,6 +63,7 @@ JOBS = [
     {"family": "closer_dc8000", "mount": "parallel", "arm": "688F95", "part_number": "DC8210 688F95 689", "finish": "689", "name": "CorbinRusswin_DC8210-688F95_Closer_NA_v01"},
     {"family": "lock_8200", "function": "8204", "hand": "RH", "part_number": "8204 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8204_LockBody_RH_v03"},
     {"family": "lock_8200", "function": "8205", "hand": "RH", "part_number": "8205 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8205_LockBody_RH_v03"},
+    {"family": "lock_8200_set", "kind": "set", "body": "Sargent_8200-8205_LockBody_RH_v03", "function": "8205", "hand": "RH", "lever": "L", "rose": "LN", "part_number": "8205-LNL 26D", "trim_part_number": "LNL 26D (trim)", "finish": "US26D", "name": "Sargent_8205-LNL_Lockset_RH_v01"},
     {"family": "lock_8200", "function": "8206", "hand": "RH", "part_number": "8206 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8206_LockBody_RH_v03"},
     {"family": "lock_8200", "function": "8213", "hand": "RH", "part_number": "8213 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8213_LockBody_RH_v03"},
     {"family": "lock_8200", "function": "8231", "hand": "RH", "part_number": "8231 (lock body) 26D", "finish": "US26D", "name": "Sargent_8200-8231_LockBody_RH_v03"},
