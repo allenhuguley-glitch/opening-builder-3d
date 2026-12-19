@@ -11,12 +11,15 @@ Reference implementation: `blender/families/lever_sargent_lnl.py` (Sargent_LNL_L
 
 ## Core rule: two outlines, each from a real source
 A lever is the intersection of two outlines. Each must come from a source, never from a fit made afterward.
+Standing rule: **shape from a straight-on picture, dimensions from the catalog.**
 1. **Plan (top view: length, projection, tip return, stem width)**: the maker's dimensioned drawing (catalog, template,
    cut sheet, parts manual). The printed numbers set the scale. Drawings are often stretched in one direction: trust
    only printed dimensions, trace the rest between them.
-2. **Elevation (front view: the outline seen facing the door)**: a dimensioned drawing if one exists. Otherwise ONLY a
-   **straight-on front view supplied by the person**, scaled so the lever equals the catalog length. Label every value
-   read from it `no document gives it:` (shape only).
+2. **Elevation (front view: the outline seen facing the door)**: the real shape comes from a **straight-on front view**
+   (person decision 12/19: a straight-on picture is an accepted source for the real shape, and the catalog supplies
+   the dimensions applied to it). Scale it so the lever equals the catalog length. A dimensioned elevation drawing
+   beats it if one exists. Heights read from the picture are labeled `no document gives it:` (shape; the catalog
+   dimensions are cited normally).
 3. **Never use for an outline**: an angled photo, a catalog beauty shot, a video frame, or a viewer that cannot reach
    straight-on (Sargent Design Lab clamps about 20 degrees off; the "correction" for that angle is a guess and caused the
    v05 rejection). Such pictures may only confirm a detail after the outline is built.
