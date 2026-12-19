@@ -1,5 +1,5 @@
 {
- "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json). The app build refuses a model whose file no longer matches the approved file.",
+ "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) the person approved 12/19/2026 (PR 28). The app build refuses a model whose file no longer matches the approved file.",
  "models": [
   {
    "model": "McKinney_1502-4.5x4.5_Hinge_NA_v01",
@@ -217,14 +217,14 @@
    "glb_sha256": "fdb85e94617c080bbdcd556d33086b2ed562bc855d012ff67480c1f92d4f4e9e"
   },
   {
-   "model": "Sargent_10X-10XG05_LockBody_RH_v01",
+   "model": "Sargent_10X-10XG05_LockBody_RH_v02",
    "category": "Locks",
-   "glb_sha256": "c12b0435bda50db31d6c9e87b56234b2fd6a5fcbb8129322476656bc099686f8"
+   "glb_sha256": "ab2dc6d049760c95613274766602aa4a350bd398e13c42dd54137845040360e2"
   },
   {
-   "model": "Sargent_10XG05-LL_Lockset_RH_v01",
+   "model": "Sargent_10XG05-LL_Lockset_RH_v02",
    "category": "Locks",
-   "glb_sha256": "f20a68d831273f1ab135acb72f91a934779906e165ea50fb6d6f8e4fa18606eb"
+   "glb_sha256": "c5ccdf0d78b9329f69270ed1aff9022b4c8e3770f736099406cfeb6ca062e5a3"
   },
   {
    "model": "Sargent_8800-F_ExitDevice_RHR_v02",
@@ -257,9 +257,9 @@
    "glb_sha256": "3966167308a24f175b104cb4c533372d04935cfd6f8bb16cf3345a1dcd81bc5c"
   },
   {
-   "model": "Rockwood_K1050-10x34_KickPlate_NA_v02",
+   "model": "Rockwood_K1050-10x34_KickPlate_NA_v03",
    "category": "Protection plates",
-   "glb_sha256": "4c18d0185ba261e578995ac557089f164f25fa77c51fe73228c2dcc8c7bce25c"
+   "glb_sha256": "8f815e9b56da5f32c9ea5f461f68616ef7d986f5637b858bd84a94dd1cb2b438"
   }
  ]
 }
