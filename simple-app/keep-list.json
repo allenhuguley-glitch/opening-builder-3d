@@ -1,5 +1,5 @@
 {
- "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v06 the person approved 12/19/2026 (PR 31). The app build refuses a model whose file no longer matches the approved file.",
+ "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v06 the person approved 12/19/2026 (PR 31), and the Sargent LNA lever v06 the person approved 12/19/2026 (PR 32). The app build refuses a model whose file no longer matches the approved file.",
  "models": [
   {
    "model": "McKinney_1502-4.5x4.5_Hinge_NA_v01",
@@ -180,6 +180,11 @@
    "model": "Sargent_LNL_Lever_RH_v06",
    "category": "Levers",
    "glb_sha256": "3c7f311f430d11f9a5b532dc79b310edaf87d533de41a547bfd42ff13f2e4fcf"
+  },
+  {
+   "model": "Sargent_LNA_Lever_RH_v06",
+   "category": "Levers",
+   "glb_sha256": "a0f25ef21c891a817965f71de2f0cc8268708ae190bf6132848984105c3ddf55"
   },
   {
    "model": "Sargent_8200-8204_LockBody_RH_v04",
