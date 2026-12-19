@@ -52,6 +52,7 @@ NM = "not a separate item in A4741"
 X_IN, X_OUT, Y_IN, Y_OUT = (-1.6, 0, 0), (2.0, 0, 0), (0, 2.2, 0), (0, -2.2, 0)
 # name test, item, description, mfr p/n, explode (inches), motion, internal, source.  Longer names first.
 RULES = [
+    ("Cap Hex Stud", "1", "Case Assembly: hex stud on the cap face (drawn on catalog 90115 p.6)", "82-4174", (0, 3.0, 0), "", False, M),
     ("Cap Plate", "2", "Cap", "82-0024", (0, 3.0, 0), "", False, M),
     ("Cap Screw", "3", "Machine Screw #8-32 x 7/16", "01-4402", (0, 3.4, 0), "", False, M),
     ("Cap Hub", "12", "Cap Hub (inside lever)", "82-0422", (0, 2.0, 0), "lever", True, M),
@@ -158,6 +159,30 @@ ESTIMATES = [
 ]
 
 
+# Cap openings drawn on SARGENT catalog 90115 (12/26) p.6, measured at the drawing's printed scale (job catalog_p6_holes)
+P6_CAP = """    P6 = [box("p6", -2.005,-1.821, 1.1,1.4, 3.770,4.002, "Case Zinc"),          # square window by the top front screw
+          box("p6", -1.050,-0.500, 1.1,1.4, 3.800,3.970, "Case Zinc"),          # keyhole slot off the cylinder hole
+          cyl("p6","Y",(-1.050,3.885),0.085,1.1,1.4,"Case Zinc",24),
+          cyl("p6","Y",(0.632,3.270),0.090,1.1,1.4,"Case Zinc",24),             # small round hole below the cylinder
+          cyl("p6","Y",(-1.348,2.068),0.090,1.1,1.4,"Case Zinc",24),            # small round hole by the hex
+          box("p6", -1.590,-1.410, 1.1,1.4, 1.650,1.930, "Case Zinc"),          # small window at the front centerline
+          box("p6", -1.874,-1.695, 1.1,1.4, 1.265,1.647, "Case Zinc"),          # D window (flat side toward the hub)
+          cyl("p6","Y",(-1.874,1.456),0.191,1.1,1.4,"Case Zinc",32),
+          box("p6", -0.342,-0.175, 1.1,1.4, 0.955,1.249, "Case Zinc"),          # small slot above the spring
+          cyl("p6","Y",(0.099,0.967),0.092,1.1,1.4,"Case Zinc",24),             # small round hole right of it
+          box("p6", -2.053,-1.257, 1.1,1.4, 0.756,0.946, "Case Zinc"),          # spring window
+          box("p6", -2.243,-1.710, 1.1,1.4, -0.095,0.095, "Case Zinc"),         # lower slot by the front
+          box("p6", -1.565,-0.453, 1.1,1.4, -0.065,0.070, "Case Zinc"),         # long lower slot
+          box("p6", -1.870,-1.646, 1.1,1.4, -0.421,-0.254, "Case Zinc"),        # small window by the bottom front screw
+          box("p6", -2.132,-1.869, 1.1,1.4, ZB-0.1,-1.022, "Case Zinc"),        # arch notch in the bottom edge
+          cyl("p6","Y",(-2.001,-1.022),0.132,1.1,1.4,"Case Zinc",32),
+          box("p6", -1.273,-0.605, 1.1,1.4, ZT-0.10,ZT+0.1, "Case Zinc"),       # top edge notch
+          box("p6", -1.273,-0.605, 1.1,1.4, ZB-0.1,ZB+0.10, "Case Zinc"),       # bottom edge notch
+          box("p6", 1.161,1.257, 1.1,1.4, 2.140,2.840, "Case Zinc")]            # slot by the back edge
+    cut(cap, *P6)
+"""
+
+
 def _apply_function(F, g):
     """Remove the trim-side parts the function does not have; add the inside cylinder for 8238."""
     drop = []
@@ -205,6 +230,14 @@ def build(job):
                         "SCREWS = [(-2.17,4.25),(0.80,4.39),(0.98,1.95),(-2.32,-0.34),(0.83,-0.66)]"))
         patches.append(('prism("Guard Bolt", [(-2.3,0.60),(-2.85,0.60),(-3.04,0.66),(-3.18,0.80),(-3.25,1.00),(-3.25,1.15),(-2.3,1.15)]',
                         'prism("Guard Bolt", [(-2.3,0.5625),(-2.85,0.5625),(-3.04,0.63),(-3.18,0.78),(-3.25,1.00),(-3.25,1.1875),(-2.3,1.1875)]'))
+    if job.get("catalog_p6_holes", False):
+        # person 12/19/2026 "Draw all of the holes and screws": every opening p.6 draws on the cap face, measured from the
+        # drawing at its printed scale (no sizes given): (x, z) inches from the lever hub, lock edge -X
+        patches.append(("    cut(cap, *holes(1.1,1.4))\n", "    cut(cap, *holes(1.1,1.4, cap=True))\n" + P6_CAP))
+        patches.append(('cyl("h","Y",(0,2.469),0.31,y0,y1,"Case Zinc")', 'cyl("h","Y",(0,2.469),0.203 if cap else 0.31,y0,y1,"Case Zinc")'))   # control hub hole 0.406 across in the cap (p.6)
+        patches.append(('    into(capg, cap, *[screw("Cap Screw %d"%i',
+                        '    into(capg, cyl("Cap Hex Stud","Y",(-1.822,2.267),0.167,CASE_Y1,CASE_Y1+0.06,"Internal",6))   # hex drawn on p.6\n'
+                        '    into(capg, cap, *[screw("Cap Screw %d"%i'))
     g, _root, _G = C.run_skill(C.SKILL_8205_V4, patches)
     mounts = C.flatten("Sargent_8205_RH")
     _apply_function(F, g)
@@ -219,6 +252,11 @@ def build(job):
     if not F["cyl_out"]:
         mounts.pop("Cylinder", None)
     repaired = C.repair()
+    if job.get("catalog_p6_holes", False):   # flat plate with many openings: flat shading, or smooth normals streak across it
+        cp = bpy.data.objects.get("Cap Plate")
+        if cp:
+            for poly in cp.data.polygons:
+                poly.use_smooth = False
     C.set_finish(job.get("finish", "US26D"))
     used, missing = C.tag_parts(RULES, pn)
     if str(job.get("hand", "RH")).startswith("L"):
@@ -254,6 +292,8 @@ def build(job):
         est = [e.replace("held in by the strike (door closed)", "held in, door closed (the strike itself is on the frame, not drawn)") for e in est]
     if job.get("catalog_p6", False):
         est.append("no document gives it: case screw positions scaled from the lockbody drawing, SARGENT 7800/8200 catalog 90115 (12/26) p.6 (drawn, not dimensioned); deadlatch face 5/8 wide per the same page")
+    if job.get("catalog_p6_holes", False):
+        est.append("no document gives it: every cap opening, the hex stud and the control hub hole are measured from the lockbody drawing at its printed scale, SARGENT 7800/8200 catalog 90115 (12/26) p.6 (drawn, not dimensioned; person 12/19/2026: draw all holes and screws)")
     if job.get("armor_hole", True) is False:
         est.append("note: the cylinder clamp screw hole is in the lock front only; the armor front covers it (SARGENT 7800/8200 install instructions: clamp screw step 5, outside front step 13; person 12/19/2026)")
     if job.get("strike", True) is False:

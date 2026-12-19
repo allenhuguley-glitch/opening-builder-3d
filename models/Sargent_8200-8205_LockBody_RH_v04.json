@@ -20,6 +20,7 @@
     "no document gives it: lever turn 30 deg, thumbturn 90 deg, key 30 deg to lock or unlock and 110 deg to retract the latch",
     "LH is a mirror of the skill's RH model",
     "no document gives it: case screw positions scaled from the lockbody drawing, SARGENT 7800/8200 catalog 90115 (12/26) p.6 (drawn, not dimensioned); deadlatch face 5/8 wide per the same page",
+    "no document gives it: every cap opening, the hex stud and the control hub hole are measured from the lockbody drawing at its printed scale, SARGENT 7800/8200 catalog 90115 (12/26) p.6 (drawn, not dimensioned; person 12/19/2026: draw all holes and screws)",
     "note: the cylinder clamp screw hole is in the lock front only; the armor front covers it (SARGENT 7800/8200 install instructions: clamp screw step 5, outside front step 13; person 12/19/2026)",
     "note: strike not drawn: the ANSI curved lip strike and its 2 screws (strike template AADSS1055593) fasten to the frame, so they are not part of the lock body model (person 12/19/2026)"
   ],
@@ -8579,6 +8580,7 @@
         "status": "in model",
         "objects": [
           "Case",
+          "Cap Hex Stud",
           "Lock Front",
           "Latch Seat",
           "Guard Pivot",
@@ -8907,6 +8909,7 @@
     "strike": false,
     "armor_hole": false,
     "catalog_p6": true,
+    "catalog_p6_holes": true,
     "part_number": "8205 (lock body) 26D",
     "finish": "US26D",
     "name": "Sargent_8200-8205_LockBody_RH_v04"
@@ -8931,6 +8934,16 @@
       ],
       "component": "Cap 82-0024",
       "item": "2"
+    },
+    "Cap Hex Stud": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.334,
+        0.06,
+        0.2893
+      ],
+      "component": "Case Assembly: hex stud on the cap face (drawn on catalog 90115 p.6) 82-4174",
+      "item": "1"
     },
     "Cap Screw 0": {
       "non_manifold": 0,
