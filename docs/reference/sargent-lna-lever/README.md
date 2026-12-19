@@ -1,6 +1,6 @@
-# Sargent LNA lever (A lever on the LN rose), v03, built 12/19/2026
+# Sargent LNA lever (A lever on the LN rose), v04, built 12/19/2026
 
-Model: `models/Sargent_LNA_Lever_RH_v03` (the older `_v01` is untouched; v02 was the unsmoothed draft, replaced by v03 (smoothed plan outline and spline bar edges) before approval). Script: `blender/families/lever_sargent_lna.py`
+Model: `models/Sargent_LNA_Lever_RH_v04` (the older `_v01` is untouched; v02 and v03 were unapproved drafts, replaced by v04). Script: `blender/families/lever_sargent_lna.py`
 (reuses the helpers of `lever_sargent_lnl.py`). Method: `blender/skills/lever-creator.md` (straight-on picture sets the shape, catalog sets the dimensions).
 
 ## Sources
@@ -19,7 +19,10 @@ Length 5.000, projection 2.934 (printed 2.9375, tolerance 0.02), rose 2.0 x 0.31
 - Edge rounding 0.04 (bar), 0.06 (rose): guesses.
 - Rose: the picture shows about 2.55 in across (Design Lab standard L rose); the catalog prints LN rose 2 in and standard L rose 3-1/2 in (p.11). Catalog LN 2 in used (person: the catalog is correct); job option `rose_dia=2.55` draws the picture's size.
 
-`lna_v03_vs_front_view.png`: the person's picture / my render / my outline on the picture / with rose circles. `lna_v03_render.png`: my render.
+`lna_v04_vs_front_view.png`: the person's picture / my render / my outline on the picture / with rose circles. `lna_v04_render.png`: my render.
 
-## Smoothness (v03)
-The traced plan outline had pixel steps and the edge table had one bad reading next to the rose edge. v03 smooths the plan outline (Gaussian over arc length, extents restored to the printed sizes) and builds the bar's top and bottom edges as C2 cubic splines through 20 stations. Renders: `lna_v03_render.png` (front, Cycles) and `lna_v03_render_3q.png`.
+## Smoothness (v04)
+The traced plan outline had pixel steps and the edge table had one bad reading next to the rose edge. v04 smooths the plan outline (Gaussian over arc length, extents restored to the printed sizes) and builds the bar's top and bottom edges as C2 cubic splines through 20 stations. Renders: `lna_v04_render.png` (front, Cycles) and `lna_v04_render_3q.png`.
+
+## v04 (person 12/19: tip rounded, lever slightly thinner)
+Tip end is a half ellipse (0.1 in long) in the front view; the bar height is 88% of the picture's (thin=0.88 about the bar's center line, fading to full size at the hub). The "thinner" reading is a guess (front-view height, not top-view depth, because the printed projection and tip heights fix the depth). Tell me if depth was meant.

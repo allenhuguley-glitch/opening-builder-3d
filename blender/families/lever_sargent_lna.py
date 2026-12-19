@@ -11,7 +11,7 @@ with elevation prism (the person's straight-on Design Lab front view, shape only
 Door face = plane Y=0, trim projects toward -Y; rose and shank concentric at x=0, z=0; u runs from the shank back edge (0) to the
 tip (5); world x = SHANK_R - u, so a RH lever points toward -X.
 Job: {"family": "lever_sargent_lna", "lever": "A", "rose": "LN", "hand": "RH", "part_number": "LNA 26D (trim)",
-      "finish": "US26D", "name": "Sargent_LNA_Lever_RH_v03"}
+      "finish": "US26D", "name": "Sargent_LNA_Lever_RH_v04"}
 """
 import math, bpy
 from obm_core import finish_mat, revolve, boolean, bevel, tag
@@ -56,13 +56,13 @@ SPECS = {
         (1.436, 2.915), (1.347, 2.925)
         ],
         # elevation (u, w) inches about the hub axis (w = 0 is the rose center): person's straight-on front view
-        top=[(0.5, 0.416), (0.75, 0.422), (1.0, 0.45), (1.25, 0.479), (1.5, 0.505), (1.75, 0.523), (2.0, 0.533), (2.25, 0.541), (2.5, 0.546), (2.75, 0.545), (3.0, 0.535), (3.25, 0.513), (3.5, 0.478), (3.75, 0.435), (4.0, 0.383), (4.25, 0.325), (4.5, 0.258), (4.75, 0.179), (5.0, 0.113), (5.2, 0.075)],
-        bot=[(0.5, -0.404), (0.75, -0.321), (1.0, -0.231), (1.25, -0.145), (1.5, -0.072), (1.75, -0.013), (2.0, 0.057), (2.25, 0.091), (2.5, 0.106), (2.75, 0.11), (3.0, 0.109), (3.25, 0.105), (3.5, 0.099), (3.75, 0.085), (4.0, 0.055), (4.25, 0.021), (4.5, -0.012), (4.75, -0.046), (5.0, -0.06), (5.2, -0.066)],
-        hub_end_a=0.50, neck_r=0.42, edge_r=0.04,
+        top=[(0.5, 0.416), (0.75, 0.422), (1.0, 0.45), (1.25, 0.479), (1.5, 0.505), (1.75, 0.523), (2.0, 0.533), (2.25, 0.541), (2.5, 0.546), (2.75, 0.545), (3.0, 0.535), (3.25, 0.513), (3.5, 0.478), (3.75, 0.435), (4.0, 0.383), (4.25, 0.325), (4.5, 0.258), (4.75, 0.179), (4.9, 0.139)],
+        bot=[(0.5, -0.404), (0.75, -0.321), (1.0, -0.231), (1.25, -0.145), (1.5, -0.072), (1.75, -0.013), (2.0, 0.057), (2.25, 0.091), (2.5, 0.106), (2.75, 0.11), (3.0, 0.109), (3.25, 0.105), (3.5, 0.099), (3.75, 0.085), (4.0, 0.055), (4.25, 0.021), (4.5, -0.012), (4.75, -0.046), (4.9, -0.054)],
+        hub_end_a=0.50, thin=0.88, neck_r=0.42, edge_r=0.04,
         source=CAT + " p.11: A lever 5 long x 2-15/16 projection, tip 1-15/16 from the door (plan drawing traced); LN rose 2 dia x 5/16 (p.11); "
                "bar heights from the person's straight-on front view (shape only)",
         estimates=[
-            "no document gives it: bar height (elevation top and bottom edges) read off the person's straight-on front view (shape only) at 167.8 px/in, which makes the lever the catalog's 5 in long; accurate to about 0.03 in. The bar rises above the hub axis and returns down at the tip, as the picture shows",
+            "no document gives it: the person asked 12/19 for a slightly thinner lever: the bar height is 12% less than the picture's (thin=0.88, about its center line, fading to the full size at the hub), and the tip end is rounded (half ellipse 0.1 in long). The values below are the picture's before thinning: bar height (elevation top and bottom edges) read off the person's straight-on front view (shape only) at 167.8 px/in, which makes the lever the catalog's 5 in long; accurate to about 0.03 in. The bar rises above the hub axis and returns down at the tip, as the picture shows",
             "no document gives it: the hub end of the bar is a half ellipse (0.50 across, the catalog stem half width, which makes the lever the catalog's 5 in long; the picture shows 0.45, so it overshoots the picture's hub end by about 0.05 in; x 0.43 high, read from the picture) centered on the rose/shank axis; the neck behind it (r 0.42) is hidden",
             "no document gives it: the plan's vertical scale is stretched; v is rescaled so the bar's inner face is the printed 1-15/16 and its outer face the printed 2-15/16. The bar's plan thickness (about 1.0 in) and the tip shape between them come from the traced drawing, not from a printed number",
             "no document gives it: edge rounding 0.04 in on the bar and shank (the catalog shows a soft edge but no radius)",
@@ -88,13 +88,25 @@ def _spline(tab):
 
 
 def elevation_outline(S):
-    """closed (x, z) front outline: top and bottom edges as C2 splines, half-ellipse hub end on the shank axis"""
-    r0, a_ = S["shank_r"], S["hub_end_a"]; ft, fb = _spline(S["top"]), _spline(S["bot"])
+    """closed (x, z) front outline: top and bottom edges as C2 splines (bar thinned about its center line by S["thin"] away from
+    the hub), half-ellipse hub end on the shank axis, rounded (half-ellipse) tip end"""
+    r0, a_ = S["shank_r"], S["hub_end_a"]; ft0, fb0 = _spline(S["top"]), _spline(S["bot"]); k = S.get("thin", 1.0)
+    def mid(u): return (ft0(u) + fb0(u)) / 2
+    def wt(u):   # 0 at the hub, 1 from 1.5 in on: the hub end and neck keep the picture's size
+        t = min(max((u - r0) / 1.0, 0.0), 1.0); return t * t * (3 - 2 * t)
+    ft = lambda u: mid(u) + (ft0(u) - mid(u)) * (1 - (1 - k) * wt(u))
+    fb = lambda u: mid(u) + (fb0(u) - mid(u)) * (1 - (1 - k) * wt(u))
     zc = (ft(r0) + fb(r0)) / 2; b_ = (ft(r0) - fb(r0)) / 2
-    us = [r0 + (S["length"] + 0.2 - r0) * i / 160 for i in range(161)]
-    pts = [(r0 - u, ft(u)) for u in us] + [(r0 - u, fb(u)) for u in us[::-1]]
-    for k in range(1, 32):
-        a = math.pi * k / 32
+    ue = S["top"][-1][0]; cap = S["length"] - ue
+    us = [r0 + (ue - r0) * i / 160 for i in range(161)]
+    pts = [(r0 - u, ft(u)) for u in us]
+    h = (ft(ue) - fb(ue)) / 2; zm = (ft(ue) + fb(ue)) / 2
+    for j in range(1, 16):                                        # rounded tip, top to bottom around the tip
+        a = math.pi * j / 16
+        pts.append((r0 - ue - cap * math.sin(a), zm + h * math.cos(a)))
+    pts += [(r0 - u, fb(u)) for u in us[::-1]]
+    for kk in range(1, 32):
+        a = math.pi * kk / 32
         pts.append((a_ * math.sin(a), zc - b_ * math.cos(a)))
     return pts
 

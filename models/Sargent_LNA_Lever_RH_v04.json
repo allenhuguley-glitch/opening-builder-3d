@@ -4,7 +4,7 @@
   "hand": "RH",
   "source": "SARGENT 7800/8200 Series Mortise Lock Catalog 90115 (AADSS1004639 / MDI 1004639) p.11: A lever 5 long x 2-15/16 projection, tip 1-15/16 from the door (plan drawing traced); LN rose 2 dia x 5/16 (p.11); bar heights from the person's straight-on front view (shape only); Sargent LN rose cut sheet (2\" x 5/16\")",
   "estimates": [
-    "no document gives it: bar height (elevation top and bottom edges) read off the person's straight-on front view (shape only) at 167.8 px/in, which makes the lever the catalog's 5 in long; accurate to about 0.03 in. The bar rises above the hub axis and returns down at the tip, as the picture shows",
+    "no document gives it: the person asked 12/19 for a slightly thinner lever: the bar height is 12% less than the picture's (thin=0.88, about its center line, fading to the full size at the hub), and the tip end is rounded (half ellipse 0.1 in long). The values below are the picture's before thinning: bar height (elevation top and bottom edges) read off the person's straight-on front view (shape only) at 167.8 px/in, which makes the lever the catalog's 5 in long; accurate to about 0.03 in. The bar rises above the hub axis and returns down at the tip, as the picture shows",
     "no document gives it: the hub end of the bar is a half ellipse (0.50 across, the catalog stem half width, which makes the lever the catalog's 5 in long; the picture shows 0.45, so it overshoots the picture's hub end by about 0.05 in; x 0.43 high, read from the picture) centered on the rose/shank axis; the neck behind it (r 0.42) is hidden",
     "no document gives it: the plan's vertical scale is stretched; v is rescaled so the bar's inner face is the printed 1-15/16 and its outer face the printed 2-15/16. The bar's plan thickness (about 1.0 in) and the tip shape between them come from the traced drawing, not from a printed number",
     "no document gives it: edge rounding 0.04 in on the bar and shank (the catalog shows a soft edge but no radius)",
@@ -133,7 +133,7 @@
     "hand": "RH",
     "part_number": "LNA 26D (trim)",
     "finish": "US26D",
-    "name": "Sargent_LNA_Lever_RH_v03"
+    "name": "Sargent_LNA_Lever_RH_v04"
   },
   "geometry": {
     "Rose": {
@@ -151,7 +151,7 @@
       "dims_in": [
         5.0,
         2.6215,
-        0.9665
+        0.9402
       ],
       "component": "Lever (A)",
       "item": "2"
