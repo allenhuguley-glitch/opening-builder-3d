@@ -177,6 +177,11 @@
    "glb_sha256": "35d4ad757578ff254c00fcda415bb1c73a8d84db1a7cbb02c97fd6e3841534d3"
   },
   {
+   "model": "Sargent_LNL_Lever_RH_v06",
+   "category": "Levers",
+   "glb_sha256": "3c7f311f430d11f9a5b532dc79b310edaf87d533de41a547bfd42ff13f2e4fcf"
+  },
+  {
    "model": "Sargent_8200-8204_LockBody_RH_v03",
    "category": "Locks",
    "glb_sha256": "e38fb35ee45f0f5affb22f650f708e86da7cd6016e77006de889bfa6510bdd74"
