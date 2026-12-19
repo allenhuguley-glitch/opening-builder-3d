@@ -7,6 +7,7 @@
   "scripts": {
     "models": "node scripts/prepare-models.mjs",
     "dev": "npm run models && vite",
+    "preview": "node scripts/prepare-models.mjs --preview && vite --open",
     "build": "npm run models && tsc -p . && vite build",
     "tauri": "tauri",
     "mac": "tauri build --bundles dmg"

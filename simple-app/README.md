@@ -9,6 +9,12 @@ selected model with its dimensions. It shows only the 52 models approved in the 
 2. Open the finished run (PR > Checks > viewer-mac > Artifacts), download **opening-builder-viewer-mac**, unzip, open the `.dmg`, drag the app to Applications.
 3. First launch: right-click the app > Open (it is not signed by Apple).
 
+## See a model change in about a minute (no CI, no installer)
+Double-click `simple-app/preview.command` (or run `npm run preview` in `simple-app`). Needs Node 22; the first run installs once.
+It opens the viewer in your browser using the current `.glb` files in `../models`; nothing is rebuilt.
+A model whose file changed since approval is shown with "(changed)" after its name.
+After changing a model, close the Terminal window and double-click again.
+
 ## Or build it on the Mac (needs Node 22 and Rust)
 ```
 cd simple-app
