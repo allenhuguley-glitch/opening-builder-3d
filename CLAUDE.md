@@ -50,9 +50,9 @@ Full list with dates and examples: [docs/MODELING-RULES.md](docs/MODELING-RULES.
 
 ## How to work
 
-- **Pause after each phase** and wait for the person to say "proceed". Say what the next phase is and stop Use `/phase-done <next phase>`: it locks edits until the person says "proceed".
-- **Cloud threads** (the person works only in Claude cloud + git, 12/16): the project's cloud environment runs `npm install`, which turns on the git gate and the Claude guards. If a commit or `/phase-done` prints `hooks OFF`, run `npm install` and say so in the report.
-- **No-regression gate**: CI fails when any model loses status or a check it passed (`models/STATUS-BASELINE.json`). Only rewrite it (`npm run baseline`) when the drop is meant, and name every lowered model in the report; the PR lists them for the person.
+- **No phase pauses** (person 12/18, per [docs/MODELING-METHOD.md](docs/MODELING-METHOD.md)). Work through the task and report at the end; `/phase-done` is retired.
+- **Cloud threads** (the person works only in Claude cloud + git, 12/16): the project's cloud environment runs `npm install`, which turns on the git gate and the Claude guards. If a commit prints `hooks OFF`, run `npm install` and say so in the report.
+- **Status ladder and baseline retired for new work** (person 12/18): new models are approved by sheet, not by Verified/Modeled status. Existing models keep their status; do not edit `models/STATUS-BASELINE.json` or run `npm run baseline` unless the person asks.
 - **Harness** ([docs/HARNESS.md](docs/HARNESS.md)): `npm run mdi -- <maker> <terms>` before any web search (notes + MDI in one step), `/note` to record a value, `/inspect`, the `inspector-reviewer` agent. Hooks block pushes to main, merges, model deletes and skipping the pre-commit gate.
 - **Make assumptions, label them `ASSUMPTION`, ask only when blocked.** The person prefers few questions.
 - **One family or product per branch.** Before starting, check that the task isn't already open elsewhere (open PRs, the project notes). See [docs/WORKFLOW.md](docs/WORKFLOW.md).
@@ -160,4 +160,4 @@ PE8800-F and P700 trim: done in v0.48.0 (PE8804 F device + P704 WE L trim, both 
 New work: asset pack export for every modeled product;
 Sargent A/B/E/F/J/P/W levers; door and frame (no skill yet: a new kind needs the person's approval).
 
-When talking to the person: short messages in plain words, pause after each phase, few questions.
+When talking to the person: short messages in plain words, few questions.
