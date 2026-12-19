@@ -14,6 +14,7 @@ export const XRAY_RULES: Record<string, Rule> = {
   hinge_qc: LEAVES,
   hinge_pemko_fm: { shell: /^Cap$/ },
   lever_trim: { shell: /^Rose$/ },
+  lever_sargent_lnl: { shell: /^Rose$/ },
   closer_351: { shell: /^Cover(_Ledge)?$/, casing: /^Closer_Body$/ },
   closer_281: { shell: /^Cover(_Ledge)?$/, casing: /^Closer_Body$/ },
   closer_dc8000: { shell: /^Cover$/, casing: /^Closer_Body$/ },
