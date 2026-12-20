@@ -4,3 +4,6 @@ Sources: catalog 90115 p.11 F plan (4-1/2 long, 2-3/4 projection, arm inner face
 Plan ends (hub-end outer corner, inside fillet, tip end) come from the traced catalog plan drawing (`data/sargent_std_levers_p11.json`). The lever is a tapering rounded-rectangle bar 13/16 deep, not a round cone: the angled pictures show flat top/bottom faces.
 Guesses (labeled in the model): cross-section exponent 4, hub-end corner radius 0.08, round shank 0.94 dia ending at a shoulder about 1.3 in from the door (picture's boss reads about 0.8), edge rounding, picture rose 2.47 vs catalog 2. Small ridge marks remain at the hub-end corner from the bevel.
 Review sheet: `LNF_v02_review_sheet.png` (angled-picture camera angles fitted to silhouettes, match 88-93%).
+
+## v03 (12/20, person's markup of the hub end)
+`Sargent_LNF_Lever_RH_v03`, family `lever_sargent_lnf_v03.py`; v02 untouched. Person: where the lever meets the shank, extend the bar's height so it keeps its slope to the edge, and taper (not sharply cut) at top and bottom. Changes: no front-view corner rounding at the hub end (0.08 -> 0), shank now a cone tapering (0.95 in long, guess) from 0.47 to 0.18 radius into the bar instead of a flat shoulder, smoother plan corner (hub-end ridge marks mostly gone). `LNF_v03_before_after.png`.
