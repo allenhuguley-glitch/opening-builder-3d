@@ -8,7 +8,7 @@
     "no document gives it: the hub end is a half ellipse 0.60 long x 0.56 high fitted to the picture; the picture's rose center sits 0.12 in farther from the hub end than a 1.12 stem puts the shank axis, so the lever is drawn on the catalog stem and the rose is concentric with the shank",
     "no document gives it: hook arc start (u 3.08), radius 1.73 and the 0.15 straight end are a fit of the traced catalog plan drawing, whose vertical scale is stretched (only the printed 5, 2-3/8 and 5/16 are exact); fit error about 0.05 in rms",
     "no document gives it: the plate's cross-section is a rounded flat section (superellipse exponent 4, flatter than the A and B levers); the end face is flat",
-    "no document gives it: the round shank is 1.12 in diameter from the rose face into the plate, joined to the plate with a 0.04 in edge rounding",
+    "no document gives it: the round shank is the catalog 1.12 in stem, back edge flush with the plate hub end, from the rose face into the plate, joined with a 0.04 in edge rounding; plate height at the hub end raised 0.014 above the picture so the shank stays inside its silhouette",
     "no document gives it: LN rose edge rounding 0.06 in and the 5/8 in center bore (hidden under the lever)",
     "the person's picture shows a rose about 2.86 in across (the rose is cropped on the right, measured on the visible arc); the catalog prints LN rose 2 in (p.11). The catalog 2 in is used (person 12/19: the catalog is correct); job option rose_dia=2.86 draws the picture's size",
     "no document gives it: rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)",

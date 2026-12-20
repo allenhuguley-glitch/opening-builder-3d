@@ -33,10 +33,10 @@ UK = LENGTH - H_PLATE - ARC_R          # where the hook starts (3.0845); outer f
 EXP = float(__import__('os').environ.get('LNL_EXP', 4.0))   # cross-section roundness (superellipse exponent); no document gives it
 SMOOTH = 0.05
 HUB_A = 0.60                 # hub end half ellipse: length (in u)
-SHANK_R = 0.50               # round shank radius: inside the plate silhouette (hub end 1.11 tall in the picture); the catalog stem is 1.12 across the plate hub end
+SHANK_R = 0.56               # round shank = catalog stem 1.12 wide; its back edge is flush with the plate hub end (u = 0), person 12/19
 
 # front outline from the person's straight-on picture: (u from the hub end, y center about the hub axis, half height), inches
-ELEV = [(0.60, -0.043, 0.5563), (0.80, -0.0397, 0.5728), (1.00, -0.043, 0.5894), (1.25, -0.043, 0.6026), (1.50, -0.043, 0.6093), (1.75, -0.040, 0.6144),
+ELEV = [(0.60, -0.043, 0.5700), (0.80, -0.0397, 0.5728), (1.00, -0.043, 0.5894), (1.25, -0.043, 0.6026), (1.50, -0.043, 0.6093), (1.75, -0.040, 0.6144),
         (2.00, -0.0415, 0.6225), (2.25, -0.0397, 0.6258), (2.50, -0.0364, 0.6159), (2.75, -0.0331, 0.6126), (3.00, -0.0390, 0.6026), (3.25, -0.0364, 0.5960),
         (3.50, -0.0331, 0.5927), (3.75, -0.0323, 0.5786), (4.00, -0.0331, 0.5596), (4.25, -0.0265, 0.5397), (4.50, -0.0248, 0.5149),
         (4.75, -0.0298, 0.4834), (4.90, -0.0232, 0.4503), (5.00, -0.0199, 0.3742)]
@@ -49,7 +49,7 @@ SPEC = dict(
         "no document gives it: the hub end is a half ellipse 0.60 long x 0.56 high fitted to the picture; the picture's rose center sits 0.12 in farther from the hub end than a 1.12 stem puts the shank axis, so the lever is drawn on the catalog stem and the rose is concentric with the shank",
         "no document gives it: hook arc start (u 3.08), radius 1.73 and the 0.15 straight end are a fit of the traced catalog plan drawing, whose vertical scale is stretched (only the printed 5, 2-3/8 and 5/16 are exact); fit error about 0.05 in rms",
         "no document gives it: the plate's cross-section is a rounded flat section (superellipse exponent 4, flatter than the A and B levers); the end face is flat",
-        "no document gives it: the round shank is 1.12 in diameter from the rose face into the plate, joined to the plate with a 0.04 in edge rounding",
+        "no document gives it: the round shank is the catalog 1.12 in stem, back edge flush with the plate hub end, from the rose face into the plate, joined with a 0.04 in edge rounding; plate height at the hub end raised 0.014 above the picture so the shank stays inside its silhouette",
         "no document gives it: LN rose edge rounding 0.06 in and the 5/8 in center bore (hidden under the lever)",
         "the person's picture shows a rose about 2.86 in across (the rose is cropped on the right, measured on the visible arc); the catalog prints LN rose 2 in (p.11). The catalog 2 in is used (person 12/19: the catalog is correct); job option rose_dia=2.86 draws the picture's size",
     ],
