@@ -1,5 +1,5 @@
 {
- "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v07 the person approved 12/19/2026 (remodeled from the person's 7 pictures and catalog p.11; replaces v06), and the Sargent LNA lever v07 the person approved 12/19/2026 (remodeled from the person's 6 pictures and catalog p.11; replaces v06), and the Sargent LNB lever v03 the person approved 12/19/2026 (from the person's 6 pictures and catalog p.11), and the Sargent LNP lever v02 the person approved 12/19/2026 (from the person's 7 pictures and catalog p.11), and the Sargent 8205-LNL lockset v06 the person approved 12/19/2026 (PR 33). The app build refuses a model whose file no longer matches the approved file.",
+ "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v07 the person approved 12/19/2026 (remodeled from the person's 7 pictures and catalog p.11; replaces v06), and the Sargent LNA lever v07 the person approved 12/19/2026 (remodeled from the person's 6 pictures and catalog p.11; replaces v06), and the Sargent LNB lever v03 the person approved 12/19/2026 (from the person's 6 pictures and catalog p.11), and the Sargent LNP lever v02 the person approved 12/19/2026 (from the person's 7 pictures and catalog p.11), and the Sargent 8205-LNL lockset v06 the person approved 12/19/2026 (PR 33), and the Sargent LNF lever v05 the person approved 12/20/2026 (one-piece body from the person's 7 higher-resolution pictures and catalog p.11). The app build refuses a model whose file no longer matches the approved file.",
  "models": [
   {
    "model": "McKinney_1502-4.5x4.5_Hinge_NA_v01",
@@ -285,6 +285,11 @@
    "model": "Sargent_8205-LNL_Lockset_RH_v06",
    "category": "Locks",
    "glb_sha256": "2d7d1c724e0e64b968f03dfd07a8ecf0e96b505a75114f0f1c80712e5b6d1e7e"
+  },
+  {
+   "model": "Sargent_LNF_Lever_RH_v05",
+   "category": "Levers",
+   "glb_sha256": "a811d0048a5e9684515d7d3492c32c43be2a109dbcdef4f0a427325af10717d6"
   }
  ]
 }
