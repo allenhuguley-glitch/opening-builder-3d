@@ -34,10 +34,10 @@ RT = 0.0                     # v05: the pictures show a flat tip end face (no fr
 H_HUB = 0.467; H_TIP = 0.327; U_TAPER0 = 1.75; U_TAPER1 = 4.28   # bar height: picture, 177.6 px/in
 H_TIP_BLOCK = 0.18         # radius where the cone ends, inside the bar (bar half height 0.233); the cone's slope is what the person asked for (taper instead of a sharp cut)
 _unused = 0.40              # v3: half height of the hub block at the hub end (bar rises from 0.233 to this over the first 0.95 in so it meets the shank with a taper; guess)
-STEM_CORNER = 0.10        # stem edge radius so it clears the round recess (guess)
+STEM_CORNER = 0.07        # same edge radius as the arm so the stem continues the bar without a ledge (guess)
 STEM_Y0 = 0.20             # the stem's half-round end, inside the recess (guess)
 RECESS_FLOOR = 0.09        # recess floor 0.09 in from the door face (guess)
-RECESS_R = 0.52             # round recess in the rose the stem enters (picture: dark disc about 0.8 in behind the bar; sized to clear the 0.94 x 0.467 slab, guess)
+RECESS_R = 0.50             # round recess in the rose the stem enters (picture: dark disc about 0.8 in behind the bar; sized to clear the 0.94 x 0.467 slab, guess)
 TAPER_L = 0.95             # length of the shank-to-bar taper (guess; person 12/20: taper instead of a sharp cut)
 SH_D = 0.94                  # round shank diameter (catalog plan stem width)
 
@@ -66,7 +66,7 @@ def _table():
     uu = np.arange(0.0, LENGTH + 0.0001, 0.01); vi = np.full(len(uu), V_IN); vo = np.full(len(uu), V_OUT)
     for k, u in enumerate(uu):
         if u < R_OUT: vo[k] = V_OUT - R_OUT + math.sqrt(max(R_OUT ** 2 - (R_OUT - u) ** 2, 0.0))
-        if u < SH_D: vi[k] = V_IN - R_FIL
+        if u < SH_D: vi[k] = V_IN - R_FIL - 0.3   # v05: buried inside the stem (0.3 deeper) so the hub block edges do not show as a groove beside the stem
         elif u < SH_D + R_FIL: vi[k] = V_IN - R_FIL + math.sqrt(max(R_FIL ** 2 - (SH_D + R_FIL - u) ** 2, 0.0))
         if u >= U_TIP:
             c = [v for v in _cross(min(u + _U0, _OUT[:, 0].max() - 0.004)) if v > 1.0]
@@ -98,7 +98,7 @@ SPEC = dict(
 
 
 
-CORNER_IN = 0.03     # plan-side (door-facing) edge radius: the pictures show crisp edges on the door side, top and bottom faces flat (guess)
+CORNER_IN = 0.07     # door-side edge radius: same 0.07 as the outer edges so the arm, hub block and stem edges run on without steps (guess; the pictures show small rounded edges all round)
 CORNER_OUT = 0.07    # outer-face edge radius: the pictures show a flat bright outer face with small rounded corners, flat top and bottom faces (guess; no document gives it)
 KC = 7               # points per corner arc
 
@@ -127,7 +127,7 @@ def _hz(u):
 
 def stem_object(m, ve, M=56, N=60):
     """flat stem slab: SH_D (0.94, along the lever) x H_HUB (0.467, height) rounded rectangle; its free end in the rose recess is a half circle in plan (pictures); runs into the hub block"""
-    hw = SH_D / 2 - 0.01; hh = H_HUB / 2 - 0.002
+    hw = SH_D / 2; hh = H_HUB / 2   # flush with the arm (no seam where the stem meets the bar)
     y0 = STEM_Y0; ys = np.concatenate([np.linspace(y0, y0 + hw, 30, endpoint=False), np.linspace(y0 + hw, ve, N - 30)])
     bm = bmesh.new(); V = []
     for y in ys:
