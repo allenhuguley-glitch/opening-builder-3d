@@ -24,6 +24,7 @@ export const XRAY_RULES: Record<string, Rule> = {
   lever_sargent_lnf_v02: { shell: /^Rose$/ },
   lever_sargent_lnf_v03: { shell: /^Rose$/ },
   lever_sargent_lnf_v04: { shell: /^Rose$/ },
+  lever_sargent_lnf_v05: { shell: /^Rose$/ },
   closer_351: { shell: /^Cover(_Ledge)?$/, casing: /^Closer_Body$/ },
   closer_281: { shell: /^Cover(_Ledge)?$/, casing: /^Closer_Body$/ },
   closer_dc8000: { shell: /^Cover$/, casing: /^Closer_Body$/ },
