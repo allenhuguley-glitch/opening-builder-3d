@@ -7,7 +7,9 @@ description: "Build a door lever trim (lever + rose) for Opening Builder from a 
 
 Follows docs/MODELING-METHOD.md. If this skill and that doc disagree, the doc wins. This skill was rewritten 12/19/2026
 from how Sargent LNL lever v06 was approved after nine rejected attempts (write-up: project files `lever-lessons/`).
-Reference implementation: `blender/families/lever_sargent_lnl.py` (Sargent_LNL_Lever_RH_v06).
+**12/20/2026: the LNA v07 method below is the person's approved standard** ("this is approved and should be the standard").
+Reference implementation: `blender/families/lever_sargent_lna_v07.py` (Sargent_LNA_Lever_RH_v07). The older
+`lever_sargent_lnl.py` (v06, plan prism x elevation prism) looked right from the front and wrong when rotated in 3D.
 
 ## Core rule: two outlines, each from a real source
 A lever is the intersection of two outlines. Each must come from a source, never from a fit made afterward.
@@ -25,6 +27,21 @@ Standing rule: **shape from a straight-on picture, dimensions from the catalog.*
    v05 rejection). Such pictures may only confirm a detail after the outline is built.
 4. **No straight-on source = STOP.** Do not build a first draft. Tell the person plainly what is missing and ask for a
    straight-on front view (or a dimensioned elevation). If sources disagree, ask which wins before building.
+
+## The v07 standard (12/20/2026): build the 3D shape, not two prisms
+- **Plan from the catalog**: arm depth along the whole length, bend position, stem width, projection, tip distance
+  from the door. Read the plan drawing for depth: the A lever is a flat blade about 1.0 deep along its full length,
+  not a tube. Never guess depth from an angled viewer (v1 guessed 0.4-0.5 at the tip and was wrong).
+- **Heights from the straight-on picture**, scaled from the lever's own catalog length (A: 5 in = 134 px/in).
+  Cross-check: the hub dome measured in the picture must match the catalog stem width (0.88 vs 1.0 here).
+- **Build** as a swept rounded-oval (superellipse, exponent about 2.8) along an **analytic centerline**: round shank,
+  quarter-circle bend (radius is a labeled guess), straight arm. Do not sweep a traced plan outline: it twisted
+  the shank and kinked the bend. Round the tip with a cap; smooth heights along the path lightly.
+- **Multi-angle pictures** from the person (below, above, three-quarter) confirm the 3D shape: render the model from
+  the same angles and compare side by side.
+- **Approval sheet** (one sheet, shown once): front view with the outline overlaid on the person's picture; front and
+  top views with catalog dimensions marked; angled views from below and above beside the person's pictures; an
+  isometric. Include the list of guessed values.
 
 ## Inputs
 Maker, full catalog number as ordered, hand. Decode with the maker's How To Order page; build only parts the number names
@@ -81,4 +98,7 @@ rounding, center bore, and any size the pictures imply that the catalog does not
 - Two sources disagree and the builder silently picks one (ask).
 - Hub end not tied to the shank axis.
 - Showing a render before overlaying it on the reference.
+- Guessing arm depth or thickness from an angled viewer instead of the catalog plan.
+- Sweeping a traced plan outline (twist and kink); use the analytic centerline.
+- Approving from front views only: the v06 levers passed the front check and failed in 3D.
 - Guessing a new shape after each rejection instead of asking what is wrong.
