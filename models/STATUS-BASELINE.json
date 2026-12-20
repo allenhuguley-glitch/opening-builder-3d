@@ -696,6 +696,15 @@
         "15: Overlay approved by the person"
       ]
     },
+    "Sargent_LNF_Lever_RH_v04": {
+      "status": "Modeled",
+      "failing": [
+        "10: Estimates labeled",
+        "13: Plan outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person"
+      ]
+    },
     "Sargent_LNJ_Lever_RH_v01": {
       "status": "Modeled",
       "failing": [
