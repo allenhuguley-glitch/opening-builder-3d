@@ -124,7 +124,7 @@ def lever_object(m, M=56):
     def gs(x, sig):
         s_ = sig / (cum[-1] / n); k_ = int(3 * s_); w_ = np.exp(-0.5 * (np.arange(-k_, k_ + 1) / s_) ** 2); w_ /= w_.sum()
         return np.convolve(np.concatenate([np.repeat(x[0], k_), x, np.repeat(x[-1], k_)]), w_, 'valid')
-    YC = gs(YC, SMOOTH); HH = gs(HH, SMOOTH); HD = gs(_half_depth(C), SMOOTH)
+    YC = gs(YC, SMOOTH); HH = gs(HH, SMOOTH); HD = np.minimum(gs(_half_depth(C), SMOOTH), PROJ - Cs[:, 1])   # smoothing must not push the outer face past the printed 2-5/8
     rings = []
     for i in range(n):
         f = 1.0
