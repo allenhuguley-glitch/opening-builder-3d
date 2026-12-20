@@ -2,16 +2,15 @@
   "family": "lever_sargent_lnf_v05",
   "part_number": "LNF 26D (trim)",
   "hand": "RH",
-  "source": "SARGENT 7800/8200 Series Mortise Lock Catalog 90115 (AADSS1004639 / MDI 1004639) p.11: F lever 4-1/2 long x 2-3/4 projection, arm inner face / tip 1-15/16 from the door (straight bar 13/16 deep), stem about 0.94 wide (plan drawing); LN rose 2 dia x 5/16 (p.11); front heights from the person's straight-on picture of the F lever (12/20/2026), scaled so the lever is the catalog's 4.5 in long; Sargent LN rose cut sheet (2\" x 5/16\")",
+  "source": "SARGENT 7800/8200 Series Mortise Lock Catalog 90115 (AADSS1004639 / MDI 1004639) p.11: F lever 4-1/2 long x 2-3/4 projection, arm inner face / tip 1-15/16 from the door (straight bar 13/16 deep); LN rose 2 dia x 5/16 (p.11); stem width and front heights from the person's straight-on picture of the F lever (12/20/2026), scaled so the lever is the catalog's 4.5 in long; Sargent LN rose cut sheet (2\" x 5/16\")",
   "estimates": [
-    "no document gives it: bar height 0.467 in from the hub end to 1.75 in, then a straight taper to 0.327 in at 4.28 in from the hub end (read on 22 columns of the picture at 177.6 px/in, the lever's own 4.5 in length sets the scale; accurate to about 0.02 in). The bar is centered on the rose center",
-    "no document gives it: the bar's cross-section is a flat-sided rectangle 13/16 deep (catalog plan) by the picture's height, outer-face edges rounded 0.07 in and door-side edges 0.03 in (the pictures show flat top, bottom and door-side faces and a flat bright outer face; the radii are guesses)",
-    "no document gives it: the tip end is a flat face (the angled pictures show a blunt end, not a point); the hub-end outer plan corner radius 0.15 and the inside fillet where the stem meets the arm 0.15 are read from the angled pictures (the catalog plan only prints 4-1/2, 2-3/4 and 1-15/16)",
-    "no document gives it: the stem is a flat slab 0.94 in wide (catalog plan drawing) and 0.467 in thick (the bar's height at the hub end, from the picture) with 0.10 in edge radius; the angled pictures show the lever as one flat plate bent in an L, not a round shank. Its free end in the recess is a half circle in plan; it runs 0.45 in short of the outer face",
-    "no document gives it: the rose has a round recess 1.04 in across and 0.22 in deep (floor 0.09 from the door) for the stem (the straight-on picture shows a dark disc about 0.8 in behind the bar; widened to clear the slab); the catalog's 5/8 center bore is not drawn",
-    "no document gives it: the hub block (the first 0.95 in) is a solid block from the arm's outer face down to the fillet's start, like the plan drawing; its top and bottom are the same bar height",
-    "no document gives it: LN rose edge rounding 0.06 in",
-    "the person's picture shows a rose about 2.47 in across; the catalog prints LN rose 2 in (p.11). The catalog 2 in is used (person 12/19: the catalog is correct); job option rose_dia=2.47 draws the picture's size",
+    "no document gives it: bar height 0.467 in from the hub end to 1.75 in, then a straight taper to 0.327 in at 4.28 in from the hub end (read on columns of the picture at 177.6 px/in, the lever's own 4.5 in length sets the scale; accurate to about 0.02 in). The bar is centered on the rose center",
+    "no document gives it: the stem (shank) is 0.85 in wide, measured on the straight-on picture (the dark disc where it meets the arm fits a 0.85 in circle); the catalog plan drawing trace reads about 0.94",
+    "no document gives it: the stem is one piece with the arm, its height tapering evenly from 0.65 in at the rose face to the arm's 0.467 in where it reaches the arm's inner face; the edges are fully round at the rose and 0.07 in radius at the arm (the person approved this shape on a preview 12/20; the 0.65 and the radii are guesses)",
+    "no document gives it: edge radius 0.07 in all round, hub-end outer corner and tip corner radius 0.10 in, inside corner fillet radius 0.15 in (read from the angled pictures, which show tight corners and a flat blunt tip)",
+    "no document gives it: the body is meshed from a signed-distance field at 0.014 in cells (marching cubes); the surface is within one cell of the exact shape",
+    "no document gives it: LN rose is a plain disc with no recess and edge rounding 0.06 in (the person's pictures show the shank flush on the rose)",
+    "the person's picture shows a rose about 2.5 in across; the catalog prints LN rose 2 in (p.11). The catalog 2 in is used (person 12/19: the catalog is correct); job option rose_dia=2.5 draws the picture's size",
     "no document gives it: rose screw spacing 1-1/4 (hidden under the rose; spacing not in the instructions)",
     "no document gives it: adapter and plate outline, collar and thickness (A5759B: 'shape will vary with the trim design'); sized to sit under the 2\" LN rose",
     "no document gives it: cap nut and washer sizes (fit to the 5/8-18 lever hub, A5759B)",
@@ -152,8 +151,8 @@
       "non_manifold": 0,
       "dims_in": [
         4.5,
-        2.55,
-        0.4673
+        2.6375,
+        0.6384
       ],
       "component": "Lever (F)",
       "item": "2"

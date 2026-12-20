@@ -74,10 +74,10 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: pip-bpy-${{ runner.os }}-py313-v1
+          key: pip-bpy-${{ runner.os }}-py313-v2
       - name: Prove the dimension tables match the skill scripts
         run: |
-          pip install bpy
+          pip install bpy scikit-image
           echo "BPY_VERSION=$(python -c 'import bpy; print(bpy.app.version_string)')" >> "$GITHUB_ENV"
           python blender/prove_definitions.py
           python blender/check_key_order.py
