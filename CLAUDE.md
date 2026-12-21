@@ -82,10 +82,14 @@ Full notes: [docs/OPENING-BUILDER-HARDWARE.md](docs/OPENING-BUILDER-HARDWARE.md)
 
 - **The Opening Builder** is a separate single-file HTML app: an outer page (schedule, project file) with Door, Frame
   and Hardware builders and a Real World view in iframes. Repo copy: `reference/opening-builder/` (v72 = the person's
-  original, v73 = v72 + pack slots, v74 = v73 + File > Import hardware pack). The newest version is the person's copy in Dropbox `/Claude Master`: edit it
+  original, v73 = v72 + pack slots, v74 = v73 + File > Import hardware pack, v75 = v74 + the model library loads by itself). The newest version is the person's copy in Dropbox `/Claude Master`: edit it
   here, then the person saves it back there (the container can't upload to Dropbox).
+- **Models load by themselves** (person 12/21: "automatically import the models"; replaces the 12/13 "nothing baked in"):
+  v75 carries `reference/opening-builder/library.hwpack` (every exported model) built in, and on start takes the newer
+  one from GitHub `main`. After changing an exported model or `RULES`: `npm run ob-library` (the pack test fails if
+  you don't). A per-project pack is still possible and overrides the library.
 - **Link = an asset pack file**, format `ob-hw-pack` version 1, opened in the Hardware tab with *File > Open asset
-  pack*. Packs are **per project** (decided 12/13); nothing from this program is baked into the Opening Builder HTML.
+  pack*. Packs are **per project** (decided 12/13); only the model library (above) is built into the Opening Builder HTML.
 - **Export**: `src/export/obpack.ts` (box 7). In the app: Assembly tab > Opening Builder > *Export for Opening
   Builder*. Command line: `npx tsx scripts/export-ob-pack.ts --schedule <project or schedule .json> [--out x.hwpack]`.
   Schedule lines are matched by manufacturer + catalog number through `RULES`; only lines the model really is

@@ -316,3 +316,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Goal | Check | Result |
 |---|---|---|
 | Import a pack from Opening Builder Models without finding the Hardware tab's own menu | v74 in Chromium: File > Import hardware pack…, 4-line test pack from `export-ob-pack.ts` | opens the Hardware tab; 4 products, 0 lines without a model, no page errors. Not tested with a real project file |
+
+## 12/21: Opening Builder v75, models load by themselves
+| Goal | Check | Result |
+|---|---|---|
+| The Opening Builder imports the models automatically | v75 in Chromium: open a 4-line test project, Hardware tab, opening 101, download blocked | all 4 lines show the model with no export or import, no page errors |
+| Newer models arrive without a new HTML | same, with the download faked to a newer library | the downloaded library is used. The real download works only after this is merged to main |
+| Every modeled product | RULES | OPEN: still 4 products |
