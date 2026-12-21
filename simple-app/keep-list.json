@@ -290,6 +290,11 @@
    "model": "Sargent_LNF_Lever_RH_v05",
    "category": "Levers",
    "glb_sha256": "a811d0048a5e9684515d7d3492c32c43be2a109dbcdef4f0a427325af10717d6"
+  },
+  {
+   "model": "Sargent_LNJ_Lever_RH_v02",
+   "category": "Levers",
+   "glb_sha256": "0995eaa7e42a2325d7f4b26e916a88e6e17dab4daf914668fe8f757220fc1ab6"
   }
  ]
 }
