@@ -1,0 +1,145 @@
+{
+  "family": "lever_cr_ml2000_102",
+  "part_number": "ML2000 Museo lever 102 on rose T",
+  "hand": "NA",
+  "source": "Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.42, Georgia 102: lever 5 long, projection 2-13/32, rose 2 (Cast, non-handed); shape from the person's Corbin Russwin Design Lab pictures (12/21/2026) of the 102; Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.42 (rose 2 across)",
+  "estimates": [
+    "no document gives it: the 102's shape is read from the person's Design Lab pictures; the catalog page has only a small angled picture (no outline)",
+    "no document gives it: round stem 0.95 across, runs from the rose to the middle of the shank, then drops to bar height with a step face tilted 30 degrees",
+    "no document gives it: bar height 0.44 (block 0.46), bar depth 0.55 toward the door, hub block depth 1.0, hub block centered on the stem axis",
+    "no document gives it: edge rounding 0.12 on the bar and hub block; 0.1 in blend where the block meets the arm's back face",
+    "no document gives it: rose T thickness 0.40 and edge rounding 0.04; the person's pictures show a rose about 2.4 across, the catalog prints 2 (catalog used)",
+    "no document gives it: the lever is one piece cast with its stem (parts manual item not read)",
+    "spindle size"
+  ],
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Lever length",
+      "value": 5.0,
+      "tol": 0.02,
+      "measure": {
+        "kind": "size",
+        "node": "Lever",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Projection from door",
+      "value": 2.40625,
+      "tol": 0.02,
+      "measure": {
+        "kind": "reach_origin",
+        "node": "Lever",
+        "axis": "y"
+      }
+    },
+    {
+      "label": "Rose diameter",
+      "value": 2.0,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Rose",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Rose thickness",
+      "value": 0.4,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Rose",
+        "axis": "y"
+      }
+    }
+  ],
+  "values": [
+    {
+      "key": "length",
+      "label": "Lever length",
+      "unit": "in",
+      "required": true,
+      "value": 5.0,
+      "from": "document",
+      "where": "Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.42 (Georgia 102)"
+    },
+    {
+      "key": "proj",
+      "label": "Projection from door",
+      "unit": "in",
+      "required": true,
+      "value": 2.40625,
+      "from": "document",
+      "where": "Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.42 (Georgia 102)"
+    },
+    {
+      "key": "rose_dia",
+      "label": "Rose diameter",
+      "unit": "in",
+      "required": true,
+      "value": 2.0,
+      "from": "document",
+      "where": "Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.42 (Georgia 102)"
+    }
+  ],
+  "built_from": "skill script families/lever_cr_ml2000_102.py",
+  "job": {
+    "family": "lever_cr_ml2000_102",
+    "part_number": "ML2000 Museo lever 102 on rose T",
+    "finish": "US26D",
+    "hand": "NA",
+    "name": "CorbinRusswin_ML2000-102_Lever_NA_v01"
+  },
+  "geometry": {
+    "Rose": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.0,
+        0.4,
+        2.0
+      ],
+      "component": "Rose T",
+      "item": "1"
+    },
+    "Lever": {
+      "non_manifold": 0,
+      "dims_in": [
+        5.0,
+        2.0062,
+        0.95
+      ],
+      "component": "Lever 102 (Georgia, cast)",
+      "item": "2"
+    },
+    "Spindle": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.38,
+        1.2,
+        0.38
+      ],
+      "component": "Spindle (estimate)",
+      "item": "3"
+    }
+  }
+}
