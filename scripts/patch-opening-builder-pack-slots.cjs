@@ -41,5 +41,13 @@ for (const f of ['exitRim', 'exitSVR']) {
 { const a = 'return [it.fam,it.pid,it.fin,it.opts,it.leaf,it.loc,p.n];';
   if (s.split(a).length !== 2) throw new Error('anchor not found once: ' + a);
   s = s.replace(a, 'return [it.fam,it.pid,it.fin,it.opts,it.leaf,it.loc,p.n,it.pk||\'\'];'); }
+// 6. outer page (not escaped): File > Import hardware pack… opens the Hardware tab and hands it the .hwpack
+{ const raw = (a, code) => { if (s.split(a).length !== 2) throw new Error('anchor not found once: ' + a); s = s.replace(a, () => a + code); };
+  raw('<button id="mClose" role="menuitem">Close project</button>', '\n        <button id="mPack" role="menuitem" title="Open a .hwpack file made by Opening Builder Models (Export for Opening Builder)">Import hardware pack…</button>');
+  raw('<input type="file" id="projFile" accept=".json,application/json" hidden>', '\n      <input type="file" id="packFileOuter" accept=".hwpack" hidden>');
+  raw("$('mOpen').onclick=function(){$('projFile').click();};", `
+$('mPack').onclick=function(){$('packFileOuter').click();};
+$('packFileOuter').onchange=function(e){var f=e.target.files[0]; e.target.value=''; if(!f) return;
+  show('hardware').then(function(){var w=frameOf('hardware').contentWindow; if(w&&w.wtHwOpenPack) return w.wtHwOpenPack(f); toast('The Hardware builder is not ready. Try the import again.');});};`); }
 fs.writeFileSync(out, s);
 console.log('patched ->', out);

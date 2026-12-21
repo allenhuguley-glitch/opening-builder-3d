@@ -82,7 +82,7 @@ Full notes: [docs/OPENING-BUILDER-HARDWARE.md](docs/OPENING-BUILDER-HARDWARE.md)
 
 - **The Opening Builder** is a separate single-file HTML app: an outer page (schedule, project file) with Door, Frame
   and Hardware builders and a Real World view in iframes. Repo copy: `reference/opening-builder/` (v72 = the person's
-  original, v73 = v72 + pack slots). The newest version is the person's copy in Dropbox `/Claude Master`: edit it
+  original, v73 = v72 + pack slots, v74 = v73 + File > Import hardware pack). The newest version is the person's copy in Dropbox `/Claude Master`: edit it
   here, then the person saves it back there (the container can't upload to Dropbox).
 - **Link = an asset pack file**, format `ob-hw-pack` version 1, opened in the Hardware tab with *File > Open asset
   pack*. Packs are **per project** (decided 12/13); nothing from this program is baked into the Opening Builder HTML.
