@@ -705,10 +705,28 @@
         "15: Overlay approved by the person"
       ]
     },
+    "Sargent_LNF_Lever_RH_v05": {
+      "status": "Modeled",
+      "failing": [
+        "10: Estimates labeled",
+        "13: Plan outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person"
+      ]
+    },
     "Sargent_LNJ_Lever_RH_v01": {
       "status": "Modeled",
       "failing": [
         "14: Surface evenness (every part)"
+      ]
+    },
+    "Sargent_LNJ_Lever_RH_v02": {
+      "status": "Modeled",
+      "failing": [
+        "10: Estimates labeled",
+        "13: Plan outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person"
       ]
     },
     "Sargent_LNL_Lever_RH_v02": {
@@ -770,15 +788,6 @@
         "14: Surface evenness (every part)",
         "15: Overlay approved by the person",
         "16: Working parts moving away from a fastener"
-      ]
-    },
-    "Sargent_LNF_Lever_RH_v05": {
-      "status": "Modeled",
-      "failing": [
-        "10: Estimates labeled",
-        "13: Plan outline vs drawing",
-        "14: Surface evenness (every part)",
-        "15: Overlay approved by the person"
       ]
     }
   }
