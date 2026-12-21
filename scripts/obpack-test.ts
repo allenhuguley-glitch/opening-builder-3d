@@ -10,7 +10,8 @@ const sched = [
   { mfr: 'MCK', cat: 'TA2714 4-1/2 X 4-1/2' }, { mfr: 'MCK', cat: 'TA2714 5 X 4-1/2 NRP' }, { mfr: 'SAR', cat: '12-8813 ETL' },
   { mfr: 'SAR', cat: 'PE8813 ETL' }, { mfr: 'SAR', cat: 'HC8810' }, { mfr: 'SAR', cat: '351 CPS' }, { mfr: 'ROC', cat: 'K1050 10 X 34' }, { mfr: 'PEM', cat: '171A 36' },
   { mfr: 'MCK', cat: 'TA2714 4-1/2" X 4-1/2" QC12' }, { mfr: 'MCK', cat: 'T4A3786 5 X 4-1/2' }, { mfr: 'MCK', cat: 'TA2772 4-1/2 X 4-1/2' },
-  { mfr: 'MCK', cat: 'MPB68' }, { mfr: 'PEM', cat: 'CFM83HD1' }, { mfr: 'PEM', cat: 'CFM83SLF-HD1' }];
+  { mfr: 'MCK', cat: 'MPB68' }, { mfr: 'PEM', cat: 'CFM83HD1' }, { mfr: 'PEM', cat: 'CFM83SLF-HD1' },
+  { mfr: 'SAR', cat: '281 CPS EN' }, { mfr: 'SAR', cat: '351 CPSH' }, { mfr: 'CR', cat: 'DC8210 689' }, { mfr: 'CR', cat: 'DC8210 688F77' }];
 const { pack } = buildPack({ project: 't', models, schedule: sched });
 const L = pack.lines as Record<string, string>;
 ok(L['MCK|TA2714 4-1/2 X 4-1/2'] === 'MCK-TA2714-450x450', 'hinge 4-1/2 mapped');
@@ -19,7 +20,14 @@ ok(L['MCK|TA2714 4-1/2" X 4-1/2" QC12'] === 'MCK-TA2714QC12-450x450' && L['MCK|T
 ok(!L['MCK|TA2772 4-1/2 X 4-1/2'] && !L['MCK|MPB68'], 'half surface hinge and unsized 5 in hinge keep the built-in shape');
 ok(L['PEM|CFM83HD1'] === 'PEM-CFM83HD1' && !L['PEM|CFM83SLF-HD1'], 'continuous hinge: HD1 only');
 ok(L['SAR|12-8813 ETL'] === 'SAR-8800' && !L['SAR|PE8813 ETL'], 'exit devices mapped (PE8800 removed for remodeling)');
-ok(!L['SAR|HC8810'] && !L['SAR|351 CPS'], 'HC8810 and closer not mapped');
+ok(!L['SAR|HC8810'], 'HC8810 not mapped');
+ok(L['SAR|351 CPS'] === 'SAR-351CPS' && L['SAR|281 CPS EN'] === 'SAR-281CPS' && L['CR|DC8210 689'] === 'CR-DC8210', 'closers mapped');
+ok(!L['SAR|351 CPSH'] && !L['CR|DC8210 688F77'], 'closer with another arm keeps the built-in shape');
+for (const id of ['SAR-351CPS', 'SAR-281CPS', 'CR-DC8210']) {
+  const c = (pack.products as Record<string, { set: Record<string, object> & { ref: { P: number; btd: number; pivot: number[]; elbow: number[] } } }>)[id].set, f = c.ref;
+  ok(['body', 'arm', 'fore', 'shoe'].every((g) => Object.keys(c[g]).length > 0), `${id} has body, arm, forearm and shoe`);
+  ok(f.elbow[0] > 8 && f.pivot[0] < 0 && f.pivot[1] > f.elbow[1] && f.elbow[1] > 0 && f.btd > 0.5 && f.btd < 2.2 && f.P > 2 && f.P < 2.4, `${id} linkage: elbow toward the lock, shoe pivot out past it, bracket above the cover ${JSON.stringify(f)}`);
+}
 ok(L['ROC|K1050 10 X 34'] === 'ROC-K1050' && L['PEM|171A 36'] === 'PEM-171A', 'plate and threshold mapped');
 ok(JSON.stringify(sizePair('TA2714 4-1/2 X 4-1/2')) === '[4.5,4.5]' && JSON.stringify(sizePair('5 x 4.5')) === '[5,4.5]', 'sizePair');
 const man = Object.fromEntries((pack.manifest as { id: string; bbox: { min: number[]; max: number[] } }[]).map((r) => [r.id, r.bbox]));

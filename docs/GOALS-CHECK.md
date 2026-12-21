@@ -330,3 +330,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Hinges draw from our models | obpack-test mapping; v76 in Chromium (test project, download blocked) and `wtHwBuild` measurements | 13 full mortise butt + 5 continuous models load; TA2714 sits within the built-in hinge's depth; CFM83 is 83 long, 1.00 wide |
 | Threshold fits its line | `wtHwBuild` measurement | 5 wide centred on the door (v75 drew it 10 wide) |
 | Every hinge model | RULES | OPEN: 13 half mortise / half surface / swing clear hinges not placed by the tab. Real World view not checked |
+
+## 12/21: Opening Builder v77, closers in the model library
+| Goal | Check | Result |
+|---|---|---|
+| Closers draw from our models | obpack-test mapping; v77 in Chromium (test project, download blocked) | 351 CPS, 281 CPS, DC8210 draw from the models, no page errors; a 351 P9 keeps the tab's drawing |
+| Arm stays joined while the door swings | `wtHwBuild` swing steps | arm to forearm gap 0.25 in or less at every step checked; 351 stops at 90, 281 at 93, DC8210 follows to 180 |
+| Every closer model | RULES | DONE: all 3. Real World view not checked by eye; pull side and other arms not modeled |

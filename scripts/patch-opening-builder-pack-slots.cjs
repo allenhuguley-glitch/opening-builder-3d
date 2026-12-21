@@ -62,6 +62,31 @@ for (const f of ['exitRim', 'exitSVR']) {
 { const a = 'return [it.fam,it.pid,it.fin,it.opts,it.leaf,it.loc,p.n];';
   if (s.split(a).length !== 2) throw new Error('anchor not found once: ' + a);
   s = s.replace(a, 'return [it.fam,it.pid,it.fin,it.opts,it.leaf,it.loc,p.n,it.pk||\'\'];'); }
+// 5b. closers: a pack closer (body and arm on the door, shoe on the frame, forearm between) takes the place of the drawing,
+// placed at the app's spindle position and body drop, posed and swung with the same two-link solver as the built-in 351
+{ const a = plain("ISO3D.closer=(p,it,c,G,H,mat)=>{if(p.src&&p.src.mesh==='closer351')");
+  swapOne(a, plain(`/* asset pack closer */
+const PKCL=new WeakMap();
+function isoCloserPack(p,it,c,G,H,mat){const P=HWP.packSlot(it); if(!P||P.slot!=='closer') return false; const set=P.set, ref=set.ref;
+  if((p.src.armKey&&p.src.armKey!=='PA'&&ref.arm&&p.src.armKey!==ref.arm)||(p.src.side||'push')==='pull'||(it.loc&&it.loc.side==='pull')) return false; /* only the arm and side the model has; 'PA' is the tab's name for a closer it has no arm list for */
+  let K=PKCL.get(set); if(!K){K={}; ['body','arm','fore','shoe'].forEach(g=>{K[g]={}; Object.keys(set[g]).forEach(cls=>{K[g][cls]=mesh351(set[g][cls]);});}); PKCL.set(set,K);}
+  Object.keys(CL351MAT).forEach(k=>{if(!CL351W['pkm'+k]){const v=CL351MAT[k]; CL351W['pkm'+k]=new THREE.MeshStandardMaterial({color:v[0],roughness:v[1],metalness:v[2],side:THREE.DoubleSide,envMapIntensity:0.5});}});
+  const n=p.n, T=c.T, Q=CLPOSE, on=k=>!Q||Q.keep===k, zf=ref.P/2, S={u:ref.spindle||cPlan(p).S.u,w:zf};
+  const R=new THREE.Group(); R.position.set(S.u,H-n.bodyTopDn,S.w); G.add(R);
+  const lift=n.bodyTopDn-ref.btd-ISO_STOPDROP; /* the soffit bracket goes up to the underside of the frame stop */
+  const add=(parts,par,dy)=>{Object.keys(parts).forEach(cls=>{const k=cls.replace(/\d+$/,''), m=new THREE.Mesh(isoTrimGeo(parts[cls].w||(parts[cls].w={mesh:parts[cls]})),CL351W['pkm'+k]||mat); if(dy) m.position.y=dy; (par||R).add(m);});};
+  const pv={x:ref.pivot[0],z:ref.pivot[1]-zf}, E0={x:ref.elbow[0],z:ref.elbow[1]-zf};
+  /* the forearm rises from the elbow to the shoe pivot */
+  const fk='f'+lift.toFixed(3); if(!K[fk]){const o={}; Object.keys(K.fore).forEach(cls=>{const m=K.fore[cls], q=new Float32Array(m.p); for(let i=0;i<q.length;i+=3){const f=Math.min(1,Math.max(0,(E0.x-q[i])/(E0.x-pv.x))); q[i+1]+=lift*f;} o[cls]={p:q,n:m.n,i:m.i};}); K[fk]=o;}
+  if(!Q){add(K.body); add(K.arm); add(K[fk]); add(K.shoe,null,lift); return true;}
+  if(on('body')) add(K.body);
+  const Pp={u:S.u+pv.x,w:S.w+pv.z}, Ep={u:S.u+E0.x,w:S.w+E0.z}; CLREACH=Math.min(CLREACH,clArmReach(S,Pp,Ep,T,false)); const J=clArmAt(S,Pp,Ep,T,false,Q.th||0), ang=(a,b)=>Math.atan2(b.w-a.w,b.u-a.u);
+  if(Q.keep==='arm'){const g=new THREE.Group(); g.rotation.y=-(ang(S,J.Ed)-ang(S,Ep)); R.add(g); add(K.arm,g);}
+  if(Q.keep==='f'){const pg=new THREE.Group(), g=new THREE.Group(); pg.position.set(pv.x,0,pv.z); pg.rotation.y=-(ang(Pp,J.Ef)-ang(Pp,Ep)); g.position.set(-pv.x,0,-pv.z); pg.add(g); R.add(pg); add(K[fk],g); add(K.shoe,null,lift);}
+  return true;}
+`) + a.replace("{if(p.src", "{if(isoCloserPack(p,it,c,G,H,mat)) return; if(p.src")); }
+// 5c. a pack closer with a compression stop arm (CPS) stops the door, also on an item the tab has no arm list for
+swapOne(plain("src.armKey||it.loc&&it.loc.arm||''"), plain("(src.armKey!=='PA'&&src.armKey)||it.loc&&it.loc.arm||(((HWP.packSlot(it)||{}).set||{}).ref||{}).arm||''"));
 // 6. outer page (not escaped): File > Import hardware pack… opens the Hardware tab and hands it the .hwpack
 { const raw = (a, code) => { if (s.split(a).length !== 2) throw new Error('anchor not found once: ' + a); s = s.replace(a, () => a + code); };
   raw('<button id="mClose" role="menuitem">Close project</button>', '\n        <button id="mPack" role="menuitem" title="Open a .hwpack file made by Opening Builder Models (Export for Opening Builder)">Import hardware pack…</button>');

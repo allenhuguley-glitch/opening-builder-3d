@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import type { LoadedModel } from '../models/types';
 
 const M2IN = 1 / 0.0254;
-export type Slot = 'hinge' | 'plate' | 'exit';
+export type Slot = 'hinge' | 'plate' | 'exit' | 'closer';
 export interface Packed { p: string; n: string; i: string; ps?: number }
 export type ClassSet = Record<string, Packed>;
 export interface ScheduleLine { mfr: string; cat: string; desc?: string }
@@ -32,6 +32,11 @@ export interface Rule {
   /** a line that gives a size must give this one */
   size?: [number, number];
   kind: 'fit' | Slot;
+  /** closers: the arm the model has (the tab's arm key), and the elbow [x, z] in model inches when no part marks it */
+  arm?: string;
+  elbow?: [number, number];
+  /** closers: template position of the spindle from the hinge edge, when the tab has no template for this closer */
+  spindle?: number;
   note?: string;
 }
 
@@ -64,6 +69,12 @@ export const RULES: Rule[] = [
     note: 'profile from the 171A model, length from the schedule' },
   { model: 'Sargent_8800-F_ExitDevice_RHR_v02', id: 'SAR-8800', mfr: /SAR|SARGENT/, cat: /(^|[^A-Z])(?:\d{2}-)?88(?:0\d|1\d)\b/, not: /(PE|HC|WS|NB|LP|LS|LR)88/, kind: 'exit',
     note: '80 Series rim device; rail cut to the schedule length' },
+  // surface closers with the parallel arm they were modeled with; any other arm keeps the tab's own shape
+  ...[351, 281].map((n): Rule => ({ model: `Sargent_${n}-CPS_Closer_NA_v01`, id: `SAR-${n}CPS`, mfr: /SAR|SARGENT/, cat: new RegExp(`(?=.*\\b${n}(?!\\d))(?=.*CPS(?![A-Z]))`), kind: 'closer', arm: 'CPS', note: 'CPS arm only: built-in closer' })),
+  // ASSUMPTION: a DC8210 line with no arm number has the standard arm 688F95. Elbow: closer_lib.py MOUNTS['parallel'] E.
+  // Spindle from the hinge edge: template T31052 (MDI 1058811), 110 deg column (A 4-7/8 to the first of the 10 in hole span).
+  { model: 'CorbinRusswin_DC8210-688F95_Closer_NA_v01', id: 'CR-DC8210', spindle: 11.815, mfr: /^CR$|CORBIN/, cat: /\bDC\s?8210(?!\d)/, not: /688F(?!95)|HOLD.?OPEN/, kind: 'closer', elbow: [13.62, 2.4],
+    note: 'standard arm 688F95 only: built-in closer' },
 ];
 
 /** false for a line the rule's cat matches but the model is not (patch-opening-builder-pack-slots.cjs does the same in the tab) */
@@ -103,7 +114,9 @@ function pieces(m: LoadedModel, pick: (name: string) => boolean = () => true, ex
     let idx: number[] = g.index ? Array.from(g.index.array as ArrayLike<number>) : [...Array(P.count).keys()];
     if (W.determinant() < 0) for (let t = 0; t < idx.length; t += 3) [idx[t + 1], idx[t + 2]] = [idx[t + 2], idx[t + 1]];
     const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-    out.push({ name: o.name, cls: classOf(mat?.name || ''), pos, nrm, idx });
+    // a part with two materials loads as a group of meshes (Cover001, Cover001_1): those carry the part's name
+    const par = o.parent?.name, part = par && o.name.startsWith(par) && /^(\d{3})?(_\d+)?$/.test(o.name.slice(par.length)) ? par : o.name;
+    out.push({ name: part, cls: classOf(mat?.name || ''), pos, nrm, idx });
   });
   return out;
 }
@@ -158,7 +171,8 @@ function bbox(ps: Piece[], behind = false) {
 }
 
 /** built-in slot layout of the tab (hwmesh.<slot>), from one of our models */
-export function slotSet(slot: Slot, m: LoadedModel): { set: Record<string, unknown>; bbox: ReturnType<typeof bbox> } {
+export function slotSet(slot: Slot, m: LoadedModel, rule?: Pick<Rule, 'arm' | 'elbow' | 'spindle'>): { set: Record<string, unknown>; bbox: ReturnType<typeof bbox> } {
+  if (slot === 'closer') return closerSet(m, rule);
   if (slot === 'hinge') {
     // Ours: open flat, pin on y at x=0, frame leaf toward +x, door leaf toward -x, leaf plates on z<0.
     // Tab (hwmesh.hinge): closed, both leaves toward +x, frame leaf z<0, door leaf z>0; f = frame leaf + pin + plug + bearings, d = door leaf.
@@ -183,6 +197,38 @@ export function slotSet(slot: Slot, m: LoadedModel): { set: Record<string, unkno
   set.ref = { railFrom: r(rail.min[0]), railTo: r(rail.max[0]), latchTip: r(latch.max[0]), padTravel: push ? push[1] - push[0] : 0.5,
     anchor: 'chassis centre at the latch bolt height, door face z=0, rail toward -x, latch toward +x' };
   return { set, bbox: bbox(all) };
+}
+
+/**
+ * A parallel arm closer in the layout of the tab's own 351 closer: origin on the spindle axis at the cover top and mid
+ * projection, x along the door toward the lock, y up, z out from the door (door face at z = -P/2), door closed.
+ * body and arm ride the door, shoe is on the frame, the forearm spans elbow to shoe pivot. ref.pivot / ref.elbow are
+ * [x, distance out from the door face]; ref.btd is the top of the soffit bracket above the cover top.
+ */
+function closerSet(m: LoadedModel, rule?: Pick<Rule, 'arm' | 'elbow' | 'spindle'>): { set: Record<string, unknown>; bbox: ReturnType<typeof bbox> } {
+  const plain = (ps: Piece[]) => ps.map((p) => ({ ...p, name: p.name.replace(/_/g, ' ') })); // the glTF loader writes spaces as _
+  const raw = plain(pieces(m)), one = (re: RegExp) => { const ps = raw.filter((p) => re.test(p.name)); if (!ps.length) throw new Error(`${m.name}: no part ${re}`); return bbox(ps, true); };
+  const cover = one(/^Cover$/), spin = one(/^(Spindle|Pinion Neck)$/), plate = one(/^(Foot Bracket|188F41 PA Bracket)$/);
+  const mid = (b: ReturnType<typeof bbox>, k: number) => (b.min[k] + b.max[k]) / 2;
+  const out = Math.sign(mid(cover, 2)) || 1, sx = mid(spin, 0), top = cover.max[1], P = cover.max[2] - cover.min[2];
+  // our models measure the door face at z=0; the projection direction differs between the families
+  const M = new THREE.Matrix4().makeScale(1, 1, out).premultiply(new THREE.Matrix4().makeTranslation(-sx, -top, -P / 2));
+  const all = plain(pieces(m, () => true, M));
+  const shoe = /^(Foot Bracket|Bracket Screw|Bracket Pivot|Bumper|Spacer|188F41|688F95 Arm Shoe|Soffit Bracket)/;
+  const arm = /^(688F95 Main Arm|Main Arm|Arm Screw|Arm Washer|Elbow Pivot|Pivot Screw|Spindle)/;
+  const grp = (n: string) => shoe.test(n) ? 'shoe' : arm.test(n) ? 'arm' : /Forearm$/.test(n) ? 'fore' : 'body';
+  const r = (v: number) => Math.round(v * 10000) / 10000, at = (x: number, z: number) => [r(x - sx), r(out * z)];
+  const sc = scaleFor(all), set: Record<string, unknown> = {};
+  for (const g of ['body', 'arm', 'fore', 'shoe']) set[g] = encode(all.filter((p) => grp(p.name) === g), sc);
+  let pivot: number[], elbow: number[];
+  if (rule?.elbow) { // the shoe's origin is its pivot
+    let o: THREE.Object3D | undefined; m.scene.traverse((c) => { if (!o && /Arm_?Shoe$/.test(c.name)) o = c; });
+    if (!o) throw new Error(`${m.name}: no arm shoe node`);
+    const v = o.getWorldPosition(new THREE.Vector3()).multiplyScalar(M2IN);
+    pivot = at(v.x, v.z); elbow = at(rule.elbow[0], rule.elbow[1]);
+  } else { const p = one(/^Bracket Pivot$/), e = one(/^Elbow Pivot$/); pivot = at(mid(p, 0), mid(p, 2)); elbow = at(mid(e, 0), mid(e, 2)); }
+  set.ref = { arm: rule?.arm, spindle: rule?.spindle, P: r(P), btd: r(plate.max[1] - top), pivot, elbow, anchor: 'spindle axis, cover top, mid projection; door face z=-P/2; parallel arm, door closed' };
+  return { set, bbox: bbox(all, true) };
 }
 
 export interface PackInput { project: string; models: Record<string, LoadedModel>; schedule?: ScheduleLine[]; rules?: Rule[] }
@@ -216,7 +262,7 @@ export function buildPack(inp: PackInput) {
     const m = inp.models[r.model]; if (!m) { report.push(`skip ${r.id}: model ${r.model} not loaded`); continue; }
     let bb, prod: Record<string, unknown>;
     if (r.kind === 'fit') { const ps = pieces(m); bb = bbox(ps.filter((p) => !/Screw/i.test(p.name)), true); prod = { ps: scaleFor(ps), parts: encode(ps, scaleFor(ps)) }; }
-    else { const s = slotSet(r.kind, m); bb = s.bbox; prod = { parts: {}, slot: r.kind, set: s.set }; }
+    else { const s = slotSet(r.kind, m, r); bb = s.bbox; prod = { parts: {}, slot: r.kind, set: s.set }; }
     products[r.id] = prod;
     manifest.push({ id: r.id, model: r.model, part_number: m.manifest.part_number || '', family: m.manifest.family, slot: r.kind === 'fit' ? undefined : r.kind,
       generic: false, draw: 'pack', class: 'showcase', bbox: bb, source: m.manifest.source || '', estimates: m.manifest.estimates || [], note: r.note || '',
