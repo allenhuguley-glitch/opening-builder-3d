@@ -1,0 +1,29 @@
+name: viewer-windows
+# Builds the Opening Builder Viewer Windows installer (.exe, NSIS) and the PC export bundle.
+# Manual (Actions tab > viewer-windows > Run workflow) or when a tag like viewer-v1.0.0 is pushed. Never runs on pull requests.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['viewer-v*']
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: simple-app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm install
+      - run: npx tauri build --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opening-builder-viewer-windows
+          path: simple-app/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+      - run: npm run export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opening-builder-export
+          path: simple-app/export/opening-builder-export
+          if-no-files-found: error
