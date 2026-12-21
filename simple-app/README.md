@@ -20,6 +20,10 @@ npm run dev        # or: try it in the browser at http://localhost:1430
 `npm run models` (runs automatically) copies the approved models from `../models` and refuses any whose file
 changed since it was approved.
 
+## On a Windows PC
+- **Installer:** Actions tab > **viewer-windows** > Run workflow (manual or `viewer-v*` tag only, never on PRs). Download **opening-builder-viewer-windows**, run the `-setup.exe` (unsigned: SmartScreen > More info > Run anyway).
+- **Export bundle:** the same run also uploads **opening-builder-export** (approved .glb models, `parts.csv`, `catalog.json`, the viewer as a web page with `serve.bat`, and `PC-SETUP.md`). Or run `npm run export` here.
+
 ## Animate and X-ray
 Two buttons above the 3D view. **Animate** plays the motions the model already defines (hinge swing, lever turn, latch,
 push bar, closer arm) and loops until pressed again. **X-ray** makes covers and cases see-through. Each is greyed out for a

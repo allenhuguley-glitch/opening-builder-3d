@@ -9,7 +9,9 @@
     "dev": "npm run models && vite",
     "build": "npm run models && tsc -p . && vite build",
     "tauri": "tauri",
-    "mac": "tauri build --bundles dmg"
+    "mac": "tauri build --bundles dmg",
+    "export": "node scripts/export-bundle.mjs",
+    "win": "tauri build --bundles nsis"
   },
   "dependencies": {
     "three": "^0.187.0"
