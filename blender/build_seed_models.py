@@ -51,6 +51,7 @@ JOBS = [
     {"family": "lever_sargent_lna_v07", "lever": "A", "rose": "LN", "hand": "RH", "part_number": "LNA 26D (trim)", "finish": "US26D", "name": "Sargent_LNA_Lever_RH_v07"},
     {"family": "lever_sargent_lnb", "lever": "B", "rose": "LN", "hand": "RH", "part_number": "LNB 26D (trim)", "finish": "US26D", "name": "Sargent_LNB_Lever_RH_v03"},
     {"family": "lever_sargent_lnl_v07", "lever": "L", "rose": "LN", "hand": "RH", "part_number": "LNL 26D (trim)", "finish": "US26D", "name": "Sargent_LNL_Lever_RH_v07"},
+    {"family": "lever_sargent_lnp_v02", "lever": "P", "rose": "LN", "hand": "RH", "part_number": "LNP 26D (trim)", "finish": "US26D", "name": "Sargent_LNP_Lever_RH_v02"},
     {"family": "lever_trim", "lever": "B", "rose": "LN", "hand": "RH", "part_number": "LNB 26D (trim)", "finish": "US26D", "name": "Sargent_LNB_Lever_RH_v01"},
     {"family": "lever_trim", "lever": "E", "rose": "LN", "hand": "RH", "part_number": "LNE 26D (trim)", "finish": "US26D", "name": "Sargent_LNE_Lever_RH_v01"},
     {"family": "lever_trim", "lever": "F", "rose": "LN", "hand": "RH", "part_number": "LNF 26D (trim)", "finish": "US26D", "name": "Sargent_LNF_Lever_RH_v01"},

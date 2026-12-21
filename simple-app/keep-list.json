@@ -1,5 +1,5 @@
 {
- "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v07 the person approved 12/19/2026 (remodeled from the person's 7 pictures and catalog p.11; replaces v06), and the Sargent LNA lever v07 the person approved 12/19/2026 (remodeled from the person's 6 pictures and catalog p.11; replaces v06), and the Sargent LNB lever v03 the person approved 12/19/2026 (from the person's 6 pictures and catalog p.11), and the Sargent 8205-LNL lockset v06 the person approved 12/19/2026 (PR 33). The app build refuses a model whose file no longer matches the approved file.",
+ "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v07 the person approved 12/19/2026 (remodeled from the person's 7 pictures and catalog p.11; replaces v06), and the Sargent LNA lever v07 the person approved 12/19/2026 (remodeled from the person's 6 pictures and catalog p.11; replaces v06), and the Sargent LNB lever v03 the person approved 12/19/2026 (from the person's 6 pictures and catalog p.11), and the Sargent LNP lever v02 the person approved 12/19/2026 (from the person's 7 pictures and catalog p.11), and the Sargent 8205-LNL lockset v06 the person approved 12/19/2026 (PR 33). The app build refuses a model whose file no longer matches the approved file.",
  "models": [
   {
    "model": "McKinney_1502-4.5x4.5_Hinge_NA_v01",
@@ -180,6 +180,11 @@
    "model": "Sargent_LNL_Lever_RH_v07",
    "category": "Levers",
    "glb_sha256": "e3cff22d03b13e46c0bc9279ec73866b3ecc2e24cf9ebdfa829ec2437c824734"
+  },
+  {
+   "model": "Sargent_LNP_Lever_RH_v02",
+   "category": "Levers",
+   "glb_sha256": "a2d73a189096475ce621bf41f66f33d4875550d8c6523df48ecda6c15024fe88"
   },
   {
    "model": "Sargent_LNA_Lever_RH_v07",
