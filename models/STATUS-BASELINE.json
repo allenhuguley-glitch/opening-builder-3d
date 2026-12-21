@@ -9,6 +9,15 @@
         "15: Overlay approved by the person"
       ]
     },
+    "CorbinRusswin_ML2000-102_Lever_NA_v01": {
+      "status": "Modeled",
+      "failing": [
+        "1: Parts list check",
+        "13: Plan outline vs drawing",
+        "14: Surface evenness (every part)",
+        "15: Overlay approved by the person"
+      ]
+    },
     "CorbinRusswin_ML2000-ArmstrongInside_Lever_LH_v01": {
       "status": "Modeled",
       "failing": [

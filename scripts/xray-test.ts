@@ -11,7 +11,7 @@ for (const n of allModelNames()) {
   const m = await loadNode(n);
   const fam = m.manifest.family ?? '';
   tagXray(m.scene, fam);
-  if (!XRAY_RULES[fam]) { ok(['plate', 'threshold', 'lever_cr_ml2000'].includes(fam), `${n}: no x-ray rules (${fam}: nothing modeled inside)`); continue; }
+  if (!XRAY_RULES[fam]) { ok(['plate', 'threshold', 'lever_cr_ml2000', 'lever_cr_ml2000_102'].includes(fam), `${n}: no x-ray rules (${fam}: nothing modeled inside)`); continue; }
   seen.add(fam);
   m.scene.updateMatrixWorld(true);
   const shells: THREE.Mesh[] = [], solids: THREE.Mesh[] = [];
