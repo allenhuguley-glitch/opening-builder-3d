@@ -48,7 +48,7 @@ npm test               # all validators + validator self-tests
 npm run build:web      # one offline HTML file in dist-web/
 npm run desktop:dev    # desktop window (needs Rust: https://rustup.rs)
 npm run desktop:build  # installer for the computer you run it on
-npm run models         # rebuild the prebuilt Blender models (needs Python 3.13 + `pip install bpy`)
+npm run models         # rebuild the prebuilt Blender models (needs Python 3.13 + `pip install bpy scikit-image`)
 ```
 
 Pushing to `main` runs the validators and builds the Mac and Windows installers. Pushing a tag like `v0.2.0` also makes a draft Release.

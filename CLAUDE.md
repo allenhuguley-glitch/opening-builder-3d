@@ -115,7 +115,7 @@ npx tsx scripts/inspect-models.ts --only=<name>   # one model
 npm run desktop:dev             # desktop window (needs Rust)
 ```
 
-Blender (Python 3.13 + `pip install bpy`, or Blender's own binary):
+Blender (Python 3.13 + `pip install bpy scikit-image`, or Blender's own binary):
 
 ```bash
 python blender/build_part.py job.json outdir        # one model; job = {"family","spec"/"design",...,"part_number","finish","name"}
