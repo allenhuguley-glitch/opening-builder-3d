@@ -311,3 +311,29 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 |---|---|---|
 | Future sessions know the Opening Builder link | read src/export/obpack.ts, scripts/export-ob-pack.ts, scripts/patch-opening-builder-pack-slots.cjs, src/main.ts, reference/opening-builder/ | CLAUDE.md section added; OPENING-BUILDER-HARDWARE.md fixed (v73 copy listed; PE88xx rule was removed in v0.35.0) |
 | Asset pack export for every modeled product | RULES in obpack.ts | OPEN: 4 of 68 models exported (TA2714 4.5x4.5, K1050 v02, 171A, 8800-F v02); list of what is not exported is in CLAUDE.md |
+
+## 12/21: Opening Builder v74, import a hardware pack from the File menu
+| Goal | Check | Result |
+|---|---|---|
+| Import a pack from Opening Builder Models without finding the Hardware tab's own menu | v74 in Chromium: File > Import hardware pack…, 4-line test pack from `export-ob-pack.ts` | opens the Hardware tab; 4 products, 0 lines without a model, no page errors. Not tested with a real project file |
+
+## 12/21: Opening Builder v75, models load by themselves
+| Goal | Check | Result |
+|---|---|---|
+| The Opening Builder imports the models automatically | v75 in Chromium: open a 4-line test project, Hardware tab, opening 101, download blocked | all 4 lines show the model with no export or import, no page errors |
+| Newer models arrive without a new HTML | same, with the download faked to a newer library | the downloaded library is used. The real download works only after this is merged to main |
+| Every modeled product | RULES | OPEN: still 4 products |
+
+## 12/21: Opening Builder v76, hinges in the model library
+| Goal | Check | Result |
+|---|---|---|
+| Hinges draw from our models | obpack-test mapping; v76 in Chromium (test project, download blocked) and `wtHwBuild` measurements | 13 full mortise butt + 5 continuous models load; TA2714 sits within the built-in hinge's depth; CFM83 is 83 long, 1.00 wide |
+| Threshold fits its line | `wtHwBuild` measurement | 5 wide centred on the door (v75 drew it 10 wide) |
+| Every hinge model | RULES | OPEN: 13 half mortise / half surface / swing clear hinges not placed by the tab. Real World view not checked |
+
+## 12/21: Opening Builder v77, closers in the model library
+| Goal | Check | Result |
+|---|---|---|
+| Closers draw from our models | obpack-test mapping; v77 in Chromium (test project, download blocked) | 351 CPS, 281 CPS, DC8210 draw from the models, no page errors; a 351 P9 keeps the tab's drawing |
+| Arm stays joined while the door swings | `wtHwBuild` swing steps | arm to forearm gap 0.25 in or less at every step checked; 351 stops at 90, 281 at 93, DC8210 follows to 180 |
+| Every closer model | RULES | DONE: all 3. Real World view not checked by eye; pull side and other arms not modeled |

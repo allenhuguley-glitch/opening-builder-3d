@@ -10,6 +10,7 @@
     "selftest": "tsx scripts/validator-selftest.ts",
     "test": "tsx scripts/closer-anim-test.ts && tsx scripts/xray-test.ts && tsx scripts/lever-motion-test.ts && tsx scripts/mortise-test.ts && tsx scripts/obpack-test.ts && tsx scripts/edits-test.ts && tsx scripts/definitions-test.ts && tsx scripts/sync-test.ts && tsx scripts/family-editor-test.ts && tsx scripts/check-test.ts && tsx scripts/research-test.ts && tsx scripts/newfamily-test.ts && tsx scripts/howtoorder-test.ts && tsx scripts/validate-all.ts && tsx scripts/validator-selftest.ts && tsx scripts/shape-test.ts && tsx scripts/inspector-test.ts && tsx scripts/baseline-test.ts && node scripts/harness-test.mjs && node scripts/run-parallel.mjs \"tsx scripts/check-models.ts\" \"tsx scripts/inspect-models.ts\"",
     "inspect": "tsx scripts/inspect-models.ts -v",
+    "ob-library": "tsx scripts/export-ob-pack.ts --library",
     "baseline": "tsx scripts/inspect-models.ts --write-baseline",
     "prepare": "node .claude/hooks/install-user-hooks.mjs",
     "tauri": "tauri",
