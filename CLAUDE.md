@@ -82,10 +82,11 @@ Full notes: [docs/OPENING-BUILDER-HARDWARE.md](docs/OPENING-BUILDER-HARDWARE.md)
 
 - **The Opening Builder** is a separate single-file HTML app: an outer page (schedule, project file) with Door, Frame
   and Hardware builders and a Real World view in iframes. Repo copy: `reference/opening-builder/` (v72 = the person's
-  original, v73 = v72 + pack slots, v74 = v73 + File > Import hardware pack, v75 = v74 + the model library loads by itself). The newest version is the person's copy in Dropbox `/Claude Master`: edit it
+  original, v73 = v72 + pack slots, v74 = v73 + File > Import hardware pack, v75 = v74 + the model library loads by itself (its
+  threshold draws wrong: do not use), v76 = v75 + hinges). The newest version is the person's copy in Dropbox `/Claude Master`: edit it
   here, then the person saves it back there (the container can't upload to Dropbox).
 - **Models load by themselves** (person 12/21: "automatically import the models"; replaces the 12/13 "nothing baked in"):
-  v75 carries `reference/opening-builder/library.hwpack` (every exported model) built in, and on start takes the newer
+  v76 carries `reference/opening-builder/library.hwpack` (every exported model) built in, and on start takes the newer
   one from GitHub `main`. After changing an exported model or `RULES`: `npm run ob-library` (the pack test fails if
   you don't). A per-project pack is still possible and overrides the library.
 - **Link = an asset pack file**, format `ob-hw-pack` version 1, opened in the Hardware tab with *File > Open asset
@@ -98,14 +99,13 @@ Full notes: [docs/OPENING-BUILDER-HARDWARE.md](docs/OPENING-BUILDER-HARDWARE.md)
   (`slot` + `set` in the same layout and anchor as the tab's built-in `hwmesh.<slot>`: hinge, plate, exit), so the
   tab's own placement, sizing, handing and Real World swing are reused. Slots need v73, made by
   `node scripts/patch-opening-builder-pack-slots.cjs <v72.html> <out.html>`; older versions ignore slots.
-- **Exported today (main, v0.50.0): 4 of 68 models.** McKinney TA2714 4-1/2 x 4-1/2 hinge v01 (slot `hinge`; other sizes
-  stay built-in), Rockwood K1050 kick plate v02 (`plate`), Pemko 171A threshold v01 (fit), Sargent 8800-F rim exit v02
-  (`exit`; PE/HC/WS/NB/LP/LS/LR 88xx excluded). Status doesn't matter (all 68 are Modeled today); only Rejected is skipped.
-- **Not exported yet**: every other hinge (TA2714 5x4.5, TA2314/2772/2774/2895, QC, T4A, MPB, 1502, Hager BB1279),
-  Pemko FM continuous hinges (the tab already takes `conthinge` as a fit product: only a rule is missing), closers
-  (351, 281, DC8210: need the `closer351` / `arms351` layout), levers and lock bodies (Sargent LNL + A-W, 8200, 10X,
-  CR ML2000 + ML2051: need the `trim8200` layout and a lock case slot), PE8800-F v02 and P704 trim (no rule).
-  Open goal: the exporter should cover every modeled product generically, not one rule per model.
+- **Exported today (12/21): 21 of 68 models.** Full mortise butt hinges (TA2714 4.5x4.5 + 5x4.5, QC4/8/12, TA2314,
+  T4A3786, MPB68/79/99, 1502, BB1279; a line without a size only gets a 4-1/2 model), Pemko CFM83/85/95/107/119 HD1
+  continuous hinges (true section, only the length fitted), Rockwood K1050 v02 plate, Pemko 171A threshold, Sargent
+  8800-F rim exit. Only Rejected is skipped.
+- **Not exported yet**: half mortise, half surface and swing clear hinges (TA2772/2774/2895, T4A3782/3784/3789/3795/3796:
+  the tab only places full mortise hinges), closers (351, 281, DC8210: need the `closer351` / `arms351` layout), levers
+  and lock bodies (need the `trim8200` layout and a lock case slot), PE8800-F v02 and P704 trim (no rule).
 
 ## Build and test
 

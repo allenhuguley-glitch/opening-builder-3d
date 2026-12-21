@@ -323,3 +323,10 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | The Opening Builder imports the models automatically | v75 in Chromium: open a 4-line test project, Hardware tab, opening 101, download blocked | all 4 lines show the model with no export or import, no page errors |
 | Newer models arrive without a new HTML | same, with the download faked to a newer library | the downloaded library is used. The real download works only after this is merged to main |
 | Every modeled product | RULES | OPEN: still 4 products |
+
+## 12/21: Opening Builder v76, hinges in the model library
+| Goal | Check | Result |
+|---|---|---|
+| Hinges draw from our models | obpack-test mapping; v76 in Chromium (test project, download blocked) and `wtHwBuild` measurements | 13 full mortise butt + 5 continuous models load; TA2714 sits within the built-in hinge's depth; CFM83 is 83 long, 1.00 wide |
+| Threshold fits its line | `wtHwBuild` measurement | 5 wide centred on the door (v75 drew it 10 wide) |
+| Every hinge model | RULES | OPEN: 13 half mortise / half surface / swing clear hinges not placed by the tab. Real World view not checked |

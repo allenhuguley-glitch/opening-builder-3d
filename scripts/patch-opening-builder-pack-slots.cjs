@@ -32,12 +32,18 @@ swapOne(plain('(PACK.byCat&&PACK.byCat[c]); return'), plain('(PACK.byCat&&PACK.b
 swapOne(plain('let PACK=null;'), plain(`let PACK=null, LIBRARY=null;
 /* same matching as src/export/obpack.ts fits() */
 function ruleSize(c){const n='(\\\\d+(?:\\\\.\\\\d+)?(?:[- ]\\\\d+\\\\/\\\\d+)?)', m=new RegExp(n+'\\\\s*X\\\\s*'+n,'i').exec(c); if(!m) return null; const v=t=>t.trim().split(/[- ]/).reduce((a,q)=>{const f=q.split('/'); return a+(f.length>1?f[0]/f[1]:+f[0]);},0); return [v(m[1]),v(m[2])];}
-function ruleId(M,C){const r=((PACK&&PACK.rules)||[]).find(x=>new RegExp(x.mfr).test(M)&&new RegExp(x.cat).test(C)); if(!r||(r.not&&new RegExp(r.not).test(C))) return null; const d=r.size&&ruleSize(C); return d&&(Math.abs(d[0]-r.size[0])>0.01||Math.abs(d[1]-r.size[1])>0.01)?null:r.id;}
+function ruleId(M,C){const fits=r=>{if(r.not&&new RegExp(r.not).test(C)) return false; if(!r.size) return true; const d=ruleSize(C.replace(/[\\x22\\u201d]/g,'')); return d?Math.abs(d[0]-r.size[0])<0.01&&Math.abs(d[1]-r.size[1])<0.01:r.size[0]===4.5;};
+  const r=((PACK&&PACK.rules)||[]).find(x=>new RegExp(x.mfr).test(M)&&new RegExp(x.cat).test(C)&&fits(x)); return r?r.id:null;}
 async function loadLibrary(buf){const own=PACK!==LIBRARY?PACK:null; await loadPack(buf); LIBRARY=PACK; if(own) PACK=own; return packInfo();}
 `));
 swapOne('packNote,packFit,withPack,packSlot};', 'packNote,packFit,withPack,packSlot,loadLibrary};');
 swapOne(plain('window.wtHwOpenPack=openPackFile;'), plain(`window.wtHwOpenPack=openPackFile;
 window.wtHwLibrary=async function(buf){await HWP.loadLibrary(buf); state.items.forEach(it=>{if(it.src) HWP.packTag(it,it.src);}); renderPackInfo(); refresh();};`));
+// 1c. a continuous hinge keeps its true section (only the length is fitted), 23/32 in of it proud of the pull face (drawing AADSS1051129; ASSUMPTION which surface seats on the face)
+swapOne(plain('M.fromArray(e); const pg='), plain("M.fromArray(e); if(kind==='conthinge'){const sy=tS[1]/mS[1]; M.makeScale(1,sy,1).setPosition(0,tC[1]-sy*mC[1],bb.min.z-lo[2]-0.3);} const pg="));
+swapOne(plain('const m=new THREE.Mesh(mgeo(P.parts[c]),mmat(c,fin)); pg.add(m);'), plain("const m=new THREE.Mesh(mgeo(P.parts[c]),mmat(c.replace(/\\d+$/,''),fin)); pg.add(m);"));
+// 1d. the pack hinge says how far its pin stands (barrel radius)
+swapOne(plain('r=(s.hw&&MESH.hingeHW?0.3125:0.3015)*sx'), plain('r=(M.ref.r||(s.hw&&MESH.hingeHW?0.3125:0.3015))*sx'));
 // 2. exit: a pack exit device is drawn whatever the catalog number
 s = s.replace("if(MESH&&MESH.exit&&!s.svr&&/PE88(13|15)/i.test(s.model||''))", "if(MESH&&MESH.exit&&!s.svr&&(SLOT==='exit'||/PE88(13|15)/i.test(s.model||'')))");
 // 3. the Hardware iso and Real World draw hinges, plates and exit devices through the pack slot
@@ -70,7 +76,7 @@ $('packFileOuter').onchange=function(e){var f=e.target.files[0]; e.target.value=
   swapOne('function load(t){if(!loaded[t]){loaded[t]=true;', `/* Opening Builder Models library: handed to the Hardware builder as soon as it starts */
 var LIB_BUILTIN='${lib}';
 function libDate(buf){return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(function(j){return String(j.created);});}
-var libLatest=fetch('${url}',{cache:'no-cache',signal:AbortSignal.timeout(4000)}).then(function(r){return r.ok?r.arrayBuffer():null;}).catch(function(){return null;});
+var libLatest=fetch('${url}',{cache:'no-cache',signal:AbortSignal.timeout(10000)}).then(function(r){return r.ok?r.arrayBuffer():null;}).catch(function(){return null;});
 var libReady=null; /* the newer of the two is given once, before the first project reaches the Hardware builder */
 function giveLibrary(){var w=frameOf('hardware').contentWindow, mine=Uint8Array.from(atob(LIB_BUILTIN),function(c){return c.charCodeAt(0);}).buffer;
   return libLatest.then(function(b){if(!b) return mine; return Promise.all([libDate(b),libDate(mine)]).then(function(d){return d[0]>d[1]?b:mine;},function(){return mine;});}).then(function(b){return w.wtHwLibrary(b);}).catch(function(e){toast('Could not load the hardware models: '+((e&&e.message)||e));}).then(function(){return true;});}

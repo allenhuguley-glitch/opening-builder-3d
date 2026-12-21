@@ -37,15 +37,27 @@ export interface Rule {
 
 /** '4-1/2 X 4-1/2', '4.5x4.5', '5 X 4 1/2' -> [4.5, 4.5]; null when the catalog number gives no size */
 export function sizePair(cat: string): [number, number] | null {
-  const n = '(\\d+(?:\\.\\d+)?(?:[- ]\\d+\\/\\d+)?)', m = new RegExp(n + '\\s*X\\s*' + n, 'i').exec(cat); if (!m) return null;
+  const n = '(\\d+(?:\\.\\d+)?(?:[- ]\\d+\\/\\d+)?)', m = new RegExp(n + '\\s*X\\s*' + n, 'i').exec(cat.replace(/["”]/g, '')); if (!m) return null;
   const v = (t: string) => { const q = /^(\d+(?:\.\d+)?)(?:[- ](\d+)\/(\d+))?$/.exec(t.trim()); return q ? +q[1] + (q[2] ? +q[2] / +q[3] : 0) : NaN; };
   return [v(m[1]), v(m[2])];
 }
 
+/** a butt hinge: an electric option (QC, CC, ETW, MM) is another model unless the rule's cat asks for it */
+function butt(model: string, id: string, cat: RegExp, size: [number, number], mfr = /MCK|MCKINNEY/): Rule {
+  return { model, id, mfr, cat, size, kind: 'hinge', not: /QC/.test(cat.source) ? undefined : /QC\s?\d|\b(CC|ETW|MM)\s?\d*\b/, note: 'no model of this size or option: built-in hinge' };
+}
+
 /** Which schedule lines each exported model stands for. Only lines the model really is are mapped. */
 export const RULES: Rule[] = [
-  { model: 'McKinney_TA2714-4.5x4.5_Hinge_NA_v01', id: 'MCK-TA2714-450x450', mfr: /MCK|MCKINNEY/, cat: /\bTA\s?2714\b/, kind: 'hinge',
-    size: [4.5, 4.5], note: 'McKinney TA2714 4-1/2 x 4-1/2 only; other sizes keep the built-in hinge' },
+  // full mortise butt hinges only: half mortise, half surface and swing clear types sit differently from the tab's placement
+  butt('McKinney_TA2714QC4-4.5x4.5_Hinge_NA_v02', 'MCK-TA2714QC4-450x450', /\bTA\s?2714\b.*QC\s?4(?!\d)/, [4.5, 4.5]),
+  butt('McKinney_TA2714QC8-4.5x4.5_Hinge_NA_v02', 'MCK-TA2714QC8-450x450', /\bTA\s?2714\b.*QC\s?8(?!\d)/, [4.5, 4.5]),
+  butt('McKinney_TA2714QC12-4.5x4.5_Hinge_NA_v02', 'MCK-TA2714QC12-450x450', /\bTA\s?2714\b.*QC\s?12(?!\d)/, [4.5, 4.5]),
+  ...([['TA2714', '4.5x4.5'], ['TA2714', '5x4.5'], ['TA2314', '4.5x4.5'], ['T4A3786', '4.5x4.5'], ['T4A3786', '5x4.5'], ['MPB79', '4.5x4.5'], ['MPB68', '5x4.5'], ['MPB99', '5x4.5'], ['1502', '4.5x4.5']] as const)
+    .map(([series, size]) => butt(`McKinney_${series}-${size}_Hinge_NA_v01`, `MCK-${series}-${size === '5x4.5' ? '500x450' : '450x450'}`,
+      new RegExp(`\\b${series.replace(/^(TA|T4A|MPB)/, '$1\\s?')}\\b`), size === '5x4.5' ? [5, 4.5] : [4.5, 4.5])),
+  butt('Hager_BB1279-4.5x4.5_Hinge_NA_v01', 'HAG-BB1279-450x450', /\bBB\s?1279\b/, [4.5, 4.5], /HAG|HAGER/),
+  ...[83, 85, 95, 107, 119].map((n): Rule => ({ model: `Pemko_FM${n}HD1_ContHinge_NA_v01`, id: `PEM-CFM${n}HD1`, mfr: /PEM|PEMKO/, cat: new RegExp(`\\bCFM\\s?${n}\\s?-?HD1\\b`), kind: 'fit' })),
   { model: 'Rockwood_K1050-10x34_KickPlate_NA_v02', id: 'ROC-K1050', mfr: /ROC|ROCKWOOD/, cat: /\bK\s?1050\b/, kind: 'plate',
     note: 'flat plate: the tab sizes it to the scheduled width and height' },
   { model: 'Pemko_171A-36_Threshold_NA_v01', id: 'PEM-171A', mfr: /PEM|PEMKO/, cat: /\b171A\b/, kind: 'fit',
@@ -57,8 +69,10 @@ export const RULES: Rule[] = [
 /** false for a line the rule's cat matches but the model is not (patch-opening-builder-pack-slots.cjs does the same in the tab) */
 export function fits(r: Rule, cat: string): boolean {
   if (r.not?.test(cat)) return false;
-  const d = r.size && sizePair(cat);
-  return !d || (Math.abs(d[0] - r.size![0]) < 0.01 && Math.abs(d[1] - r.size![1]) < 0.01);
+  if (!r.size) return true;
+  const d = sizePair(cat);
+  if (!d) return r.size[0] === 4.5; // no size in the line: only the standard 4-1/2 model stands for it
+  return Math.abs(d[0] - r.size[0]) < 0.01 && Math.abs(d[1] - r.size[1]) < 0.01;
 }
 
 /** material name -> class */
@@ -130,12 +144,12 @@ export function encode(ps: Piece[], scale: number): ClassSet {
   return out;
 }
 
-function bbox(ps: Piece[]) {
+function bbox(ps: Piece[], behind = false) {
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   // fastener shanks run into the door (z < 0, behind the mounting face); they do not move the anchor box
   ps.forEach((p) => {
     for (let i = 0; i + 2 < p.pos.length; i += 3) {
-      if (p.pos[i + 2] < -0.001) continue;
+      if (!behind && p.pos[i + 2] < -0.001) continue;
       for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p.pos[i + k]); max[k] = Math.max(max[k], p.pos[i + k]); }
     }
   });
@@ -148,10 +162,11 @@ export function slotSet(slot: Slot, m: LoadedModel): { set: Record<string, unkno
   if (slot === 'hinge') {
     // Ours: open flat, pin on y at x=0, frame leaf toward +x, door leaf toward -x, leaf plates on z<0.
     // Tab (hwmesh.hinge): closed, both leaves toward +x, frame leaf z<0, door leaf z>0; f = frame leaf + pin + plug + bearings, d = door leaf.
-    const f = pieces(m, (n) => !/Door_Leaf/.test(n));
-    const d = pieces(m, (n) => /Door_Leaf/.test(n), new THREE.Matrix4().makeRotationY(Math.PI));
+    const f = pieces(m, (n) => !/^Door_/.test(n));
+    const d = pieces(m, (n) => /^Door_/.test(n), new THREE.Matrix4().makeRotationY(Math.PI));
     const all = [...f, ...d], sc = scaleFor(all), sz = sizePair(String(m.manifest.job?.spec ?? m.manifest.part_number ?? '')) ?? [4.5, 4.5];
-    return { set: { ref: { h: sz[0], w: sz[1], pin: 'x=0, mid-height', frameLeaf: 'z<0' }, f: encode(f, sc), d: encode(d, sc) }, bbox: bbox(all) };
+    const pin = bbox(all.filter((p) => /^Pin$|_Plug|_Cap/.test(p.name)), true);
+    return { set: { ref: { h: sz[0], w: sz[1], r: Number.isFinite(pin.max[0]) ? pin.max[0] : undefined, pin: 'x=0, mid-height', frameLeaf: 'z<0' }, f: encode(f, sc), d: encode(d, sc) }, bbox: bbox(all) };
   }
   if (slot === 'plate') {
     // Ours and the tab's: bottom edge centred, back face z=0, y up.
@@ -200,7 +215,7 @@ export function buildPack(inp: PackInput) {
   for (const r of rules) {
     const m = inp.models[r.model]; if (!m) { report.push(`skip ${r.id}: model ${r.model} not loaded`); continue; }
     let bb, prod: Record<string, unknown>;
-    if (r.kind === 'fit') { const ps = pieces(m); bb = bbox(ps); prod = { ps: scaleFor(ps), parts: encode(ps, scaleFor(ps)) }; }
+    if (r.kind === 'fit') { const ps = pieces(m); bb = bbox(ps.filter((p) => !/Screw/i.test(p.name)), true); prod = { ps: scaleFor(ps), parts: encode(ps, scaleFor(ps)) }; }
     else { const s = slotSet(r.kind, m); bb = s.bbox; prod = { parts: {}, slot: r.kind, set: s.set }; }
     products[r.id] = prod;
     manifest.push({ id: r.id, model: r.model, part_number: m.manifest.part_number || '', family: m.manifest.family, slot: r.kind === 'fit' ? undefined : r.kind,
@@ -210,9 +225,9 @@ export function buildPack(inp: PackInput) {
   const have = new Set(Object.keys(products));
   for (const s of inp.schedule ?? []) {
     const M = NRM(s.mfr), C = NRM(s.cat), k = M + '|' + C;
-    const r = rules.find((x) => have.has(x.id) && x.mfr.test(M) && x.cat.test(C));
-    if (r && !fits(r, C)) { unmapped.push({ key: k, why: r.note || 'not this model' }); continue; }
+    const named = rules.filter((x) => have.has(x.id) && x.mfr.test(M) && x.cat.test(C)), r = named.find((x) => fits(x, C));
     if (r) { lines[k] = r.id; report.push(`map ${k} -> ${r.id}`); }
+    else if (named.length) unmapped.push({ key: k, why: named[0].note || 'not this model' });
   }
   // the rules travel with the pack, so the tab can also match lines the export never saw (the model library)
   const tabRules = rules.filter((r) => have.has(r.id)).map((r) => ({ id: r.id, mfr: r.mfr.source, cat: r.cat.source, not: r.not?.source, size: r.size }));
