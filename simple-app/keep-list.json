@@ -1,5 +1,5 @@
 {
- "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v07 the person approved 12/19/2026 (remodeled from the person's 7 pictures and catalog p.11; replaces v06), and the Sargent LNA lever v07 the person approved 12/19/2026 (remodeled from the person's 6 pictures and catalog p.11; replaces v06), and the Sargent LNB lever v03 the person approved 12/19/2026 (from the person's 6 pictures and catalog p.11), and the Sargent LNP lever v02 the person approved 12/19/2026 (from the person's 7 pictures and catalog p.11), and the Sargent LNE lever v02 the person approved 12/20/2026 (from the person's 7 pictures and catalog p.11), and the Sargent 8205-LNL lockset v06 the person approved 12/19/2026 (PR 33), and the Sargent LNF lever v05 the person approved 12/20/2026 (one-piece body from the person's 7 higher-resolution pictures and catalog p.11). The app build refuses a model whose file no longer matches the approved file.",
+ "about": "Models shown in the app: only the ones the person approved in the 12/16/2026 model review (project file model-review/decisions-2026-12-16.json), plus the K1050 kick plate v03 and the 10X lock body and lockset v02 (no strike) and the 8 Sargent 8200 lock bodies v04 (no strike, catalog 90115 p.6 holes and screws) the person approved 12/19/2026 (PR 28), and the Sargent LNL lever v07 the person approved 12/19/2026 (remodeled from the person's 7 pictures and catalog p.11; replaces v06), and the Sargent LNA lever v07 the person approved 12/19/2026 (remodeled from the person's 6 pictures and catalog p.11; replaces v06), and the Sargent LNB lever v03 the person approved 12/19/2026 (from the person's 6 pictures and catalog p.11), and the Sargent LNP lever v02 the person approved 12/19/2026 (from the person's 7 pictures and catalog p.11), and the Sargent LNE lever v02 the person approved 12/20/2026 (from the person's 7 pictures and catalog p.11), and the Sargent 8205-LNL lockset v06 the person approved 12/19/2026 (PR 33), and the Sargent LNF lever v05 the person approved 12/20/2026 (one-piece body from the person's 7 higher-resolution pictures and catalog p.11), and the Corbin Russwin ML2000 trim 102X (lever 102 Georgia, X rose) v02 the person approved 12/21/2026 (catalog 45300 PDF p.42 and p.58 sizes, shape checked against Corbin Russwin Design Lab pictures). The app build refuses a model whose file no longer matches the approved file.",
  "models": [
   {
    "model": "McKinney_1502-4.5x4.5_Hinge_NA_v01",
@@ -300,6 +300,11 @@
    "model": "Sargent_LNJ_Lever_RH_v02",
    "category": "Levers",
    "glb_sha256": "0995eaa7e42a2325d7f4b26e916a88e6e17dab4daf914668fe8f757220fc1ab6"
+  },
+  {
+   "model": "CorbinRusswin_ML2000-102X_Lever_NA_v02",
+   "category": "Levers",
+   "glb_sha256": "312a3e25118fd5e5bc4aaa859f8db9d5aeae9ac34a2ac1ec1ff12ff6a4591a56"
   }
  ]
 }

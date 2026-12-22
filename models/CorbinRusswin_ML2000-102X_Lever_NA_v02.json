@@ -1,0 +1,155 @@
+{
+  "family": "lever_cr_ml2000_102",
+  "part_number": "ML2000 Museo trim 102X",
+  "hand": "NA",
+  "source": "Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.42, Georgia 102: 4-29/32 spindle center to tip, 2-17/32 projection, and the to-scale top drawing (stem 0.927, bar 0.802 front to back, rose 0.309 thick, inside corner radius 0.188); p.78: X = X rose; Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.58 (X rose, wrought, 2-1/8)",
+  "estimates": [
+    "no document gives it: bar height 0.47, read from Corbin Russwin Design Lab pictures through a fitted camera",
+    "no document gives it: the round stem drops to bar height between 1.36 and 1.50 from the door, with a tilted step face and a 0.07 blend at its foot (Design Lab pictures)",
+    "no document gives it: edge rounding 0.035, front face curve 0.018, tip end curve 0.015 (Design Lab pictures)",
+    "no document gives it: rose thickness 0.309 is measured on the p.42 drawing, which does not name its rose; the X rose's own thickness is not printed",
+    "no document gives it: the lever is one piece cast with its stem (parts manual item not read)",
+    "spindle size"
+  ],
+  "motions": {
+    "lever": {
+      "type": "rotate",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        45
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Spindle center to tip",
+      "value": 4.90625,
+      "tol": 0.02,
+      "measure": {
+        "kind": "reach_origin",
+        "node": "Lever",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Lever overall length (4-29/32 + half the stem)",
+      "value": 5.36975,
+      "tol": 0.02,
+      "measure": {
+        "kind": "size",
+        "node": "Lever",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Projection from door",
+      "value": 2.53125,
+      "tol": 0.02,
+      "measure": {
+        "kind": "reach_origin",
+        "node": "Lever",
+        "axis": "y"
+      }
+    },
+    {
+      "label": "Rose diameter",
+      "value": 2.125,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Rose",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Rose thickness",
+      "value": 0.309,
+      "tol": 0.01,
+      "measure": {
+        "kind": "size",
+        "node": "Rose",
+        "axis": "y"
+      }
+    }
+  ],
+  "values": [
+    {
+      "key": "tip",
+      "label": "Spindle center to tip",
+      "unit": "in",
+      "required": true,
+      "value": 4.90625,
+      "from": "document",
+      "where": "Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.42 (Georgia 102)"
+    },
+    {
+      "key": "proj",
+      "label": "Projection from door",
+      "unit": "in",
+      "required": true,
+      "value": 2.53125,
+      "from": "document",
+      "where": "Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.42 (Georgia 102)"
+    },
+    {
+      "key": "rose_dia",
+      "label": "Rose diameter",
+      "unit": "in",
+      "required": true,
+      "value": 2.125,
+      "from": "document",
+      "where": "Corbin Russwin ML2000 Series Mortise Locksets catalog 45300 (AADSS1006326) PDF p.58 (X rose)"
+    }
+  ],
+  "built_from": "skill script families/lever_cr_ml2000_102.py",
+  "job": {
+    "family": "lever_cr_ml2000_102",
+    "part_number": "ML2000 Museo trim 102X",
+    "finish": "US26D",
+    "hand": "NA",
+    "name": "CorbinRusswin_ML2000-102X_Lever_NA_v02",
+    "screws": false
+  },
+  "geometry": {
+    "Rose": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.125,
+        0.309,
+        2.125
+      ],
+      "component": "Rose X",
+      "item": "1"
+    },
+    "Lever": {
+      "non_manifold": 0,
+      "dims_in": [
+        5.3697,
+        2.2223,
+        0.927
+      ],
+      "component": "Lever 102 (Georgia, cast)",
+      "item": "2"
+    },
+    "Spindle": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.38,
+        1.2,
+        0.38
+      ],
+      "component": "Spindle (estimate)",
+      "item": "3"
+    }
+  }
+}
