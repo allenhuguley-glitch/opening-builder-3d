@@ -22,6 +22,7 @@ JOBS = [
     {"family": "hinge_qc", "qc": 8, "part_number": "TA2714 4-1/2 x 4-1/2 QC8 US26D", "finish": "US26D", "name": "McKinney_TA2714QC8-4.5x4.5_Hinge_NA_v02"},
     {"family": "hinge_qc", "qc": 12, "part_number": "TA2714 4-1/2 x 4-1/2 QC12 US26D", "finish": "US26D", "name": "McKinney_TA2714QC12-4.5x4.5_Hinge_NA_v02"},
     {"family": "hinge_5k", "spec": "TA2714 4-1/2 x 4-1/2", "part_number": "TA2714 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_TA2714-4.5x4.5_Hinge_NA_v01"},
+    {"family": "hinge_mck_5k", "spec": "TA2714 4-1/2 x 4-1/2", "part_number": "TA2714 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_TA2714-4.5x4.5_Hinge_NA_v03"},
     {"family": "hinge_5k", "spec": "TA2714 5 x 4-1/2", "part_number": "TA2714 5 x 4-1/2 US26D", "finish": "US26D", "name": "McKinney_TA2714-5x4.5_Hinge_NA_v01"},
     {"family": "hinge_5k", "spec": "TA2314 4-1/2 x 4-1/2", "part_number": "TA2314 4-1/2 x 4-1/2 US32D", "finish": "US32D", "name": "McKinney_TA2314-4.5x4.5_Hinge_NA_v01"},
     {"family": "hinge_5k", "spec": "BB1279 4-1/2 x 4-1/2", "part_number": "BB1279 4-1/2 x 4-1/2 US26D", "finish": "US26D", "name": "Hager_BB1279-4.5x4.5_Hinge_NA_v01"},
