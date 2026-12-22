@@ -11,6 +11,7 @@ const LEAVES: Rule = { shell: /^(Door|Frame)_Leaf$/ };
 export const XRAY_RULES: Record<string, Rule> = {
   hinge_5k: LEAVES,
   hinge_mck_types: LEAVES,
+  hinge_mck_5k: LEAVES,
   hinge_qc: LEAVES,
   hinge_pemko_fm: { shell: /^Cap$/ },
   lever_trim: { shell: /^Rose$/ },

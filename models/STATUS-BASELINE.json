@@ -229,6 +229,13 @@
         "15: Overlay approved by the person"
       ]
     },
+    "McKinney_TA2714-4.5x4.5_Hinge_NA_v03": {
+      "status": "Modeled",
+      "failing": [
+        "13: Outline vs drawing",
+        "15: Overlay approved by the person"
+      ]
+    },
     "McKinney_TA2714-5x4.5_Hinge_NA_v01": {
       "status": "Modeled",
       "failing": [

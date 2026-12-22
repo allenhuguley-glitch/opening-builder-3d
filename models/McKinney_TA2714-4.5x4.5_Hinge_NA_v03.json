@@ -1,0 +1,422 @@
+{
+  "family": "hinge_mck_5k",
+  "spec": "TA2714 4-1/2 x 4-1/2",
+  "nrp": false,
+  "part_number": "TA2714 4-1/2 x 4-1/2 US26D",
+  "source": "McKinney template 55319, 9/23 (MDI 1254032); McKinney full line catalog (MDI 1010289) p.9, 11, 12, 37; TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653)",
+  "estimates": [
+    "no document gives it: knuckle and bearing heights (measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653), scaled to the 4.5 height; the catalog p.37 photo agrees within .02)",
+    "no document gives it: pin clearance per side (pin diameter .330 = barrel .603 - two gauges .268 - clearance)",
+    "no document gives it: clearance at each knuckle joint, per side",
+    "no document gives it: countersink diameter (measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653))",
+    "no document gives it: screw hole diameter (measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653); the template draws it smaller but gives no size)",
+    "no document gives it: button tip and plug height (measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653))",
+    "no document gives it: pin center to the edge of the leaf notches (measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653))",
+    "no document gives it: leaf notch corner radius (measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653))",
+    "no document gives it: bottom plug stem length (hidden inside the barrel)",
+    "no document gives it: edge breaks .010 on knuckles and bearings, tip edge .035 top and .012 bottom",
+    "no document gives it: screw head and recess proportions (size and length are from McKinney template 55319, 9/23 (MDI 1254032))"
+  ],
+  "values": [
+    {
+      "key": "H",
+      "label": "Leaf height",
+      "unit": "in",
+      "required": true,
+      "value": 4.5,
+      "from": "document",
+      "where": "McKinney template 55319, 9/23 (MDI 1254032)"
+    },
+    {
+      "key": "W",
+      "label": "Open width",
+      "unit": "in",
+      "required": true,
+      "value": 4.5,
+      "from": "document",
+      "where": "McKinney template 55319, 9/23 (MDI 1254032)"
+    },
+    {
+      "key": "T",
+      "label": "Leaf thickness (gauge)",
+      "unit": "in",
+      "required": true,
+      "value": 0.134,
+      "from": "document",
+      "where": "McKinney template 55319, 9/23 (MDI 1254032); McKinney full line catalog (MDI 1010289) p.37"
+    },
+    {
+      "key": "D",
+      "label": "Barrel diameter",
+      "unit": "in",
+      "required": true,
+      "value": 0.603,
+      "from": "document",
+      "where": "McKinney template 55319, 9/23 (MDI 1254032)"
+    },
+    {
+      "key": "S",
+      "label": "Leaf edge to swage line",
+      "unit": "in",
+      "required": true,
+      "value": 1.90625,
+      "from": "document",
+      "where": "McKinney template 55319, 9/23 (MDI 1254032)"
+    },
+    {
+      "key": "G",
+      "label": "Leaf face to pin center plane",
+      "unit": "in",
+      "required": true,
+      "value": 0.03125,
+      "from": "document",
+      "where": "McKinney template 55319, 9/23 (MDI 1254032)"
+    },
+    {
+      "key": "holes",
+      "label": "Screw holes [from end, in from leaf edge]",
+      "unit": "in",
+      "required": true,
+      "value": [
+        [
+          0.508,
+          1.0
+        ],
+        [
+          1.633,
+          0.375
+        ],
+        [
+          2.867,
+          0.375
+        ],
+        [
+          3.992,
+          1.0
+        ]
+      ],
+      "from": "document",
+      "where": "McKinney template 55319, 9/23 (MDI 1254032)"
+    },
+    {
+      "key": "stack",
+      "label": "Knuckle and bearing heights",
+      "unit": "in",
+      "required": false,
+      "value": [
+        [
+          "F",
+          0.831
+        ],
+        [
+          "D",
+          0.689
+        ],
+        [
+          "B",
+          0.264
+        ],
+        [
+          "F",
+          0.932
+        ],
+        [
+          "B",
+          0.264
+        ],
+        [
+          "D",
+          0.689
+        ],
+        [
+          "F",
+          0.831
+        ]
+      ],
+      "from": "estimate",
+      "where": "no document gives it: measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653), scaled to the 4.5 height; the catalog p.37 photo agrees within .02"
+    },
+    {
+      "key": "pin_play",
+      "label": "Pin clearance per side",
+      "unit": "in",
+      "required": false,
+      "value": 0.0025,
+      "from": "estimate",
+      "where": "no document gives it: pin diameter .330 = barrel .603 - two gauges .268 - clearance"
+    },
+    {
+      "key": "joint",
+      "label": "Clearance at each knuckle joint, per side",
+      "unit": "in",
+      "required": false,
+      "value": 0.004,
+      "from": "estimate",
+      "where": "no document gives it: guess"
+    },
+    {
+      "key": "csink",
+      "label": "Countersink diameter",
+      "unit": "in",
+      "required": false,
+      "value": 0.45,
+      "from": "estimate",
+      "where": "no document gives it: measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653)"
+    },
+    {
+      "key": "drill",
+      "label": "Screw hole diameter",
+      "unit": "in",
+      "required": false,
+      "value": 0.337,
+      "from": "estimate",
+      "where": "no document gives it: measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653); the template draws it smaller but gives no size"
+    },
+    {
+      "key": "tip_h",
+      "label": "Button tip and plug height",
+      "unit": "in",
+      "required": false,
+      "value": 0.115,
+      "from": "estimate",
+      "where": "no document gives it: measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653)"
+    },
+    {
+      "key": "notch",
+      "label": "Pin center to the edge of the leaf notches",
+      "unit": "in",
+      "required": false,
+      "value": 0.385,
+      "from": "estimate",
+      "where": "no document gives it: measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653)"
+    },
+    {
+      "key": "notch_r",
+      "label": "Leaf notch corner radius",
+      "unit": "in",
+      "required": false,
+      "value": 0.036,
+      "from": "estimate",
+      "where": "no document gives it: measured off the TA2314/TA2714 26D picture on mckinneyhinge.com (AADSS1184653)"
+    },
+    {
+      "key": "plug_stem",
+      "label": "Bottom plug stem length",
+      "unit": "in",
+      "required": false,
+      "value": 0.15,
+      "from": "estimate",
+      "where": "no document gives it: hidden inside the barrel"
+    }
+  ],
+  "not_modeled": [
+    "ASSA ABLOY stamp on the leaf (shown in the catalog photo, no drawing)",
+    "#12 x 1-1/4 wood screws (used instead of machine screws in wood)"
+  ],
+  "axes": {
+    "up": "Z (Blender) = Y (program)",
+    "pin_axis": "origin"
+  },
+  "motions": {
+    "swing": {
+      "type": "rotate",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "range_deg": [
+        0,
+        180
+      ]
+    }
+  },
+  "published": [
+    {
+      "label": "Leaf height",
+      "value": 4.5,
+      "tol": 0.005,
+      "measure": {
+        "kind": "size",
+        "node": "Door Leaf",
+        "axis": "z"
+      }
+    },
+    {
+      "label": "Open width (leaf edge to leaf edge)",
+      "value": 4.5,
+      "tol": 0.005,
+      "measure": {
+        "kind": "span",
+        "a": "Door Leaf",
+        "b": "Frame Leaf",
+        "axis": "x"
+      }
+    },
+    {
+      "label": "Barrel diameter D",
+      "value": 0.603,
+      "tol": 0.005,
+      "measure": {
+        "kind": "size",
+        "node": "Frame Leaf",
+        "axis": "y"
+      }
+    }
+  ],
+  "built_from": "skill script families/hinge_mck_5k.py",
+  "job": {
+    "family": "hinge_mck_5k",
+    "spec": "TA2714 4-1/2 x 4-1/2",
+    "part_number": "TA2714 4-1/2 x 4-1/2 US26D",
+    "finish": "US26D",
+    "name": "McKinney_TA2714-4.5x4.5_Hinge_NA_v03"
+  },
+  "geometry": {
+    "Frame Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.5515,
+        0.6028,
+        4.5
+      ],
+      "component": "Frame leaf (3 knuckles)",
+      "item": "1"
+    },
+    "Door Leaf": {
+      "non_manifold": 0,
+      "dims_in": [
+        2.5515,
+        0.6028,
+        4.5
+      ],
+      "component": "Door leaf (2 knuckles)",
+      "item": "2"
+    },
+    "Bearing Upper": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.603,
+        0.603,
+        0.256
+      ],
+      "component": "Oil-impregnated bearing",
+      "item": "3"
+    },
+    "Bearing Lower": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.603,
+        0.603,
+        0.256
+      ],
+      "component": "Oil-impregnated bearing",
+      "item": "3"
+    },
+    "Pin": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.603,
+        0.603,
+        4.455
+      ],
+      "component": "Pin with button tip",
+      "item": "4"
+    },
+    "Bottom Plug": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.603,
+        0.603,
+        0.265
+      ],
+      "component": "Bottom plug (button)",
+      "item": "5"
+    },
+    "Frame Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw)",
+      "item": "6"
+    },
+    "Frame Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw)",
+      "item": "6"
+    },
+    "Frame Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw)",
+      "item": "6"
+    },
+    "Frame Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, frame leaf (#12-24 x 1/2\" flat head machine screw)",
+      "item": "6"
+    },
+    "Door Leaf Screw 1": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw)",
+      "item": "6"
+    },
+    "Door Leaf Screw 2": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw)",
+      "item": "6"
+    },
+    "Door Leaf Screw 3": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw)",
+      "item": "6"
+    },
+    "Door Leaf Screw 4": {
+      "non_manifold": 0,
+      "dims_in": [
+        0.4212,
+        0.4212,
+        0.52
+      ],
+      "component": "Hinge screw, door leaf (#12-24 x 1/2\" flat head machine screw)",
+      "item": "6"
+    }
+  }
+}
