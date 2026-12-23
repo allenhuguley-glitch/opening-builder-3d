@@ -6,7 +6,10 @@ Sources: template A8294 (bore, through bolts, backset, bevel), parts manual A828
 Internal part shapes and lever section are estimates."""
 import bpy, bmesh, math, json, os
 from mathutils import Vector, Matrix
-_B = globals().get("HELPERS_SRC", os.path.expanduser("~/Library/CloudStorage/Dropbox/Claude Master/Opening Builder Models/_scripts/lockbody_sargent_8205_v02.py"))
+# run on its own: the helpers are in the models folder's _scripts, in iCloud Drive (12/22/2026) or the old Dropbox place
+_H = [os.path.expanduser(p) + "/Opening Builder Models/_scripts/lockbody_sargent_8205_v02.py"
+      for p in ("~/Library/Mobile Documents/com~apple~CloudDocs/Claude", "~/Library/CloudStorage/Dropbox/Claude Master")]
+_B = globals().get("HELPERS_SRC") or next((p for p in _H if os.path.exists(p)), _H[0])
 exec(open(_B).read())      # helpers: mat, mk, prism, box, circ, cyl, apply, boolean, bevel, cut, helix, screw, empty, into, V, KEYWAY
 
 ROOT = "Sargent_10XG05_RH"

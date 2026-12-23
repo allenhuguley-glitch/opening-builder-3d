@@ -9,8 +9,8 @@ Builds butt hinges in Blender through the Blender MCP. Proven on McKinney TA2714
 US26D (approved 2026-12-11). Companion to lever-creator and surface-closer-creator.
 
 ## Before building
-1. Read `state.md` in the Dropbox folder `Claude Master/Opening Builder Models` (on the Mac:
-   `~/Library/CloudStorage/Dropbox/Claude Master/Opening Builder Models`). Keep it updated.
+1. Read `state.md` in the iCloud Drive folder `Claude/Opening Builder Models` (on the Mac:
+   `~/Library/Mobile Documents/com~apple~CloudDocs/Claude/Opening Builder Models`). Keep it updated.
    Never overwrite an approved `.blend`.
 2. Ask only what the documents don't answer: size, bearings, tips, corners (square or radius),
    finish, open angle.
@@ -91,7 +91,7 @@ for "5 Knuckle FBB / CB / Plain Bearing Full Mortise". Get a Stanley catalog (as
 research) before adding a Stanley column.
 
 ## Finish every part (do before stopping)
-1. Save the `.blend` and three.js file in the Dropbox folder `Claude Master/Opening Builder Models`,
+1. Save the `.blend` and three.js file in the iCloud Drive folder `Claude/3D Builds Models`, in the manufacturer's folder,
    named `MFR_Series_Part_Hand_v01` (example: `Sargent_LNL_Lever_RH_v01.blend`). Hand is LH, RH,
    or NA when there is none. Raise the version for revisions; never overwrite. If the build made
    only one of the two formats, export the other.

@@ -7,7 +7,7 @@ import type { Result } from '../validate/types';
 
 /** "Check this part": a person says a model or one part doesn't look right. The program checks it offline first
  *  (validators, parts manual, where each value came from). If that doesn't settle it, a check request goes to
- *  Claude (Claude Code on this computer, else the Claude API with the user's key, else a Dropbox folder for a
+ *  Claude (Claude Code on this computer, else the Claude API with the user's key, else the shared library folder for a
  *  Claude chat). Claude's fix comes back as a proposal: rebuilt, shown before and after, applied only on approval. */
 
 export interface Finding { level: 'FAIL' | 'WARN' | 'INFO'; text: string }
@@ -89,7 +89,7 @@ export function buildRequest(m: LoadedModel, note: string, part: string | undefi
 }
 const stripRefs = (d: unknown) => { const c = JSON.parse(JSON.stringify(d ?? {})); delete c.reference_jobs; return c; };
 
-/** Validate what Claude returned (API tool input, Claude Code result.json, or a Dropbox result.json). */
+/** Validate what Claude returned (API tool input, Claude Code result.json, or a shared-folder result.json). */
 export function parseResult(input: unknown, req: CheckRequest, via = 'Claude API'): CheckResult {
   const o = input as Record<string, unknown>;
   if (!o || typeof o.summary !== 'string' || !['fixed', 'already_correct', 'need_documents'].includes(String(o.verdict))) throw new Error('summary and verdict are required');
@@ -145,7 +145,7 @@ export function approveFix(fix: Fix): { kind: 'alternate' | 'version'; job?: Mod
 export function rejectFix(fix: Fix) { saveFixes(allFixes().map((f) => (f.request.id === fix.request.id ? { ...f, status: 'rejected' } : f))); }
 
 // ---------------------------------------------------------------- routes to Claude
-export interface Route { name: 'claude_code' | 'api' | 'dropbox' | 'none'; detail: string }
+export interface Route { name: 'claude_code' | 'api' | 'folder' | 'none'; detail: string }
 export async function pickRoute(hasKey: boolean): Promise<Route> {
   if (isDesktop()) {
     const { invoke } = await import('@tauri-apps/api/core');
@@ -156,12 +156,12 @@ export async function pickRoute(hasKey: boolean): Promise<Route> {
   if (isDesktop()) {
     const { invoke } = await import('@tauri-apps/api/core');
     const d = await invoke<string>('check_folder', { id: 'probe' }).catch(() => '');
-    if (d) return { name: 'dropbox', detail: d.replace(/[\\/]probe$/, '') };
+    if (d) return { name: 'folder', detail: d.replace(/[\\/]probe$/, '') };
   }
-  return { name: 'none', detail: 'No Claude Code, no API key and no Dropbox folder found on this computer.' };
+  return { name: 'none', detail: 'No Claude Code, no API key and no shared models folder (iCloud Drive or Dropbox) found on this computer.' };
 }
 
-/** The files a check request is made of (Claude Code work folder or the Dropbox checks folder). */
+/** The files a check request is made of (Claude Code work folder or the shared checks folder). */
 export function requestFiles(req: CheckRequest, screenshotPng?: string): Record<string, string> {
   const f: Record<string, string> = {
     'request.json': JSON.stringify(req, null, 1),
@@ -179,15 +179,15 @@ export async function sendClaudeCode(req: CheckRequest, screenshotPng?: string):
   return parseResult(JSON.parse(out), req, 'Claude Code');
 }
 
-export async function sendDropbox(req: CheckRequest, screenshotPng?: string): Promise<string> {
+export async function sendFolder(req: CheckRequest, screenshotPng?: string): Promise<string> {
   const { invoke } = await import('@tauri-apps/api/core');
   return invoke<string>('save_check_request', { id: req.id, files: requestFiles(req, screenshotPng) });
 }
-/** Pick up a result a Claude chat (or Claude Code elsewhere) left in the Dropbox checks folder. */
-export async function readDropboxResult(req: CheckRequest): Promise<CheckResult | null> {
+/** Pick up a result a Claude chat (or Claude Code elsewhere) left in the shared checks folder. */
+export async function readFolderResult(req: CheckRequest): Promise<CheckResult | null> {
   const { invoke } = await import('@tauri-apps/api/core');
   const t = await invoke<string>('read_check_result', { id: req.id }).catch(() => '');
-  return t ? parseResult(JSON.parse(t), req, 'Dropbox (Claude chat)') : null;
+  return t ? parseResult(JSON.parse(t), req, 'Claude chat (shared folder)') : null;
 }
 const PKEY = 'obm.checks.waiting';
 export const waitingChecks = (): CheckRequest[] => { try { return JSON.parse(localStorage.getItem(PKEY) ?? '[]'); } catch { return []; } };

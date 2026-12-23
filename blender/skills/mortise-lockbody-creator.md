@@ -31,7 +31,7 @@ Inches (IN = 0.0254). Outside door face Y=0, door runs to Y=1.75, lever spindle 
 - Strike 4-7/8 x 1-1/4, screws 4-1/8 apart, center 3/8 above front center, 1/8 door gap. The deadlatch is held in by the strike when the door is closed.
 
 ## Build
-Reuse the script, do not rewrite it: Dropbox `Claude Master/Opening Builder Models/_scripts/lockbody_sargent_8205_v01.py`.
+Reuse the script, do not rewrite it: iCloud Drive `Claude/Opening Builder Models/_scripts/lockbody_sargent_8205_v01.py`.
 In Blender, start from an empty scene in its own call (the build fails if the file is reset in the same call). Then in one call:
 ```python
 import os
@@ -55,7 +55,7 @@ g['pair'](lnl_blend_path)       # LNL lever and rose on both sides
 - Say which dimensions are estimates. Internal part shapes have no published sizes.
 
 ## Finish (do before stopping)
-1. Save .blend and three.js in Dropbox `Claude Master/Opening Builder Models` as `MFR_Series_Part_Hand_v01` (e.g. `Sargent_8200_LockBody8205_RH_v01`; full set `Sargent_8205LNL_Lockset_RH_v01`). Never overwrite; raise the version.
+1. Save .blend and three.js in iCloud Drive `Claude/3D Builds Models`, in the manufacturer's folder, as `MFR_Series_Part_Hand_v01` (e.g. `Sargent_8200_LockBody8205_RH_v01`; full set `Sargent_8205LNL_Lockset_RH_v01`). Never overwrite; raise the version.
 2. In the [Door hardware parts catalog](https://claude.ai/artifact/7NfAZT9JqLB2n38uwd1mG3), Parts sheet, find rows by ID (ML-, MI-, CC-, SK- for Sargent 8200) or add the next free ID.
 3. Update Status (Modeled when built; Verified only after checking the cut sheet and parts manual), Model file, Skill used, Script used, Notes.
 4. Reply with the rows changed and the file names saved.

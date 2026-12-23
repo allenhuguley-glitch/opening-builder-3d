@@ -6,8 +6,8 @@ GitHub is the shared hub, so both sides always work from the same code.
 
 - Model and rebuild parts in Blender, one family or product at a time.
 - Run the app and the Inspector locally (`npm run inspect`) to check models right away.
-- Read the Master Document Index and documents; save models and renders to Dropbox
-  (`Claude Master/Opening Builder Models/`).
+- Read the Master Document Index and documents; save finished models to iCloud Drive
+  (`Claude/3D Builds Models/<manufacturer>/`; full path in CLAUDE.md, "Where things live").
 - Push finished work to GitHub on its own branch and open a draft PR.
 
 ## The Claude project ("Opening Builder Models"): planning, research, oversight

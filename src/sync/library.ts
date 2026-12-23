@@ -5,12 +5,13 @@ import type { Fix } from '../check/check';
 import type { FamilyBuild } from '../family/editor';
 import { isDesktop } from '../io/docs';
 
-/** Dropbox library sync.
+/** Shared library sync.
  *
- *  Folder: <Dropbox>/Claude Master/Opening Builder Models/_library/
+ *  Folder: iCloud Drive/Claude/Opening Builder Models/_library/, or <Dropbox>/Claude Master/Opening Builder Models/_library/
+ *  until the library has been copied to iCloud (src-tauri/src/folders.rs picks it).
  *    machines/<machine>.json      each computer's whole library (definition versions, proposals, fixes, edits,
- *                                 Generate results). Only that computer ever writes its own file, so Dropbox never
- *                                 has two writers on one file and nothing is overwritten by another computer.
+ *                                 Generate results). Only that computer ever writes its own file, so there are never
+ *                                 two writers on one file and nothing is overwritten by another computer.
  *    definitions/<family>/v<NN>-<id>.json   readable copy of every approved definition version (written once)
  *    models/<name>/<finish>/      built models (.glb, .json, job.json), so the other computer needn't rebuild
  *
@@ -143,7 +144,7 @@ export function dismissConflict(c: Conflict) {
   localStorage.setItem('obm.sync.conflicts', JSON.stringify(conflicts().filter((x) => x.kind + x.key !== c.kind + c.key)));
 }
 
-// ---------------------------------------------------------------- Dropbox (desktop app)
+// ---------------------------------------------------------------- shared folder (desktop app)
 export interface SyncStatus { date: string; ok: boolean; text: string; library?: string; computers?: string[] }
 export const lastSync = (): SyncStatus | null => get<SyncStatus | null>('obm.sync.status', null);
 const setStatus = (s: SyncStatus) => localStorage.setItem('obm.sync.status', JSON.stringify(s));
@@ -151,10 +152,10 @@ const listeners: ((s: SyncStatus) => void)[] = [];
 export const onSync = (f: (s: SyncStatus) => void) => listeners.push(f);
 
 let running: Promise<SyncStatus> | null = null;
-/** Sync with the Dropbox library now: read every computer's file, merge, store here, write this computer's file,
+/** Sync with the shared library now: read every computer's file, merge, store here, write this computer's file,
  *  write readable copies of new definition versions, and copy built models both ways. */
 export function syncNow(): Promise<SyncStatus> {
-  if (!isDesktop()) return Promise.resolve({ date: new Date().toISOString(), ok: false, text: 'Sync works in the desktop app (it uses the Dropbox folder on this computer).' });
+  if (!isDesktop()) return Promise.resolve({ date: new Date().toISOString(), ok: false, text: 'Sync works in the desktop app (it uses the iCloud Drive or Dropbox folder on this computer).' });
   if (running) return running;
   running = (async () => {
     const { invoke } = await import('@tauri-apps/api/core');
@@ -166,7 +167,7 @@ export function syncNow(): Promise<SyncStatus> {
       const others: Snapshot[] = [];
       for (const [f, t] of Object.entries(files)) {
         if (f === `${me.machine}.json`) continue;
-        try { const s = JSON.parse(t) as Snapshot; if (s.format === 'obm-library-1') others.push(s); } catch { /* a file being written by Dropbox: next sync */ }
+        try { const s = JSON.parse(t) as Snapshot; if (s.format === 'obm-library-1') others.push(s); } catch { /* a file still being synced: next time */ }
       }
       const m = mergeSnapshots([me, ...others]);
       storeMerged(m);

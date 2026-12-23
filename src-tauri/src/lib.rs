@@ -1,3 +1,4 @@
+mod folders;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use tauri::Manager;
@@ -287,18 +288,14 @@ async fn run_claude_code(app: tauri::AppHandle, id: String, files: std::collecti
 
 fn checks_dir(id: &str) -> Result<PathBuf, String> {
   let safe: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
-  for r in dropbox_roots() {
-    let cm = r.join("Claude Master");
-    if cm.is_dir() { return Ok(cm.join("Opening Builder Models").join("_library").join("checks").join(safe)); }
-  }
-  Err("No Dropbox \"Claude Master\" folder on this computer.".into())
+  Ok(library_dir()?.join("checks").join(safe))
 }
 
-/// Where a check request for a Claude chat goes in Dropbox (not created).
+/// Where a check request for a Claude chat goes in the shared library folder (not created).
 #[tauri::command]
 fn check_folder(id: String) -> Result<String, String> { checks_dir(&id).map(|p| p.display().to_string()) }
 
-/// Save a check request to Dropbox for a Claude chat to pick up; returns the folder.
+/// Save a check request to the shared library folder for a Claude chat to pick up; returns the folder.
 #[tauri::command]
 fn save_check_request(id: String, files: std::collections::HashMap<String, String>) -> Result<String, String> {
   let d = checks_dir(&id)?;
@@ -306,27 +303,27 @@ fn save_check_request(id: String, files: std::collections::HashMap<String, Strin
   Ok(d.display().to_string())
 }
 
-/// The result.json a Claude chat left in the Dropbox checks folder ("" while not there yet).
+/// The result.json a Claude chat left in the shared checks folder ("" while not there yet).
 #[tauri::command]
 fn read_check_result(id: String) -> Result<String, String> {
   let p = checks_dir(&id)?.join("result.json");
   Ok(std::fs::read_to_string(p).unwrap_or_default())
 }
 
-// ---------------------------------------------------------------- Dropbox library sync (src/sync/library.ts)
+// ---------------------------------------------------------------- shared library sync (src/sync/library.ts)
+/// The shared library folder: iCloud Drive once the library is there, else Dropbox (rules and tests in folders.rs).
 fn library_dir() -> Result<PathBuf, String> {
-  for r in dropbox_roots() {
-    let cm = r.join("Claude Master");
-    if cm.is_dir() { return Ok(cm.join("Opening Builder Models").join("_library")); }
-  }
-  Err("No Dropbox \"Claude Master\" folder on this computer.".into())
+  let home = PathBuf::from(std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_default());
+  let dropbox: Vec<PathBuf> = dropbox_roots().into_iter().map(|r| r.join("Claude Master")).collect();
+  folders::pick_models_dir(&folders::icloud_claude(&home), &dropbox).map(|m| m.join("_library"))
+    .ok_or_else(|| "No \"Opening Builder Models\" folder in iCloud Drive (Claude) or Dropbox (Claude Master) on this computer.".into())
 }
 fn clean(s: &str) -> String { s.chars().map(|c| if c.is_ascii_alphanumeric() || "-_.".contains(c) { c } else { '_' }).collect() }
 
 #[derive(serde::Serialize)]
 struct SyncInfo { library: String, label: String }
 
-/// The Dropbox library folder and this computer's name (shown next to its changes).
+/// The shared library folder and this computer's name (shown next to its changes).
 #[tauri::command]
 fn sync_info() -> Result<SyncInfo, String> {
   let lib = library_dir()?;
@@ -348,7 +345,7 @@ fn sync_read_machines() -> Result<std::collections::HashMap<String, String>, Str
   if let Ok(rd) = std::fs::read_dir(&d) {
     for e in rd.flatten() {
       let n = e.file_name().to_string_lossy().to_string();
-      if n.ends_with(".json") && !n.contains("conflicted copy") { if let Ok(t) = std::fs::read_to_string(e.path()) { out.insert(n, t); } }
+      if folders::is_machine_file(&n) { if let Ok(t) = std::fs::read_to_string(e.path()) { out.insert(n, t); } }
     }
   }
   Ok(out)
