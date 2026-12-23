@@ -306,6 +306,12 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | CR ML2051 (phase 3, part 1) | template T30600-13 (MDI 1059160) + catalog MDI 1006326 p.3 | all 14 required values now cite the document (all equal the old defaults, so the geometry is unchanged and the name stays v01). Still Modeled: no mechanism (check 12) and the cylinder size (cylinder template not read) |
 | CR ML2051 (phase 3, part 2: mechanism, v02) | parts manual MDI 1048101 p.26 (ML2051 table) + p.27 (exploded view); catalog MDI 1006326 p.6 (function F04) | parts list updated to the current manual (stop 853F497, latchbolt 864F107, toggle 851F617, toggle spring 857F478 now its own item). Hollow case; hub lever, latch tail, deadlocking lever, auxiliary latch, toggle + toggle-action stop, cylinder cam and cylinder latch lever drive each other through mortise_mech (roles map CR names to the shared truth table). All 8 scenarios pass the x-ray check. Person 12/15: mortise internals are NOT exact, drawn like the 8200 for now, to be redone from the person's photos (docs/MORTISE-LOCKS.md). Still Modeled: cylinder size `not read yet` (cylinder template). lock_ml2000 definition retired (stale) |
 
+## 12/23: Corbin Russwin ML2000 levers build the same on every processor
+| Goal | Check | Result |
+|---|---|---|
+| The rebuild gate gives the same answer on every GitHub machine | `lever_cr_outlines.py` holds the smoothed outlines behind the shipped Armstrong, Citation and Newport levers; fair() is still solved and must agree within 1e-6 inch | 10 levers x 2 processor types (`OPENBLAS_CORETYPE` SkylakeX, Haswell): .glb + .json byte-identical to the shipped files |
+| Is any other model processor dependent? | all 92 rebuilt as Haswell | no: every geometry equals the shipped one. 7 Sargent v01 levers (LNA, B, E, F, J, P, W) only carry an older part number label ("LNA (trim)", now "LNA 26D (trim)") |
+
 ## 12/15: CLAUDE.md section on how this program feeds the Opening Builder (docs only)
 | Goal | Check | Result |
 |---|---|---|

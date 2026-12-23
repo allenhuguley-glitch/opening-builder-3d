@@ -11,6 +11,7 @@ Axes as the scripts: door face Y=0, trim toward -Y, hub at x=z=0. RH lever point
 import os, json
 import bpy
 from obm_core import tag, IN, finish_mat, mat, cylinder, box, boolean, revolve
+from families import lever_cr_outlines
 
 # ---- Lever x rose trim parts (person's rule: every part and fastener on the parts manual page) ----
 # Parts manual 45556-11/26, locks made after Jan 2016 (MDI 1048101) p.55 "Lever or Knob x Rose"; part numbers p.58,
@@ -110,6 +111,7 @@ def _load():
     v2 = v2.replace("top = z0[0]*e_; bot = z0[1]*e_; cr = top",
                     "zc = s.get(\"zc_end\", 0.0); top = zc + (z0[0]-zc)*e_; bot = zc + (z0[1]-zc)*e_; cr = top")
     exec(compile(v2, "corbin_russwin_levers_v02.py", "exec"), g)
+    g["fair"] = lever_cr_outlines.steady(g["fair"])             # same outline on every processor
     g["profiles_v02_saved"] = g["profiles"]
     exec(compile(open(os.path.join(DIR, "cr_levers_v03.py")).read(), "cr_levers_v03.py", "exec"), g)
     return g
