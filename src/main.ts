@@ -26,7 +26,7 @@ import type { ModelJob } from './models/types';
 import { buildFresh, clearModelCache } from './models/library';
 import { rollback, history, versionedFamilies, BUNDLED } from './models/definitions';
 import { allEdits, editJob, isVerified, inspectLoaded, recordEdit } from './models/edits';
-import { offlineCheck, buildRequest, pickRoute, sendClaudeCode, sendDropbox, readDropboxResult, storeFix, allFixes, approveFix, rejectFix, fixedJob, waitingChecks, setWaiting, type Fix, type Finding } from './check/check';
+import { offlineCheck, buildRequest, pickRoute, sendClaudeCode, sendFolder, readFolderResult, storeFix, allFixes, approveFix, rejectFix, fixedJob, waitingChecks, setWaiting, type Fix, type Finding } from './check/check';
 import { apiKey, setApiKey, askClaudeApi } from './check/claude-api';
 import { Animator, actionsFor, CLOSER } from './models/animate';
 import { research, refreshSources, autoFindDocuments, settings, addHandedDoc, notBuilt, type Research, type Step } from './research/pipeline';
@@ -716,12 +716,12 @@ function checkPanel(p: HTMLElement, m: LoadedModel, sel: THREE.Object3D | null) 
     const shot = viewer.screenshot().replace(/^data:image\/png;base64,/, '');
     out.append(h('div', { style: 'font-weight:600;margin-top:8px' }, '2. Check against the manufacturer documents'));
     if (route.name === 'none') { out.append(h('div', { class: 'WARN' }, route.detail + ' Add a Claude API key in Changes > Claude settings, or install Claude Code.')); return; }
-    const status = h('div', { class: 'muted' }, `Will use ${route.name === 'claude_code' ? 'Claude Code on this computer' : route.name === 'api' ? route.detail : 'a Claude chat, through Dropbox: ' + route.detail}.`);
+    const status = h('div', { class: 'muted' }, `Will use ${route.name === 'claude_code' ? 'Claude Code on this computer' : route.name === 'api' ? route.detail : 'a Claude chat, through the shared folder: ' + route.detail}.`);
     const send = h('button', { onclick: async () => {
       send.disabled = true; send.textContent = 'Claude is checking… (can take several minutes)';
       try {
-        if (route.name === 'dropbox') {
-          const dir = await sendDropbox(req, shot); setWaiting([...waitingChecks(), req]);
+        if (route.name === 'folder') {
+          const dir = await sendFolder(req, shot); setWaiting([...waitingChecks(), req]);
           status.className = 'INFO'; status.textContent = `Saved to ${dir}. Ask a Claude chat to read request.json there and write result.json, then press Look for results in the Changes tab.`;
           send.textContent = 'Sent'; return;
         }
@@ -779,10 +779,10 @@ function fixPanel(p: HTMLElement, fix: Fix) {
 // ---------- Changes: proposals from documents, approval, versions, rollback ----------
 const changePick = new Set<string>();
 function sideSync(s: HTMLElement) {
-  s.append(h('h2', {}, 'Dropbox library'), h('div', { class: 'muted' }, 'Approved script versions, new families, fixes, edits, Generate results and built models are shared through Dropbox (Claude Master/Opening Builder Models/_library). Each computer writes only its own file there; nothing from another computer overwrites anything. Sync runs when the program starts and a few seconds after each change.'));
+  s.append(h('h2', {}, 'Shared library'), h('div', { class: 'muted' }, 'Approved script versions, new families, fixes, edits, Generate results and built models are shared through the Opening Builder Models/_library folder: iCloud Drive (Claude) once the library is there, else Dropbox (Claude Master). Each computer writes only its own file there; nothing from another computer overwrites anything. Sync runs when the program starts and a few seconds after each change.'));
   const st = lastSync();
   s.append(h('div', { class: st && !st.ok ? 'FAIL' : 'muted', style: 'margin:6px 0;font-size:12px' },
-    !isDesktop() ? 'Sync works in the desktop app (it uses the Dropbox folder on this computer).' : st ? `${st.date.slice(0, 16).replace('T', ' ')} · ${st.text}${st.computers?.length ? ' Computers: ' + st.computers.join(', ') + '.' : ''}` : 'Not synced yet.'));
+    !isDesktop() ? 'Sync works in the desktop app (it uses the iCloud Drive or Dropbox folder on this computer).' : st ? `${st.date.slice(0, 16).replace('T', ' ')} · ${st.text}${st.computers?.length ? ' Computers: ' + st.computers.join(', ') + '.' : ''}${st.library ? ' Folder: ' + st.library : ''}` : 'Not synced yet.'));
   if (isDesktop()) s.append(h('div', { class: 'btns' }, h('button', { onclick: async () => { say('Syncing…'); const r = await syncNow(); say(r.text, 6000); renderSide(); } }, 'Sync now')));
   const cs = conflicts();
   if (cs.length) {
@@ -815,18 +815,18 @@ function sideChanges(s: HTMLElement) {
     h('div', { class: 'btns' }, h('button', { onclick: () => previewFix(f).catch((e) => say(String(e), 8000)) }, 'Show before and after'), h('button', { onclick: () => { rejectFix(f); renderSide(); } }, 'Reject'))));
   const waiting = waitingChecks();
   if (waiting.length) {
-    s.append(h('div', { class: 'muted', style: 'margin-top:6px' }, `${waiting.length} check${waiting.length === 1 ? '' : 's'} waiting for a Claude chat in Dropbox.`),
+    s.append(h('div', { class: 'muted', style: 'margin-top:6px' }, `${waiting.length} check${waiting.length === 1 ? '' : 's'} waiting for a Claude chat in the shared folder.`),
       h('div', { class: 'btns' }, h('button', { onclick: async () => {
         let got = 0; const still = [];
-        for (const r of waiting) { const res = await readDropboxResult(r).catch(() => null); if (res) { storeFix(r, res); got++; } else still.push(r); }
+        for (const r of waiting) { const res = await readFolderResult(r).catch(() => null); if (res) { storeFix(r, res); got++; } else still.push(r); }
         setWaiting(still); say(got ? `${got} result${got === 1 ? '' : 's'} picked up` : 'No results yet', 5000); renderSide();
       } }, 'Look for results')));
   }
-  s.append(h('h3', {}, 'Claude settings'), h('div', { class: 'muted' }, 'Check this part uses Claude Code on this computer when it is installed, otherwise the Claude API with your key (kept only on this computer; model claude-opus-5-5, with automatic fallback to another model if a request is declined), otherwise a Dropbox folder for a Claude chat.'));
+  s.append(h('h3', {}, 'Claude settings'), h('div', { class: 'muted' }, 'Check this part uses Claude Code on this computer when it is installed, otherwise the Claude API with your key (kept only on this computer; model claude-opus-5-5, with automatic fallback to another model if a request is declined), otherwise the shared library folder for a Claude chat.'));
   const key = h('input', { type: 'password', placeholder: apiKey() ? 'API key saved (type to replace)' : 'Claude API key (sk-ant-…)', style: 'width:100%;box-sizing:border-box' }) as HTMLInputElement;
   s.append(key, h('div', { class: 'btns' }, h('button', { onclick: () => { setApiKey(key.value); say(key.value ? 'Key saved on this computer' : 'Key removed'); renderSide(); } }, key.value || !apiKey() ? 'Save key' : 'Remove key')));
   const rt = h('div', { class: 'muted' }, '…'); s.append(rt);
-  pickRoute(!!apiKey()).then((r) => { rt.textContent = `Now: ${r.name === 'claude_code' ? 'Claude Code at ' + r.detail : r.name === 'api' ? r.detail : r.name === 'dropbox' ? 'Dropbox ' + r.detail : r.detail}`; });
+  pickRoute(!!apiKey()).then((r) => { rt.textContent = `Now: ${r.name === 'claude_code' ? 'Claude Code at ' + r.detail : r.name === 'api' ? r.detail : r.name === 'folder' ? 'shared folder ' + r.detail : r.detail}`; });
 }
 
 // ---------- Catalog (part numbers) ----------

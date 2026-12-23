@@ -57,7 +57,7 @@ Next families are converted only when they rebuild every existing model in the f
   2. Request (request.json, definition.json, screenshot) to Claude by the first available route:
      Claude Code on this computer (Rust `run_claude_code`, work folder AppData/checks/<id>, result.json),
      the Claude API with the user's key (`src/check/claude-api.ts`: claude-opus-5-5, adaptive thinking,
-     web search + fetch, `submit_fix` tool, server-side fallbacks "default"), or Dropbox
+     web search + fetch, `submit_fix` tool, server-side fallbacks "default"), or the shared library folder
      `/Claude Master/Opening Builder Models/_library/checks/<id>/` for a Claude chat (Changes > Look for results).
   3. The result is validated (every change needs its document; complete definition or script), built as
      `<name>-CHECK`, shown beside the current model with all checks, and applied only on approval:
@@ -75,11 +75,12 @@ Next families are converted only when they rebuild every existing model in the f
   disabled until a value from a document is entered. Metered values are never proposed as definition changes.
 - Tests in scripts/research-test.ts.
 
-## Dropbox library sync (step 6)
+## Shared library sync (step 6; iCloud Drive since v0.52.0)
 - `src/sync/library.ts` + Rust `sync_info`, `sync_read_machines`, `sync_write_machine`, `sync_write_once`, `sync_models`.
-- Folder `<Dropbox>/Claude Master/Opening Builder Models/_library/`:
+- Folder `iCloud Drive/Claude/Opening Builder Models/_library/` once `_library/machines` is there, else
+  `<Dropbox>/Claude Master/Opening Builder Models/_library/` (`src-tauri/src/folders.rs`, tests in the same file):
   - `machines/<computer>.json`: each computer's whole library (definition versions, proposals, fixes, edits,
-    Generate results). Only that computer writes its own file, so Dropbox never has two writers on one file.
+    Generate results). Only that computer writes its own file, so there are never two writers on one file.
   - `definitions/<family>/<version id>.json|.py`: readable copy of every approved version, written once
     (a different file under the same name is saved beside it as `-conflict-N`, never over it).
   - `models/<name>/<finish>/`: built models, copied to whichever side lacks them (a build cache; a newer build
@@ -91,7 +92,7 @@ Next families are converted only when they rebuild every existing model in the f
   (same name, different edit: the later one becomes `<name>-<computer>`); Generate results newest wins.
 - Two versions made from the same parent on different computers are a conflict: the later one is active,
   the Changes tab lists it and Restore picks another. Conflicts marked Understood stay dismissed.
-- Sync runs at start and a few seconds after any change; Changes > Dropbox library > Sync now.
+- Sync runs at start and a few seconds after any change; Changes > Shared library > Sync now (it shows the folder in use).
 - Tests: scripts/sync-test.ts (two computers, 20 checks).
 
 ## Converted families (step 7; stopped by choice 12/13, revisited 12/13 one family at a time; complete in v0.20.0)
