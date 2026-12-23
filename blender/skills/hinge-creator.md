@@ -91,7 +91,7 @@ for "5 Knuckle FBB / CB / Plain Bearing Full Mortise". Get a Stanley catalog (as
 research) before adding a Stanley column.
 
 ## Finish every part (do before stopping)
-1. Save the `.blend` and three.js file in the iCloud Drive folder `Claude/Opening Builder Models`,
+1. Save the `.blend` and three.js file in the iCloud Drive folder `Claude/3D Builds Models`, in the manufacturer's folder,
    named `MFR_Series_Part_Hand_v01` (example: `Sargent_LNL_Lever_RH_v01.blend`). Hand is LH, RH,
    or NA when there is none. Raise the version for revisions; never overwrite. If the build made
    only one of the two formats, export the other.

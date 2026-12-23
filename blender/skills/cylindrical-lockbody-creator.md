@@ -57,7 +57,7 @@ Build a second time without removing anything for the full set.
 - Say which dimensions are estimates. Internal shapes, body size and lever cross-section have no published sizes.
 
 ## Finish (do before stopping)
-1. Save .blend and three.js in iCloud Drive `Claude/Opening Builder Models` as `MFR_Series_Part_Hand_v01` (e.g. `Sargent_10X_LockBody10XG05_RH_v01`; full set `Sargent_10XG05LL_Lockset_RH_v01`). Never overwrite; raise the version.
+1. Save .blend and three.js in iCloud Drive `Claude/3D Builds Models`, in the manufacturer's folder, as `MFR_Series_Part_Hand_v01` (e.g. `Sargent_10X_LockBody10XG05_RH_v01`; full set `Sargent_10XG05LL_Lockset_RH_v01`). Never overwrite; raise the version.
 2. In the [Door hardware parts catalog](https://claude.ai/artifact/7NfAZT9JqLB2n38uwd1mG3), Parts sheet, find rows by ID (CY-, CI-, XLT- for Sargent 10X; SK-01 for the strike) or add the next free ID.
 3. Update Status (Modeled when built; Verified only after checking the cut sheet and parts manual), Model file, Skill used, Script used, Notes.
 4. Reply with the rows changed and the file names saved.

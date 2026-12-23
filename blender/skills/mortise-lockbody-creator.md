@@ -55,7 +55,7 @@ g['pair'](lnl_blend_path)       # LNL lever and rose on both sides
 - Say which dimensions are estimates. Internal part shapes have no published sizes.
 
 ## Finish (do before stopping)
-1. Save .blend and three.js in iCloud Drive `Claude/Opening Builder Models` as `MFR_Series_Part_Hand_v01` (e.g. `Sargent_8200_LockBody8205_RH_v01`; full set `Sargent_8205LNL_Lockset_RH_v01`). Never overwrite; raise the version.
+1. Save .blend and three.js in iCloud Drive `Claude/3D Builds Models`, in the manufacturer's folder, as `MFR_Series_Part_Hand_v01` (e.g. `Sargent_8200_LockBody8205_RH_v01`; full set `Sargent_8205LNL_Lockset_RH_v01`). Never overwrite; raise the version.
 2. In the [Door hardware parts catalog](https://claude.ai/artifact/7NfAZT9JqLB2n38uwd1mG3), Parts sheet, find rows by ID (ML-, MI-, CC-, SK- for Sargent 8200) or add the next free ID.
 3. Update Status (Modeled when built; Verified only after checking the cut sheet and parts manual), Model file, Skill used, Script used, Notes.
 4. Reply with the rows changed and the file names saved.

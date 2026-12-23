@@ -318,3 +318,4 @@ stands, and what is still open. Status: DONE, PARTIAL, OPEN.
 | Claude looks in iCloud for models (person 12/22) | CLAUDE.md, skills, WORKFLOW, MODELING-RULES | new path, old Dropbox path as fallback while the person copies the folder; MDI and saved PDFs stay in Dropbox |
 | The app's shared library follows (G14, S6) | `src-tauri/src/folders.rs`, 6 tests (rustc --test); cargo check for macOS; tsc; npm test | iCloud once `_library/machines` is there, else Dropbox, so it never starts an empty library beside a full one. Not yet run on the person's Mac |
 | 10X skill script finds its helpers in iCloud | lockbody_sargent_10x_v02.py; 4 models rebuilt | all 4 .glb + .json byte-identical |
+| Finished models go to iCloud `Claude/3D Builds Models/<manufacturer>` (person 12/23) | CLAUDE.md, WORKFLOW, 3 skills | save step changed; the older models, `_scripts/` and `_library/` stay in `Opening Builder Models` |

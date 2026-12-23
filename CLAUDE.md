@@ -135,7 +135,8 @@ render you ship. CI (push to any branch) runs all of the above, rebuilds every m
 ## Where things live (on the Mac)
 
 - **Master Document Index (MDI)**: `~/Library/CloudStorage/Dropbox/Claude Master/Master Document Index.html` (records in page scripts; `src/research/docindex.ts` `parseMdi` reads them). Local PDF copies the MDI links as `_MDI Local Copies/` exist on the person's PC only.
-- **Models and renders (iCloud Drive, person 12/22/2026)**: `~/Library/Mobile Documents/com~apple~CloudDocs/Claude/Opening Builder Models/` (in Finder: iCloud Drive > Claude > Opening Builder Models; `_scripts/` = the person's build scripts, `_rejected/`, `state.md`). Save new models and renders here, not to Dropbox.
+- **Finished models go here (person 12/23/2026)**: iCloud Drive `Claude/3D Builds Models/<manufacturer>/` (`~/Library/Mobile Documents/com~apple~CloudDocs/Claude/3D Builds Models/`), in the folder for that manufacturer. Never save them to Dropbox anymore.
+- **Older models, scripts and the app's library (iCloud Drive, person 12/22/2026)**: `~/Library/Mobile Documents/com~apple~CloudDocs/Claude/Opening Builder Models/` (in Finder: iCloud Drive > Claude > Opening Builder Models; `_scripts/` = the person's build scripts, `_rejected/`, `state.md`).
   - The person is copying the folder over from Dropbox. If a file isn't in iCloud, look in the old place, `~/Library/CloudStorage/Dropbox/Claude Master/Opening Builder Models/`, and say so. The copy may also sit one level deeper (`Opening Builder Models/Opening Builder Models/`).
   - Only the models moved. The MDI, `_MDI Local Copies/` and the Opening Builder HTML stay in Dropbox `Claude Master`.
   - The desktop app (v0.52.0) syncs `_library/` (and "Check this part" requests) in iCloud once `_library/machines` is there, else in Dropbox (`src-tauri/src/folders.rs`). Older builds only know Dropbox.
