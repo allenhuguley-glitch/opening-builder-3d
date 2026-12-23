@@ -54,7 +54,7 @@ drafting or generic estimates; new products only by Claude with the matching ski
 13. Blender models only. Non-Blender stand-ins are translucent labeled placeholders.
 14. Verified only when the parts check passes, every required dimension comes from a document, no `not read yet:` estimate remains, all validators pass and (for shapes with a drawing check) the shape matches the drawing, the surface is smooth and the person approved the overlay render (E below). Computed by the Inspector, never set by hand.
 15. Verified models are locked; edits save as `-ALTn`.
-16. Failing models are Rejected and hidden (`models/QUARANTINE.json`). Removing a model needs the person's approval; Dropbox copies move to `_rejected`, never deleted (12/14).
+16. Failing models are Rejected and hidden (`models/QUARANTINE.json`). Removing a model needs the person's approval; iCloud (and old Dropbox) copies move to `_rejected`, never deleted (12/14).
 
 ## E. Shape and surface (lever lessons, person 12/15)
 
